@@ -355,6 +355,9 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-bar__segs { display: flex; gap: 4px; margin-top: 2px; }
 /* Кнопка выше видимой полоски — чтобы попадать пальцем */
 .hw-bar__seg { flex: 1 1 0; min-width: 0; margin: -8px 0; padding: 8px 0; border: 0; background: none; }
+/* Задач много — вся полоса одна кнопка (открывает список), отдельные сегменты не нажимаются */
+.hw-bar__segs--all { width: 100%; margin: -6px 0 -8px; padding: 8px 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.hw-bar__segs--all .hw-bar__seg { display: block; margin: 0; padding: 0; }
 .hw-bar__seg span { display: block; height: 6px; border-radius: 999px; background: var(--line); transition: background-color .45s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
 .hw-bar__seg--green span { background: var(--progress); }
 .hw-bar__seg--red span { background: var(--red); }

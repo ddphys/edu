@@ -181,9 +181,33 @@ function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
 }
 
 // Телефон: полоса сегментов, как в сторис. Сегмент — задача, цвет — её статус, текущая выделена.
-// Подпись сверху открывает шторку со списком задач.
+// Подпись сверху открывает шторку со списком задач. Пока задач немного, по сегменту можно перейти
+// к задаче; когда их больше SEG_TAP_MAX, сегменты слишком узкие для пальца — тогда вся полоса
+// работает как одна кнопка и открывает ту же шторку.
+const SEG_TAP_MAX = 10
+
 function HwBar({ entries, current, onGo, onList, solved, pops }) {
   const cur = entries.find((e) => e.task.id === current) ?? entries[0]
+  const tappable = entries.length <= SEG_TAP_MAX
+  const segs = entries.map((e, i) => {
+    const [color, label] = STATUS[e.status] ?? STATUS.pending
+    const isCur = e.task.id === current
+    const common = {
+      style: { '--i': i },
+      className: `hw-bar__seg hw-bar__seg--${color} ${isCur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`,
+      'aria-current': isCur ? 'step' : undefined,
+      'data-n': e.number,
+    }
+    return tappable ? (
+      <button key={e.task.id} type="button" {...common} aria-label={`Задача ${e.number}: ${e.task.title} — ${label}`} onClick={() => onGo(e.task.id)}>
+        <span />
+      </button>
+    ) : (
+      <span key={e.task.id} {...common}>
+        <span />
+      </span>
+    )
+  })
   return (
     <nav className="hw-bar" aria-label="Задачи домашнего задания">
       <button type="button" className="hw-bar__head" onClick={onList} aria-haspopup="dialog">
@@ -197,26 +221,13 @@ function HwBar({ entries, current, onGo, onList, solved, pops }) {
           </svg>
         </span>
       </button>
-      <div className="hw-bar__segs">
-        {entries.map((e, i) => {
-          const [color, label] = STATUS[e.status] ?? STATUS.pending
-          const isCur = e.task.id === current
-          return (
-            <button
-              key={e.task.id}
-              type="button"
-              style={{ '--i': i }}
-              className={`hw-bar__seg hw-bar__seg--${color} ${isCur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`}
-              aria-current={isCur ? 'step' : undefined}
-              aria-label={`Задача ${e.number}: ${e.task.title} — ${label}`}
-              data-n={e.number}
-              onClick={() => onGo(e.task.id)}
-            >
-              <span />
-            </button>
-          )
-        })}
-      </div>
+      {tappable ? (
+        <div className="hw-bar__segs">{segs}</div>
+      ) : (
+        <button type="button" className="hw-bar__segs hw-bar__segs--all" onClick={onList} aria-haspopup="dialog" aria-label={`Решено ${solved} из ${entries.length}. Открыть список задач`}>
+          {segs}
+        </button>
+      )}
     </nav>
   )
 }
