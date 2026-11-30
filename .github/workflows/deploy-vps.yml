@@ -1,0 +1,45 @@
+name: Deploy to VPS
+
+# Сборка сайта и выкладка на свой сервер (папка /var/www/edu, пользователь deploy).
+# Нужен секрет репозитория VPS_SSH_KEY — приватный ключ из /root/deploy_key на сервере
+# (его создаёт deploy/setup-server.sh).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vps
+  cancel-in-progress: true
+
+env:
+  VPS_HOST: 135.106.245.118
+  VPS_USER: deploy
+  VPS_PATH: /var/www/edu/
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Тесты, проверка контента и автопроход — до выкладки: сломанная версия на сервер не попадает
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Upload to VPS
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$VPS_HOST" >> ~/.ssh/known_hosts
+          # --delete убирает старые файлы сборки, которых больше нет
+          rsync -az --delete dist/ "$VPS_USER@$VPS_HOST:$VPS_PATH"

@@ -194,8 +194,8 @@ cat <<EOF
        cat ${KEY}
    После копирования удалите ключ с сервера:  shred -u ${KEY}
 2) Строка подключения к базе (понадобится бэкенду): ${DB_FILE}
-3) Переключите DNS на Рег.ру:  A @, A www, A olymp  ->  ${IP}
-4) Когда DNS обновится, выпустите HTTPS-сертификаты:
-       certbot --nginx -d ${DOMAIN} -d www.${DOMAIN} -d ${OLYMP_DOMAIN} \\
+3) Переключите DNS на Рег.ру:  A @, A www  ->  ${IP}   (A olymp — когда olymp переедет сюда)
+4) Когда DNS обновится, выпустите HTTPS-сертификаты (olymp добавить через -d, когда переедет):
+       certbot --nginx -d ${DOMAIN} -d www.${DOMAIN} \\
          --redirect --agree-tos -m ВАШ_EMAIL --no-eff-email
 EOF
