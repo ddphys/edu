@@ -5,6 +5,7 @@ import LessonList from './components/LessonList.jsx'
 import PrintSheet from './components/PrintSheet.jsx'
 import { ImagesContext } from './components/Math.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
+import { forgetStarted } from './components/hwStarted.js'
 import { totalXp } from './api/progress.js'
 import { href, legacyTarget, parseRoute } from './routes.js'
 import { useStore } from './store.jsx'
@@ -114,7 +115,10 @@ export default function App() {
   const { site, courses } = content
   const xpLevels = course ? Object.values(course.levelXp) : []
   const reset = () => {
-    if (confirm(`Сбросить весь прогресс и XP по курсу «${course.title}»?`)) actions.resetProgress(course.id)
+    if (!confirm(`Сбросить весь прогресс и XP по курсу «${course.title}»?`)) return
+    actions.resetProgress(course.id)
+    // Домашние задания курса снова начинаются с обложки «Приступить к ДЗ»
+    forgetStarted(course.id)
   }
 
   // Каталог, курс и урок открываются плакатной шапкой во всю ширину окна — она встаёт вплотную к шапке сайта
