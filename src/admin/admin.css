@@ -173,12 +173,13 @@ textarea.adm-input { resize: vertical; line-height: 1.45; min-height: 40px; }
 /* В предпросмотре колонка узкая: задачи урока — всегда полосой кружков, без колонки оглавления */
 .adm-preview .hw-body { display: block; margin-left: 0; }
 .adm-preview .hw-toc { display: none; }
-.adm-preview .hw-strip { display: flex; margin: 0 -16px 14px; padding: 8px 16px; }
-.adm-preview .hw-head__stat { display: block; }
-.adm-preview .hw-card { scroll-margin-top: calc(var(--hw-top, 40px) + 70px); }
+.adm-preview .hw-bar { display: block; margin: 0 -16px 14px; padding: 6px 16px 10px; }
+.adm-preview .hw-anchor { scroll-margin-top: calc(var(--hw-top, 40px) + 66px); }
 .adm-preview .hw-cover { padding: 26px 20px 22px; }
 .adm-preview .hw-cover__list--cols { columns: 1; }
 .adm-preview .hw-cover__go { width: 100%; }
+.adm-preview .poster__progress { display: none; }
+.adm-preview .poster__progress--thin { display: block; height: 5px; max-width: none; margin-top: 12px; }
 .adm-preview .card--row > .task { padding: 2px 20px 20px; }
 .adm-preview .poster { margin-bottom: 24px; padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; }
 .adm-preview .poster__head { padding: 12px 16px 16px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); }
@@ -198,7 +199,6 @@ textarea.adm-input { resize: vertical; line-height: 1.45; min-height: 40px; }
 .adm-preview .lesson-row__arrow { display: none; }
 .adm-preview .hw-head { flex-direction: column; gap: 0; }
 .adm-preview .hw-head .section-title { margin-bottom: 6px; }
-.adm-preview .hw-head__stat { margin-bottom: 16px; }
 .adm-preview .catalog { grid-template-columns: 1fr; }
 
 @media (max-width: 1280px) {
