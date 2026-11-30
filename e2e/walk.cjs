@@ -245,6 +245,31 @@ async function homeworkStart(browser) {
     await context.close()
   }
 
+  // Много задач (больше 10): сегменты на телефоне слишком узкие для пальца — вся полоса открывает список
+  {
+    const where = 'много задач (телефон)'
+    const context = await browser.newContext(devices['iPhone 13'])
+    const page = await newPage(context, where)
+    await page.route(`**/courses/${sample.course.id}/course.json*`, async (route) => {
+      const body = await (await route.fetch()).json()
+      body.lessons = body.lessons.map((l) => {
+        if (l.id !== sample.lesson.id) return l
+        const one = flat(l).find((t) => !t.tasks)
+        return { ...l, tasks: Array.from({ length: 20 }, (_, i) => ({ ...one, id: `${one.id}-copy${i}`, title: `Задача-копия ${i + 1}` })) }
+      })
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+    })
+    await open(page, lessonHash(sample))
+    await page.locator('.hw-cover__go').click()
+    await page.locator('.hw-bar').waitFor()
+    check((await page.locator('.hw-bar__seg').count()) === 20, `${where}: в полосе не 20 сегментов`)
+    check((await page.locator('button.hw-bar__seg').count()) === 0, `${where}: при 20 задачах сегменты остались отдельными кнопками`)
+    await page.locator('.hw-bar__segs').click()
+    check(await page.locator('.hw-sheet').waitFor({ timeout: 2000 }).then(() => true, () => false), `${where}: нажатие на полосу не открыло список задач`)
+    check((await overflow(page)) <= 1, `${where}: страница шире экрана`)
+    await context.close()
+  }
+
   // Урок без задач — как раньше: ни обложки, ни оглавления
   const where = 'урок без задач'
   const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
