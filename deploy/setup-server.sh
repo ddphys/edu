@@ -26,7 +26,7 @@ echo "==> 1/8 Обновление системы и установка паке
 apt-get update -y
 apt-get upgrade -y
 apt-get install -y ufw fail2ban nginx postgresql unattended-upgrades \
-  certbot python3-certbot-nginx curl ca-certificates gnupg
+  certbot python3-certbot-nginx curl ca-certificates gnupg rsync
 
 echo "==> 2/8 Swap 2 ГБ (если ещё нет)"
 if ! swapon --show | grep -q .; then
@@ -49,8 +49,11 @@ ufw --force enable
 
 echo "==> 4/8 Защита SSH и автообновления безопасности"
 # Вход по паролю отключаем ТОЛЬКО если у root уже есть SSH-ключ: иначе можно запереть себя.
+# Имя файла начинается с 00: sshd берёт первое найденное значение, а в образах Ubuntu бывает
+# 50-cloud-init.conf с «PasswordAuthentication yes», который иначе перебил бы наш запрет.
+rm -f /etc/ssh/sshd_config.d/99-hardening.conf
 if [ -s /root/.ssh/authorized_keys ]; then
-  cat > /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
+  cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
 PasswordAuthentication no
 PermitRootLogin prohibit-password
 EOF
@@ -134,13 +137,15 @@ server {
     root ${WEB_ROOT};
     index index.html;
 
-    # Файлы с хэшем в имени кэшируем надолго, остальное всегда перепроверяем
+    # Файлы с хэшем в имени кэшируем надолго, остальное всегда перепроверяем.
+    # Кэш задаётся через expires, а не add_header: add_header внутри location отменил бы
+    # заголовки безопасности, заданные ниже на уровне server.
     location /assets/ {
-        add_header Cache-Control "public, max-age=31536000, immutable";
+        expires 1y;
         try_files \$uri =404;
     }
     location / {
-        add_header Cache-Control "no-cache";
+        expires -1;
         try_files \$uri \$uri/ /index.html;
     }
 
@@ -165,7 +170,7 @@ server {
     root ${OLYMP_ROOT};
     index index.html;
     location / {
-        add_header Cache-Control "no-cache";
+        expires -1;
         try_files \$uri \$uri/ /index.html;
     }
 }
