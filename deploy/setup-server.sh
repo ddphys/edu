@@ -103,8 +103,8 @@ if [ ! -f "$KEY" ]; then
 fi
 
 echo "==> 8/8 Nginx"
+# gzip on; уже включён в основном конфиге Ubuntu, здесь только настройки сжатия
 cat > /etc/nginx/conf.d/edu-gzip.conf <<'EOF'
-gzip on;
 gzip_comp_level 5;
 gzip_min_length 512;
 gzip_types text/plain text/css application/javascript application/json image/svg+xml;
