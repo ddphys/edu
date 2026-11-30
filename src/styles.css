@@ -170,8 +170,9 @@ a.course-card:hover { background: var(--hover); }
 .poster__head :focus-visible { outline-color: var(--poster-text); }
 /* Верхняя строка: слева путь назад, справа — что это за страница */
 .poster__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 26px; }
-.poster__back { font-size: 15px; opacity: .8; }
-.poster__back:hover { opacity: 1; }
+/* Назад к списку — заметной плашкой, в которую легко попасть пальцем */
+.poster__back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: -9px 0; padding: 8px 16px 8px 13px; border-radius: 999px; background: rgba(255, 255, 255, .17); font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background .15s; }
+.poster__back:hover { background: rgba(255, 255, 255, .3); }
 .poster__label { font: 600 14px/1.3 var(--display); opacity: .9; }
 .poster__title { margin: 0; padding-top: 4px; font-family: var(--display); font-weight: 800; font-size: clamp(25px, 7.2vw, 54px); font-size: clamp(25px, 7.2cqi, 54px); line-height: 1.08; letter-spacing: -.025em; overflow-wrap: break-word; text-wrap: balance; }
 .poster__title--long { font-size: clamp(23px, 6vw, 46px); font-size: clamp(23px, 6cqi, 46px); }
@@ -288,6 +289,69 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .step--green { background: var(--green-bg); color: var(--green-text); }
 .step--red { background: var(--red-bg); color: var(--red-text); }
 .step.is-active { border-color: var(--accent); }
+
+/* Домашнее задание до старта — обложка-плакат в цвет шапки урока: объём списком и одна большая кнопка */
+.hw-cover { position: relative; overflow: hidden; padding: 36px 40px 40px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); }
+.hw-cover--done { --poster: var(--poster-done); }
+.hw-cover__mark { position: absolute; right: .12em; bottom: -.13em; font: 900 clamp(96px, 19vw, 170px)/.8 var(--display); font-size: clamp(96px, 19cqi, 170px); letter-spacing: -.04em; opacity: .12; pointer-events: none; user-select: none; }
+.hw-cover__in { position: relative; }
+.hw-cover__title { font: 800 clamp(28px, 4.6vw, 40px)/1.08 var(--display); font-size: clamp(28px, 4.6cqi, 40px); letter-spacing: -.025em; }
+.hw-cover__sum { margin: 12px 0 0; font: 600 17px/1.3 var(--display); letter-spacing: -.01em; opacity: .9; }
+.hw-cover__list { list-style: none; max-width: 760px; margin: 26px 0 0; padding: 0; }
+/* Много задач — в две колонки, нумерация идёт сверху вниз */
+.hw-cover__list--cols { columns: 2; column-gap: 36px; }
+.hw-cover__item { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .2); break-inside: avoid; }
+.hw-cover__num { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, .16); font: 700 14px/1 var(--display); }
+.hw-cover__name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.hw-cover__st { flex: none; font-size: 13px; white-space: nowrap; opacity: .78; }
+.hw-cover__item.is-correct .hw-cover__num { background: var(--poster-text); color: var(--poster); }
+.hw-cover__item.is-correct .hw-cover__st { font-weight: 600; opacity: 1; }
+.hw-cover__item.is-wrong .hw-cover__num, .hw-cover__item.is-skipped .hw-cover__num { background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
+.hw-cover__item.is-wrong .hw-cover__name, .hw-cover__item.is-skipped .hw-cover__name { opacity: .8; }
+.hw-cover__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 32px; }
+.hw-cover__go { min-height: 60px; padding: 0 34px; border: 0; border-radius: 999px; background: var(--poster-text); color: var(--poster); font: 700 18px/1.2 var(--display); letter-spacing: -.01em; box-shadow: 0 10px 28px rgba(8, 20, 70, .3); transition: transform .15s, box-shadow .15s; }
+.hw-cover__go:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(8, 20, 70, .38); }
+.hw-cover__go:active { transform: none; }
+.hw-cover__go:focus-visible { outline: 3px solid var(--poster-text); outline-offset: 3px; }
+.hw-cover__print { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; opacity: .85; }
+.hw-cover__print:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.hw-cover__print:focus-visible { outline-color: var(--poster-text); }
+@media (prefers-reduced-motion: reduce) { .hw-cover__go { transition: none; } .hw-cover__go:hover { transform: none; } }
+
+/* Задачи во время решения. Узкий экран — полоса кружков под шапкой сайта, пока виден раздел ДЗ.
+   --hw-top — высота шапки сайта (её меряет Lesson.jsx) */
+.hw-body { position: relative; }
+.hw-toc { display: none; }
+.hw-strip { position: sticky; top: var(--hw-top, 63px); z-index: 8; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -24px 16px; padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.hw-strip::-webkit-scrollbar { display: none; }
+.hw-strip__step { flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: 14px; }
+.hw-strip__step.step--gray { background: var(--card); }
+/* Прокрутка к задаче останавливается под шапкой и полосой, а не за ними */
+.hw-card { scroll-margin-top: calc(var(--hw-top, 63px) + 76px); }
+
+/* Широкий экран — оглавление колонкой слева от ленты. Колонка встаёт на пустое поле слева;
+   где поля не хватает, лента уступает ему немного места (на 1280px — около 35px, на 1440px — нисколько) */
+@media screen and (min-width: 1240px) {
+  .hw-body { --toc-w: clamp(196px, (100vw - 872px) / 2 - 60px, 240px); display: grid; grid-template-columns: var(--toc-w) minmax(0, 1fr); column-gap: 28px; margin-left: calc(-1 * min(var(--toc-w) + 28px, max(0px, (100vw - 872px) / 2 - 16px))); }
+  .hw-toc { display: block; }
+  .hw-strip, .hw-head__stat { display: none; }
+  .hw-card { scroll-margin-top: calc(var(--hw-top, 63px) + 24px); }
+}
+.hw-toc__in { position: sticky; top: calc(var(--hw-top, 63px) + 24px); }
+.hw-toc__title { margin: 0 0 10px 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.hw-toc__list { display: grid; gap: 2px; max-height: calc(100vh - var(--hw-top, 63px) - 150px); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.hw-toc__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font-size: 14px; line-height: 1.3; text-align: left; }
+.hw-toc__item:hover { background: var(--hover); color: var(--text); }
+.hw-toc__num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid transparent; border-radius: 8px; background: var(--card); color: var(--text-2); font: 700 13px/1 var(--display); }
+.hw-toc__item--green .hw-toc__num { background: var(--green-bg); color: var(--green-text); }
+.hw-toc__item--red .hw-toc__num { background: var(--red-bg); color: var(--red-text); }
+.hw-toc__name { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hw-toc__mark { flex: none; width: 14px; font-size: 13px; text-align: center; }
+.hw-toc__item--green .hw-toc__mark { color: var(--green-text); }
+.hw-toc__item--red .hw-toc__mark { color: var(--red-text); }
+.hw-toc__item.is-current { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.hw-toc__item.is-current .hw-toc__num { border-color: var(--accent); }
+.hw-toc__sum { margin: 14px 0 0 8px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
 .task { min-width: 0; }
 /* Решённая раньше задача — одной строкой, раскрывается по щелчку */
@@ -432,6 +496,9 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .lesson-nav a.lesson-nav__next:hover { background: var(--accent-hover); }
 .lesson-nav__next small { color: inherit; opacity: .8; }
 .lesson-nav__next { text-align: right; }
+/* Под соседними уроками — явная кнопка к списку уроков курса */
+.lesson-nav a.lesson-nav__list { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 14px 24px; border: 2px solid var(--accent-line); background: none; color: var(--accent); font-size: 16px; }
+.lesson-nav a.lesson-nav__list:hover { background: var(--accent-soft); border-color: var(--accent); }
 
 @media (max-width: 700px) {
   .topbar__in { padding: 12px 16px; }
@@ -477,6 +544,15 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .hw-head__stat { margin-bottom: 16px; }
   .lesson-nav a { font-size: 15px; }
   .hw { gap: 14px; }
+  .hw-cover { padding: 26px 20px 22px; }
+  .hw-cover__sum { font-size: 15px; }
+  .hw-cover__list--cols { columns: 1; }
+  .hw-cover__actions { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 24px; }
+  .hw-cover__go { width: 100%; padding: 0 16px; font-size: 16px; }
+  .hw-cover__print { align-self: center; }
+  .hw-strip { margin: 0 -16px 14px; padding: 8px 16px; }
+  .hw-card { scroll-margin-top: calc(var(--hw-top, 59px) + 70px); }
+  .poster__back { min-height: 40px; margin: -4px 0; padding: 8px 14px 8px 11px; font-size: 14px; }
   .video__quiz { padding: 12px; }
   .quiz { padding: 20px; }
   .quiz__actions .btn { width: 100%; }

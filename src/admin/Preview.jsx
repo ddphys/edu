@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo } from 'react'
+import { Component, useEffect, useMemo, useState } from 'react'
 import Catalog from '../components/Catalog.jsx'
 import Lesson from '../components/Lesson.jsx'
 import LessonList from '../components/LessonList.jsx'
@@ -22,6 +22,8 @@ class Boundary extends Component {
 
 function Inner({ api, version, courseId, lessonId, catalog }) {
   const { status, content, progress, actions } = useStore()
+  // «Начать заново» открывает урок с чистого листа — в том числе снова с обложкой домашнего задания
+  const [round, setRound] = useState(0)
 
   // Черновик изменился — предпросмотр перечитывает контент (без перезагрузки видео и сброса решённого)
   useEffect(() => {
@@ -54,13 +56,20 @@ function Inner({ api, version, courseId, lessonId, catalog }) {
     <ImagesContext.Provider value={images}>
       <div className="adm-preview__bar">
         <span>Так это видит ученик. Можно решать — прогресс предпросмотра никуда не сохраняется.</span>
-        <button type="button" className="adm-link" onClick={() => actions.resetProgress()}>
+        <button
+          type="button"
+          className="adm-link"
+          onClick={() => {
+            actions.resetProgress()
+            setRound((r) => r + 1)
+          }}
+        >
           Начать заново
         </button>
       </div>
       <div className="adm-preview__page">
         {index !== -1 ? (
-          <Lesson key={lessonId} course={course} lesson={lessons[index]} number={index + 1} links={false} />
+          <Lesson key={`${lessonId}/${round}`} course={course} lesson={lessons[index]} number={index + 1} links={false} />
         ) : (
           <LessonList course={course} progress={progress?.courses[course.id]} onReset={() => actions.resetProgress()} links={false} />
         )}

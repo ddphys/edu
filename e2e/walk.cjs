@@ -4,7 +4,7 @@
 // Что проверяется на каждой странице, на компьютере и телефоне, в светлой и тёмной теме:
 //   страница открылась и показала своё содержимое; в консоли нет ошибок;
 //   ничего не вылезает за экран по ширине; текст на главных кнопках читается (контраст).
-// И сценарии: неверный и верный ответ на задачу, журнал попыток, переключатель темы,
+// И сценарии: обложка ДЗ и оглавление задач, неверный и верный ответ на задачу, журнал попыток, переключатель темы,
 // версия для печати, первый ученик и пробник в бланке ЕГЭ, серия заданий в тренажёре «Сила трения».
 //
 // Курсы и задачи берутся из public/content, поэтому правка контента проверки не ломает.
@@ -87,7 +87,7 @@ async function walkPages(browser, device, theme) {
   const pages = [
     ['каталог', '#/', '.catalog .course-card'],
     ['страница курса', `#/course/${sample.course.id}`, '.lessons .lesson-row'],
-    ['урок', lessonHash(sample), '#homework .task'],
+    ['урок', lessonHash(sample), '#homework .hw-cover'],
     ['версия для печати', `${lessonHash(sample)}/print`, '.sheet-task'],
     ['старая ссылка на урок', `#/lesson/${sample.lesson.id}`, '.lesson__head h1'],
     ['несуществующий адрес', '#/course/net-takogo-kursa', '.notfound'],
@@ -123,6 +123,7 @@ async function solveTask(browser) {
   const context = await browser.newContext(devices['iPhone 13'])
   const page = await newPage(context, where)
   await open(page, lessonHash(solvable))
+  await page.locator('.hw-cover__go').click()
   const answer = solvable.course.answers[solvable.task.id].answer
   const card = page.locator('.card', { has: page.locator(`#f-${solvable.task.id}`) })
 
@@ -141,7 +142,77 @@ async function solveTask(browser) {
 
   await page.reload()
   await page.waitForLoadState('networkidle')
+  check(await page.locator('.hw-cover__item.is-correct').first().isVisible(), `${where}: после перезагрузки на обложке ДЗ решённая задача не отмечена`)
+  check(/^Продолжить с задачи \d+/.test((await page.locator('.hw-cover__go').textContent()).trim()), `${where}: после перезагрузки на обложке нет кнопки «Продолжить с задачи N»`)
+  await page.locator('.hw-cover__go').click()
   check(await page.locator('.task-row__mark.is-ok').first().isVisible(), `${where}: после перезагрузки решённая задача не отмечена`)
+  await context.close()
+}
+
+// Домашнее задание: обложка с объёмом и кнопкой «Приступить», после неё — задачи с оглавлением
+// (колонка на компьютере, полоса кружков на телефоне), кнопки возврата к списку уроков вверху и внизу.
+async function homeworkStart(browser) {
+  const tasks = flat(sample.lesson)
+  const variants = [
+    ['компьютер', { viewport: { width: 1366, height: 850 } }, 'light', '.hw-toc', '.hw-toc__item'],
+    ['телефон', devices['iPhone 13'], 'dark', '.hw-strip', '.hw-strip__step'],
+  ]
+  for (const [name, options, theme, navBox, navItem] of variants) {
+    const where = `обложка ДЗ (${name}, ${theme === 'dark' ? 'тёмная' : 'светлая'} тема)`
+    const context = await browser.newContext({ ...options, colorScheme: theme })
+    const page = await newPage(context, where)
+    await open(page, lessonHash(sample))
+    const go = page.locator('.hw-cover__go')
+    await go.waitFor()
+    check((await page.locator('#homework .task').count()) === 0, `${where}: задачи видны до «Приступить к ДЗ»`)
+    check((await page.locator('.hw-cover__item').count()) === tasks.length, `${where}: на обложке не все задачи урока (${tasks.length})`)
+    check((await go.textContent()).includes('Приступить к ДЗ'), `${where}: на кнопке нет «Приступить к ДЗ»`)
+    check((await page.locator('.hw-cover__sum').textContent()).includes(`${tasks.length} задач`), `${where}: в сводке не указано число задач`)
+    const box = await go.boundingBox()
+    if (name === 'телефон') check(box && box.width >= page.viewportSize().width - 80, `${where}: кнопка «Приступить» не во всю ширину`)
+
+    // Наверху — заметная кнопка «Все уроки», в неё легко попасть пальцем
+    const back = page.locator('.poster__back')
+    const bb = await back.boundingBox()
+    check(bb && bb.height >= 36 && bb.width >= 80, `${where}: кнопка «Все уроки» в шапке слишком мелкая`)
+
+    await go.click()
+    await page.locator('#homework .task').first().waitFor()
+    check((await page.locator('.hw-cover').count()) === 0, `${where}: обложка не убралась после «Приступить»`)
+    check(await page.locator(navBox).isVisible(), `${where}: не видно оглавления задач (${navBox})`)
+    check(await page.locator(name === 'телефон' ? '.hw-toc' : '.hw-strip').isHidden(), `${where}: показаны и колонка, и полоса задач`)
+    check((await page.locator(navItem).count()) === tasks.length, `${where}: в оглавлении не все задачи`)
+    // Первая задача прокручена к верху экрана и не спрятана под шапкой
+    await page.waitForTimeout(900)
+    const first = await page.locator('.hw-card').first().boundingBox()
+    const covered = await page.evaluate((sel) => Math.max(...[...document.querySelectorAll(`.topbar, ${sel}`)].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'sticky').map((e) => e.getBoundingClientRect().bottom)), navBox === '.hw-strip' ? '.hw-strip' : '.topbar')
+    check(first && first.y >= covered - 2 && first.y < 260, `${where}: после «Приступить» первая задача не у верха экрана (y=${first?.y}, шапка до ${covered})`)
+
+    // Щелчок по последнему пункту — прокрутка к последней задаче, пункт становится текущим
+    await page.locator(navItem).last().click()
+    await page.waitForTimeout(1200)
+    check((await page.locator(`${navItem}[aria-current]`).textContent()).includes(String(tasks.length)), `${where}: последняя задача не стала текущей в оглавлении`)
+    check((await overflow(page)) <= 1, `${where}: страница шире экрана`)
+
+    // Внизу — «К списку уроков»
+    const list = page.locator('.lesson-nav__list')
+    check((await list.getAttribute('href')) === `#/course/${sample.course.id}`, `${where}: внизу нет кнопки «К списку уроков»`)
+    await context.close()
+  }
+
+  // Урок без задач — как раньше: ни обложки, ни оглавления
+  const where = 'урок без задач'
+  const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+  const page = await newPage(context, where)
+  await page.route(`**/courses/${sample.course.id}/course.json*`, async (route) => {
+    const body = await (await route.fetch()).json()
+    body.lessons = body.lessons.map((l) => (l.id === sample.lesson.id ? { ...l, tasks: [] } : l))
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  })
+  await open(page, lessonHash(sample))
+  await page.locator('.lesson__head h1').waitFor()
+  await page.waitForTimeout(300)
+  check((await page.locator('#homework, .hw-cover, .hw-toc, .hw-strip').count()) === 0, `${where}: появились обложка ДЗ или оглавление`)
   await context.close()
 }
 
@@ -171,7 +242,7 @@ async function printSheet(browser) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
   const page = await newPage(context, where)
   await open(page, lessonHash(sample))
-  await page.locator('.print-link').click()
+  await page.locator('.hw-cover__print').click()
   await page.locator('.sheet-task').first().waitFor()
   const tasks = flat(sample.lesson)
   check((await page.locator('.sheet-task').count()) === tasks.length, `${where}: на листе не все задачи урока (${tasks.length})`)
@@ -356,7 +427,7 @@ async function main() {
       { name: 'телефон', options: devices['iPhone 13'] },
     ]
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {
