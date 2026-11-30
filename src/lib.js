@@ -6,6 +6,10 @@
 //   YouTube   — youtube.com/watch?v=…, youtu.be/…, /shorts/…, /embed/…, /live/…
 //   Rutube    — rutube.ru/video/…, rutube.ru/play/embed/… или просто id из 32 символов
 //   Kinescope — kinescope.io/… или kinescope.io/embed/…
+//   VK Видео  — vk.com/video-1_2, vkvideo.ru/video-1_2, video_ext.php?oid=…&id=… (ключ ?hash=… сохраняется)
+//   Дзен      — dzen.ru/video/watch/…, dzen.ru/embed/… (и старый zen.yandex.ru)
+//   Яндекс Диск — disk.yandex.ru/i/…, yadi.sk/i/… (публичная ссылка на файл; плеер получает прямой адрес
+//                 файла у API Диска, поэтому вопросы по ходу видео работают, как с mp4)
 //   файл      — прямая ссылка на .mp4 / .webm / .m4v / .mov / .ogv
 // Возвращает { type, id, embed } для плееров и { type: 'file', src } для файла.
 export function parseVideo(input) {
@@ -17,6 +21,23 @@ export function parseVideo(input) {
 
   m = url.match(/kinescope\.io\/(?:embed\/)?([A-Za-z0-9]+)/)
   if (m) return { type: 'kinescope', id: m[1], embed: `https://kinescope.io/embed/${m[1]}` }
+
+  // VK: короткая ссылка на видео или готовая ссылка на встраивание
+  m = url.match(/(?:vk\.com|vkvideo\.ru)\/.*?(?:video|clip)(-?\d+)_(\d+)/i) ?? url.match(/(?:vk\.com|vkvideo\.ru)\/video_ext\.php\?(?:.*&)?oid=(-?\d+)&(?:.*&)?id=(\d+)/i)
+  if (m) {
+    const hash = url.match(/[?&]hash=(\w+)/i)
+    return {
+      type: 'vk',
+      id: `${m[1]}_${m[2]}`,
+      embed: `https://vk.com/video_ext.php?oid=${m[1]}&id=${m[2]}&hd=2${hash ? `&hash=${hash[1]}` : ''}`,
+    }
+  }
+
+  m = url.match(/(?:dzen\.ru|zen\.yandex\.ru)\/(?:video\/watch|embed)\/([\w-]+)/i)
+  if (m) return { type: 'dzen', id: m[1], embed: `https://dzen.ru/embed/${m[1]}` }
+
+  m = url.match(/(?:disk\.yandex\.(?:ru|com)|yadi\.sk)\/(i|d)\/([\w-]+)/i)
+  if (m) return { type: 'disk', id: m[2], url: `https://disk.yandex.ru/${m[1].toLowerCase()}/${m[2]}` }
 
   if (/\.(mp4|webm|m4v|mov|ogv)([?#]|$)/i.test(url)) return { type: 'file', src: url }
 
@@ -30,7 +51,20 @@ export function parseVideo(input) {
   return null
 }
 
-export const VIDEO_PLATFORMS = { youtube: 'YouTube', rutube: 'Rutube', kinescope: 'Kinescope', file: 'видеофайл' }
+export const VIDEO_PLATFORMS = {
+  youtube: 'YouTube',
+  rutube: 'Rutube',
+  kinescope: 'Kinescope',
+  vk: 'VK Видео',
+  dzen: 'Дзен',
+  disk: 'Яндекс Диск',
+  file: 'видеофайл',
+}
+
+// Вопросы по ходу видео требуют управлять плеером (пауза, текущее время). Такое API есть
+// у YouTube, Rutube, Kinescope и у обычного файла (Яндекс Диск превращается в файл).
+// VK Видео и Дзен просто играют: вопросы к ним не показываются.
+export const supportsQuiz = (video) => ['youtube', 'rutube', 'kinescope', 'disk', 'file'].includes(video?.type)
 
 // ---------- Задачи урока ----------
 // В списке задач урока могут стоять отдельные задачи и группы { title, tasks: [...] }.

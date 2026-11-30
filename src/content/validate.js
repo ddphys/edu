@@ -5,7 +5,7 @@
 // показывает замечание рядом с полем. where — то же словами, для сообщения при сборке.
 // Ошибка (error) останавливает сборку сайта и выгрузку из редактора, предупреждение (warn) — нет.
 import katex from 'katex'
-import { isGroup, parseVideo } from '../lib.js'
+import { isGroup, parseVideo, supportsQuiz } from '../lib.js'
 import { DEFAULT_TYPE, typeOf, types } from '../types/index.js'
 import { IMAGE_NAME, textFormulas, textImages } from './text.js'
 
@@ -100,10 +100,15 @@ export function validateContent(content) {
 
       const hasVideo = filled(lesson.videoUrl)
       if (hasVideo && !parseVideo(lesson.videoUrl))
-        error(`${lPath}/videoUrl`, lWhere, 'Ссылка на видео не распознана: подходят YouTube, Rutube, Kinescope или прямая ссылка на mp4/webm')
+        error(`${lPath}/videoUrl`, lWhere, 'Ссылка на видео не распознана: подходят YouTube, Rutube, Kinescope, VK Видео, Дзен, Яндекс Диск или прямая ссылка на mp4/webm')
 
       // ----- вопросы по ходу видео -----
       const quiz = lesson.quiz ?? []
+      if (quiz.length && hasVideo) {
+        const video = parseVideo(lesson.videoUrl)
+        if (video && !supportsQuiz(video))
+          warn(`${lPath}/quiz`, lWhere, 'Эта платформа не позволяет управлять плеером, поэтому вопросы по ходу видео не появятся (подходят YouTube, Rutube, Kinescope, Яндекс Диск, mp4)')
+      }
       if (quiz.length && !hasVideo) warn(`${lPath}/videoUrl`, lWhere, 'У урока есть вопросы по ходу видео, но нет видео — вопросы не появятся')
       const times = new Set()
       quiz.forEach((q, qi) => {

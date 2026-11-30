@@ -39,7 +39,7 @@ function VideoFields({ lesson, change, path }) {
         path={`${path}/videoUrl`}
         value={url}
         onChange={(v) => change((l) => void (l.videoUrl = v))}
-        placeholder="YouTube, Rutube, Kinescope или прямая ссылка на mp4"
+        placeholder="YouTube, Rutube, Kinescope, VK Видео, Дзен, Яндекс Диск или ссылка на mp4"
       />
       {url.trim() !== '' && video && (
         <div className="adm-note adm-note--ok">

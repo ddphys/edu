@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import MathText from './Math.jsx'
-import { parseVideo } from '../lib.js'
+import { parseVideo, supportsQuiz } from '../lib.js'
 
-// Видео встроено прямо в страницу урока. Поддерживаются YouTube, Rutube, Kinescope
-// и прямая ссылка на видеофайл (mp4/webm). Если у урока есть вопросы (quiz),
+// Видео встроено прямо в страницу урока. Поддерживаются YouTube, Rutube, Kinescope, VK Видео, Дзен,
+// Яндекс Диск и прямая ссылка на видеофайл (mp4/webm). Если у урока есть вопросы (quiz),
 // плеер в нужный момент ставится на паузу и поверх видео появляется вопрос.
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -204,7 +204,7 @@ const fullscreenElement = () => document.fullscreenElement || document.webkitFul
 // onQuizAnswer(номер, выбор, { retry }) и onQuizSkipRetry(номер) уходят в интерфейс api;
 // onQuizAnswer возвращает { correct, explain } — верный вариант и пояснение.
 export default function Video({ url, title, vertical = false, quiz = [], quizState = {}, onQuizAnswer, onQuizSkipRetry }) {
-  const source = parseVideo(url)
+  const parsed = parseVideo(url)
   const api = useRef(null)
   const box = useRef(null)
   const skipped = useRef(new Set())
@@ -260,18 +260,35 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     }
   }, [fs])
 
-  if (!source) {
+  // Яндекс Диск: у API Диска берём прямой адрес файла и дальше играем его как обычный mp4
+  const [disk, setDisk] = useState(null)
+  const diskUrl = parsed?.type === 'disk' ? parsed.url : null
+  useEffect(() => {
+    if (!diskUrl) return
+    let alive = true
+    fetch(`https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=${encodeURIComponent(diskUrl)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('disk'))))
+      .then((d) => (d.href ? alive && setDisk({ url: diskUrl, src: d.href }) : Promise.reject(new Error('disk'))))
+      .catch(() => alive && setDisk({ url: diskUrl, failed: true }))
+    return () => {
+      alive = false
+    }
+  }, [diskUrl])
+  const diskState = diskUrl && disk?.url === diskUrl ? disk : null
+  const source = parsed?.type === 'disk' && diskState?.src ? { type: 'file', src: diskState.src } : parsed
+
+  if (!parsed) {
     return (
       <div className="video video--empty">
         <div>
           <strong>Запись занятия пока не добавлена</strong>
-          <p>Ссылка на YouTube, Rutube, Kinescope или mp4-файл добавляется в редакторе курса</p>
+          <p>Ссылка на YouTube, Rutube, Kinescope, VK Видео, Дзен, Яндекс Диск или mp4-файл добавляется в редакторе курса</p>
         </div>
       </div>
     )
   }
 
-  const hasQuiz = quiz.length > 0
+  const hasQuiz = quiz.length > 0 && supportsQuiz(parsed)
   const isAnswered = (i) => quizState[i]?.choice != null
   const answeredCount = quiz.filter((_, i) => isAnswered(i)).length
   const rightCount = quiz.filter((_, i) => quizState[i]?.ok).length
@@ -401,7 +418,26 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     <div ref={box} className={`video ${vertical ? 'video--vertical' : ''} ${fs ? 'is-fs' : ''}`}>
       <div className="video__stage">
         <div className="video__frame">
-          <Player source={source} title={title} withApi={hasQuiz} onTime={onTime} onEnded={onEnded} api={api} />
+          {parsed.type === 'disk' && !diskState?.src ? (
+            <div className="video video--empty">
+              <div>
+                {diskState?.failed ? (
+                  <>
+                    <strong>Не удалось загрузить видео с Яндекс Диска</strong>
+                    <p>
+                      <a href={parsed.url} target="_blank" rel="noreferrer">
+                        Открыть на Яндекс Диске
+                      </a>
+                    </p>
+                  </>
+                ) : (
+                  <strong>Загружаем видео…</strong>
+                )}
+              </div>
+            </div>
+          ) : (
+            <Player source={source} title={title} withApi={hasQuiz} onTime={onTime} onEnded={onEnded} api={api} />
+          )}
         </div>
         {overlay && <div className="video__quiz">{overlay}</div>}
       </div>

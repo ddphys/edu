@@ -12,6 +12,7 @@ import {
   minXp as minXpIn,
   parseNumber,
   parseVideo,
+  supportsQuiz,
   plural,
   taskMaxXp as taskMaxXpIn,
 } from '../src/lib.js'
@@ -205,6 +206,37 @@ describe('parseVideo — разбор ссылки на видео', () => {
     const expected = { type: 'kinescope', id: 'abcDEF123', embed: 'https://kinescope.io/embed/abcDEF123' }
     expect(parseVideo('https://kinescope.io/abcDEF123')).toEqual(expected)
     expect(parseVideo('https://kinescope.io/embed/abcDEF123')).toEqual(expected)
+  })
+
+  it('VK Видео: ссылки и встраивание', () => {
+    const expected = { type: 'vk', id: '-12345_456239017', embed: 'https://vk.com/video_ext.php?oid=-12345&id=456239017&hd=2' }
+    expect(parseVideo('https://vk.com/video-12345_456239017')).toEqual(expected)
+    expect(parseVideo('https://vkvideo.ru/video-12345_456239017')).toEqual(expected)
+    expect(parseVideo('https://vk.com/video?z=video-12345_456239017%2Fpl_cat_updates')).toEqual(expected)
+    expect(parseVideo('https://vk.com/video_ext.php?oid=-12345&id=456239017&hd=2')).toEqual(expected)
+    expect(parseVideo('https://vk.com/video-12345_456239017?list=abc&hash=0a1b2c3d4e5f').embed).toBe(
+      'https://vk.com/video_ext.php?oid=-12345&id=456239017&hd=2&hash=0a1b2c3d4e5f',
+    )
+  })
+
+  it('Дзен', () => {
+    const expected = { type: 'dzen', id: 'v1a2B3c4', embed: 'https://dzen.ru/embed/v1a2B3c4' }
+    expect(parseVideo('https://dzen.ru/video/watch/v1a2B3c4')).toEqual(expected)
+    expect(parseVideo('https://dzen.ru/embed/v1a2B3c4')).toEqual(expected)
+    expect(parseVideo('https://zen.yandex.ru/video/watch/v1a2B3c4?f=video')).toEqual(expected)
+  })
+
+  it('Яндекс Диск', () => {
+    const expected = { type: 'disk', id: 'AbC-1_x', url: 'https://disk.yandex.ru/i/AbC-1_x' }
+    expect(parseVideo('https://disk.yandex.ru/i/AbC-1_x')).toEqual(expected)
+    expect(parseVideo('https://yadi.sk/i/AbC-1_x')).toEqual(expected)
+  })
+
+  it('вопросы по ходу видео поддерживают не все платформы', () => {
+    expect(supportsQuiz(parseVideo('https://youtu.be/dQw4w9WgXcQ'))).toBe(true)
+    expect(supportsQuiz(parseVideo('https://disk.yandex.ru/i/AbC-1_x'))).toBe(true)
+    expect(supportsQuiz(parseVideo('https://vk.com/video-12345_456239017'))).toBe(false)
+    expect(supportsQuiz(parseVideo('https://dzen.ru/video/watch/v1a2B3c4'))).toBe(false)
   })
 
   it('прямая ссылка на файл', () => {
