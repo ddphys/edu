@@ -77,14 +77,14 @@ const PrintIcon = () => (
 )
 
 // Обложка домашнего задания: весь объём списком, полоса прогресса и одна большая кнопка.
-// Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить с задачи N»;
+// Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить ДЗ» (откроется первая нерешённая);
 // на всё дан ответ — «Посмотреть решения». Щелчок по задаче в списке сразу открывает её.
-function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, resumeNumber, printHref, onStart, leaving }) {
+function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, printHref, onStart, leaving }) {
   const n = entries.length
   const sum = begun
     ? `Решено ${solved} из ${n} · ${xpEarned} из ${xpMax} XP`
     : `${n} ${plural(n, 'задача', 'задачи', 'задач')} · до ${xpMax} XP`
-  const go = finished ? 'Посмотреть решения' : begun ? `Продолжить с задачи ${resumeNumber}` : 'Приступить к ДЗ'
+  const go = finished ? 'Посмотреть решения' : begun ? 'Продолжить ДЗ' : 'Приступить к ДЗ'
   return (
     <div className={`hw-cover ${passed ? 'hw-cover--done' : ''} ${leaving ? 'is-leaving' : ''}`}>
       <span className="hw-cover__mark" aria-hidden="true">
@@ -148,11 +148,11 @@ function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
         <div className="hw-toc__body">
           <Progress className="pbar--vertical hw-toc__track" value={solved} max={entries.length} label={`Решено ${solved} из ${entries.length}`} vertical />
           <ol className="hw-toc__list">
-            {entries.map((e) => {
+            {entries.map((e, i) => {
               const [color, label] = STATUS[e.status] ?? STATUS.pending
               const cur = e.task.id === current
               return (
-                <li key={e.task.id}>
+                <li key={e.task.id} style={{ '--i': i }}>
                   <button
                     type="button"
                     className={`hw-toc__item hw-toc__item--${color} ${cur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`}
@@ -198,13 +198,14 @@ function HwBar({ entries, current, onGo, onList, solved, pops }) {
         </span>
       </button>
       <div className="hw-bar__segs">
-        {entries.map((e) => {
+        {entries.map((e, i) => {
           const [color, label] = STATUS[e.status] ?? STATUS.pending
           const isCur = e.task.id === current
           return (
             <button
               key={e.task.id}
               type="button"
+              style={{ '--i': i }}
               className={`hw-bar__seg hw-bar__seg--${color} ${isCur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`}
               aria-current={isCur ? 'step' : undefined}
               aria-label={`Задача ${e.number}: ${e.task.title} — ${label}`}
@@ -424,8 +425,9 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
       el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
       return
     }
-    // После обложки экран не прыгает: задача и так на виду — остаёмся на месте,
-    // иначе встаём к ней до того, как задачи проявятся
+    // После обложки экран не прыгает: задачи проявляются там, где была обложка. Решённые раньше задачи
+    // свёрнуты в строки, поэтому и «Продолжить ДЗ» (первая нерешённая) почти всегда уже на виду. Двигаем страницу,
+    // только если задачи совсем не видно, и то плавно и ровно настолько, чтобы она показалась
     const box = el.closest('.adm-preview')
     const view = box?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight }
     const strip = rootRef.current?.querySelector('.hw-bar')
@@ -434,28 +436,31 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     const rise = el.closest('.hw-rise')
     const shift = rise ? new DOMMatrixReadOnly(getComputedStyle(rise).transform).m42 : 0
     const y = el.getBoundingClientRect().top - shift
-    if (y >= top + 8 && y <= view.top + (view.bottom - view.top) * 0.55) return
-    const by = y - top - 12
-    if (box) box.scrollTop += by
-    else window.scrollBy(0, by)
+    const bottom = view.bottom - 140
+    if (y >= top + 8 && y <= bottom) return
+    const by = y < top + 8 ? y - top - 12 : y - (view.top + (view.bottom - view.top) * 0.35)
+    const behavior = reduceMotion() ? 'auto' : 'smooth'
+    if (box) box.scrollBy({ top: by, behavior })
+    else window.scrollBy({ top: by, behavior })
   }, [jump, barH])
 
   // target — задача, к которой перейти; без него — первая нерешённая (или первая, если всё решено)
   function start(target) {
     if (leaving) return
     if (links) markStarted(course.id, lesson.id)
-    setStarted(true)
     const id = target ?? (finished ? entries[0] : resume).task.id
+    // Отметку «начато» ставим, когда обложка уже растаяла: иначе надпись на кнопке успеет смениться
     const show = () => {
+      setStarted(true)
       setLeaving(false)
       setOpen(true)
       setEntering(true)
       goTo(id, false)
-      setTimeout(() => setEntering(false), 900)
+      setTimeout(() => setEntering(false), 1500)
     }
     if (reduceMotion()) return show()
     setLeaving(true)
-    setTimeout(show, 180)
+    setTimeout(show, 170)
   }
 
   // Какая задача сейчас на экране: верхняя из попавших в полосу под шапкой
@@ -559,7 +564,6 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
               solved={solved}
               xpEarned={xpEarned}
               xpMax={xpMax}
-              resumeNumber={resume.number}
               printHref={links ? href.print(course.id, lesson.id) : null}
               onStart={start}
               leaving={leaving}
@@ -582,12 +586,12 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
                 <div className="hw">
                   {items.map((it, i) =>
                     it.group ? (
-                      <div key={it.key} className="card hw-group hw-rise" style={{ '--i': Math.min(i + 1, 6) }}>
+                      <div key={it.key} className="card hw-group hw-rise" style={{ '--i': Math.min(i, 6) }}>
                         {it.group.title && <div className="group-title">{it.group.title}</div>}
                         {it.tasks.map((t, j) => item(t, it.first + j, true))}
                       </div>
                     ) : (
-                      <div key={it.key} className="hw-rise" style={{ '--i': Math.min(i + 1, 6) }}>
+                      <div key={it.key} className="hw-rise" style={{ '--i': Math.min(i, 6) }}>
                         {item(it.tasks[0], it.first, false)}
                       </div>
                     ),
