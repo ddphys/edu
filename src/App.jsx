@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import Catalog from './components/Catalog.jsx'
 import Lesson from './components/Lesson.jsx'
 import LessonList from './components/LessonList.jsx'
@@ -47,6 +47,19 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // Правила опыта закрываются по Esc и по щелчку мимо них
+  useEffect(() => {
+    if (!showRules) return
+    const onKey = (e) => e.key === 'Escape' && setShowRules(false)
+    const onDown = (e) => !e.target.closest?.('.rules, .xp') && setShowRules(false)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown)
+    }
+  }, [showRules])
+
   const ready = status === 'ready'
   const course = ready && route.courseId ? content.courses.find((c) => c.id === route.courseId) : null
   const lessons = course?.lessons ?? []
@@ -69,6 +82,11 @@ export default function App() {
   useEffect(() => {
     if (title) document.title = title
   }, [title])
+
+  // Вид страницы зависит от того, что открыто: у страниц ученика — белый лист (см. начало styles.css)
+  useLayoutEffect(() => {
+    document.documentElement.dataset.page = route.page
+  }, [route.page])
 
   if (route.page === 'admin')
     return (
@@ -98,6 +116,9 @@ export default function App() {
   const reset = () => {
     if (confirm(`Сбросить весь прогресс и XP по курсу «${course.title}»?`)) actions.resetProgress(course.id)
   }
+
+  // Каталог, курс и урок открываются плакатной шапкой во всю ширину окна — она встаёт вплотную к шапке сайта
+  const poster = Boolean(route.page === 'catalog' || (route.page === 'course' && course) || (route.page === 'lesson' && lesson))
 
   let body
   if (route.page === 'catalog') body = <Catalog site={site} courses={courses} progress={progress} imageUrl={(c, name) => api.imageUrl(c.id, name)} />
@@ -140,35 +161,49 @@ export default function App() {
           </div>
         </div>
         {showRules && (
-          <div className="topbar__in">
-            <ul className="rules">
+          <div className="topbar__in topbar__in--pop">
+            <div className="rules" role="dialog" aria-label="Как начисляется опыт">
+              <h2 className="rules__title">Как начисляется опыт</h2>
               {course ? (
                 <>
-                  <li>
-                    В этом курсе у вас {totalXp(progress, course.id)} XP. В шапке — сумма по всем курсам.
-                  </li>
-                  <li>
-                    Задача стоит от {Math.min(...xpLevels)} до {Math.max(...xpLevels)} XP — чем сложнее, тем дороже.
-                  </li>
-                  <li>
-                    Ошибка −{pct(course.errorPenalty)} цены, подсказка −{pct(course.hintPenalty)}. Решили сами — получите
-                    не меньше {pct(course.minShare)}.
-                  </li>
-                  <li>«Я не знаю» открывает решение, но XP за задачу не будет.</li>
+                  <dl className="rules__facts">
+                    <div>
+                      <dt>за задачу</dt>
+                      <dd>
+                        {Math.min(...xpLevels)}–{Math.max(...xpLevels)} XP
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>ошибка</dt>
+                      <dd>−{pct(course.errorPenalty)}</dd>
+                    </div>
+                    <div>
+                      <dt>подсказка</dt>
+                      <dd>−{pct(course.hintPenalty)}</dd>
+                    </div>
+                  </dl>
+                  <ul className="rules__list">
+                    <li>Чем сложнее задача, тем она дороже. Ошибка и подсказка снимают часть её цены.</li>
+                    <li>Решили сами — получите не меньше {pct(course.minShare)} цены.</li>
+                    <li>«Я не знаю» открывает решение, но XP за задачу не будет.</li>
+                    <li>
+                      В этом курсе у вас {totalXp(progress, course.id)} XP. В шапке — сумма по всем курсам.
+                    </li>
+                  </ul>
                 </>
               ) : (
-                <>
+                <ul className="rules__list">
                   <li>XP начисляется за решённые задачи. В шапке — сумма по всем курсам.</li>
                   <li>Чем сложнее задача, тем она дороже. Ошибки и подсказки уменьшают награду.</li>
                   <li>«Я не знаю» открывает решение, но XP за задачу не будет.</li>
-                </>
+                </ul>
               )}
-            </ul>
+            </div>
           </div>
         )}
       </header>
 
-      <div className={route.page === 'trainers' ? 'page page--tr' : 'page'}>{body}</div>
+      <div className={`page ${poster ? 'page--poster' : ''} ${route.page === 'trainers' ? 'page--tr' : ''}`}>{body}</div>
     </ImagesContext.Provider>
   )
 }
