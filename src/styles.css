@@ -306,9 +306,9 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .poster__progress--thin { display: none; }
 
 /* Домашнее задание до старта — обложка-плакат в цвет шапки урока: объём списком и одна большая кнопка */
-.hw-cover { position: relative; overflow: hidden; padding: 36px 40px 40px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); transition: opacity .18s ease, transform .18s ease; }
-/* «Приступить»: обложка тает, на её месте мягко проявляются задачи (экран не прокручивается) */
-.hw-cover.is-leaving { opacity: 0; transform: scale(.97); }
+.hw-cover { position: relative; overflow: hidden; padding: 36px 40px 40px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); transition: opacity .17s ease, transform .17s cubic-bezier(.4, 0, .2, 1); }
+/* «Приступить»: обложка тает, на её месте проявляются задачи (экран не прокручивается) */
+.hw-cover.is-leaving { opacity: 0; transform: translateY(-8px) scale(.95); }
 .hw-cover--done { --poster: var(--poster-done); }
 .hw-cover__mark { position: absolute; right: .12em; bottom: -.13em; font: 900 clamp(96px, 19vw, 170px)/.8 var(--display); font-size: clamp(96px, 19cqi, 170px); letter-spacing: -.04em; opacity: .12; pointer-events: none; user-select: none; }
 .hw-cover__in { position: relative; }
@@ -416,14 +416,19 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 @keyframes hw-fade { from { opacity: 0; } }
 @keyframes hw-fade-out { to { opacity: 0; } }
 
-/* Задачи проявляются на месте обложки: снизу вверх, одна за другой */
-.hw-enter .hw-rise { animation: hw-rise .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
-.hw-enter .hw-toc, .hw-enter .hw-bar { animation: hw-fade .45s ease both .08s; }
-@keyframes hw-rise { from { opacity: 0; transform: translateY(18px); } }
+/* Задачи проявляются на месте обложки: выезжают снизу одна за другой; пункты списка — слева,
+   сегменты полосы заполняются по очереди. Только opacity и transform — это дёшево для браузера */
+.hw-enter .hw-rise { animation: hw-rise .62s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+.hw-enter .hw-toc__list li { animation: hw-slide .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
+.hw-enter .hw-bar { animation: hw-fade .3s ease both; }
+.hw-enter .hw-bar__seg span { transform-origin: left center; animation: hw-seg-in .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+@keyframes hw-rise { from { opacity: 0; transform: translateY(44px) scale(.97); } }
+@keyframes hw-slide { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes hw-seg-in { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .hw-cover, .pbar__fill, .hw-bar__seg span, .hw-toc__item, .hw-toc__num { transition: none; }
-  .hw-enter .hw-rise, .hw-enter .hw-toc, .hw-enter .hw-bar, .hw-sheet__dim, .hw-sheet__panel, .hw-bar__seg.is-pop span, .hw-toc__item.is-pop .hw-toc__num { animation: none; }
+  .hw-enter .hw-rise, .hw-enter .hw-toc__list li, .hw-enter .hw-bar, .hw-enter .hw-bar__seg span, .hw-sheet__dim, .hw-sheet__panel, .hw-bar__seg.is-pop span, .hw-toc__item.is-pop .hw-toc__num { animation: none; }
 }
 
 .task { min-width: 0; }

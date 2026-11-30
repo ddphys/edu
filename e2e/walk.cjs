@@ -143,7 +143,7 @@ async function solveTask(browser) {
   await page.reload()
   await page.waitForLoadState('networkidle')
   check(await page.locator('.hw-cover__item.is-correct').first().isVisible(), `${where}: после перезагрузки на обложке ДЗ решённая задача не отмечена`)
-  check(/^Продолжить с задачи \d+/.test((await page.locator('.hw-cover__go').textContent()).trim()), `${where}: после перезагрузки на обложке нет кнопки «Продолжить с задачи N»`)
+  check(/^Продолжить ДЗ/.test((await page.locator('.hw-cover__go').textContent()).trim()), `${where}: после перезагрузки на обложке нет кнопки «Продолжить ДЗ»`)
   await page.locator('.hw-cover__go').click()
   const marked = await page.locator('.task-row__mark.is-ok').first().waitFor({ timeout: 3000 }).then(() => true, () => false)
   check(marked, `${where}: после перезагрузки решённая задача не отмечена`)
@@ -195,7 +195,8 @@ async function homeworkStart(browser) {
     const vh = page.viewportSize().height
     check(first && first.y >= covered - 2 && first.y < vh * 0.6, `${where}: после «Приступить» первая задача не на виду (y=${first?.y}, шапка до ${covered})`)
     const moved = Math.abs((await page.evaluate(() => scrollY)) - y0)
-    check(moved < vh * 0.6, `${where}: после «Приступить» экран прыгнул на ${moved}px`)
+    // Допустим только маленький плавный сдвиг — чтобы задача не пряталась под полосой сегментов
+    check(moved <= 60, `${where}: после «Приступить» экран прыгнул на ${moved}px`)
     // Полосы прогресса: в шапке урока и в списке задач
     check((await page.locator('.poster [role=progressbar]').count()) > 0, `${where}: в шапке урока нет полосы прогресса`)
 
@@ -220,6 +221,19 @@ async function homeworkStart(browser) {
     // Внизу — «К списку уроков»
     const list = page.locator('.lesson-nav__list')
     check((await list.getAttribute('href')) === `#/course/${sample.course.id}`, `${where}: внизу нет кнопки «К списку уроков»`)
+
+    // «Продолжить ДЗ» (ДЗ уже начато) — тоже без скачка: решённые задачи свёрнуты, нужная на виду
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    const cont = page.locator('.hw-cover__go')
+    check((await cont.textContent()).startsWith('Продолжить ДЗ'), `${where}: при повторном заходе нет «Продолжить ДЗ»`)
+    await page.evaluate(() => { const b = document.querySelector('.hw-cover__go').getBoundingClientRect(); window.scrollBy(0, b.bottom - innerHeight + 40) })
+    await page.waitForTimeout(200)
+    const y1 = await page.evaluate(() => scrollY)
+    await cont.click()
+    await page.waitForTimeout(1500)
+    const moved2 = Math.abs((await page.evaluate(() => scrollY)) - y1)
+    check(moved2 <= 60, `${where}: после «Продолжить» экран прыгнул на ${moved2}px`)
 
     // Щелчок по задаче в списке на обложке сразу открывает именно её
     await page.reload()
