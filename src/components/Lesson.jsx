@@ -114,7 +114,7 @@ const PrintIcon = () => (
 
 // Обложка домашнего задания: весь объём списком и одна большая кнопка.
 // Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить с задачи N»;
-// на всё дан ответ — «Посмотреть решения».
+// на всё дан ответ — «Посмотреть решения». Щелчок по задаче в списке сразу открывает её.
 function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, resumeNumber, printHref, onStart }) {
   const n = entries.length
   const sum = begun
@@ -132,24 +132,26 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, re
         <ol className={`hw-cover__list ${n > 4 ? 'hw-cover__list--cols' : ''}`}>
           {entries.map((e) => (
             <li key={e.task.id} className={`hw-cover__item ${begun ? `is-${e.status}` : ''}`}>
-              <span className="hw-cover__num">{e.number}</span>
-              <span className="hw-cover__name">{e.task.title}</span>
-              <span className="hw-cover__st">
-                {!begun
-                  ? `${e.maxXp} XP`
-                  : e.status === 'correct'
-                    ? `✓ ${e.xp} XP`
-                    : e.status === 'wrong'
-                      ? '✗ неверно'
-                      : e.status === 'skipped'
-                        ? '– не засчитана'
-                        : 'ждёт'}
-              </span>
+              <button type="button" className="hw-cover__pick" onClick={() => onStart(e.task.id)} title={`Открыть задачу ${e.number}`}>
+                <span className="hw-cover__num">{e.number}</span>
+                <span className="hw-cover__name">{e.task.title}</span>
+                <span className="hw-cover__st">
+                  {!begun
+                    ? `${e.maxXp} XP`
+                    : e.status === 'correct'
+                      ? `✓ ${e.xp} XP`
+                      : e.status === 'wrong'
+                        ? '✗ неверно'
+                        : e.status === 'skipped'
+                          ? '– не засчитана'
+                          : 'ждёт'}
+                </span>
+              </button>
             </li>
           ))}
         </ol>
         <div className="hw-cover__actions">
-          <button type="button" className="hw-cover__go" onClick={onStart}>
+          <button type="button" className="hw-cover__go" onClick={() => onStart()}>
             {go}
             {/* Неразрывный пробел: стрелка не уходит на отдельную строку */}
             <span aria-hidden="true">{'\u00a0→'}</span>
@@ -347,7 +349,8 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     document.getElementById(`hw-${jump.key}`)?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
   }, [jump])
 
-  function start() {
+  // target — задача, к которой перейти; без него — первая нерешённая (или первая, если всё решено)
+  function start(target) {
     // В группах открываем первую ещё не решённую задачу
     const init = {}
     for (const it of items) {
@@ -359,7 +362,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     if (links) markStarted(course.id, lesson.id)
     setStarted(true)
     setOpen(true)
-    goTo((finished ? entries[0] : resume).task.id)
+    goTo(target ?? (finished ? entries[0] : resume).task.id)
   }
 
   // Какая ячейка сейчас на экране: верхняя из попавших в полосу под шапкой

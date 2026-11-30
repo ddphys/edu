@@ -197,6 +197,14 @@ async function homeworkStart(browser) {
     // Внизу — «К списку уроков»
     const list = page.locator('.lesson-nav__list')
     check((await list.getAttribute('href')) === `#/course/${sample.course.id}`, `${where}: внизу нет кнопки «К списку уроков»`)
+
+    // Щелчок по задаче в списке на обложке сразу открывает именно её
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await page.locator('.hw-cover__pick').nth(1).click()
+    await page.locator('#homework .task').first().waitFor()
+    await page.waitForTimeout(1200)
+    check((await page.locator(`${navItem}[aria-current]`).textContent()).includes('2'), `${where}: щелчок по задаче 2 на обложке не открыл её`)
     await context.close()
   }
 
