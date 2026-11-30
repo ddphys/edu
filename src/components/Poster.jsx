@@ -1,3 +1,5 @@
+import Progress from './Progress.jsx'
+
 // Плакатная шапка каталога, курса и урока: цветной блок с крупным заголовком.
 // Устроена как ячейка таблицы Менделеева: мелкая надпись, огромное название, под ним — строки данных.
 // На телефоне от плаката остаётся узкая цветная полоса с названием (poster__head); описание и
@@ -8,8 +10,9 @@
 //   facts — числа под заголовком: [{ value, label }]
 //   aside — картинка справа от текста (обложка курса)
 //   done  — всё решено: шапка зелёная, на фоне галочка
+//   progress — { value, max, label }: зелёная полоса прогресса под числами (на телефоне — тонкой полосой внизу шапки)
 // Остальное содержимое (описание, преподаватель) передаётся внутрь.
-export default function Poster({ back, label, mark, title, facts = [], aside, done = false, className = '', children }) {
+export default function Poster({ back, label, mark, title, facts = [], aside, done = false, progress = null, className = '', children }) {
   const long = String(title ?? '').length > 34
   return (
     <header className={`poster ${done ? 'poster--done' : ''} ${className}`}>
@@ -36,6 +39,7 @@ export default function Poster({ back, label, mark, title, facts = [], aside, do
           </div>
         )}
         <h1 className={`poster__title ${long ? 'poster__title--long' : ''}`}>{title}</h1>
+        {progress && <Progress className="pbar--poster poster__progress poster__progress--thin" {...progress} />}
       </div>
       <div className={`poster__body ${aside ? 'poster__body--aside' : ''}`}>
         <div className="poster__main">
@@ -50,6 +54,7 @@ export default function Poster({ back, label, mark, title, facts = [], aside, do
               ))}
             </dl>
           )}
+          {progress && <Progress className="pbar--poster poster__progress" {...progress} />}
         </div>
         {aside && <div className="poster__aside">{aside}</div>}
       </div>

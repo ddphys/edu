@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Confetti from './Confetti.jsx'
 import Poster from './Poster.jsx'
+import Progress from './Progress.jsx'
 import Video from './Video.jsx'
 import Task from './Task.jsx'
 import { markStarted, wasStarted } from './hwStarted.js'
@@ -18,8 +19,8 @@ const MARK = { pending: '', correct: '✓', wrong: '✗', skipped: '–' }
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Задачи урока по ячейкам ленты: отдельная задача или группа. key — id первой задачи ячейки,
-// по нему у карточки адрес #hw-<key>. Номера сквозные по всему уроку.
+// Задачи урока по ячейкам ленты: отдельная задача или группа (её задачи идут подряд в одной карточке).
+// Номера сквозные по всему уроку. У каждой задачи своё место на странице: #hw-<id задачи>.
 function layoutOf(lesson) {
   const items = []
   let count = 0
@@ -33,62 +34,25 @@ function layoutOf(lesson) {
       count += 1
     }
   }
-  // Где лежит каждая задача: номер, ячейка и место внутри группы
-  const where = {}
-  for (const it of items) it.tasks.forEach((t, i) => (where[t.id] = { number: it.first + i, key: it.key, index: i, item: it }))
-  return { items, where }
+  return items
 }
 
-// Несколько задач в одной ячейке: сверху номера, ниже выбранная задача.
-// Какая открыта, решает урок (active / onActive): на неё же переключает оглавление.
-function TaskGroup({ id, group, firstNumber, st, taskProps, active, onActive }) {
-  const task = group.tasks[active] ?? group.tasks[0]
-
-  return (
-    <div className="card hw-card" id={`hw-${id}`} data-key={id}>
-      {group.title && <div className="group-title">{group.title}</div>}
-      <div className="steps" role="tablist" aria-label={group.title || 'Задачи'}>
-        {group.tasks.map((t, i) => {
-          const [color, label] = STATUS[st(t).status] ?? STATUS.pending
-          return (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={i === active}
-              title={`Задача ${firstNumber + i}: ${t.title} — ${label}`}
-              className={`step step--${color} ${i === active ? 'is-active' : ''}`}
-              onClick={() => onActive(i)}
-            >
-              {firstNumber + i}
-            </button>
-          )
-        })}
-      </div>
-      <Task
-        key={task.id}
-        {...taskProps(task)}
-        index={firstNumber + active - 1}
-        hasNext={active < group.tasks.length - 1}
-        onNext={() => onActive(active + 1)}
-      />
-    </div>
-  )
-}
-
-// Отдельная задача урока. Решённая в прошлый раз свёрнута в строку и раскрывается по щелчку
-// (или из оглавления — тогда open приходит от урока); решённая только что остаётся открытой.
-function TaskCard({ id, props, number, open, onToggle }) {
+// Одна задача ленты. Решённая в прошлый раз свёрнута в строку и раскрывается по щелчку
+// (или из списка задач — тогда open приходит от урока); решённая только что остаётся открытой.
+// Отдельная задача — своя карточка, задача из группы — часть карточки группы.
+function TaskItem({ props, number, open, onToggle, hasNext, onNext, inGroup }) {
   const { task, state } = props
   const [wasDone] = useState(state.status !== 'pending')
+  const anchor = { id: `hw-${task.id}`, 'data-key': task.id }
   if (!wasDone)
     return (
-      <div className="card hw-card" id={`hw-${id}`} data-key={id}>
-        <Task {...props} index={number - 1} hasNext={false} />
+      <div className={`hw-anchor ${inGroup ? 'hw-sub' : 'card'}`} {...anchor}>
+        <Task {...props} index={number - 1} hasNext={hasNext} onNext={onNext} />
       </div>
     )
   const ok = state.status === 'correct'
   return (
-    <div className="card card--row hw-card" id={`hw-${id}`} data-key={id}>
+    <div className={`hw-anchor ${inGroup ? 'hw-sub hw-sub--row' : 'card card--row'}`} {...anchor}>
       <button type="button" className="task-row" aria-expanded={open} onClick={onToggle}>
         <span className={`task-row__mark ${ok ? 'is-ok' : ''}`} aria-hidden="true">
           {ok ? '✓' : '–'}
@@ -112,23 +76,24 @@ const PrintIcon = () => (
   </svg>
 )
 
-// Обложка домашнего задания: весь объём списком и одна большая кнопка.
+// Обложка домашнего задания: весь объём списком, полоса прогресса и одна большая кнопка.
 // Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить с задачи N»;
 // на всё дан ответ — «Посмотреть решения». Щелчок по задаче в списке сразу открывает её.
-function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, resumeNumber, printHref, onStart }) {
+function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, resumeNumber, printHref, onStart, leaving }) {
   const n = entries.length
   const sum = begun
     ? `Решено ${solved} из ${n} · ${xpEarned} из ${xpMax} XP`
     : `${n} ${plural(n, 'задача', 'задачи', 'задач')} · до ${xpMax} XP`
   const go = finished ? 'Посмотреть решения' : begun ? `Продолжить с задачи ${resumeNumber}` : 'Приступить к ДЗ'
   return (
-    <div className={`hw-cover ${passed ? 'hw-cover--done' : ''}`}>
+    <div className={`hw-cover ${passed ? 'hw-cover--done' : ''} ${leaving ? 'is-leaving' : ''}`}>
       <span className="hw-cover__mark" aria-hidden="true">
         ДЗ
       </span>
       <div className="hw-cover__in">
         <h2 className="hw-cover__title">Домашнее задание</h2>
         <p className="hw-cover__sum">{sum}</p>
+        <Progress className="pbar--poster hw-cover__bar" value={solved} max={n} label={`Решено ${solved} из ${n}`} />
         <ol className={`hw-cover__list ${n > 4 ? 'hw-cover__list--cols' : ''}`}>
           {entries.map((e) => (
             <li key={e.task.id} className={`hw-cover__item ${begun ? `is-${e.status}` : ''}`}>
@@ -154,7 +119,7 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, re
           <button type="button" className="hw-cover__go" onClick={() => onStart()}>
             {go}
             {/* Неразрывный пробел: стрелка не уходит на отдельную строку */}
-            <span aria-hidden="true">{'\u00a0→'}</span>
+            <span aria-hidden="true">{' →'}</span>
           </button>
           {printHref && (
             <a className="hw-cover__print" href={printHref}>
@@ -168,14 +133,136 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, re
   )
 }
 
-// Оглавление во время решения. На широком экране — закреплённая колонка слева от ленты,
-// на узком — полоса кружков под шапкой сайта. Какая из двух видна, решает CSS.
-function HwToc({ entries, current, onGo, solved, xpEarned }) {
+// Список задач во время решения. На широком экране — закреплённая колонка слева от ленты
+// с вертикальной полосой прогресса; на узком — полоса сегментов под шапкой сайта. Какая видна, решает CSS.
+function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
   return (
     <nav className="hw-toc" aria-label="Задачи домашнего задания">
       <div className="hw-toc__in">
-        <div className="hw-toc__title">Задачи</div>
-        <ol className="hw-toc__list">
+        <div className="hw-toc__title">
+          Задачи
+          <span className="hw-toc__count">
+            {solved} из {entries.length}
+          </span>
+        </div>
+        <div className="hw-toc__body">
+          <Progress className="pbar--vertical hw-toc__track" value={solved} max={entries.length} label={`Решено ${solved} из ${entries.length}`} vertical />
+          <ol className="hw-toc__list">
+            {entries.map((e) => {
+              const [color, label] = STATUS[e.status] ?? STATUS.pending
+              const cur = e.task.id === current
+              return (
+                <li key={e.task.id}>
+                  <button
+                    type="button"
+                    className={`hw-toc__item hw-toc__item--${color} ${cur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`}
+                    aria-current={cur ? 'step' : undefined}
+                    data-n={e.number}
+                    title={`Задача ${e.number}: ${e.task.title} — ${label}`}
+                    onClick={() => onGo(e.task.id)}
+                  >
+                    <span className="hw-toc__num">{e.status === 'correct' ? '✓' : e.number}</span>
+                    <span className="hw-toc__name">{e.task.title}</span>
+                    <span className="hw-toc__mark" aria-hidden="true">
+                      {e.status === 'correct' ? `+${e.xp}` : MARK[e.status]}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+        <div className="hw-toc__sum">
+          Решено {solved} из {entries.length} · {xpEarned} XP
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+// Телефон: полоса сегментов, как в сторис. Сегмент — задача, цвет — её статус, текущая выделена.
+// Подпись сверху открывает шторку со списком задач.
+function HwBar({ entries, current, onGo, onList, solved, pops }) {
+  const cur = entries.find((e) => e.task.id === current) ?? entries[0]
+  return (
+    <nav className="hw-bar" aria-label="Задачи домашнего задания">
+      <button type="button" className="hw-bar__head" onClick={onList} aria-haspopup="dialog">
+        <span className="hw-bar__now">
+          Задача {cur.number} из {entries.length}
+        </span>
+        <span className="hw-bar__solved">
+          решено {solved}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+      <div className="hw-bar__segs">
+        {entries.map((e) => {
+          const [color, label] = STATUS[e.status] ?? STATUS.pending
+          const isCur = e.task.id === current
+          return (
+            <button
+              key={e.task.id}
+              type="button"
+              className={`hw-bar__seg hw-bar__seg--${color} ${isCur ? 'is-current' : ''} ${pops[e.task.id] ? 'is-pop' : ''}`}
+              aria-current={isCur ? 'step' : undefined}
+              aria-label={`Задача ${e.number}: ${e.task.title} — ${label}`}
+              data-n={e.number}
+              onClick={() => onGo(e.task.id)}
+            >
+              <span />
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+// Шторка со списком задач (телефон): выезжает снизу, закрывается щелчком мимо, крестиком или Esc
+function HwSheet({ entries, current, solved, xpEarned, onGo, onClose }) {
+  const [closing, setClosing] = useState(false)
+  const close = (then) => {
+    if (closing) return
+    setClosing(true)
+    setTimeout(() => {
+      onClose()
+      then?.()
+    }, reduceMotion() ? 0 : 220)
+  }
+  const panel = useRef(null)
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && close()
+    document.addEventListener('keydown', onKey)
+    panel.current?.querySelector('[aria-current]')?.focus({ preventScroll: true })
+    // Страница под шторкой не прокручивается
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      html.style.overflow = prev
+    }
+  }, [])
+  return (
+    <div className={`hw-sheet ${closing ? 'is-closing' : ''}`}>
+      <div className="hw-sheet__dim" onClick={() => close()} />
+      <div className="hw-sheet__panel" role="dialog" aria-modal="true" aria-label="Задачи домашнего задания" ref={panel}>
+        <div className="hw-sheet__grip" aria-hidden="true" />
+        <div className="hw-sheet__head">
+          <div>
+            <div className="hw-sheet__title">Задачи</div>
+            <div className="hw-sheet__sub">
+              Решено {solved} из {entries.length} · {xpEarned} XP
+            </div>
+          </div>
+          <button type="button" className="hw-sheet__x" aria-label="Закрыть" onClick={() => close()}>
+            ×
+          </button>
+        </div>
+        <Progress className="hw-sheet__bar" value={solved} max={entries.length} label={`Решено ${solved} из ${entries.length}`} />
+        <ol className="hw-sheet__list">
           {entries.map((e) => {
             const [color, label] = STATUS[e.status] ?? STATUS.pending
             const cur = e.task.id === current
@@ -185,55 +272,21 @@ function HwToc({ entries, current, onGo, solved, xpEarned }) {
                   type="button"
                   className={`hw-toc__item hw-toc__item--${color} ${cur ? 'is-current' : ''}`}
                   aria-current={cur ? 'step' : undefined}
-                  title={`Задача ${e.number}: ${e.task.title} — ${label}`}
-                  onClick={() => onGo(e.task.id)}
+                  title={label}
+                  onClick={() => close(() => onGo(e.task.id))}
                 >
-                  <span className="hw-toc__num">{e.number}</span>
+                  <span className="hw-toc__num">{e.status === 'correct' ? '✓' : e.number}</span>
                   <span className="hw-toc__name">{e.task.title}</span>
                   <span className="hw-toc__mark" aria-hidden="true">
-                    {MARK[e.status]}
+                    {e.status === 'correct' ? `+${e.xp}` : MARK[e.status]}
                   </span>
                 </button>
               </li>
             )
           })}
         </ol>
-        <div className="hw-toc__sum">
-          Решено {solved} из {entries.length} · {xpEarned} XP
-        </div>
       </div>
-    </nav>
-  )
-}
-
-function HwStrip({ entries, current, onGo, stripRef }) {
-  // Текущий кружок держится в поле зрения: полоса прокручивается вбок сама
-  useEffect(() => {
-    const strip = stripRef.current
-    const btn = strip?.querySelector('[aria-current]')
-    if (!strip || !btn || strip.offsetParent === null) return
-    const left = btn.offsetLeft - strip.clientWidth / 2 + btn.offsetWidth / 2
-    strip.scrollTo({ left: Math.max(0, left), behavior: reduceMotion() ? 'auto' : 'smooth' })
-  }, [current, stripRef])
-  return (
-    <nav className="hw-strip" aria-label="Задачи домашнего задания" ref={stripRef}>
-      {entries.map((e) => {
-        const [color, label] = STATUS[e.status] ?? STATUS.pending
-        const cur = e.task.id === current
-        return (
-          <button
-            key={e.task.id}
-            type="button"
-            className={`step step--${color} hw-strip__step ${cur ? 'is-active' : ''}`}
-            aria-current={cur ? 'step' : undefined}
-            title={`Задача ${e.number}: ${e.task.title} — ${label}`}
-            onClick={() => onGo(e.task.id)}
-          >
-            {e.number}
-          </button>
-        )
-      })}
-    </nav>
+    </div>
   )
 }
 
@@ -295,29 +348,48 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     },
   })
 
-  // ---------- обложка и оглавление ДЗ ----------
-  const { items, where } = useMemo(() => layoutOf(lesson), [lesson])
+  // ---------- обложка и список задач ДЗ ----------
+  const items = useMemo(() => layoutOf(lesson), [lesson])
   const entries = items.flatMap((it) =>
     it.tasks.map((t, i) => {
       const s = st(t)
       return { task: t, number: it.first + i, status: s.status in STATUS ? s.status : 'pending', xp: s.xp || 0, maxXp: taskMaxXp(t, course) || 0 }
     }),
   )
+  const order = entries.map((e) => e.task.id)
   // «Приступить» уже нажимали в этом уроке. В предпросмотре редактора отметку не храним
   const [started, setStarted] = useState(() => links && wasStarted(course.id, lesson.id))
   const begun = started || entries.some((e) => e.status !== 'pending')
   const resume = entries.find((e) => e.status === 'pending') ?? entries[0]
-  // Обложка закрыта — задачи на экране (только на этот заход: при новом заходе снова обложка)
+  // Обложка закрыта — задачи на экране (только на этот заход: при новом заходе снова обложка).
+  // leaving — обложка тает; entering — задачи проявляются на её месте
   const [open, setOpen] = useState(false)
-  // Какая задача открыта в каждой группе и какие свёрнутые строки раскрыты
-  const [groupActive, setGroupActive] = useState({})
+  const [leaving, setLeaving] = useState(false)
+  const [entering, setEntering] = useState(false)
+  const [sheet, setSheet] = useState(false)
+  // Свёрнутые строки, раскрытые учеником или из списка задач
   const [expanded, setExpanded] = useState({})
-  // Ячейка ленты, которая сейчас на экране, и куда плавно прокрутить
-  const [currentKey, setCurrentKey] = useState(null)
+  // Задача, которая сейчас на экране, и куда прокрутить
+  const [current, setCurrent] = useState(null)
   const [jump, setJump] = useState(null)
   const lockUntil = useRef(0)
   const rootRef = useRef(null)
-  const stripRef = useRef(null)
+
+  // Только что получен ответ на задачу — её пункт в списке на миг «вспыхивает»
+  const [pops, setPops] = useState({})
+  const statusKey = entries.map((e) => e.status).join()
+  const prevStatus = useRef(null)
+  useEffect(() => {
+    const now = Object.fromEntries(entries.map((e) => [e.task.id, e.status]))
+    const before = prevStatus.current
+    prevStatus.current = now
+    if (!before) return
+    const fresh = entries.filter((e) => before[e.task.id] === 'pending' && e.status !== 'pending').map((e) => e.task.id)
+    if (fresh.length === 0) return
+    setPops((p) => ({ ...p, ...Object.fromEntries(fresh.map((id) => [id, true])) }))
+    const t = setTimeout(() => setPops((p) => Object.fromEntries(Object.entries(p).filter(([id]) => !fresh.includes(id)))), 900)
+    return () => clearTimeout(t)
+  }, [statusKey])
 
   // Высота закреплённой шапки над уроком: под ней встаёт полоса задач и останавливается прокрутка
   const [barH, setBarH] = useState(0)
@@ -333,39 +405,60 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     return () => ro.disconnect()
   }, [links])
 
-  // Перешли к задаче: переключили вкладку группы или раскрыли строку, потом прокрутили к ячейке
-  function goTo(taskId) {
-    const loc = where[taskId]
-    if (!loc) return
-    if (loc.item.group) setGroupActive((g) => ({ ...g, [loc.key]: loc.index }))
-    else setExpanded((x) => ({ ...x, [taskId]: true }))
+  // Переход к задаче: раскрыли свёрнутую строку и прокрутили к ней.
+  // smooth — плавно (щелчок по списку); иначе мгновенно, пока задачи ещё не проявились
+  function goTo(taskId, smooth = true) {
+    if (!order.includes(taskId)) return
+    setExpanded((x) => ({ ...x, [taskId]: true }))
     lockUntil.current = Date.now() + 900
-    setCurrentKey(loc.key)
-    setJump({ key: loc.key, at: Date.now() })
+    setCurrent(taskId)
+    setJump({ id: taskId, smooth, at: Date.now() })
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!jump) return
-    document.getElementById(`hw-${jump.key}`)?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
-  }, [jump])
+    const el = document.getElementById(`hw-${jump.id}`)
+    if (!el) return
+    // Ничего не возвращаем: в новых браузерах scrollIntoView отдаёт Promise, а React ждёт от эффекта функцию
+    if (jump.smooth) {
+      el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
+      return
+    }
+    // После обложки экран не прыгает: задача и так на виду — остаёмся на месте,
+    // иначе встаём к ней до того, как задачи проявятся
+    const box = el.closest('.adm-preview')
+    const view = box?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight }
+    const strip = rootRef.current?.querySelector('.hw-bar')
+    const top = view.top + barH + (strip && strip.offsetParent !== null ? strip.offsetHeight : 0)
+    // Пока задачи проявляются, они сдвинуты вниз (hw-rise) — берём их место без этого сдвига
+    const rise = el.closest('.hw-rise')
+    const shift = rise ? new DOMMatrixReadOnly(getComputedStyle(rise).transform).m42 : 0
+    const y = el.getBoundingClientRect().top - shift
+    if (y >= top + 8 && y <= view.top + (view.bottom - view.top) * 0.55) return
+    const by = y - top - 12
+    if (box) box.scrollTop += by
+    else window.scrollBy(0, by)
+  }, [jump, barH])
 
   // target — задача, к которой перейти; без него — первая нерешённая (или первая, если всё решено)
   function start(target) {
-    // В группах открываем первую ещё не решённую задачу
-    const init = {}
-    for (const it of items) {
-      if (!it.group) continue
-      const i = it.tasks.findIndex((t) => st(t).status === 'pending')
-      init[it.key] = i === -1 ? 0 : i
-    }
-    setGroupActive(init)
+    if (leaving) return
     if (links) markStarted(course.id, lesson.id)
     setStarted(true)
-    setOpen(true)
-    goTo(target ?? (finished ? entries[0] : resume).task.id)
+    const id = target ?? (finished ? entries[0] : resume).task.id
+    const show = () => {
+      setLeaving(false)
+      setOpen(true)
+      setEntering(true)
+      goTo(id, false)
+      setTimeout(() => setEntering(false), 900)
+    }
+    if (reduceMotion()) return show()
+    setLeaving(true)
+    setTimeout(show, 180)
   }
 
-  // Какая ячейка сейчас на экране: верхняя из попавших в полосу под шапкой
+  // Какая задача сейчас на экране: верхняя из попавших в полосу под шапкой
   const [vw, setVw] = useState(0)
   useEffect(() => {
     let t
@@ -379,32 +472,48 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
       window.removeEventListener('resize', onResize)
     }
   }, [])
+  const orderKey = order.join()
   useEffect(() => {
     if (!open || typeof IntersectionObserver !== 'function') return
-    const strip = stripRef.current
-    const stripH = strip && strip.offsetParent !== null ? strip.offsetHeight : 0
+    const bar = rootRef.current?.querySelector('.hw-bar')
+    const barOwn = bar && bar.offsetParent !== null ? bar.offsetHeight : 0
     const root = links ? null : rootRef.current?.closest('.adm-preview')
-    // Полоса под шапкой (и под полосой кружков), в которой ячейка считается текущей
-    const top = barH + stripH + 8
+    // Полоса под шапкой (и под полосой сегментов), в которой задача считается текущей
+    const top = barH + barOwn + 8
+    const ids = orderKey.split(',')
     const seen = new Map()
     const io = new IntersectionObserver(
       (list) => {
         for (const e of list) seen.set(e.target.dataset.key, e.isIntersecting)
         if (Date.now() < lockUntil.current) return
-        const key = items.find((it) => seen.get(it.key))?.key
-        if (key) setCurrentKey(key)
+        const id = ids.find((k) => seen.get(k))
+        if (id) setCurrent(id)
       },
       { root, rootMargin: `-${top}px 0px -45% 0px` },
     )
-    for (const it of items) {
-      const el = document.getElementById(`hw-${it.key}`)
+    for (const id of ids) {
+      const el = document.getElementById(`hw-${id}`)
       if (el) io.observe(el)
     }
     return () => io.disconnect()
-  }, [open, items, barH, links, vw])
+  }, [open, orderKey, barH, links, vw])
 
-  const currentItem = items.find((it) => it.key === currentKey)
-  const current = currentItem ? (currentItem.tasks[groupActive[currentItem.key] ?? 0] ?? currentItem.tasks[0]).id : null
+  const nextOf = (id) => order[order.indexOf(id) + 1]
+  const item = (task, n, inGroup) => {
+    const nextId = nextOf(task.id)
+    return (
+      <TaskItem
+        key={task.id}
+        props={taskProps(task)}
+        number={n}
+        inGroup={inGroup}
+        open={Boolean(expanded[task.id])}
+        onToggle={() => setExpanded((x) => ({ ...x, [task.id]: !x[task.id] }))}
+        hasNext={Boolean(nextId)}
+        onNext={() => goTo(nextId)}
+      />
+    )
+  }
 
   return (
     <div className="lesson" ref={rootRef} style={barH ? { '--hw-top': `${barH}px` } : undefined}>
@@ -416,6 +525,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
         done={passed}
         title={lesson.title}
         facts={facts}
+        progress={tasks.length > 0 ? { value: solved, max: tasks.length, label: `Решено ${solved} из ${tasks.length}` } : null}
       >
         {(lesson.description ?? []).length > 0 && (
           <ul className="poster__list">
@@ -439,7 +549,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
       </section>
 
       {tasks.length > 0 && ready && (
-        <section className="section" id="homework" aria-label="Домашнее задание">
+        <section className={`section ${entering ? 'hw-enter' : ''}`} id="homework" aria-label="Домашнее задание">
           {!open ? (
             <HwCover
               entries={entries}
@@ -452,51 +562,39 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
               resumeNumber={resume.number}
               printHref={links ? href.print(course.id, lesson.id) : null}
               onStart={start}
+              leaving={leaving}
             />
           ) : (
             <>
-              <div className="hw-head">
+              <div className="hw-head hw-rise" style={{ '--i': 0 }}>
                 <h2 className="section-title">Домашнее задание</h2>
-                <div className="hw-head__stat">
-                  Решено {solved} из {tasks.length} · {xpEarned} XP
-                </div>
               </div>
               {links && (
-                <a className="print-link" href={href.print(course.id, lesson.id)}>
+                <a className="print-link hw-rise" style={{ '--i': 0 }} href={href.print(course.id, lesson.id)}>
                   <PrintIcon />
                   Версия для печати
                 </a>
               )}
 
               <div className="hw-body">
-                <HwToc entries={entries} current={current} onGo={goTo} solved={solved} xpEarned={xpEarned} />
-                <HwStrip entries={entries} current={current} onGo={goTo} stripRef={stripRef} />
+                <HwToc entries={entries} current={current} onGo={goTo} solved={solved} xpEarned={xpEarned} pops={pops} />
+                <HwBar entries={entries} current={current} onGo={goTo} onList={() => setSheet(true)} solved={solved} pops={pops} />
                 <div className="hw">
-                  {items.map((it) =>
+                  {items.map((it, i) =>
                     it.group ? (
-                      <TaskGroup
-                        key={it.key}
-                        id={it.key}
-                        group={it.group}
-                        firstNumber={it.first}
-                        st={st}
-                        taskProps={taskProps}
-                        active={groupActive[it.key] ?? 0}
-                        onActive={(i) => setGroupActive((g) => ({ ...g, [it.key]: i }))}
-                      />
+                      <div key={it.key} className="card hw-group hw-rise" style={{ '--i': Math.min(i + 1, 6) }}>
+                        {it.group.title && <div className="group-title">{it.group.title}</div>}
+                        {it.tasks.map((t, j) => item(t, it.first + j, true))}
+                      </div>
                     ) : (
-                      <TaskCard
-                        key={it.key}
-                        id={it.key}
-                        props={taskProps(it.tasks[0])}
-                        number={it.first}
-                        open={Boolean(expanded[it.key])}
-                        onToggle={() => setExpanded((x) => ({ ...x, [it.key]: !x[it.key] }))}
-                      />
+                      <div key={it.key} className="hw-rise" style={{ '--i': Math.min(i + 1, 6) }}>
+                        {item(it.tasks[0], it.first, false)}
+                      </div>
                     ),
                   )}
                 </div>
               </div>
+              {sheet && <HwSheet entries={entries} current={current} solved={solved} xpEarned={xpEarned} onGo={goTo} onClose={() => setSheet(false)} />}
             </>
           )}
         </section>
