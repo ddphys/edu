@@ -649,6 +649,13 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .catalog { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 560px) {
+  .topbar__in:first-child { flex-direction: column; align-items: stretch; gap: 4px; }
+  .topbar__nav { padding-inline: 8px; }
+  .topbar__nav--ege { flex: 0 1 auto; white-space: normal; }
+  .topbar__right .theme-btn { margin-left: auto; }
+}
+
 .parts { display: grid; gap: 10px; }
 .part { display: grid; grid-template-columns: 1fr 160px 100px; gap: 12px; align-items: center; }
 .part__label { font-size: 14px; }

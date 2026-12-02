@@ -158,6 +158,9 @@ export default function App() {
             <a className={`topbar__nav${route.page === 'trainers' ? ' is-on' : ''}`} href={href.trainers()}>
               Тренажёры
             </a>
+            <a className="topbar__nav topbar__nav--ege" href={href.ege()}>
+              Подсчёт баллов ЕГЭ
+            </a>
             <ThemeToggle />
             <button className="xp" onClick={() => setShowRules((v) => !v)} title="Как начисляется опыт" aria-expanded={showRules}>
               {totalXp(progress)} XP <span className="xp__q">?</span>
