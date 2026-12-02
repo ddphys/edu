@@ -650,7 +650,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 }
 
 @media (max-width: 560px) {
-  .topbar__in:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 8px; }
+  .topbar__in:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 8px; padding-block: 8px; }
   .topbar__right { display: contents; }
   .topbar__links { grid-area: 2 / 1 / 3 / -1; flex-wrap: wrap; }
   .topbar__nav { padding-inline: 8px; }
