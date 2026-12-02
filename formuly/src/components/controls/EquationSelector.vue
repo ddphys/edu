@@ -38,7 +38,7 @@ const visibleSections = computed(() =>
 
 function selectCard(id: string) {
   window.location.hash = id;
-  if (id !== props.currentId) emit("change", id);
+  emit("change", id);
 }
 
 function idFromHash(): string {

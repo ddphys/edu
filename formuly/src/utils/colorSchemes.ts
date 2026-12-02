@@ -56,13 +56,6 @@ export function resolveScheme(key: string, dark: boolean): ColorScheme {
   return { name: scheme.name, colors: dark ? scheme.dark : scheme.light }
 }
 
-// Kept for exports and tests that expect plain schemes
-export const colorSchemes: Record<string, ColorScheme> = Object.fromEntries(
-  Object.entries(themedSchemes).map(([key, s]) => [key, { name: s.name, colors: s.light }])
-)
-
-export const defaultScheme = colorSchemes[DEFAULT_SCHEME_KEY]
-
 // Get color for a term - returns fallback if not found
 export function getTermColor(term: string, termOrder: string[], scheme: ColorScheme): string {
   const index = termOrder.indexOf(term)

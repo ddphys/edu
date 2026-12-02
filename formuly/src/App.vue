@@ -28,7 +28,7 @@
       <EquationSelector
         :current-id="currentId"
         @change="
-          loadCard($event);
+          if ($event !== currentId) loadCard($event);
           mobileMenuOpen = false;
         "
       />
@@ -54,12 +54,8 @@
     <!-- Editor Sidebar -->
     <aside
       class="editor-sidebar"
-      :class="{ collapsed: editorCollapsed, 'mobile-open': mobileEditorOpen }"
+      :class="{ collapsed: editorCollapsed }"
     >
-      <div class="mobile-close-header">
-        <span class="edit-label">РЕДАКТОР</span>
-        <button class="close-btn" aria-label="Закрыть" @click="mobileEditorOpen = false">✕</button>
-      </div>
       <div class="editor-toolbar">
         <button
           class="toolbar-btn toggle-btn desktop-only"
@@ -136,7 +132,6 @@ const currentId = ref("");
 const markdown = ref("");
 const hasDraft = ref(false);
 const mobileMenuOpen = ref(false);
-const mobileEditorOpen = ref(false);
 
 // Editor: hidden by default, students mostly read
 const editorCollapsed = ref(readPref("formuly-editor") !== "open");
@@ -228,30 +223,17 @@ watch(markdown, (text) => {
     hasDraft.value = true;
   }
 });
-
-// Test helpers for Playwright
-if (typeof window !== "undefined") {
-  (window as any).__testHelpers = {
-    parsedContent: () => parsedContent.value,
-    generateExport: async (format: any) => {
-      const { exportContent } = await import("./export");
-      if (!parsedContent.value) return "";
-      return exportContent(format, parsedContent.value, colorScheme.value);
-    },
-  };
-}
 </script>
 
 <style>
 /*
-  Layout: catalog | card (formula on squared paper) | collapsible editor.
+  Layout: catalog | formula card | collapsible editor.
   Light theme = school notebook, dark theme = chalkboard.
 */
 :root {
   --bg-page: #fbfcfe;
   --bg-primary: #ffffff;
   --bg-secondary: #f3f5f9;
-  --bg-tertiary: #e8ecf3;
   --surface-raised: #ffffff;
   --hover: rgba(27, 33, 48, 0.05);
   --text-primary: #1b2130;
@@ -262,23 +244,13 @@ if (typeof window !== "undefined") {
   --sec-t: #1f9d5c;
   --sec-e: #d99a00;
   --sec-q: #d9453f;
-  --accent-ink: #2440b8;
-  --accent-hover: #2440b8;
   --accent-light: #e9edfd;
   --border-color: #e2e6ee;
   --border-strong: #c9d0dd;
-  --border-hover: #c9d0dd;
   --card: #ffffff;
   --card-ink: #1b2130;
-  --grid: rgba(47, 79, 214, 0.075);
-  --margin-line: rgba(220, 70, 70, 0.35);
   --note-bg: #fff8e8;
   --note-line: #e0a93a;
-  --ink: #2340c2;
-  --ink-line: rgba(35, 64, 194, 0.55);
-  --ink-red: #d33a3a;
-  --font-hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
-  --success: #10b981;
   --danger: #c62828;
   --font-ui: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
@@ -295,7 +267,6 @@ if (typeof window !== "undefined") {
     --bg-page: #0f1412;
     --bg-primary: #141b18;
     --bg-secondary: #0c110f;
-    --bg-tertiary: #1d2622;
     --surface-raised: #18211d;
     --hover: rgba(236, 233, 225, 0.06);
     --text-primary: #ece9e1;
@@ -306,21 +277,13 @@ if (typeof window !== "undefined") {
     --sec-t: #4fd08a;
     --sec-e: #f0cf6a;
     --sec-q: #ff8a80;
-    --accent-ink: #f4d982;
-    --accent-hover: #f4d982;
     --accent-light: rgba(240, 207, 106, 0.12);
     --border-color: #25302b;
     --border-strong: #3a4842;
-    --border-hover: #3a4842;
     --card: #1b2622;
     --card-ink: #ece9e1;
-    --grid: rgba(236, 233, 225, 0.05);
-    --margin-line: rgba(255, 130, 120, 0.3);
     --note-bg: rgba(240, 207, 106, 0.07);
     --note-line: #b8973f;
-    --ink: #a9c8ff;
-    --ink-line: rgba(236, 233, 225, 0.45);
-    --ink-red: #ff8f86;
     --danger: #ff8a80;
     color-scheme: dark;
   }
@@ -330,7 +293,6 @@ if (typeof window !== "undefined") {
   --bg-page: #0f1412;
   --bg-primary: #141b18;
   --bg-secondary: #0c110f;
-  --bg-tertiary: #1d2622;
   --surface-raised: #18211d;
   --hover: rgba(236, 233, 225, 0.06);
   --text-primary: #ece9e1;
@@ -341,21 +303,13 @@ if (typeof window !== "undefined") {
   --sec-t: #4fd08a;
   --sec-e: #f0cf6a;
   --sec-q: #ff8a80;
-  --accent-ink: #f4d982;
-  --accent-hover: #f4d982;
   --accent-light: rgba(240, 207, 106, 0.12);
   --border-color: #25302b;
   --border-strong: #3a4842;
-  --border-hover: #3a4842;
   --card: #1b2622;
   --card-ink: #ece9e1;
-  --grid: rgba(236, 233, 225, 0.05);
-  --margin-line: rgba(255, 130, 120, 0.3);
   --note-bg: rgba(240, 207, 106, 0.07);
   --note-line: #b8973f;
-  --ink: #a9c8ff;
-  --ink-line: rgba(236, 233, 225, 0.45);
-  --ink-red: #ff8f86;
   --danger: #ff8a80;
   color-scheme: dark;
 }
@@ -693,10 +647,6 @@ body {
   }
 
   .desktop-only {
-    display: none;
-  }
-
-  .brand {
     display: none;
   }
 

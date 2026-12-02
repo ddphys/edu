@@ -117,6 +117,36 @@ async function walkPages(browser, device, theme) {
 }
 
 // ---------- сценарии ----------
+async function visitFormulas(browser, device) {
+  const where = `Формулы (${device.name})`
+  const context = await browser.newContext(device.options)
+  try {
+    const page = await newPage(context, where)
+    // Шрифты справочника подключены внешней таблицей стилей.
+    await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }))
+    await open(page, '#/')
+    await page.getByRole('link', { name: 'Формулы', exact: true }).click()
+    const sections = page.getByRole('button', { name: /Разделы/ })
+    if (device.options.isMobile) {
+      await sections.click()
+      await page.getByRole('button', { name: /M01/ }).click()
+      check((await sections.getAttribute('aria-expanded')) === 'false', `${where}: выбор открытой карточки не закрыл меню`)
+      await sections.click()
+    }
+    await page.getByRole('button', { name: /M18/ }).click()
+    await page.locator('#equation-container .term-accel').first().click()
+    await page.locator('.hover-explanation.visible').waitFor()
+    check(/ускорени/i.test(await page.locator('.hover-explanation').innerText()), `${where}: не показано определение ускорения`)
+    await page.locator('details.example summary').click()
+    check(await page.locator('.ex-work').isVisible(), `${where}: не открылось решение задачи`)
+    if (device.options.isMobile) await sections.click()
+    await page.getByRole('link', { name: 'К курсам ddphys' }).click()
+    await page.locator('.catalog .course-card').first().waitFor()
+  } finally {
+    await context.close()
+  }
+}
+
 async function solveTask(browser) {
   const where = 'решение задачи'
   if (!solvable) return console.log('  (нет отдельной задачи с одним числом — сценарий с ответами пропущен)')
@@ -496,6 +526,7 @@ async function main() {
       { name: 'компьютер', options: { viewport: { width: 1366, height: 850 } } },
       { name: 'телефон', options: devices['iPhone 13'] },
     ]
+    for (const device of sizes) await visitFormulas(browser, device)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
     for (const scenario of [homeworkStart, solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
       try {

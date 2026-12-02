@@ -123,7 +123,7 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.waitForTimeout(250);
   check('history back opens previous card', page.url().endsWith('#m18'), page.url());
 
-  // worked examples (M18 has a FIPI task and an author task)
+  // M18 has one worked example from FIPI
   await page.waitForTimeout(250);
   const exs = page.locator('details.example');
   check('M18: one example, collapsed', (await exs.count()) === 1 && !(await exs.first().evaluate((d) => d.open)));
