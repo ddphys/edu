@@ -26,6 +26,7 @@ export default function Catalog({ site, courses, progress, imageUrl, links = tru
         {site.about && <p className="poster__about">{site.about}</p>}
       </Poster>
 
+      {links && <p><a className="btn" href="./formuly/">Формулы</a></p>}
       {courses.length === 0 && <p className="muted">Курсов пока нет.</p>}
       {courses.length > 0 && <h2 className="list-title">Курсы</h2>}
       <nav className="catalog" aria-label="Курсы">

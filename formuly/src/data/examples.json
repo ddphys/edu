@@ -1,0 +1,122 @@
+{
+ "referenceDataUrl": "https://doc.fipi.ru/ege/dlya-predmetnyh-komissiy-subektov-rf/2026/fizika_mr_ege_2026.pdf",
+ "examples": {
+  "m01": [
+   {
+    "id": "M01.1",
+    "formulaIndex": 1,
+    "formula": "s_x = v_x t",
+    "source": {
+     "kind": "author",
+     "label": "Авторская задача",
+     "url": null
+    },
+    "condition": "Самокат едет равномерно в положительном направлении оси $Ox$ со скоростью 3 м/с. Какое перемещение по этой оси он совершит за 4 с?",
+    "figures": [],
+    "solution": {
+     "given": [
+      {
+       "latex": "v_x=3\\,\\text{м/с}"
+      },
+      {
+       "latex": "t=4\\,\\text{с}"
+      }
+     ],
+     "find": {
+      "latex": "s_x"
+     },
+     "steps": [
+      {
+       "latex": "s_x=v_xt=3\\cdot4=12\\,\\text{м}"
+      }
+     ],
+     "answer": {
+      "latex": "12\\,\\text{м}"
+     }
+    }
+   }
+  ],
+  "m18": [
+   {
+    "id": "M18.1",
+    "formulaIndex": 1,
+    "formula": "\\vec{F} = m\\vec{a}",
+    "source": {
+     "kind": "fipi",
+     "label": "Задание ФИПИ № 19F564",
+     "url": "https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid=19F564"
+    },
+    "condition": "В инерциальной системе отсчёта некоторая сила сообщает телу массой 5 кг ускорение, равное по модулю 3 м/с<sup>2</sup>. Определите модуль ускорения, которое сообщит та же сила в той же системе отсчёта телу массой 7,5 кг.",
+    "figures": [],
+    "solution": {
+     "given": [
+      {
+       "latex": "m_1=5\\,\\text{кг}"
+      },
+      {
+       "latex": "a_1=3\\,\\text{м/с}^2"
+      },
+      {
+       "latex": "m_2=7{,}5\\,\\text{кг}"
+      },
+      {
+       "latex": "F_2=F_1"
+      }
+     ],
+     "find": {
+      "latex": "a_2"
+     },
+     "steps": [
+      {
+       "latex": "m_1a_1=m_2a_2"
+      },
+      {
+       "latex": "a_2=\\frac{m_1a_1}{m_2}=\\frac{5\\cdot3}{7{,}5}=2\\,\\text{м/с}^2"
+      }
+     ],
+     "answer": {
+      "latex": "2\\,\\text{м/с}^2"
+     }
+    }
+   }
+  ],
+  "t04": [
+   {
+    "id": "T04.1",
+    "formulaIndex": 1,
+    "formula": "\\Delta U = \\frac32\\nu R\\Delta T",
+    "source": {
+     "kind": "author",
+     "label": "Авторская задача",
+     "url": null
+    },
+    "condition": "Один моль идеального одноатомного газа нагрели на 20 К. На сколько увеличилась его внутренняя энергия? Возьмите $R=8{,}31\\,\\text{Дж/(моль}\\cdot\\text{К)}$.",
+    "figures": [],
+    "solution": {
+     "given": [
+      {
+       "latex": "\\nu=1\\,\\text{моль}"
+      },
+      {
+       "latex": "\\Delta T=20\\,\\text{К}"
+      },
+      {
+       "latex": "R=8{,}31\\,\\frac{\\text{Дж}}{\\text{моль}\\cdot\\text{К}}"
+      }
+     ],
+     "find": {
+      "latex": "\\Delta U"
+     },
+     "steps": [
+      {
+       "latex": "\\Delta U=\\frac32\\nu R\\Delta T=\\frac32\\cdot1\\cdot8{,}31\\cdot20=249{,}3\\,\\text{Дж}"
+      }
+     ],
+     "answer": {
+      "latex": "249{,}3\\,\\text{Дж}"
+     }
+    }
+   }
+  ]
+ }
+}
