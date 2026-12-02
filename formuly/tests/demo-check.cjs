@@ -1,9 +1,7 @@
-// Browser checks for the demo cards. Needs `pnpm preview --port 4173` and Playwright with Chromium.
-// BASE=http://127.0.0.1:4173 SHOTS=./test-results/shots node tests/demo-check.cjs
+// Browser checks for the demo cards. Needs `npm run preview -- --port 4173` and Playwright with Chromium.
+// BASE=http://127.0.0.1:4173 node tests/demo-check.cjs
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const OUT = process.env.SHOTS || './test-results/shots';
-require('fs').mkdirSync(OUT, { recursive: true });
 
 const results = [];
 const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name, extra]);
@@ -20,7 +18,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.goto(BASE + '/#m01', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#equation-container .katex');
   await page.waitForTimeout(400);
-  await page.screenshot({ path: OUT + '/m01-light.png' });
 
   const widths = await page.evaluate(() => ({
     side: document.querySelector('.sidebar').getBoundingClientRect().width,
@@ -45,7 +42,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.mouse.move(700, 790);
   await page.waitForTimeout(250);
   check('M01: click pins definition', (await visibleDef()) === 1);
-  await page.screenshot({ path: OUT + '/m01-light-pinned.png' });
   await page.locator('#equation-container .term-vx').first().click();
   check('M01: click on another term switches pin', /скорост/i.test(await page.locator('.hover-explanation').innerText()));
   await page.locator('#equation-container .term-vx').first().click();
@@ -94,7 +90,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   const bgDark = await bg();
   const darkTerm = await colorOf();
   check('dark theme: toggle switches page and term colors', theme === 'dark' && bgLight !== bgDark && lightTerm !== darkTerm, [bgLight, bgDark, lightTerm, darkTerm].join(' | '));
-  await page.screenshot({ path: OUT + '/m01-dark.png' });
 
   // M18 in dark
   await page.getByRole('button', { name: /M18/ }).click();
@@ -106,7 +101,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.mouse.move(700, 790);
   await page.waitForTimeout(250);
   check('M18: overlay highlights 3 force terms', (await page.locator('.selection-overlay rect').count()) === 3);
-  await page.screenshot({ path: OUT + '/m18-dark-pinned.png' });
   await page.keyboard.press('Escape');
 
   // reload keeps theme
@@ -124,7 +118,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.waitForTimeout(250);
   const box = await page.locator('.hover-explanation').boundingBox();
   check('T04: pinned definition visible without scrolling', box && box.y + box.height <= 820, JSON.stringify(box));
-  await page.screenshot({ path: OUT + '/t04-dark-pinned.png' });
   await page.keyboard.press('Escape');
   await page.goBack();
   await page.waitForTimeout(250);
@@ -143,7 +136,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   const hand = await exs.first().locator('.ex-label').first().evaluate((e) => getComputedStyle(e).fontFamily);
   check('M18 example: labels in the interface font, no handwriting', /Golos/.test(hand) && !/Caveat/.test(hand), hand);
   await exs.first().scrollIntoViewIfNeeded();
-  await page.screenshot({ path: OUT + '/m18-dark-example.png' });
 
   // back to light, editor
   await page.getByRole('button', { name: 'Светлая тема' }).click();
@@ -177,7 +169,6 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
   await page.waitForTimeout(1200);
   const html1 = await page.locator('#equation-container .katex-html').innerHTML();
   check('editor: syntax error shows message and keeps preview', placed && (await page.locator('.formula-error').count()) === 1 && html1 === html0);
-  await page.screenshot({ path: OUT + '/m01-light-editor-error.png' });
   check('editor: draft saved, reset button shown', (await page.getByRole('button', { name: 'Сбросить правки' }).count()) === 1);
   await page.getByRole('button', { name: 'Сбросить правки' }).click();
   await page.waitForTimeout(600);
@@ -197,19 +188,12 @@ const check = (name, ok, extra = '') => results.push([ok ? 'OK  ' : 'FAIL', name
     await m.locator('#equation-container .term-accel').first().tap();
     await m.waitForTimeout(300);
     check(`mobile ${scheme}: tap shows definition`, (await m.locator('.hover-explanation.visible').count()) === 1);
-    await m.screenshot({ path: OUT + `/m18-mobile-${scheme}.png` });
     const mex = m.locator('details.example').first();
     await mex.locator('summary').tap();
     await m.waitForTimeout(250);
     await mex.scrollIntoViewIfNeeded();
     const sw2 = await m.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     check(`mobile ${scheme}: example open, no horizontal page scroll`, sw2[0] <= sw2[1], sw2.join('/'));
-    await m.screenshot({ path: OUT + `/m18-mobile-${scheme}-example.png` });
-    if (scheme === 'light') {
-      await m.getByRole('button', { name: /Разделы/ }).click();
-      await m.waitForTimeout(400);
-      await m.screenshot({ path: OUT + '/mobile-catalog.png' });
-    }
     await mctx.close();
   }
   await browser.close();
