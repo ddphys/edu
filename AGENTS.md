@@ -52,7 +52,7 @@
 
 ## Про этот проект
 
-Образовательный сайт по физике. Опубликован на Vercel: https://ddphys.vercel.app/ (домен ddphys.ru куплен). Публикация в GitHub Pages из `deploy.yml` не работает; состояние публикации — в [STATE.md](STATE.md).
+Образовательный сайт по физике. Публикуется на Vercel из `main` автоматически, без ожидания тестов: https://ddphys.vercel.app/ (домен ddphys.ru куплен, ещё не подключён).
 Платформа — React и Vite, справочник — Vue и TypeScript. После `npm ci` выполни из корня по порядку `npm test`, `npm run build`, `npm run e2e`. Для автопрохода нужны Playwright и Chromium, см. [CI](.github/workflows/check.yml). Для справочника также предусмотрен [тест демо](docs/formuly/STATE.md#сборка-и-проверка).
 
 ### Договорённости
