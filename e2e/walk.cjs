@@ -359,7 +359,9 @@ async function egeBlank(browser) {
   const where = 'бланк ЕГЭ'
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const page = await newPage(context, where)
-  await open(page, '#/ege')
+  await open(page, '#/')
+  await page.getByRole('link', { name: 'Подсчёт баллов ЕГЭ', exact: true }).click()
+  await page.waitForURL('**/#/ege')
   await page.getByRole('button', { name: '+ Ученик' }).click()
   await page.getByPlaceholder('Например, Алина К.').fill('Проверка')
   await page.getByRole('button', { name: 'Сохранить' }).click()
@@ -397,7 +399,7 @@ async function frictionTrainer(browser) {
 
     // Кнопка «Тренажёры» в шапке: видна и целиком помещается на экране
     await open(page, '#/')
-    const nav = page.locator('.topbar__nav')
+    const nav = page.getByRole('link', { name: 'Тренажёры', exact: true })
     check(await nav.isVisible(), `${where}: в шапке нет кнопки «Тренажёры»`)
     const box = await nav.boundingBox()
     const width = page.viewportSize().width

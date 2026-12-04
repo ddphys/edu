@@ -116,7 +116,7 @@ a { color: inherit; text-decoration: none; }
 .topbar__sep { color: var(--mark); margin: 0 8px; font-weight: 400; }
 .xp { flex: none; background: var(--accent-soft); color: var(--accent); font-weight: 500; font-size: 14px; border-radius: 999px; padding: 4px 12px; }
 
-.topbar__right { flex: none; display: flex; align-items: center; gap: 8px; }
+.topbar__right, .topbar__links { flex: none; display: flex; align-items: center; gap: 8px; }
 .topbar__nav { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
 .topbar__nav:hover { background: var(--hover); color: var(--text); }
 .topbar__nav.is-on { background: var(--accent-soft); color: var(--accent); }
@@ -647,6 +647,13 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .lesson-nav span:empty { display: none; }
   .topbar__title a:first-child:not(:last-child), .topbar__sep { display: none; }
   .catalog { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .topbar__in:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 8px; padding-block: 8px; }
+  .topbar__right { display: contents; }
+  .topbar__links { grid-area: 2 / 1 / 3 / -1; flex-wrap: wrap; }
+  .topbar__nav { padding-inline: 8px; }
 }
 
 .parts { display: grid; gap: 10px; }
