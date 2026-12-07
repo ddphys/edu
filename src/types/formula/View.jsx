@@ -18,9 +18,11 @@ export default function FormulaView({ task, state, revealed, done, input, setInp
     return () => observer.disconnect()
   }, [done, visible])
 
+  // После зачёта KaTeX показывает значение пустого знаменателя стартовой дроби.
+  const studentAnswer = String(state.answer ?? '').replace(/\{\s*(?:\\placeholder\{\})?\s*\}\s*$/, '{1}')
   if (done) return (
     <div className="answers--done">
-      {state.answer && <MathText text={'Ваш ответ: $' + task.lhs + '=' + state.answer + '$'} />}
+      {studentAnswer && <MathText text={'Ваш ответ: $' + task.lhs + '=' + studentAnswer + '$'} />}
       <MathText text={'Правильный ответ: $' + task.lhs + '=' + revealed.answer + '$'} />
     </div>
   )
