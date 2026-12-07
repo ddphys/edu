@@ -65,7 +65,7 @@ export function Area({ label, path, hint, value, onChange, placeholder, rows = 3
 
 // Поле, у которого набираемый текст и сохраняемое значение — разные вещи (число, список строк).
 // Пока человек печатает, показываем его текст; снаружи значение меняется — подхватываем.
-function useDraftText(value, format) {
+export function useDraftText(value, format) {
   const [text, setText] = useState(() => format(value))
   const committed = useRef(value)
   useEffect(() => {

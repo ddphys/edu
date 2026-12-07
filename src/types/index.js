@@ -6,8 +6,9 @@
 // Чтобы добавить тип: создать папку с этими тремя файлами и дописать одну строку сюда.
 import choice from './choice/index.js'
 import number from './number/index.js'
+import formula from './formula/index.js'
 
-export const types = { number, choice }
+export const types = { number, choice, formula }
 
 export const DEFAULT_TYPE = 'number'
 

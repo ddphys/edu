@@ -204,9 +204,9 @@ describe('демо-курс в опубликованном контенте', (
   const demo = published.courses.find((c) => c.id === 'demo')
   const api = () => createLocalApi({ source: sourceOf(published), kv: memoryKv(), now: () => 0 })
 
-  it('есть задачи обоих типов, с несколькими полями, с картинками и с фото решения', () => {
+  it('есть задачи всех трёх типов, с несколькими полями, с картинками и с фото решения', () => {
     const tasks = courseTasks(demo)
-    expect(new Set(tasks.map((t) => t.type))).toEqual(new Set(['number', 'choice']))
+    expect(new Set(tasks.map((t) => t.type))).toEqual(new Set(['number', 'choice', 'formula']))
     expect(tasks.some((t) => t.parts)).toBe(true)
     expect(tasks.some((t) => t.multiple)).toBe(true)
     expect(tasks.some((t) => t.attach && t.rubric?.length)).toBe(true)
@@ -223,6 +223,7 @@ describe('демо-курс в опубликованном контенте', (
       'throw-graph': [1],
       'throw-statements': [0, 2, 3],
       tower: ['2,3'],
+      'collision-26': '2g\\tau/(\\sqrt{3}\\sin\\alpha)',
       'incline-acc': ['5'],
       'incline-mass': [2],
     }

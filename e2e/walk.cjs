@@ -147,6 +147,51 @@ async function visitFormulas(browser, device) {
   }
 }
 
+// Набираем формулу именно тем способом, которым пользуется ученик.
+async function solveFormula(browser) {
+  const demo = courses.find((c) => c.id === 'demo')
+  const lesson = demo.lessons.find((l) => flat(l).some((t) => t.id === 'collision-26'))
+  for (const device of ['компьютер', 'iPhone 13', 'iPhone 13 landscape']) {
+    const mobile = device !== 'компьютер'
+    const where = 'Формула № 26 (' + device + ')'
+    const context = await browser.newContext(mobile ? devices[device] : { viewport: { width: 1366, height: 850 } })
+    try {
+      const page = await newPage(context, where)
+      await open(page, lessonHash({ course: demo, lesson }))
+      check(await page.evaluate(() => !customElements.get('math-field')), where + ': MathLive загрузился на обложке')
+      await page.locator('.hw-cover__pick').filter({ hasText: '№ 26' }).click()
+      await page.locator('#f-collision-26').scrollIntoViewIfNeeded()
+      const field = page.locator('math-field[aria-label="Ответ: v₀ равно"]')
+      await field.click()
+      const panel = page.locator('.formula-panel .MLK__layer.is-visible')
+      await panel.waitFor()
+      if (mobile) {
+        const fieldBox = await field.boundingBox()
+        const panelBox = await panel.boundingBox()
+        check(fieldBox.y >= 0 && fieldBox.y + fieldBox.height <= panelBox.y + 1, where + ': поле скрыто панелью')
+        const smallKeys = await panel.locator('.MLK__keycap, .MLK__toolbar .left > div').evaluateAll((keys) =>
+          keys.filter((k) => k.offsetWidth < 44 || k.offsetHeight < 44).map((k) => k.textContent))
+        check(!smallKeys.length, where + ': размер кнопок меньше 44 px — ' + smallKeys.join(', '))
+        for (const label of ['123', '2', 'Буквы', 'g', 'τ', '→', 'Функции', '√', '123', '3', '→', 'Функции', 'sin', 'Буквы', 'α', 'Проверить'])
+          await panel.getByText(label, { exact: true }).tap()
+      } else {
+        await page.keyboard.type('2gtau')
+        await page.keyboard.press('Tab')
+        await page.keyboard.type('sqrt3')
+        await page.keyboard.press('ArrowRight')
+        await page.keyboard.type('sinalpha')
+        await page.keyboard.press('Enter')
+      }
+      const card = page.locator('#hw-collision-26')
+      await card.locator('.result--ok').waitFor({ timeout: 5000 })
+      check(await card.getByText(/Правильный ответ/).isVisible(), where + ': эталон не показан после решения')
+    } finally {
+      await context.close()
+    }
+  }
+}
+
+
 async function solveTask(browser) {
   const where = 'решение задачи'
   if (!solvable) return console.log('  (нет отдельной задачи с одним числом — сценарий с ответами пропущен)')
@@ -528,7 +573,7 @@ async function main() {
     ]
     for (const device of sizes) await visitFormulas(browser, device)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, solveTask, solveFormula, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

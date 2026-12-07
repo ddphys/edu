@@ -1,0 +1,33 @@
+.formula-entry { width: 100%; min-width: 0; }
+.formula-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.formula-line math-field {
+  flex: 1 1 10rem; min-width: 0; min-height: 52px; font-size: 1.3rem;
+  color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+}
+.formula-line math-field::part(menu-toggle), .formula-line math-field::part(virtual-keyboard-toggle) { display: none; }
+.formula-line math-field:focus-within { outline: 2px solid var(--accent); }
+.formula-panel { margin-top: 8px; position: relative; z-index: 4; }
+.formula-panel .ML__keyboard, .formula-panel .MLK__backdrop, .formula-panel .MLK__plate {
+  position: static; height: auto; width: 100%; transform: none; touch-action: pan-y;
+}
+.formula-panel .ML__keyboard.is-visible > .MLK__backdrop { transform: none; }
+.formula-panel .MLK__backdrop { padding: 6px; border-radius: 8px; }
+.formula-panel .MLK__layer .MLK__toolbar { min-height: 44px; }
+.formula-panel .MLK__toolbar .left > div { min-width: 44px; min-height: 44px; }
+.formula-panel .MLK__rows { touch-action: pan-y; padding: 0; }
+.formula-panel .MLK__row { flex-wrap: wrap; gap: 3px; }
+.formula-panel .MLK__row:first-child {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  max-height: min(28dvh, 195px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+}
+.formula-panel .MLK__row > div {
+  min-width: 44px; min-height: 44px; height: auto; width: auto; padding: 2px 5px; margin: 0;
+}
+.formula-panel .MLK__row:last-child > div { flex: 1 0 auto; font-size: 14px; }
+@media (pointer: coarse) {
+  .formula-panel:not([hidden]) {
+    position: fixed; inset: auto 0 0; z-index: 100; margin: 0;
+    padding-bottom: env(safe-area-inset-bottom); background: var(--card);
+  }
+  .formula-entry[data-panel-open="true"] { margin-bottom: min(46dvh, 350px); }
+}
