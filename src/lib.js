@@ -32,6 +32,19 @@ export function parseVideo(input) {
 
 export const VIDEO_PLATFORMS = { youtube: 'YouTube', rutube: 'Rutube', kinescope: 'Kinescope', file: 'видеофайл' }
 
+// Максимальный скачок времени вперёд (в секундах), который считается обычным просмотром,
+// а не перемоткой. Нужен, чтобы на скорости 1,5–2× с редкими отметками времени вопрос не проскакивал.
+export const VIDEO_QUIZ_MAX_STEP = 5
+
+// Возвращает индекс первого вопроса по ходу видео, который пора показать в момент t, или -1.
+//   prev — предыдущая отметка времени от плеера (null при первом вызове после загрузки)
+export function findDueQuiz(quiz, prev, t, { quizState = {}, skipped = new Set() } = {}) {
+  const canShow = (k) => quizState[k]?.choice == null && !skipped.has(k)
+  if (prev == null) return quiz.findIndex((q, k) => t >= q.time && t < q.time + 2 && canShow(k))
+  if (t <= prev || t - prev > VIDEO_QUIZ_MAX_STEP) return -1
+  return quiz.findIndex((q, k) => q.time > prev && q.time <= t && canShow(k))
+}
+
 // ---------- Задачи урока ----------
 // В списке задач урока могут стоять отдельные задачи и группы { title, tasks: [...] }.
 export const isGroup = (item) => Array.isArray(item?.tasks)
@@ -64,12 +77,13 @@ export function parseNumber(s) {
 // Число так, как его видит ученик: с запятой
 export const fmtNumber = (n) => String(n).replace('.', ',')
 
-// На айфоне у цифровой клавиатуры нет минуса, поэтому там открываем обычную
-export const answerInputMode =
-  typeof navigator !== 'undefined' &&
-  (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
-    ? 'text'
-    : 'decimal'
+// У цифровой клавиатуры на iOS и части клавиатур Android (например, Samsung) нет минуса,
+// поэтому для полей числового ответа на всех устройствах открываем обычную клавиатуру
+export const answerInputMode = 'text'
+
+// Предупреждение о локальном хранении прогресса (показывается на странице курса и урока)
+export const STORAGE_NOTE =
+  'Прогресс сохраняется только в этом браузере на этом устройстве. На другом телефоне или компьютере его не будет, а очистка данных браузера его сотрёт.'
 
 // ---------- XP ----------
 // Настройки XP лежат в курсе (course). Это значения по умолчанию для нового курса.

@@ -44,6 +44,8 @@ export default function Task({ course, task, index, state, revealed, actions, ca
   const [message, setMessage] = useState(null)
   const [delta, setDelta] = useState(null) // всплывающее «−4» у плашки XP
   const [busy, setBusy] = useState(false)
+  // Счётчик неверных попыток в этом открытии — сигнал для View вернуть фокус в поле
+  const [retryKey, setRetryKey] = useState(0)
 
   // Сколько задача была на экране с прошлого действия — уходит в журнал попыток вместе с ответом
   const root = useRef(null)
@@ -104,7 +106,8 @@ export default function Task({ course, task, index, state, revealed, actions, ca
     setNow(Date.now())
     showDelta(result.xpLost)
     setMessage({ note: result.note, xpLost: result.xpLost, retry: true })
-    setInput(type.emptyInput(task))
+    if (!type.keepInputOnWrong) setInput(type.emptyInput(task))
+    setRetryKey((k) => k + 1)
   }
 
   async function skip() {
@@ -163,6 +166,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
           done={done}
           revealed={revealed}
           input={input}
+          retryKey={retryKey}
           setInput={(value) => {
             setInput(value)
             setMessage(null)

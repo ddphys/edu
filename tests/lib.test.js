@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_XP_RULES,
   allTasks,
+  answerInputMode,
   calcXp as calcXpIn,
   cooldownAfter as cooldownAfterIn,
   emptyTaskState,
@@ -51,6 +52,10 @@ describe('parseNumber — разбор числа', () => {
   it('всё, что не число, даёт null', () => {
     for (const s of ['8 м/с', 'abc', '1e3', '', '   ', '1,2,3', '--5', '5-', '1/2', null, undefined])
       expect(parseNumber(s)).toBeNull()
+  })
+
+  it('для полей числового ответа везде используется обычная клавиатура (чтобы был минус)', () => {
+    expect(answerInputMode).toBe('text')
   })
 })
 

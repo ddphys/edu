@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { allTasks, courseTasks, plural } from '../lib.js'
+import { STORAGE_NOTE, allTasks, courseTasks, plural } from '../lib.js'
 import { href } from '../routes.js'
 import { ImagesContext } from './Math.jsx'
 import Poster from './Poster.jsx'
@@ -90,6 +90,7 @@ export default function LessonList({ course, progress, onReset, links = true, hi
           Сбросить прогресс по курсу
         </button>
       )}
+      {links && <p className="muted storage-note">{STORAGE_NOTE}</p>}
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import MathText from './Math.jsx'
-import { parseVideo } from '../lib.js'
+import { findDueQuiz, parseVideo } from '../lib.js'
 
 // Видео встроено прямо в страницу урока. Поддерживаются YouTube, Rutube, Kinescope
 // и прямая ссылка на видеофайл (mp4/webm). Если у урока есть вопросы (quiz),
@@ -208,6 +208,7 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
   const api = useRef(null)
   const box = useRef(null)
   const skipped = useRef(new Set())
+  const prevTime = useRef(null)
   const endedAt = useRef(0)
   // Таймер «держим паузу»: пока на экране вопрос, паузу шлём повторно
   const hold = useRef(null)
@@ -299,9 +300,11 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
 
   function onTime(t) {
     if (active !== null || review) return
+    const prev = prevTime.current
+    prevTime.current = t
     // Перемотали назад — пропущенный вопрос появится снова
     for (const i of skipped.current) if (t < quiz[i].time - 1) skipped.current.delete(i)
-    const i = quiz.findIndex((q, k) => t >= q.time && t < q.time + 2 && !isAnswered(k) && !skipped.current.has(k))
+    const i = findDueQuiz(quiz, prev, t, { quizState, skipped: skipped.current })
     if (i === -1) return
     // Из чужого полноэкранного режима не выбиваем: вопрос уйдёт в повтор в конце видео
     if (foreignFullscreen()) return skipped.current.add(i)
