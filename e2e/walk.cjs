@@ -372,6 +372,68 @@ async function toggleTheme(browser) {
   await context.close()
 }
 
+async function hideXp(browser) {
+  if (!solvable) return console.log('  (нет отдельной задачи с одним числом — сценарий скрытия XP пропущен)')
+  const variants = [
+    ['компьютер', { viewport: { width: 1366, height: 850 } }, 'light'],
+    ['компьютер', { viewport: { width: 1366, height: 850 } }, 'dark'],
+    ['телефон', devices['iPhone 13'], 'light'],
+    ['телефон', devices['iPhone 13'], 'dark'],
+  ]
+  for (const [name, options, theme] of variants) {
+    const where = `скрытие XP (${name}, ${theme === 'dark' ? 'тёмная' : 'светлая'} тема)`
+    const context = await browser.newContext({ ...options, colorScheme: theme })
+    const page = await newPage(context, where)
+    await open(page, lessonHash(solvable))
+    await page.locator('.hw-cover__go').waitFor()
+    check(await page.locator('.xp').isVisible(), `${where}: изначально кнопка XP не видна`)
+    check(await page.locator('.settings-btn').isVisible(), `${where}: нет кнопки «Настройки» в шапке`)
+    check((await overflow(page)) <= 1, `${where}: шапка с кнопкой «Настройки» шире экрана`)
+
+    await page.locator('.settings-btn').click()
+    await page.locator('.settings-pop').waitFor()
+    check((await overflow(page)) <= 1, `${where}: окно настроек вылезает за экран`)
+    await page.getByLabel('Скрывать XP').check()
+    // Повторное нажатие на кнопку закрывает панель настроек
+    await page.locator('.settings-btn').click()
+    check((await page.locator('.settings-pop').count()) === 0, `${where}: повторное нажатие не закрыло настройки`)
+    check((await page.locator('.xp').count()) === 0, `${where}: кнопка XP не исчезла`)
+    check(!/\bXP\b/i.test(await page.locator('body').innerText()), `${where}: на странице урока остался текст XP`)
+
+    await page.locator('.hw-cover__go').click()
+    await page.locator('#homework .task').first().waitFor()
+    check((await page.locator('.xp-pill').count()) === 0, `${where}: у задачи осталась плашка цены XP`)
+    check(!/\bXP\b/i.test(await page.locator('body').innerText()), `${where}: среди задач остался текст XP`)
+
+    const answer = solvable.course.answers[solvable.task.id].answer
+    const card = page.locator('.card', { has: page.locator(`#f-${solvable.task.id}`) })
+    await card.locator('input').first().fill(String(answer + 1000))
+    await card.locator('button[type=submit]').click()
+    const msg = card.locator('.msg').filter({ hasText: 'Неверно' })
+    check(await msg.isVisible(), `${where}: после неверного ответа нет сообщения «Неверно»`)
+    const msgText = (await msg.innerText()).trim()
+    check(!/XP|−\d+/i.test(msgText), `${where}: после неверного ответа показан штраф XP («${msgText}»)`)
+    check((await overflow(page)) <= 1, `${where}: страница шире экрана`)
+
+    // Перезагрузка: настройка сохраняется
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await page.locator('.hw-cover__go').waitFor()
+    check((await page.locator('.xp').count()) === 0, `${where}: после перезагрузки XP снова показались`)
+    check(!/\bXP\b/i.test(await page.locator('body').innerText()), `${where}: после перезагрузки на уроке появился текст XP`)
+
+    // Выключение: XP возвращаются, закрытие щелчком мимо
+    await page.locator('.settings-btn').click()
+    await page.locator('.settings-pop').waitFor()
+    check(await page.getByLabel('Скрывать XP').isChecked(), `${where}: флажок не отмечен после перезагрузки`)
+    await page.getByLabel('Скрывать XP').uncheck()
+    await page.locator('.hw-cover__title').click()
+    check((await page.locator('.settings-pop').count()) === 0, `${where}: щелчок мимо не закрыл настройки`)
+    check(await page.locator('.xp').isVisible(), `${where}: после выключения «Скрывать XP» кнопка XP не вернулась`)
+    await context.close()
+  }
+}
+
 async function printSheet(browser) {
   const where = 'версия для печати'
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
@@ -565,7 +627,7 @@ async function main() {
     ]
     for (const device of sizes) for (const theme of ['light', 'dark']) await visitFormulas(browser, device, theme)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, solveTask, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

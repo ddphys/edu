@@ -5,9 +5,11 @@
 //
 // Все методы асинхронные.
 //
-//   getContent()  → { site, courses }   открытая часть контента (без ответов и разборов)
-//   getViewer()   → { features: { attachSolution } }   что доступно ученику (позже — по тарифу)
-//   getProgress() → { version, courses: { [id курса]: { tasks: { [id]: состояние }, quiz } } }
+//   getContent()        → { site, courses }   открытая часть контента (без ответов и разборов)
+//   getViewer()         → { features: { attachSolution } }   что доступно ученику (позже — по тарифу)
+//   getProgress()       → { version, courses: { [id курса]: { tasks: { [id]: состояние }, quiz } } }
+//   getSettings()       → { hideXp: boolean }   настройки ученика (по умолчанию hideXp: false)
+//   saveSettings(patch) → настройки после сохранения
 //
 //   getRevealed(courseId, taskIds) → { [id задачи]: revealed }
 //       revealed = { hints: [открытые подсказки], solution, answer } — то, что ученику

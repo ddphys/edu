@@ -60,7 +60,7 @@ function TaskItem({ props, number, open, onToggle, hasNext, onNext, inGroup }) {
         <span className="task-row__title">
           {number}. {task.title}
         </span>
-        <span className="task-row__xp">{ok ? `+${state.xp} XP` : 'не засчитана'}</span>
+        <span className="task-row__xp">{ok ? (props.hideXp ? 'решена' : `+${state.xp} XP`) : 'не засчитана'}</span>
         <span className="task-row__chev" aria-hidden="true">
           {open ? '▾' : '▸'}
         </span>
@@ -79,11 +79,15 @@ const PrintIcon = () => (
 // Обложка домашнего задания: весь объём списком, полоса прогресса и одна большая кнопка.
 // Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить ДЗ» (откроется первая нерешённая);
 // на всё дан ответ — «Посмотреть решения». Щелчок по задаче в списке сразу открывает её.
-function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, printHref, onStart, leaving }) {
+function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, hideXp, printHref, onStart, leaving }) {
   const n = entries.length
   const sum = begun
-    ? `Решено ${solved} из ${n} · ${xpEarned} из ${xpMax} XP`
-    : `${n} ${plural(n, 'задача', 'задачи', 'задач')} · до ${xpMax} XP`
+    ? hideXp
+      ? `Решено ${solved} из ${n}`
+      : `Решено ${solved} из ${n} · ${xpEarned} из ${xpMax} XP`
+    : hideXp
+      ? `${n} ${plural(n, 'задача', 'задачи', 'задач')}`
+      : `${n} ${plural(n, 'задача', 'задачи', 'задач')} · до ${xpMax} XP`
   const go = finished ? 'Посмотреть решения' : begun ? 'Продолжить ДЗ' : 'Приступить к ДЗ'
   return (
     <div className={`hw-cover ${passed ? 'hw-cover--done' : ''} ${leaving ? 'is-leaving' : ''}`}>
@@ -100,17 +104,21 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, pr
               <button type="button" className="hw-cover__pick" onClick={() => onStart(e.task.id)} title={`Открыть задачу ${e.number}`}>
                 <span className="hw-cover__num">{e.number}</span>
                 <span className="hw-cover__name">{e.task.title}</span>
-                <span className="hw-cover__st">
-                  {!begun
-                    ? `${e.maxXp} XP`
-                    : e.status === 'correct'
-                      ? `✓ ${e.xp} XP`
-                      : e.status === 'wrong'
-                        ? '✗ неверно'
-                        : e.status === 'skipped'
-                          ? '– не засчитана'
-                          : 'ждёт'}
-                </span>
+                {(!hideXp || begun) && (
+                  <span className="hw-cover__st">
+                    {!begun
+                      ? `${e.maxXp} XP`
+                      : e.status === 'correct'
+                        ? hideXp
+                          ? '✓'
+                          : `✓ ${e.xp} XP`
+                        : e.status === 'wrong'
+                          ? '✗ неверно'
+                          : e.status === 'skipped'
+                            ? '– не засчитана'
+                            : 'ждёт'}
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -135,7 +143,7 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, pr
 
 // Список задач во время решения. На широком экране — закреплённая колонка слева от ленты
 // с вертикальной полосой прогресса; на узком — полоса сегментов под шапкой сайта. Какая видна, решает CSS.
-function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
+function HwToc({ entries, current, onGo, solved, xpEarned, hideXp, pops }) {
   return (
     <nav className="hw-toc" aria-label="Задачи домашнего задания">
       <div className="hw-toc__in">
@@ -164,7 +172,7 @@ function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
                     <span className="hw-toc__num">{e.status === 'correct' ? '✓' : e.number}</span>
                     <span className="hw-toc__name">{e.task.title}</span>
                     <span className="hw-toc__mark" aria-hidden="true">
-                      {e.status === 'correct' ? `+${e.xp}` : MARK[e.status]}
+                      {e.status === 'correct' ? (hideXp ? '' : `+${e.xp}`) : MARK[e.status]}
                     </span>
                   </button>
                 </li>
@@ -173,7 +181,8 @@ function HwToc({ entries, current, onGo, solved, xpEarned, pops }) {
           </ol>
         </div>
         <div className="hw-toc__sum">
-          Решено {solved} из {entries.length} · {xpEarned} XP
+          Решено {solved} из {entries.length}
+          {hideXp ? '' : ` · ${xpEarned} XP`}
         </div>
       </div>
     </nav>
@@ -233,7 +242,7 @@ function HwBar({ entries, current, onGo, onList, solved, pops }) {
 }
 
 // Шторка со списком задач (телефон): выезжает снизу, закрывается щелчком мимо, крестиком или Esc
-function HwSheet({ entries, current, solved, xpEarned, onGo, onClose }) {
+function HwSheet({ entries, current, solved, xpEarned, hideXp, onGo, onClose }) {
   const [closing, setClosing] = useState(false)
   const close = (then) => {
     if (closing) return
@@ -266,7 +275,8 @@ function HwSheet({ entries, current, solved, xpEarned, onGo, onClose }) {
           <div>
             <div className="hw-sheet__title">Задачи</div>
             <div className="hw-sheet__sub">
-              Решено {solved} из {entries.length} · {xpEarned} XP
+              Решено {solved} из {entries.length}
+              {hideXp ? '' : ` · ${xpEarned} XP`}
             </div>
           </div>
           <button type="button" className="hw-sheet__x" aria-label="Закрыть" onClick={() => close()}>
@@ -290,7 +300,7 @@ function HwSheet({ entries, current, solved, xpEarned, onGo, onClose }) {
                   <span className="hw-toc__num">{e.status === 'correct' ? '✓' : e.number}</span>
                   <span className="hw-toc__name">{e.task.title}</span>
                   <span className="hw-toc__mark" aria-hidden="true">
-                    {e.status === 'correct' ? `+${e.xp}` : MARK[e.status]}
+                    {e.status === 'correct' ? (hideXp ? '' : `+${e.xp}`) : MARK[e.status]}
                   </span>
                 </button>
               </li>
@@ -305,7 +315,7 @@ function HwSheet({ entries, current, solved, xpEarned, onGo, onClose }) {
 // course и lesson — открытая часть контента; прогресс и действия берутся из общего состояния
 // links: false — без переходов между страницами (предпросмотр в редакторе)
 export default function Lesson({ course, lesson, number, prev, next, links = true }) {
-  const { progress, actions, revealedOf, viewer } = useStore()
+  const { progress, actions, revealedOf, viewer, hideXp } = useStore()
   const saved = progress.courses[course.id]
   const st = (t) => normalizeState(saved?.tasks?.[t.id])
   const tasks = allTasks(lesson)
@@ -330,7 +340,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
       ? [
           { value: tasks.length, label: plural(tasks.length, 'задача', 'задачи', 'задач') },
           { value: solved, label: 'решено' },
-          { value: xpEarned, label: `XP из ${xpMax}` },
+          ...(hideXp ? [] : [{ value: xpEarned, label: `XP из ${xpMax}` }]),
         ]
       : []
 
@@ -353,6 +363,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     state: st(task),
     revealed: revealedOf(course.id, task.id),
     canAttach: Boolean(viewer?.features?.attachSolution),
+    hideXp,
     actions: {
       submit: (input, meta) => actions.submitAnswer(course.id, task.id, input, meta),
       hint: (meta) => actions.takeHint(course.id, task.id, meta),
@@ -575,6 +586,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
               solved={solved}
               xpEarned={xpEarned}
               xpMax={xpMax}
+              hideXp={hideXp}
               printHref={links ? href.print(course.id, lesson.id) : null}
               onStart={start}
               leaving={leaving}
@@ -592,7 +604,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
               )}
 
               <div className="hw-body">
-                <HwToc entries={entries} current={current} onGo={goTo} solved={solved} xpEarned={xpEarned} pops={pops} />
+                <HwToc entries={entries} current={current} onGo={goTo} solved={solved} xpEarned={xpEarned} hideXp={hideXp} pops={pops} />
                 <HwBar entries={entries} current={current} onGo={goTo} onList={() => setSheet(true)} solved={solved} pops={pops} />
                 <div className="hw">
                   {items.map((it, i) =>
@@ -609,7 +621,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
                   )}
                 </div>
               </div>
-              {sheet && <HwSheet entries={entries} current={current} solved={solved} xpEarned={xpEarned} onGo={goTo} onClose={() => setSheet(false)} />}
+              {sheet && <HwSheet entries={entries} current={current} solved={solved} xpEarned={xpEarned} hideXp={hideXp} onGo={goTo} onClose={() => setSheet(false)} />}
             </>
           )}
         </section>
@@ -620,11 +632,17 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
           <h2 className="done__title">{perfect ? 'Идеально!' : passed ? 'Молодец!' : solved > 0 ? 'Ура, урок завершён!' : 'Урок завершён'}</h2>
           <p className="done__text">
             {perfect
-              ? `Все задачи решены без ошибок и подсказок — ${xpEarned} XP из ${xpMax}.`
+              ? hideXp
+                ? 'Все задачи решены без ошибок и подсказок.'
+                : `Все задачи решены без ошибок и подсказок — ${xpEarned} XP из ${xpMax}.`
               : passed
-                ? `Урок пройден: все задачи решены. Заработано ${xpEarned} XP из ${xpMax}.`
+                ? hideXp
+                  ? 'Урок пройден: все задачи решены.'
+                  : `Урок пройден: все задачи решены. Заработано ${xpEarned} XP из ${xpMax}.`
                 : solved > 0
-                  ? `Решено ${solved} из ${tasks.length} — это уже здорово. Заработано ${xpEarned} XP из ${xpMax}.`
+                  ? hideXp
+                    ? `Решено ${solved} из ${tasks.length} — это уже здорово.`
+                    : `Решено ${solved} из ${tasks.length} — это уже здорово. Заработано ${xpEarned} XP из ${xpMax}.`
                   : 'Засчитанных задач нет, зато все решения открыты — разберите их.'}
           </p>
         </section>
