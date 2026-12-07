@@ -155,9 +155,18 @@ export default function App() {
             )}
           </div>
           <div className="topbar__right">
-            <a className={`topbar__nav${route.page === 'trainers' ? ' is-on' : ''}`} href={href.trainers()}>
-              Тренажёры
-            </a>
+            <nav className="topbar__links" aria-label="Разделы сайта">
+              <a className={`topbar__nav${route.page === 'trainers' ? ' is-on' : ''}`} href={href.trainers()}>
+                Тренажёры
+              </a>
+              <a className="topbar__nav" href="./formuly/">
+                Формулы
+              </a>
+              <a className="topbar__nav" href={href.ege()} aria-label="Подсчёт баллов ЕГЭ">
+                <span className="topbar__ege-full">Подсчёт баллов ЕГЭ</span>
+                <span className="topbar__ege-short">Баллы ЕГЭ</span>
+              </a>
+            </nav>
             <ThemeToggle />
             <button className="xp" onClick={() => setShowRules((v) => !v)} title="Как начисляется опыт" aria-expanded={showRules}>
               {totalXp(progress)} XP <span className="xp__q">?</span>
