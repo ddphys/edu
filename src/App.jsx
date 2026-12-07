@@ -159,8 +159,12 @@ export default function App() {
               <a className={`topbar__nav${route.page === 'trainers' ? ' is-on' : ''}`} href={href.trainers()}>
                 Тренажёры
               </a>
-              <a className="topbar__nav" href={href.ege()}>
-                Подсчёт баллов ЕГЭ
+              <a className="topbar__nav" href="./formuly/">
+                Формулы
+              </a>
+              <a className="topbar__nav" href={href.ege()} aria-label="Подсчёт баллов ЕГЭ">
+                <span className="topbar__ege-full">Подсчёт баллов ЕГЭ</span>
+                <span className="topbar__ege-short">Баллы ЕГЭ</span>
               </a>
             </nav>
             <ThemeToggle />

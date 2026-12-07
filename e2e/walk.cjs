@@ -84,6 +84,7 @@ const lowContrast = (page) =>
 async function walkPages(browser, device, theme) {
   const where0 = `${device.name}, ${theme === 'dark' ? 'тёмная' : 'светлая'} тема`
   const context = await browser.newContext({ ...device.options, colorScheme: theme })
+  let headerHeight
   const pages = [
     ['каталог', '#/', '.catalog .course-card'],
     ['страница курса', `#/course/${sample.course.id}`, '.lessons .lesson-row'],
@@ -111,20 +112,51 @@ async function walkPages(browser, device, theme) {
     check(extra <= 1, `${where}: страница шире экрана на ${extra}px`)
     const low = await lowContrast(page)
     check(low.length === 0, `${where}: текст на кнопке плохо читается — ${low.join('; ')}`)
+    const header = page.locator('.topbar')
+    if (await header.count()) {
+      const controls = await header.evaluate((el) => {
+        const boxes = [...el.querySelectorAll('.topbar__title a:first-child, .topbar__nav, .theme-btn, .xp')].map((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect()
+          return { x, y, width, height }
+        })
+        return {
+          height: el.getBoundingClientRect().height,
+          visible: boxes.length === 6 && boxes.every((b) => b.width > 0 && b.height > 0 && b.x >= 0 && b.x + b.width <= innerWidth + 1),
+          overlap: boxes.some((a, i) => boxes.slice(i + 1).some((b) =>
+            a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y)),
+        }
+      })
+      check(controls.visible && !controls.overlap, `${where}: ссылки и управление в шапке не помещаются без наложения`)
+      headerHeight ??= controls.height
+      check(controls.height === headerHeight, `${where}: изменилась высота шапки (${headerHeight} → ${controls.height}px)`)
+      check((await header.getByRole('link', { name: 'Формулы', exact: true }).getAttribute('href')) === './formuly/', `${where}: неверная ссылка на справочник`)
+      if (device.options.isMobile) {
+        check(await header.getByRole('link', { name: site.title, exact: true }).isVisible(), `${where}: нет ссылки на главную`)
+        if (await header.locator('.topbar__title a').count() > 1)
+          check(await header.locator('.topbar__title a').last().isHidden(), `${where}: название курса занимает место в шапке`)
+      }
+    }
+    if (device.options.isMobile && (name === 'каталог' || name === 'страница курса')) {
+      check(await page.locator('.page--poster .poster').evaluate((el) => {
+        const about = el.querySelector('.poster__about')
+        return getComputedStyle(el).borderImageSource === 'none' &&
+          (!about || el.querySelector('.poster__head').getBoundingClientRect().bottom <= about.getBoundingClientRect().top)
+      }), `${where}: описание находится на цветной заливке плаката`)
+    }
     await page.close()
   }
   await context.close()
 }
 
 // ---------- сценарии ----------
-async function visitFormulas(browser, device) {
-  const where = `Формулы (${device.name})`
-  const context = await browser.newContext(device.options)
+async function visitFormulas(browser, device, theme) {
+  const where = `Формулы (${device.name}, ${theme})`
+  const context = await browser.newContext({ ...device.options, colorScheme: theme })
   try {
     const page = await newPage(context, where)
     // Шрифты справочника подключены внешней таблицей стилей.
     await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }))
-    await open(page, '#/')
+    await open(page, `#/course/${sample.course.id}`)
     await page.getByRole('link', { name: 'Формулы', exact: true }).click()
     const sections = page.getByRole('button', { name: /Разделы/ })
     if (device.options.isMobile) {
@@ -139,8 +171,11 @@ async function visitFormulas(browser, device) {
     check(/ускорени/i.test(await page.locator('.hover-explanation').innerText()), `${where}: не показано определение ускорения`)
     await page.locator('details.example summary').click()
     check(await page.locator('.ex-work').isVisible(), `${where}: не открылось решение задачи`)
-    if (device.options.isMobile) await sections.click()
-    await page.getByRole('link', { name: 'К курсам ddphys' }).click()
+    const back = page.getByRole('link', { name: '← ddphys', exact: true })
+    const bb = await back.boundingBox()
+    check(bb && bb.x >= 0 && bb.y >= 0 && bb.x + bb.width <= page.viewportSize().width, `${where}: возврат на сайт не виден без открытия меню`)
+    check((await overflow(page)) <= 1, `${where}: страница шире экрана`)
+    await back.click()
     await page.locator('.catalog .course-card').first().waitFor()
   } finally {
     await context.close()
@@ -528,7 +563,7 @@ async function main() {
       { name: 'компьютер', options: { viewport: { width: 1366, height: 850 } } },
       { name: 'телефон', options: devices['iPhone 13'] },
     ]
-    for (const device of sizes) await visitFormulas(browser, device)
+    for (const device of sizes) for (const theme of ['light', 'dark']) await visitFormulas(browser, device, theme)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
     for (const scenario of [homeworkStart, solveTask, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
       try {
