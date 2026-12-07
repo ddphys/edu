@@ -33,6 +33,10 @@ describe('Разбор и область определения', () => {
     [R`\sin^2\left(\pi/4\right)`, 0.5], [R`\mathrm{ctg}(\pi/4)`, 1]])('вычисляет %s', (s, n) => expect(value(s, { g: 2 })).toBeCloseTo(n))
   it.each([R`\sqrt{-1}`, R`\tan(\pi/2)`, R`\cot(0)`, '1/0'])('отмечает полюс %s', (s) => expect(value(s)).toBeNaN())
   it('различает регистр и нормализует индексы', () => expect(value(R`m_1+M_{1}+v_{\text{max}}`, { m_1: 1, M_1: 2, v_max: 3 })).toBe(6))
+  it('подсказывает скобки теми буквами, что ввёл ученик', () => {
+    expect(checkFormula(task, R`\sin\alpha\tau`).invalid).toBe('Поставьте скобки: sin(ατ) или sin α · τ')
+    expect(checkFormula(task, R`\operatorname{tg}\beta^2 t`).invalid).toBe('Поставьте скобки: tg(βt) или tg β · t')
+  })
   it('сопоставляет записи тангенса', () => {
     const tan = { ...task, answer: R`\tan\alpha` }
     for (const fn of [R`\operatorname{tg}`, R`\mathrm{tg}`, R`\tan`]) expect(checkFormula(tan, fn + R`\alpha`).correct).toBe(true)

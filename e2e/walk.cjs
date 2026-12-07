@@ -192,6 +192,30 @@ async function solveFormula(browser) {
 }
 
 
+// Буквы подряд — это произведение. Стандартные сокращения MathLive превращали
+// gt в «>», sh в гиперболический синус, kg в килограммы; оставлены только греческие буквы и функции.
+async function formulaShortcuts(browser) {
+  const where = 'Сокращения в поле формулы'
+  const demo = courses.find((c) => c.id === 'demo')
+  const lesson = demo.lessons.find((l) => flat(l).some((t) => t.id === 'collision-26'))
+  const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+  try {
+    const page = await newPage(context, where)
+    await open(page, lessonHash({ course: demo, lesson }))
+    await page.locator('.hw-cover__pick').filter({ hasText: '№ 26' }).click()
+    await page.locator('#f-collision-26').scrollIntoViewIfNeeded()
+    const field = page.locator('math-field[aria-label="Ответ: v₀ равно"]')
+    await field.click()
+    await page.locator('.formula-panel .MLK__layer.is-visible').waitFor()
+    await page.keyboard.type('gtltshkgdtmutausqrt')
+    const value = await field.evaluate((mf) => mf.value)
+    const expected = String.raw`gtltshkgdt\mu\tau\sqrt{\placeholder{}}`
+    check(value.includes(expected), `${where}: набрано «${value}» вместо «${expected}»`)
+  } finally {
+    await context.close()
+  }
+}
+
 async function solveTask(browser) {
   const where = 'решение задачи'
   if (!solvable) return console.log('  (нет отдельной задачи с одним числом — сценарий с ответами пропущен)')
@@ -573,7 +597,7 @@ async function main() {
     ]
     for (const device of sizes) await visitFormulas(browser, device)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, solveTask, solveFormula, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, solveTask, solveFormula, formulaShortcuts, toggleTheme, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

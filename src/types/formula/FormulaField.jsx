@@ -48,7 +48,7 @@ export default function FormulaField({ lhs, input, setInput, focusOnLoad }) {
     const host = panel.current
     const keyboard = window.mathVirtualKeyboard
     mf.menuItems = []
-    mf.inlineShortcuts = { ...mf.inlineShortcuts, ...shortcuts }
+    mf.inlineShortcuts = shortcuts
     mf.setValue(initial.current, { silenceNotifications: true })
     function selectNumerator() {
       if (mf.value === emptyFraction) {

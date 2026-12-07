@@ -26,7 +26,12 @@ export const layouts = [
   ['abc', [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((s) => key(s)).concat(greek, upperGreek)],
 ].map(([label, symbols]) => ({ label, displayEditToolbar: false, rows: [symbols, commands] }))
 
+// Полный список сокращений при наборе с клавиатуры. Стандартный набор MathLive
+// заменяется целиком: в нём gt → >, lt → <, sh и ch → гиперболические функции,
+// dt → дифференциал, kg → единица измерения, а в физике это произведения букв.
 export const shortcuts = Object.fromEntries([
   ...greek.map(({ insert }) => [insert.slice(1), insert]),
+  ['sqrt', '\\sqrt{#?}'],
+  ...['sin', 'cos', 'tan', 'cot'].map((fn) => [fn, '\\' + fn]),
   ['tg', '\\operatorname{tg}'], ['ctg', '\\operatorname{ctg}'],
 ])

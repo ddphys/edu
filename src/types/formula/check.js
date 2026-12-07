@@ -2,6 +2,8 @@
 // сокращение общего множителя могло бы скрыть точку, где исходная дробь не определена.
 export const greekNames = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega'.split(' ')
 const greek = new Set([...greekNames, ...greekNames.map((s) => s[0].toUpperCase() + s.slice(1)), ...'varepsilon vartheta varpi varrho varsigma varphi varkappa'.split(' ')].map((s) => '\\' + s))
+const greekGlyphs = Object.fromEntries(greekNames.map((name, i) => ['\\' + name, 'αβγδεζηθικλμνξοπρστυφχψω'[i]]))
+const glyph = (name) => String(name).replace(/\\[a-zA-Z]+/, (t) => greekGlyphs[t] ?? t)
 const functions = new Set(['\\sin', '\\cos', '\\tan', '\\cot'])
 const number = (token) => /^\d+(?:[.,]\d+)?$/.test(token)
 const letter = (token) => /^[A-Za-z]$/.test(token) || greek.has(token)
@@ -64,7 +66,12 @@ export function parse(latex) {
     if (peek() === '{') return group('{', '}')
     const factor = number(peek()) ? numeric() : null
     const variable = letter(peek()) ? variablePower() : null
-    if (variable && letter(peek())) fail('Поставьте скобки: ' + fn.slice(1) + '(ατ) или ' + fn.slice(1) + ' α · τ')
+    if (variable && letter(peek())) {
+      const base = variable.op === '^' ? variable.args[0] : variable
+      const [a, b] = [base.op === 'number' ? 'π' : glyph(base.args[0]), glyph(peek())]
+      const name = fn === '\\tan' ? 'tg' : fn === '\\cot' ? 'ctg' : fn.slice(1)
+      fail('Поставьте скобки: ' + name + '(' + a + b + ') или ' + name + ' ' + a + ' · ' + b)
+    }
     if (!factor && !variable) fail('Укажите аргумент функции в скобках')
     return factor && variable ? node('*', factor, variable) : factor ?? variable
   }
