@@ -9,13 +9,13 @@
 | Тренажёр «Сила трения» | в работе | После просмотра уровней 1–2 преподавателем перейти к уровням 3–4. | [План](docs/trainer-friction-impl.md) |
 | Справочник «Формулы» | ждёт решения | Посмотреть три демо-карточки и утвердить представление примера. | [Сводка справочника](docs/formuly/STATE.md) |
 | Работа над ошибками | ждёт внешнего | Продолжить передачу журнала после появления сервера. | [План](docs/work-on-errors.md) |
-| Конструктор формулы-ответа | ждёт решения | Посмотреть пилот в предпросмотре и слить PR вместе с пояснениями к типичным ошибкам демозадачи. | [PR #PRNUM](https://github.com/ddphys/edu/pull/PRNUM) · [План](docs/formula-input.md) · [ТЗ](docs/formula-input-tz.md) |
+| Конструктор формулы-ответа | ждёт решения | Посмотреть пилот в предпросмотре и слить PR вместе с пояснениями к типичным ошибкам демозадачи. | [PR #32](https://github.com/ddphys/edu/pull/32) · [План](docs/formula-input.md) · [ТЗ](docs/formula-input-tz.md) |
 | Баллы ЕГЭ в шапке | в работе | Разобрать сбой проверки ветки. | [PR #21](https://github.com/ddphys/edu/pull/21) |
 | Бэкенд и публикация на VPS | отложено | Вернуться по решению владельца. | Ветки ниже. |
 
 ## Незавершённое в Git
 
-- [PR #PRNUM](https://github.com/ddphys/edu/pull/PRNUM), `claude/nifty-cerf-mxhxrn` — пилот конструктора с правками Opus, включает [PR #30](https://github.com/ddphys/edu/pull/30); слияние за владельцем.
+- [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — пилот конструктора с правками Opus, включает [PR #30](https://github.com/ddphys/edu/pull/30); слияние за владельцем.
 - [PR #21](https://github.com/ddphys/edu/pull/21), `work/ege-score-nav` — подсчёт баллов в шапке сайта, доработать после сбоя CI.
 - Ветка `claude/bold-edison-x641p9` — отложено. Вход, роли и приглашения.
 - Ветка `claude/brave-ramanujan-ld2prl` — отложено. Автодеплой на VPS.
