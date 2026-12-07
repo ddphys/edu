@@ -10,13 +10,20 @@ const key = (courseId, taskId) => `${courseId}/${taskId}`
 export function StoreProvider({ api, children }) {
   const [data, setData] = useState({ status: 'loading' })
   const [progress, setProgress] = useState(null)
+  const [settings, setSettings] = useState({ hideXp: false })
   // Что ученику уже можно видеть по задачам: открытые подсказки, разбор, верные ответы
   const [revealed, setRevealed] = useState({})
 
   const load = useCallback(async () => {
     try {
-      const [content, viewer, saved] = await Promise.all([api.getContent(), api.getViewer(), api.getProgress()])
+      const [content, viewer, saved, savedSettings] = await Promise.all([
+        api.getContent(),
+        api.getViewer(),
+        api.getProgress(),
+        api.getSettings ? api.getSettings() : { hideXp: false },
+      ])
       setProgress(saved)
+      setSettings(savedSettings ?? { hideXp: false })
       setData({ status: 'ready', content, viewer })
     } catch (error) {
       setData({ status: 'error', error })
@@ -72,6 +79,16 @@ export function StoreProvider({ api, children }) {
         setProgress(await api.resetProgress(courseId))
         setRevealed({})
       },
+      async saveSettings(patch) {
+        const next = await api.saveSettings(patch)
+        setSettings(next)
+        return next
+      },
+      async setHideXp(hideXp) {
+        const next = await api.saveSettings({ hideXp: Boolean(hideXp) })
+        setSettings(next)
+        return next
+      },
     }
   }, [api, load])
 
@@ -80,10 +97,12 @@ export function StoreProvider({ api, children }) {
       ...data,
       api,
       progress,
+      settings,
+      hideXp: Boolean(settings?.hideXp),
       actions,
       revealedOf: (courseId, taskId) => revealed[key(courseId, taskId)],
     }),
-    [data, api, progress, actions, revealed],
+    [data, api, progress, settings, actions, revealed],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

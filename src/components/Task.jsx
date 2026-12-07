@@ -29,7 +29,7 @@ function xpBreakdown(task, course, hints, errors, xp) {
 //
 // На экране главное — условие, поле ответа и кнопка «Ответить». Всё остальное (цена, подсказка,
 // «Я не знаю», фото решения) — тихим текстом, чтобы не отвлекать от задачи.
-export default function Task({ course, task, index, state, revealed, actions, canAttach, onNext, hasNext, showTitle = true }) {
+export default function Task({ course, task, index, state, revealed, actions, canAttach, onNext, hasNext, showTitle = true, hideXp = false }) {
   const type = typeOf(task)
   const View = views[type?.id]
   const hintCount = task.hintCount ?? 0
@@ -69,7 +69,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
 
   const potential = calcXp(task, course, hintsUsed, errors)
   const showDelta = (lost) => {
-    if (lost > 0) setDelta({ value: lost, key: Date.now() })
+    if (!hideXp && lost > 0) setDelta({ value: lost, key: Date.now() })
   }
 
   // Действие уходит в api; пока ждём ответа, кнопки не нажимаются повторно
@@ -103,7 +103,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
     if (result.kind !== 'wrong') return
     setNow(Date.now())
     showDelta(result.xpLost)
-    setMessage({ text: result.xpLost > 0 ? `${result.note}, −${result.xpLost} XP.` : `${result.note}.`, retry: true })
+    setMessage({ note: result.note, xpLost: result.xpLost, retry: true })
     setInput(type.emptyInput(task))
   }
 
@@ -122,6 +122,16 @@ export default function Task({ course, task, index, state, revealed, actions, ca
   const attach = task.attach && canAttach ? <Attach courseId={course.id} taskId={task.id} /> : null
   const showLinks = !done && !confirmSkip
   const pauseText = `Сделайте паузу и перепроверьте решение — ответить можно через ${lockLeft}\u00a0с.`
+  // Текст сообщения под полем зависит от hideXp, чтобы смена настройки действовала сразу
+  const messageText = message
+    ? message.note
+      ? !hideXp && message.xpLost > 0
+        ? `${message.note}, −${message.xpLost} XP.`
+        : `${message.note}.`
+      : hideXp
+        ? message.text.replace(/\s*XP за это не снимается\.?/, '')
+        : message.text
+    : ''
 
   return (
     <div className="task" ref={root}>
@@ -133,7 +143,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
         ) : (
           <span />
         )}
-        {!done && (
+        {!done && !hideXp && (
           <span className="xp-pill" title={`Максимум за задачу — ${taskMaxXp(task, course)} XP`}>
             {potential} XP
             {delta && (
@@ -168,7 +178,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
       {/* Ошибка и пауза — одним сообщением */}
       {!done && (message || lockLeft > 0) && (
         <div className={`msg ${message ? '' : 'msg--pause'}`} role="status">
-          {message?.text}
+          {messageText}
           {message?.retry ? (lockLeft > 0 ? ` ${pauseText}` : ' Попробуйте ещё раз.') : ''}
           {!message && pauseText}
         </div>
@@ -178,7 +188,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
         <div className="task__more">
           {showLinks && hintsLeft && (
             <button type="button" className={`quiet ${nudge ? 'quiet--nudge' : ''}`} onClick={useHint} disabled={busy}>
-              {nudge ? 'Застряли? ' : ''}Подсказка{nextHintCost > 0 ? ` −${nextHintCost} XP` : ''}
+              {nudge ? 'Застряли? ' : ''}Подсказка{!hideXp && nextHintCost > 0 ? ` −${nextHintCost} XP` : ''}
             </button>
           )}
           {showLinks && (
@@ -192,7 +202,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
 
       {!done && confirmSkip && (
         <div className="skip-banner">
-          <span>Показать ответ и разбор? XP за задачу не будет.</span>
+          <span>{hideXp ? 'Показать ответ и разбор?' : 'Показать ответ и разбор? XP за задачу не будет.'}</span>
           <span className="skip-banner__btns">
             <button type="button" className="btn btn--ghost btn--small" onClick={skip} disabled={busy}>
               Показать ответ
@@ -230,13 +240,13 @@ export default function Task({ course, task, index, state, revealed, actions, ca
                   ? 'Задача не засчитана'
                   : 'Попытки закончились — задача не засчитана'}
             </div>
-            {status === 'correct' && (
+            {status === 'correct' && !hideXp && (
               <div className="result__sub">{xpBreakdown(task, course, hintsUsed, errors, state.xp)}</div>
             )}
-            {status === 'skipped' && <div className="result__sub">Ответ просмотрен — 0 XP</div>}
+            {status === 'skipped' && <div className="result__sub">{hideXp ? 'Ответ просмотрен' : 'Ответ просмотрен — 0 XP'}</div>}
           </div>
           <div className="result__right">
-            {status === 'correct' && <span className="result__xp">+ {state.xp} XP</span>}
+            {status === 'correct' && !hideXp && <span className="result__xp">+ {state.xp} XP</span>}
             {hasNext && (
               <button className="btn btn--white" onClick={onNext}>
                 Дальше

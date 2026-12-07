@@ -7,6 +7,7 @@ import { courseTasks } from '../lib.js'
 import { applyHint, applyQuizAnswer, applySkip, applySubmit, normalize, revealedFor } from './engine.js'
 import { addEvent, readJournal, writeJournal } from './attempts.js'
 import { emptyCourseProgress, emptyProgress, readProgress, writeProgress } from './progress.js'
+import { normalizeSettings, readSettings, writeSettings } from './settings.js'
 
 // Какие исходы действия над задачей попадают в журнал попыток
 const LOGGED = { wrong: 'wrong', correct: 'correct', invalid: 'invalid', hint: 'hint', skipped: 'skip' }
@@ -16,6 +17,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
   const fullPromises = {}
   let progress = null
   let journal = null
+  let settings = null
 
   const getContent = () => (publicPromise ??= source.loadPublic())
 
@@ -47,6 +49,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
   const courseProgress = (courseId) => (progress.courses[courseId] ??= emptyCourseProgress())
   const savedTasks = (courseId) => progress.courses[courseId]?.tasks ?? {}
   const save = () => writeProgress(kv, progress)
+  const loadSettings = () => (settings ??= readSettings(kv))
 
   // Журнал попыток (см. attempts.js): неверные ответы, время, подсказки
   function log(event) {
@@ -80,6 +83,18 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
 
     async getProgress() {
       return structuredClone(await loadProgress())
+    },
+
+    async getSettings() {
+      return { ...loadSettings() }
+    },
+
+    async saveSettings(patch) {
+      const current = loadSettings()
+      const next = normalizeSettings({ ...current, ...(patch && typeof patch === 'object' && !Array.isArray(patch) ? patch : {}) })
+      settings = next
+      writeSettings(kv, next)
+      return { ...next }
     },
 
     async getRevealed(courseId, taskIds) {

@@ -4,7 +4,7 @@ import Poster from './Poster.jsx'
 
 // Каталог курсов: карточки с обложкой, описанием и прогрессом ученика.
 //   imageUrl(курс, имя файла) — адрес картинки; links: false — карточки не ведут никуда (предпросмотр)
-export default function Catalog({ site, courses, progress, imageUrl, links = true }) {
+export default function Catalog({ site, courses, progress, imageUrl, links = true, hideXp = false }) {
   // Итог по всем курсам — числами в шапке
   const savedOf = (course) => progress?.courses?.[course.id]?.tasks ?? {}
   const everything = courses.flatMap((course) => courseTasks(course).map((t) => savedOf(course)[t.id]))
@@ -16,7 +16,7 @@ export default function Catalog({ site, courses, progress, imageUrl, links = tru
           { value: courses.length, label: plural(courses.length, 'курс', 'курса', 'курсов') },
           { value: everything.length, label: plural(everything.length, 'задача', 'задачи', 'задач') },
           { value: solvedAll, label: 'решено' },
-          { value: xpAll, label: 'XP' },
+          ...(hideXp ? [] : [{ value: xpAll, label: 'XP' }]),
         ]
       : []
 
@@ -55,7 +55,11 @@ export default function Catalog({ site, courses, progress, imageUrl, links = tru
                       <span style={{ width: `${(solved / tasks.length) * 100}%` }} />
                     </span>
                     <span className={solved === tasks.length ? 'is-done' : ''}>
-                      {solved > 0 || xp > 0 ? `Решено ${solved} из ${tasks.length} · ${xp} XP` : 'Ещё не начат'}
+                      {solved > 0 || (!hideXp && xp > 0)
+                        ? hideXp
+                          ? `Решено ${solved} из ${tasks.length}`
+                          : `Решено ${solved} из ${tasks.length} · ${xp} XP`
+                        : 'Ещё не начат'}
                     </span>
                   </span>
                 )}

@@ -8,7 +8,7 @@ const solvedOf = (l, tasks) => allTasks(l).filter((t) => tasks[t.id]?.status ===
 
 // Страница курса: описание и список уроков. progress — сохранённый прогресс по этому курсу.
 // links: false — без переходов (предпросмотр в редакторе).
-export default function LessonList({ course, progress, onReset, links = true }) {
+export default function LessonList({ course, progress, onReset, links = true, hideXp = false }) {
   const lessons = course.lessons ?? []
   const tasks = progress?.tasks ?? {}
   // Фото преподавателя — картинка курса или ссылка
@@ -26,7 +26,7 @@ export default function LessonList({ course, progress, onReset, links = true }) 
       ? [
           { value: all.length, label: plural(all.length, 'задача', 'задачи', 'задач') },
           { value: solvedAll, label: 'решено' },
-          { value: xp, label: 'XP' },
+          ...(hideXp ? [] : [{ value: xp, label: 'XP' }]),
         ]
       : []),
   ]

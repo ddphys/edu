@@ -34,32 +34,41 @@ function NotFound({ what }) {
 }
 
 export default function App() {
-  const { status, error, content, progress, actions, api } = useStore()
+  const { status, error, content, progress, hideXp, actions, api } = useStore()
   const [route, setRoute] = useState(currentRoute)
   const [showRules, setShowRules] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   useEffect(() => {
     const onHash = () => {
       setRoute(currentRoute())
       setShowRules(false)
+      setShowSettings(false)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Правила опыта закрываются по Esc и по щелчку мимо них
+  // Всплывающие окна в шапке (правила опыта и настройки) закрываются по Esc и по щелчку мимо них
   useEffect(() => {
-    if (!showRules) return
-    const onKey = (e) => e.key === 'Escape' && setShowRules(false)
-    const onDown = (e) => !e.target.closest?.('.rules, .xp') && setShowRules(false)
+    if (!showRules && !showSettings) return
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setShowRules(false)
+      setShowSettings(false)
+    }
+    const onDown = (e) => {
+      if (showRules && !e.target.closest?.('.rules, .xp')) setShowRules(false)
+      if (showSettings && !e.target.closest?.('.settings-pop, .settings-btn')) setShowSettings(false)
+    }
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', onDown)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', onDown)
     }
-  }, [showRules])
+  }, [showRules, showSettings])
 
   const ready = status === 'ready'
   const course = ready && route.courseId ? content.courses.find((c) => c.id === route.courseId) : null
@@ -115,7 +124,10 @@ export default function App() {
   const { site, courses } = content
   const xpLevels = course ? Object.values(course.levelXp) : []
   const reset = () => {
-    if (!confirm(`Сбросить весь прогресс и XP по курсу «${course.title}»?`)) return
+    const msg = hideXp
+      ? `Сбросить весь прогресс по курсу «${course.title}»?`
+      : `Сбросить весь прогресс и XP по курсу «${course.title}»?`
+    if (!confirm(msg)) return
     actions.resetProgress(course.id)
     // Домашние задания курса снова начинаются с обложки «Приступить к ДЗ»
     forgetStarted(course.id)
@@ -125,7 +137,7 @@ export default function App() {
   const poster = Boolean(route.page === 'catalog' || (route.page === 'course' && course) || (route.page === 'lesson' && lesson))
 
   let body
-  if (route.page === 'catalog') body = <Catalog site={site} courses={courses} progress={progress} imageUrl={(c, name) => api.imageUrl(c.id, name)} />
+  if (route.page === 'catalog') body = <Catalog site={site} courses={courses} progress={progress} imageUrl={(c, name) => api.imageUrl(c.id, name)} hideXp={hideXp} />
   else if (route.page === 'legacy-lesson') body = <NotFound what="Урок" />
   else if (route.page === 'trainers')
     body = (
@@ -134,7 +146,7 @@ export default function App() {
       </Suspense>
     )
   else if (!course) body = <NotFound what={route.page === 'unknown' ? 'Адрес' : 'Курс'} />
-  else if (route.page === 'course') body = <LessonList course={course} progress={progress.courses[course.id]} onReset={reset} />
+  else if (route.page === 'course') body = <LessonList course={course} progress={progress.courses[course.id]} onReset={reset} hideXp={hideXp} />
   else if (!lesson) body = <NotFound what="Урок" />
   else if (route.page === 'print') body = <PrintSheet key={`${course.id}/${lesson.id}`} course={course} lesson={lesson} number={index + 1} />
   else body = <Lesson key={`${course.id}/${lesson.id}`} course={course} lesson={lesson} number={index + 1} prev={lessons[index - 1]} next={lessons[index + 1]} />
@@ -168,12 +180,49 @@ export default function App() {
               </a>
             </nav>
             <ThemeToggle />
-            <button className="xp" onClick={() => setShowRules((v) => !v)} title="Как начисляется опыт" aria-expanded={showRules}>
-              {totalXp(progress)} XP <span className="xp__q">?</span>
+            <button
+              type="button"
+              className={`settings-btn${showSettings ? ' is-on' : ''}`}
+              title="Настройки"
+              aria-label="Настройки"
+              aria-expanded={showSettings}
+              onClick={() => {
+                setShowSettings((v) => !v)
+                setShowRules(false)
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
             </button>
+            {!hideXp && (
+              <button
+                className="xp"
+                onClick={() => {
+                  setShowRules((v) => !v)
+                  setShowSettings(false)
+                }}
+                title="Как начисляется опыт"
+                aria-expanded={showRules}
+              >
+                {totalXp(progress)} XP <span className="xp__q">?</span>
+              </button>
+            )}
           </div>
         </div>
-        {showRules && (
+        {showSettings && (
+          <div className="topbar__in topbar__in--pop">
+            <div className="rules settings-pop" role="dialog" aria-label="Настройки">
+              <h2 className="rules__title">Настройки</h2>
+              <label className="settings-pop__item">
+                <input type="checkbox" checked={hideXp} onChange={(e) => actions.setHideXp(e.target.checked)} />
+                <span>Скрывать XP</span>
+              </label>
+            </div>
+          </div>
+        )}
+        {showRules && !hideXp && (
           <div className="topbar__in topbar__in--pop">
             <div className="rules" role="dialog" aria-label="Как начисляется опыт">
               <h2 className="rules__title">Как начисляется опыт</h2>
