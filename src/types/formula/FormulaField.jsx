@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { MathfieldElement } from 'mathlive'
 import 'mathlive/fonts.css'
 import MathText from '../../components/Math.jsx'
@@ -21,6 +21,7 @@ export default function FormulaField({ lhs, input, setInput, focusOnLoad }) {
   const entry = useRef(null)
   const initial = useRef(input)
   const [open, setOpen] = useState(false)
+  const mobile = window.matchMedia('(pointer: coarse)').matches
   // MathLive рассылает часть input-событий по таймеру. При быстром Enter
   // форма должна получить уже видимую формулу, включая последний символ.
   const syncBeforeSubmit = useEffectEvent(() => {
@@ -70,7 +71,10 @@ export default function FormulaField({ lhs, input, setInput, focusOnLoad }) {
       const submit = form?.querySelector('button[type=submit]')
       if (submit && !submit.disabled) form.requestSubmit(submit)
     }
-    const outside = (e) => { if (!entry.current?.contains(e.target)) hide() }
+    const outside = (e) => {
+      const path = e.composedPath()
+      if (!path.includes(entry.current) && !path.includes(host)) hide()
+    }
     const sync = () => {
       syncBeforeSubmit()
       if (window.matchMedia('(pointer: coarse)').matches) hide()
@@ -106,8 +110,11 @@ export default function FormulaField({ lhs, input, setInput, focusOnLoad }) {
     revealField()
     return () => observer.disconnect()
   }, [open])
+  // У анимированной карточки свой контекст позиционирования. На телефоне
+  // крепим панель к окну, чтобы она оставалась на месте и во время анимации.
+  const keyboardPanel = <div className="formula-panel" ref={panel} hidden={!open} />
   return (
-    <div className="formula-entry" ref={entry}>
+    <div className="formula-entry" ref={entry} data-panel-open={open}>
       <div className="formula-line">
         <MathText text={'$' + lhs + ' =$'} />
         <math-field ref={field} aria-label={'Ответ: ' + spokenLhs(lhs) + ' равно'} math-virtual-keyboard-policy="manual"
@@ -117,7 +124,7 @@ export default function FormulaField({ lhs, input, setInput, focusOnLoad }) {
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => { if (open) hide(); else { field.current.focus(); show() } }}>Панель символов</button>
       </div>
-      <div className="formula-panel" ref={panel} hidden={!open} />
+      {mobile ? createPortal(keyboardPanel, document.body) : keyboardPanel}
     </div>
   )
 }
