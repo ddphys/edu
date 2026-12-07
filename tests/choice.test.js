@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createLocalApi } from '../src/api/local.js'
 import { memoryFiles } from '../src/api/files.js'
@@ -5,7 +7,7 @@ import { memoryKv } from '../src/api/progress.js'
 import { mergeCourse, splitCourse } from '../src/content/format.js'
 import { validateContent } from '../src/content/validate.js'
 import { courseTasks } from '../src/lib.js'
-import { checkContentDir } from '../scripts/content-fs.js'
+import { CONTENT_DIR } from '../scripts/content-fs.js'
 import { sampleContent, sourceOf } from './helpers.js'
 
 // Образцовый курс с двумя задачами на выбор: один верный вариант и несколько
@@ -199,10 +201,16 @@ describe('фото решения', () => {
   })
 })
 
-describe('демо-курс в опубликованном контенте', () => {
-  const { content: published } = checkContentDir()
-  const demo = published.courses.find((c) => c.id === 'demo')
-  const api = () => createLocalApi({ source: sourceOf(published), kv: memoryKv(), now: () => 0 })
+// Демо-курс не показывается в каталоге (его нет в site.json), но остаётся образцом всех типов задач
+describe('демо-курс на диске (public/content/courses/demo)', () => {
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, rel), 'utf8'))
+  const demo = mergeCourse(read('courses/demo/course.json'), read('courses/demo/answers.json'))
+  const demoContent = { site: { title: 'Сайт' }, courses: [demo] }
+  const api = () => createLocalApi({ source: sourceOf(demoContent), kv: memoryKv(), now: () => 0 })
+
+  it('проходит проверку контента без ошибок', () => {
+    expect(validateContent(demoContent).filter((i) => i.level === 'error')).toEqual([])
+  })
 
   it('есть задачи обоих типов, с несколькими полями, с картинками и с фото решения', () => {
     const tasks = courseTasks(demo)

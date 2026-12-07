@@ -5,7 +5,7 @@ import Progress from './Progress.jsx'
 import Video from './Video.jsx'
 import Task from './Task.jsx'
 import { markStarted, wasStarted } from './hwStarted.js'
-import { allTasks, isGroup, normalizeState, plural, taskMaxXp } from '../lib.js'
+import { STORAGE_NOTE, allTasks, isGroup, normalizeState, plural, taskMaxXp } from '../lib.js'
 import { href } from '../routes.js'
 import { useStore } from '../store.jsx'
 
@@ -648,6 +648,9 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
         </section>
       )}
       {salute > 0 && <Confetti amount={salute} onDone={() => setSalute(0)} />}
+
+      {/* Под ДЗ, а в уроке без задач — если есть вопросы к видео: их ответы тоже хранятся в браузере */}
+      {links && (tasks.length > 0 ? ready : lesson.quiz?.length > 0) && <p className="muted storage-note">{STORAGE_NOTE}</p>}
 
       {links && (
         <nav className="lesson-nav" aria-label="Другие уроки">

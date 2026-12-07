@@ -136,6 +136,12 @@ async function walkPages(browser, device, theme) {
           check(await header.locator('.topbar__title a').last().isHidden(), `${where}: название курса занимает место в шапке`)
       }
     }
+    if (name === 'каталог') {
+      check((await page.locator('.catalog a[href="#/course/demo"]').count()) === 0, `${where}: демо-курс остался в каталоге`)
+    }
+    if (name === 'страница курса' || name === 'урок') {
+      check(await page.locator('.storage-note').isVisible(), `${where}: не видно предупреждения о хранении прогресса в браузере`)
+    }
     if (device.options.isMobile && (name === 'каталог' || name === 'страница курса')) {
       check(await page.locator('.page--poster .poster').evaluate((el) => {
         const about = el.querySelector('.poster__about')
@@ -196,6 +202,9 @@ async function solveTask(browser) {
   await card.locator('button[type=submit]').click()
   check(await card.locator('.msg').filter({ hasText: 'Неверно' }).isVisible(), `${where}: после неверного ответа нет сообщения «Неверно»`)
   check((await card.locator('.result').count()) === 0, `${where}: неверный ответ завершил задачу`)
+  check((await card.locator('input').first().inputValue()) === String(answer + 1000), `${where}: после неверного ответа число стёрлось из поля`)
+  const focused = await card.locator('input').first().evaluate((el) => document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length)
+  check(focused, `${where}: после неверного ответа фокус не вернулся в поле с выделенным текстом`)
 
   await card.locator('input').first().fill(String(answer).replace('.', ','))
   await card.locator('button[type=submit]').click()

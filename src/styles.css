@@ -223,6 +223,8 @@ a.lesson-row[href]:hover { background: var(--hover); }
 a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: translateX(3px); }
 .link-btn { margin-top: 32px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .link-btn:hover { color: var(--text); }
+.storage-note { margin: 24px 0 0; font-size: 14px; line-height: 1.5; }
+.link-btn + .storage-note { margin-top: 12px; }
 
 .back { display: inline-block; color: var(--muted); font-size: 15px; margin-bottom: 28px; }
 .back:hover { color: var(--accent); }
