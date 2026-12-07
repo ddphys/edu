@@ -2,6 +2,7 @@
   <div class="app-shell">
     <!-- Mobile Header -->
     <header class="mobile-header">
+      <a href="../" class="chip-btn back-link">← ddphys</a>
       <button class="chip-btn" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = !mobileMenuOpen">
         <span class="icon" aria-hidden="true">☰</span> Разделы
       </button>
@@ -21,9 +22,11 @@
         <button class="close-btn" aria-label="Закрыть" @click="mobileMenuOpen = false">✕</button>
       </div>
       <div class="brand">
-        <a href="../" class="back-link">К курсам ddphys</a>
-        <span class="brand-name">Формулы</span>
-        <span class="brand-sub">физика · ЕГЭ</span>
+        <a href="../" class="chip-btn back-link">← ddphys</a>
+        <div class="brand-heading">
+          <span class="brand-name">Формулы</span>
+          <span class="brand-sub">физика · ЕГЭ</span>
+        </div>
       </div>
       <EquationSelector
         :current-id="currentId"
@@ -389,13 +392,22 @@ body {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   padding: 0 0.625rem;
   margin-bottom: 1.75rem;
 }
 
-.back-link { color: inherit; font-size: .875rem; }
+.brand-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.back-link { text-decoration: none; white-space: nowrap; }
+.back-link:hover { border-color: var(--border-strong); }
 .brand-name {
   font-family: var(--font-math);
   font-size: 1.375rem;
@@ -409,6 +421,7 @@ body {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-tertiary);
+  white-space: nowrap;
 }
 
 .sidebar h2 {
@@ -636,7 +649,15 @@ body {
 
   .mobile-header {
     display: flex;
+    padding-inline: 0.5rem;
+    gap: 0.375rem;
   }
+
+  .mobile-header .chip-btn { padding-inline: 0.5rem; }
+  .mobile-header .palette { gap: 2px; }
+  .mobile-header .swatch { padding-inline: 4px; }
+  .mobile-header .dot { width: 7px; height: 7px; }
+  .sidebar .back-link { display: none; }
 
   .topbar {
     display: none;
@@ -677,6 +698,12 @@ body {
   .editor-sidebar {
     display: none;
   }
+}
+
+@media (max-width: 360px) {
+  .mobile-header { height: 88px; flex-wrap: wrap; justify-content: space-between; align-content: center; }
+  .mobile-controls { width: 100%; justify-content: space-between; }
+  .app-shell { padding-top: 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
