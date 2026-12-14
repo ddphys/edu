@@ -17,7 +17,6 @@
 
 ## Незавершённое в Git
 
-- [PR #42](https://github.com/ddphys/edu/pull/42), `claude/save-progress-d01-d02` — ждёт слияния владельцем. D01 и D02 из ревизии: честное «сохранено» при сбое записи и защита от перезаписи из второй вкладки (уроки и бланк ЕГЭ).
 - [PR #36](https://github.com/ddphys/edu/pull/36), `claude/keen-thompson-j59eb0` — ждёт слияния владельцем. Правки перед запуском: ответ не стирается после ошибки, минус на Android, вопросы в видео, предупреждение о хранении прогресса, демо-курс убран из каталога.
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — отложено. Пилот конструктора формулы-ответа с правками Opus, черновик.
 - [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — отложено. Реализация ChatGPT, целиком входит в PR #32.
