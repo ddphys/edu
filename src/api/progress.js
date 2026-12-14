@@ -51,11 +51,14 @@ export function readProgress(kv, legacyCourseId) {
   return migrated
 }
 
+// Возвращает false, если хранилище отказало в записи (нет места, запрет): тогда прогресс
+// есть только в памяти вкладки, и ученику нужно об этом сказать.
 export function writeProgress(kv, progress) {
-  kv.set(KEY_V2, JSON.stringify(progress))
+  return kv.set(KEY_V2, JSON.stringify(progress)) !== false
 }
 
-// localStorage может быть недоступен (частный режим, запрет в настройках) — работаем без сохранения
+// localStorage может быть недоступен (частный режим, запрет в настройках, нет места).
+// set() возвращает true, если запись удалась, и false, если нет: молча терять запись нельзя.
 export const browserKv = {
   get(key) {
     try {
@@ -67,8 +70,9 @@ export const browserKv = {
   set(key, value) {
     try {
       localStorage.setItem(key, value)
+      return true
     } catch {
-      /* нет места или нет доступа */
+      return false
     }
   },
 }
@@ -76,7 +80,7 @@ export const browserKv = {
 // Хранилище в памяти: для предпросмотра в редакторе и для тестов
 export function memoryKv(initial = {}) {
   const data = { ...initial }
-  return { get: (k) => (k in data ? data[k] : null), set: (k, v) => void (data[k] = String(v)), data }
+  return { get: (k) => (k in data ? data[k] : null), set: (k, v) => ((data[k] = String(v)), true), data }
 }
 
 // Сумма XP по сохранённым состояниям задач: по одному курсу или по всем

@@ -25,6 +25,7 @@ export function readSettings(kv) {
   }
 }
 
+// false — хранилище отказало в записи
 export function writeSettings(kv, settings) {
-  kv.set(KEY_SETTINGS, JSON.stringify(normalizeSettings(settings)))
+  return kv.set(KEY_SETTINGS, JSON.stringify(normalizeSettings(settings)))
 }

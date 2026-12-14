@@ -34,8 +34,9 @@ export function readJournal(kv) {
   return emptyJournal()
 }
 
+// false — хранилище отказало в записи
 export function writeJournal(kv, journal) {
-  kv.set(KEY_ATTEMPTS, JSON.stringify(journal))
+  return kv.set(KEY_ATTEMPTS, JSON.stringify(journal)) !== false
 }
 
 // Ввод ученика в том виде, в каком его безопасно хранить

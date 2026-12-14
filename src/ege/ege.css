@@ -40,6 +40,14 @@ body:has(.ege) { background: #F5F6F8; }
 .e-savestate::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
 .e-savestate[data-k="saving"]::before, .e-savestate[data-k="loading"]::before { background: var(--mid); }
 .e-savestate[data-k="err"]::before { background: var(--bad); }
+.e-retry { border: 0; cursor: pointer; font-family: inherit; }
+.e-conflicts { display: grid; gap: 10px; margin: 12px 0; }
+.e-conflict { border: 1px solid var(--bad); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.e-conflict p { margin: 0 0 8px; }
+.e-conflict table { border-collapse: collapse; margin-bottom: 10px; }
+.e-conflict th, .e-conflict td { text-align: left; padding: 3px 14px 3px 0; }
+.e-conflict thead th { font-weight: 500; color: var(--faint); }
+.e-conflict__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .e-nudge { font-size: 12px; font-weight: 500; color: var(--mid); background: var(--mid-soft); padding: 2px 9px; border-radius: 999px; }
 .e-nav { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft); }
 .e-nav a { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }

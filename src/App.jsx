@@ -34,8 +34,51 @@ function NotFound({ what }) {
   )
 }
 
+// Хранилище браузера отказало в записи: ответы засчитаны, но после закрытия вкладки пропадут.
+// Ученик может повторить запись или скачать копию.
+function StorageAlert({ actions }) {
+  const [busy, setBusy] = useState(false)
+  const [tried, setTried] = useState(false)
+  async function retry() {
+    setBusy(true)
+    try {
+      await actions.retrySave()
+    } finally {
+      setBusy(false)
+      setTried(true)
+    }
+  }
+  async function download() {
+    const text = await actions.exportData()
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `progress-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return (
+    <div className="save-alert" role="alert">
+      <p>
+        <b>Прогресс не сохраняется.</b> Браузер не дал записать данные: ответы засчитаны только в этой вкладке и пропадут после её закрытия.
+        {tried && ' Повторить не получилось.'}
+      </p>
+      <div className="save-alert__actions">
+        <button type="button" className="btn btn--primary btn--small" onClick={retry} disabled={busy}>
+          {busy ? 'Сохраняю…' : 'Повторить сохранение'}
+        </button>
+        <button type="button" className="btn btn--white btn--small" onClick={download}>
+          Скачать копию
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
-  const { status, error, content, progress, hideXp, actions, api } = useStore()
+  const { status, error, content, progress, hideXp, actions, api, storage } = useStore()
   const [route, setRoute] = useState(currentRoute)
   const [showRules, setShowRules] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -314,6 +357,7 @@ export default function App() {
         )}
       </header>
 
+      {storage && !storage.ok && <StorageAlert actions={actions} />}
       <div className={`page ${poster ? 'page--poster' : ''} ${route.page === 'trainers' ? 'page--tr' : ''}`}>{body}</div>
     </ImagesContext.Provider>
   )

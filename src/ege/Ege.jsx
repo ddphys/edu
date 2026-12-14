@@ -36,6 +36,60 @@ const newId = () => 'x' + Math.random().toString(36).slice(2, 9) + Date.now().to
 
 const SAVE_TEXT = { loading: 'загрузка', ok: 'сохранено', saving: 'сохраняю…', err: 'не сохранилось' }
 
+// Подписи полей в конфликте копий
+const FIELD = { title: 'Название', date: 'Дата', name: 'Имя', goal: 'Цель', studentId: 'Ученик' }
+const fieldName = (key) => (key.startsWith('scores.') ? `Задание ${key.slice(7)}` : (FIELD[key] ?? key))
+const shown = (v) => (v === undefined || v === null || v === '' ? '—' : String(v))
+
+// Одну и ту же запись изменили в двух местах по-разному (две вкладки, два компьютера с одним файлом).
+// Показываем обе версии спорных полей и даём выбрать.
+function Conflicts({ conflicts, data, store }) {
+  if (!conflicts.length) return null
+  const nameOf = (c) => {
+    if (c.kind === 'students') return data.students.find((s) => s.id === c.id)?.name || 'Ученик'
+    const e = data.exams.find((x) => x.id === c.id)
+    const st = data.students.find((s) => s.id === e?.studentId)
+    return `${e?.title || 'Пробник'}${st?.name ? ` · ${st.name}` : ''}`
+  }
+  return (
+    <section className="e-conflicts" role="alert" aria-label="Расхождения копий">
+      {conflicts.map((c) => (
+        <div className="e-conflict" key={`${c.kind}/${c.id}`}>
+          <p>
+            <b>{nameOf(c)}</b>: изменено в двух местах по-разному. Сейчас показана более поздняя версия, проверь и выбери.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Поле</th>
+                <th scope="col">Сейчас</th>
+                <th scope="col">Другая копия</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.rows.map((r) => (
+                <tr key={r.key}>
+                  <th scope="row">{fieldName(r.key)}</th>
+                  <td>{shown(r.current)}</td>
+                  <td>{shown(r.other)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="e-conflict__btns">
+            <button type="button" className="e-btn e-btn--pri" onClick={() => store.resolve(c.kind, c.id, 'keep')}>
+              Оставить как сейчас
+            </button>
+            <button type="button" className="e-btn" onClick={() => store.resolve(c.kind, c.id, 'other')}>
+              Взять из другой копии
+            </button>
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
 export default function Ege({ view = 'check' }) {
   useOnestFont()
   const store = getStore()
@@ -133,6 +187,11 @@ export default function Ege({ view = 'check' }) {
             <span className="e-savestate" data-k={data.status} role="status">
               {SAVE_TEXT[data.status]}
             </span>
+            {data.status === 'err' && (
+              <button type="button" className="e-nudge e-retry" onClick={() => store.retry()}>
+                повторить
+              </button>
+            )}
             {nudge && (
               <a className="e-nudge" href={href.ege('students')}>
                 {nudge}
@@ -164,6 +223,8 @@ export default function Ege({ view = 'check' }) {
             </select>
           </div>
         </header>
+
+        <Conflicts conflicts={data.conflicts ?? []} data={data} store={store} />
 
         {view === 'check' && <CheckView ready={ready} student={student} exam={exam} exams={exams} actions={actions} toast={toast} />}
         {view === 'history' && (
