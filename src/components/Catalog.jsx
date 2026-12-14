@@ -4,7 +4,8 @@ import Poster from './Poster.jsx'
 
 // Каталог курсов: карточки с обложкой, описанием и прогрессом ученика.
 //   imageUrl(курс, имя файла) — адрес картинки; links: false — карточки не ведут никуда (предпросмотр)
-export default function Catalog({ site, courses, progress, imageUrl, links = true, hideXp = false }) {
+//   failed — сколько курсов не загрузилось из-за связи, onRetry — запросить их снова
+export default function Catalog({ site, courses, progress, imageUrl, links = true, hideXp = false, failed = 0, onRetry }) {
   // Итог по всем курсам — числами в шапке
   const savedOf = (course) => progress?.courses?.[course.id]?.tasks ?? {}
   const everything = courses.flatMap((course) => courseTasks(course).map((t) => savedOf(course)[t.id]))
@@ -26,7 +27,18 @@ export default function Catalog({ site, courses, progress, imageUrl, links = tru
         {site.about && <p className="poster__about">{site.about}</p>}
       </Poster>
 
-      {courses.length === 0 && <p className="muted">Курсов пока нет.</p>}
+      {failed > 0 && (
+        <div className="msg" role="status">
+          {failed === 1 ? 'Один курс' : `${failed} ${plural(failed, 'курс', 'курса', 'курсов')}`} не{' '}
+          {failed === 1 ? 'загрузился' : 'загрузились'}. Проверьте связь.{' '}
+          {onRetry && (
+            <button type="button" className="quiet" onClick={onRetry}>
+              Повторить
+            </button>
+          )}
+        </div>
+      )}
+      {courses.length === 0 && !failed && <p className="muted">Курсов пока нет.</p>}
       {courses.length > 0 && <h2 className="list-title">Курсы</h2>}
       <nav className="catalog" aria-label="Курсы">
         {courses.map((course) => {

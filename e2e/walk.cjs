@@ -5,7 +5,8 @@
 //   страница открылась и показала своё содержимое; в консоли нет ошибок;
 //   ничего не вылезает за экран по ширине; текст на главных кнопках читается (контраст).
 // И сценарии: обложка ДЗ и оглавление задач, неверный и верный ответ на задачу, журнал попыток, переключатель темы,
-// мобильная шапка при прокрутке, версия для печати, первый ученик и пробник в бланке ЕГЭ, серия заданий в тренажёре «Сила трения».
+// мобильная шапка при прокрутке, восстановление после сбоя связи, версия для печати, первый ученик и пробник в бланке ЕГЭ,
+// серия заданий в тренажёре «Сила трения».
 //
 // Курсы и задачи берутся из public/content, поэтому правка контента проверки не ломает.
 const { spawn } = require('node:child_process')
@@ -139,6 +140,12 @@ async function walkPages(browser, device, theme) {
     if (name === 'каталог') {
       check((await page.locator('.catalog a[href="#/course/demo"]').count()) === 0, `${where}: демо-курс остался в каталоге`)
     }
+    if ((name === 'урок' || name === 'старая ссылка на урок') && !sample.lesson.videoUrl) {
+      check((await page.locator('.video, iframe, video').count()) === 0, `${where}: у урока без видео показан плеер`)
+    }
+    if (name === 'страница курса' && !sample.course.teacher?.name?.trim()) {
+      check((await page.locator('.teacher').count()) === 0, `${where}: без имени преподавателя показан пустой блок «Преподаватель»`)
+    }
     if (name === 'страница курса' || name === 'урок') {
       check(await page.locator('.storage-note').isVisible(), `${where}: не видно предупреждения о хранении прогресса в браузере`)
     }
@@ -222,6 +229,84 @@ async function solveTask(browser) {
   const marked = await page.locator('.task-row__mark.is-ok').first().waitFor({ timeout: 3000 }).then(() => true, () => false)
   check(marked, `${where}: после перезагрузки решённая задача не отмечена`)
   await context.close()
+}
+
+// Сбой связи (P01): запрос обрывается, ученик нажимает ещё раз — без перезагрузки страницы.
+// Сообщения консоли об оборванных запросах здесь ожидаемы, поэтому ловим только ошибки страницы.
+async function networkRecovery(browser) {
+  const quietPage = async (context, where) => {
+    const page = await context.newPage()
+    await page.route((url) => url.hostname !== 'localhost', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }))
+    page.on('pageerror', (e) => failures.push(`${where}: ошибка на странице — ${e.message}`))
+    return page
+  }
+
+  // 1. Первый запрос ответов оборван: введённое число остаётся, вторая отправка проходит, зачёт один
+  if (solvable) {
+    const where = 'сбой связи при ответе'
+    const context = await browser.newContext(devices['iPhone 13'])
+    const page = await quietPage(context, where)
+    // Связи нет и при открытии урока (предзагрузка подсказок), и при первой отправке
+    let down = true
+    let requests = 0
+    await page.route(`**/courses/${solvable.course.id}/answers.json*`, (route) => {
+      requests++
+      return down ? route.abort('internetdisconnected') : route.continue()
+    })
+    await open(page, lessonHash(solvable))
+    await page.locator('.hw-cover__go').click()
+    const answer = String(solvable.course.answers[solvable.task.id].answer).replace('.', ',')
+    const card = page.locator('.card', { has: page.locator(`#f-${solvable.task.id}`) })
+    await card.locator('input').first().fill(answer)
+    await card.locator('button[type=submit]').click()
+    const failedMsg = await card.locator('.msg').filter({ hasText: 'Проверьте связь' }).waitFor({ timeout: 3000 }).then(() => true, () => false)
+    check(failedMsg, `${where}: при обрыве нет сообщения о связи`)
+    check((await card.locator('input').first().inputValue()) === answer, `${where}: после сбоя введённое число стёрлось`)
+    const before = requests
+    down = false
+    await card.locator('button[type=submit]').click()
+    check(requests > before, `${where}: повторная отправка не запросила ответы заново`)
+    check(await card.locator('.result--ok').waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: повторная отправка без перезагрузки не засчитала ответ`)
+    const events = await page.evaluate(() => JSON.parse(localStorage.getItem('edu-attempts-v1') ?? '{"events":[]}').events)
+    check(events.filter((e) => e.kind === 'correct').length === 1, `${where}: зачёт записан не один раз`)
+    await context.close()
+  }
+
+  // 2. Недоступен индекс сайта: тренажёр всё равно открывается, на главной есть «Повторить»
+  {
+    const where = 'недоступный индекс'
+    const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+    const page = await quietPage(context, where)
+    let down = true
+    await page.route('**/content/site.json*', (route) => (down ? route.fulfill({ status: 503, body: '' }) : route.continue()))
+    await open(page, '#/trainers/friction/1')
+    check(await page.locator('.tr-task').waitFor({ timeout: 5000 }).then(() => true, () => false), `${where}: тренажёр не открылся`)
+    await open(page, '#/')
+    const retry = page.getByRole('button', { name: 'Повторить' })
+    check(await retry.isVisible(), `${where}: нет кнопки «Повторить»`)
+    down = false
+    await retry.click()
+    check(await page.locator('.catalog').waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: «Повторить» не загрузил каталог без перезагрузки`)
+    await context.close()
+  }
+
+  // 3. Недоступен один курс: каталог открывается, о сбое сказано, тренажёр работает
+  {
+    const where = 'недоступный курс'
+    const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+    const page = await quietPage(context, where)
+    let down = true
+    await page.route(`**/courses/${sample.course.id}/course.json*`, (route) => (down ? route.abort('internetdisconnected') : route.continue()))
+    await open(page, '#/')
+    check(await page.locator('.poster').first().isVisible(), `${where}: главная не открылась`)
+    check(await page.locator('.msg').filter({ hasText: 'не загрузил' }).isVisible(), `${where}: нет сообщения о незагруженном курсе`)
+    await open(page, `#/course/${sample.course.id}`)
+    check(await page.getByRole('heading', { name: 'Курс не загрузился' }).isVisible(), `${where}: вместо сообщения о сбое — «не найден»`)
+    down = false
+    await page.getByRole('button', { name: 'Повторить' }).click()
+    check(await page.locator('.notfound').waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false), `${where}: «Повторить» не открыл курс`)
+    await context.close()
+  }
 }
 
 // Домашнее задание: обложка с объёмом и кнопкой «Приступить», после неё — задачи со списком
@@ -819,7 +904,7 @@ async function main() {
     ]
     for (const device of sizes) for (const theme of ['light', 'dark']) await visitFormulas(browser, device, theme)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, mobileTopbar, solveTask, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, mobileTopbar, solveTask, networkRecovery, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

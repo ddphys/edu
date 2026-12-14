@@ -56,7 +56,12 @@ export function StoreProvider({ api, children }) {
     }
 
     return {
-      reload: load,
+      // «Повторить» после сбоя связи: забыть загруженное и запросить контент заново,
+      // не уходя со страницы. Прогресс и введённые ответы остаются на месте.
+      async reload() {
+        api.invalidateContent?.()
+        await load()
+      },
       // Загрузить для задач урока то, что по ним уже открыто
       async loadRevealed(courseId, taskIds) {
         const map = await api.getRevealed(courseId, taskIds)
