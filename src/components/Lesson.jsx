@@ -5,7 +5,7 @@ import Progress from './Progress.jsx'
 import Video from './Video.jsx'
 import Task from './Task.jsx'
 import { markStarted, wasStarted } from './hwStarted.js'
-import { STORAGE_NOTE, allTasks, isGroup, normalizeState, plural, taskMaxXp } from '../lib.js'
+import { STORAGE_NOTE, allTasks, isGroup, normalizeState, parseVideo, plural, taskMaxXp } from '../lib.js'
 import { href } from '../routes.js'
 import { useStore } from '../store.jsx'
 
@@ -563,17 +563,19 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
         )}
       </Poster>
 
-      <section className="section" aria-label="Запись занятия">
-        <Video
-          url={lesson.videoUrl}
-          title={lesson.title}
-          vertical={lesson.videoVertical}
-          quiz={lesson.quiz}
-          quizState={saved?.quiz?.[lesson.id]}
-          onQuizAnswer={(i, choice, options) => actions.answerQuiz(course.id, lesson.id, i, choice, options)}
-          onQuizSkipRetry={(i) => actions.skipQuizRetry(course.id, lesson.id, i)}
-        />
-      </section>
+      {parseVideo(lesson.videoUrl) && (
+        <section className="section" aria-label="Запись занятия">
+          <Video
+            url={lesson.videoUrl}
+            title={lesson.title}
+            vertical={lesson.videoVertical}
+            quiz={lesson.quiz}
+            quizState={saved?.quiz?.[lesson.id]}
+            onQuizAnswer={(i, choice, options) => actions.answerQuiz(course.id, lesson.id, i, choice, options)}
+            onQuizSkipRetry={(i) => actions.skipQuizRetry(course.id, lesson.id, i)}
+          />
+        </section>
+      )}
 
       {tasks.length > 0 && ready && (
         <section className={`section ${entering ? 'hw-enter' : ''}`} id="homework" aria-label="Домашнее задание">

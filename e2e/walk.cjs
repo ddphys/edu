@@ -145,6 +145,12 @@ async function walkPages(browser, device, theme) {
     if (name === 'каталог') {
       check((await page.locator('.catalog a[href="#/course/demo"]').count()) === 0, `${where}: демо-курс остался в каталоге`)
     }
+    if ((name === 'урок' || name === 'старая ссылка на урок') && !sample.lesson.videoUrl) {
+      check((await page.locator('.video, iframe, video').count()) === 0, `${where}: у урока без видео показан плеер`)
+    }
+    if (name === 'страница курса' && !sample.course.teacher?.name?.trim()) {
+      check((await page.locator('.teacher').count()) === 0, `${where}: без имени преподавателя показан пустой блок «Преподаватель»`)
+    }
     if (name === 'страница курса' || name === 'урок') {
       check(await page.locator('.storage-note').isVisible(), `${where}: не видно предупреждения о хранении прогресса в браузере`)
     }
