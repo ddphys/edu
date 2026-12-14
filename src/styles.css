@@ -663,6 +663,20 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .xp { white-space: nowrap; }
 }
 
+/* Телефон: шапка сайта уходит вверх при прокрутке вниз и возвращается от движения вверх (src/topbarHide.js).
+   Сдвиг через transform не меняет раскладку — текст страницы не прыгает. Полоса задач ДЗ одновременно
+   поднимается на место шапки, чтобы между ней и краем экрана не оставалось пустой полосы */
+@media (max-width: 700px) {
+  .topbar { transition: transform .2s ease; }
+  :root[data-topbar='hidden'] .topbar { transform: translateY(-100%); }
+  .lesson .hw-bar { transition: top .2s ease; }
+  :root[data-topbar='hidden'] .lesson .hw-bar { top: 0; }
+  :root[data-topbar='hidden'] .lesson .hw-anchor { scroll-margin-top: 66px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .lesson .hw-bar { transition: none; }
+}
+
 @media (max-width: 360px) {
   .topbar__ege-full { display: none; }
   .topbar__ege-short { display: inline; }
