@@ -31,6 +31,12 @@ const solvable = courses
   .flatMap((course) => (course.lessons ?? []).flatMap((lesson) => (lesson.tasks ?? []).map((task) => ({ course, lesson, task }))))
   .find((x) => !Array.isArray(x.task.tasks) && (x.task.type ?? 'number') === 'number' && !x.task.parts && typeof x.course.answers[x.task.id]?.answer === 'number')
 
+// Урок с двумя такими задачами — для сценария с двумя вкладками
+const single = (course) => (t) => !Array.isArray(t.tasks) && (t.type ?? 'number') === 'number' && !t.parts && typeof course.answers[t.id]?.answer === 'number'
+const pair = courses
+  .flatMap((course) => (course.lessons ?? []).map((lesson) => ({ course, lesson, tasks: (lesson.tasks ?? []).filter(single(course)) })))
+  .find((x) => x.tasks.length >= 2)
+
 const lessonHash = (x) => `#/course/${x.course.id}/lesson/${x.lesson.id}`
 
 // ---------- учёт проверок ----------
@@ -221,6 +227,80 @@ async function solveTask(browser) {
   await page.locator('.hw-cover__go').click()
   const marked = await page.locator('.task-row__mark.is-ok').first().waitFor({ timeout: 3000 }).then(() => true, () => false)
   check(marked, `${where}: после перезагрузки решённая задача не отмечена`)
+  await context.close()
+}
+
+// Сбой записи (D01): браузер не даёт писать прогресс и данные бланка. Ответ засчитан в этой вкладке,
+// но страница не делает вид, что всё сохранено: видно предупреждение с повтором и копией.
+async function storageFailure(browser) {
+  const where = 'сбой записи'
+  if (!solvable) return console.log('  (нет отдельной задачи с одним числом — сценарий сбоя записи пропущен)')
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  await context.addInitScript(() => {
+    const set = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (/^(edu-progress|edu-attempt|ege-blank-data)/.test(key)) throw new DOMException('Квота исчерпана', 'QuotaExceededError')
+      return set.call(this, key, value)
+    }
+  })
+  const page = await newPage(context, where)
+  await open(page, lessonHash(solvable))
+  await page.locator('.hw-cover__go').click()
+  check((await page.locator('.save-alert').count()) === 0, `${where}: предупреждение видно до первой записи`)
+  const card = page.locator('.card', { has: page.locator(`#f-${solvable.task.id}`) })
+  await card.locator('input').first().fill(String(solvable.course.answers[solvable.task.id].answer).replace('.', ','))
+  await card.locator('button[type=submit]').click()
+  check(await card.locator('.result--ok').isVisible(), `${where}: верный ответ не засчитан в этой вкладке`)
+  const alert = page.locator('.save-alert')
+  check(await alert.waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: нет предупреждения, что прогресс не сохранился`)
+  check(await alert.getByRole('button', { name: 'Скачать копию' }).isVisible(), `${where}: в предупреждении нет кнопки «Скачать копию»`)
+  await alert.getByRole('button', { name: 'Повторить сохранение' }).click()
+  check(await alert.filter({ hasText: 'Повторить не получилось' }).waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: повтор при сбое не сообщил о неудаче`)
+
+  await open(page, '#/ege')
+  await page.getByRole('button', { name: '+ Ученик' }).click()
+  await page.getByPlaceholder('Например, Алина К.').fill('Проверка')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  const state = (await page.locator('.e-savestate').textContent()).trim()
+  check(state !== 'сохранено', `${where}: бланк пишет «сохранено», хотя браузер отказал в записи`)
+  await context.close()
+}
+
+// Две вкладки (D02): в каждой решена своя задача. После перезагрузки решены обе,
+// а вторая вкладка сразу видит задачу, решённую в первой.
+async function twoTabs(browser) {
+  const where = 'две вкладки'
+  if (!pair) return console.log('  (нет двух отдельных задач с одним числом в уроке — сценарий двух вкладок пропущен)')
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const a = await newPage(context, `${where}, A`)
+  const b = await newPage(context, `${where}, B`)
+  for (const page of [a, b]) {
+    await open(page, lessonHash(pair))
+    await page.locator('.hw-cover__go').click()
+  }
+  const [first, second] = pair.tasks
+  const solve = async (page, task) => {
+    const card = page.locator('.card', { has: page.locator(`#f-${task.id}`) })
+    await card.locator('input').first().fill(String(pair.course.answers[task.id].answer).replace('.', ','))
+    await card.locator('button[type=submit]').click()
+    return card
+  }
+  await solve(a, first)
+  // B не перезагружали: задача из A должна стать решённой и там
+  const synced = await b
+    .locator('.card', { has: b.locator(`#f-${first.id}`) })
+    .locator('.result--ok')
+    .waitFor({ timeout: 3000 })
+    .then(() => true, () => false)
+  check(synced, `${where}: вторая вкладка не увидела задачу, решённую в первой`)
+  await solve(b, second)
+  await a.reload()
+  await a.waitForLoadState('networkidle')
+  const tasks = await a.evaluate(() => JSON.parse(localStorage.getItem('edu-progress-v2') ?? '{}').courses)
+  const saved = tasks?.[pair.course.id]?.tasks ?? {}
+  check(saved[first.id]?.status === 'correct' && saved[second.id]?.status === 'correct', `${where}: после перезагрузки сохранена не каждая из двух задач`)
+  const events = await a.evaluate(() => JSON.parse(localStorage.getItem('edu-attempts-v1') ?? '{"events":[]}').events)
+  check(events.filter((e) => e.kind === 'correct').length === 2, `${where}: в журнале не по одному «верно» на задачу`)
   await context.close()
 }
 
@@ -636,7 +716,7 @@ async function main() {
     ]
     for (const device of sizes) for (const theme of ['light', 'dark']) await visitFormulas(browser, device, theme)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, solveTask, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, solveTask, storageFailure, twoTabs, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

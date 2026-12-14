@@ -5,20 +5,41 @@
 //   put(kind, record)  — сохранить ученика ('students') или пробник ('exams'), record.id обязателен
 //   remove(kind, id)   — удалить запись
 //   flush()            — дописать всё несохранённое прямо сейчас
+//   retry()            — ещё раз попробовать записать (после «не сохранилось»)
+//   resolve(kind, id, 'keep' | 'other') — разобрать конфликт: оставить текущую версию или взять другую
+//   В снимке conflicts — [{ kind, id, rows: [{ key, current, other }] }], см. data.js
 //   file               — только у локальной версии: файл данных, копии (на сервере его нет)
 //
 // Локальная версия: все данные в памяти, копия в localStorage пишется сразу после каждого изменения
 // (так последний балл переживает закрытие вкладки). Если подключён файл данных (Chrome / Edge
 // на компьютере, File System Access API), он перезаписывается через 350 мс после изменения
-// и сразу при уходе со страницы. Копии сливаются по времени изменения записи (data.js).
+// и сразу при уходе со страницы. Копии сливаются по полям записей (data.js).
+//
+// Состояние «сохранено» показывается, только когда запись действительно прошла: в файл, если он
+// подключён, иначе в браузер. Перед каждой записью в браузер и в файл берётся то, что там уже
+// лежит, и сливается с данными вкладки: вторая вкладка или второй компьютер не затирают чужие баллы.
 import { openDb } from '../idb.js'
-import { blank, count, merge, norm, parseText, serialize, toLists } from './data.js'
+import { blank, conflictList, count, merge, norm, parseText, serialize, stamp, toLists } from './data.js'
 
 export const LS_KEY = 'ege-blank-data-v1'
 const WRITE_DELAY = 350
 const TYPES = [{ description: 'Данные бланка', accept: { 'application/json': ['.json'] } }]
 
-export function createLocalEgeStore({ storage = globalThis.localStorage, win = globalThis.window, idb = null } = {}) {
+// Метка вкладки для _vv: своя у каждой вкладки, переживает перезагрузку страницы
+function tabId(win) {
+  const make = () => 't' + Math.random().toString(36).slice(2, 10)
+  try {
+    const ss = win?.sessionStorage
+    if (!ss) return make()
+    let id = ss.getItem('ege-blank-tab')
+    if (!id) ss.setItem('ege-blank-tab', (id = make()))
+    return id
+  } catch {
+    return make()
+  }
+}
+
+export function createLocalEgeStore({ storage = globalThis.localStorage, win = globalThis.window, idb = null, now = () => Date.now(), writer = tabId(win) } = {}) {
   const fsSupported = !!win && typeof win.showSaveFilePicker === 'function' && typeof win.showOpenFilePicker === 'function'
   const kv = idb ?? (fsSupported && typeof indexedDB !== 'undefined' ? openDb('ege-blank', { kv: undefined }) : null)
 
@@ -32,6 +53,8 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
   let chain = Promise.resolve()
   let timer = null
   let warned = false
+  let lsOk = true
+  let lsWarned = false
   let snap = null
   const listeners = new Set()
 
@@ -42,12 +65,29 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     for (const fn of [...listeners]) fn()
   }
 
+  // Записать копию в браузер, сперва влив то, что туда успела записать другая вкладка.
+  // Возвращает, удалась ли запись.
   function lsSave() {
+    if (!storage) return (lsOk = false)
     try {
-      storage?.setItem(LS_KEY, serialize(data))
+      const t = storage.getItem(LS_KEY)
+      if (t) data = merge(data, norm(JSON.parse(t)))
     } catch {
-      /* переполнено или запрещено: файл и память всё равно есть */
+      /* битая копия: перепишем своей */
     }
+    try {
+      storage.setItem(LS_KEY, serialize(data))
+      lsOk = true
+      lsWarned = false
+    } catch {
+      lsOk = false
+    }
+    return lsOk
+  }
+  const lsFailNotice = () => {
+    if (lsWarned) return
+    lsWarned = true
+    say('Браузер не дал сохранить данные. Скачай копию на вкладке «Ученики» или подключи файл, иначе после закрытия страницы баллы пропадут.')
   }
   function lsLoad() {
     try {
@@ -63,13 +103,19 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     clearTimeout(timer)
     timer = null
     if (!handle || fileState !== 'ready') return Promise.resolve()
-    const text = serialize(data)
     const h = handle
     const p = chain
       .catch(() => {})
       .then(async () => {
+        // Файл мог изменить другой компьютер или вкладка: сначала вливаем его
+        try {
+          const inc = parseText(await (await h.getFile()).text())
+          if (inc) data = merge(data, inc)
+        } catch {
+          /* не прочитали: пишем то, что есть */
+        }
         const w = await h.createWritable()
-        await w.write(text)
+        await w.write(serialize(data))
         await w.close()
       })
     chain = p
@@ -83,7 +129,11 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
         status = 'err'
         if (!warned) {
           warned = true
-          say(`Не получилось записать в файл «${fileName}». Данные пока сохранены в браузере.`)
+          say(
+            lsOk
+              ? `Не получилось записать в файл «${fileName}». Данные пока сохранены в браузере.`
+              : `Не получилось записать ни в файл «${fileName}», ни в браузер. Скачай копию, иначе баллы пропадут.`,
+          )
         }
         emit()
       },
@@ -91,12 +141,15 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
   }
 
   function changed() {
-    lsSave()
+    const ok = lsSave()
     if (handle && fileState === 'ready') {
       status = 'saving'
       clearTimeout(timer)
       timer = setTimeout(writeFile, WRITE_DELAY)
-    } else status = 'ok'
+    } else {
+      status = ok ? 'ok' : 'err'
+      if (!ok) lsFailNotice()
+    }
     emit()
   }
 
@@ -228,9 +281,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     }
   })
   // Уход со страницы: файл дописывается сразу, без задержки
-  const flushNow = () => {
-    if (timer) writeFile()
-  }
+  const flushNow = () => (timer ? writeFile() : chain.catch(() => {}))
   win?.addEventListener?.('pagehide', flushNow)
   win?.document?.addEventListener?.('visibilitychange', () => {
     if (win.document.visibilityState === 'hidden') flushNow()
@@ -256,14 +307,47 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
       return () => listeners.delete(fn)
     },
     getSnapshot() {
-      if (!snap) snap = { status, ...toLists(data), file: { state: fileState, name: fileName }, notice }
+      if (!snap) snap = { status, ...toLists(data), conflicts: conflictList(data), file: { state: fileState, name: fileName }, notice }
       return snap
     },
     put(kind, record) {
       const { id, ...rest } = record
-      data[kind][id] = { ...structuredClone(rest), _t: Date.now() }
+      data[kind][id] = stamp(kind, data[kind][id], structuredClone(rest), now(), writer)
       delete data.deleted[`${kind}/${id}`]
       changed()
+    },
+    resolve(kind, id, choice) {
+      const key = `${kind}/${id}`
+      const c = data.conflicts[key]
+      const old = data[kind][id]
+      if (!c || !old) return
+      const one = (rec) => toLists({ ...blank(), [kind]: { [id]: rec } })[kind][0]
+      const next = one(old)
+      if (choice === 'other') {
+        // В текущую версию переносятся значения спорных полей из другой копии
+        const other = one(c.other)
+        if (kind === 'exams') next.scores = { ...next.scores }
+        for (const k of c.keys) {
+          if (k.startsWith('scores.')) {
+            const n = k.slice(7)
+            if (other.scores?.[n] === undefined) delete next.scores[n]
+            else next.scores[n] = other.scores[n]
+          } else if (other[k] === undefined) delete next[k]
+          else next[k] = other[k]
+        }
+      }
+      const { id: _, ...rest } = next
+      const rec = stamp(kind, old, rest, now(), writer)
+      rec._r = rec._t
+      data[kind][id] = rec
+      delete data.conflicts[key]
+      changed()
+    },
+    retry() {
+      lsWarned = false
+      warned = false
+      changed()
+      return flushNow()
     },
     remove(kind, id) {
       delete data[kind][id]

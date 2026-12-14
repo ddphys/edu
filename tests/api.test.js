@@ -173,7 +173,7 @@ describe('вопросы по ходу видео', () => {
   it('верный вариант и пояснение приходят только после ответа', async () => {
     const { api } = setup()
     const r = await api.answerQuiz('demo', 'l1', 0, 2)
-    expect(r).toEqual({ saved: { choice: 2, ok: false }, correct: 1, explain: 'Потому что Б' })
+    expect(r).toEqual({ saved: { choice: 2, ok: false }, correct: 1, stored: true, explain: 'Потому что Б' })
     expect((await api.getProgress()).courses.demo.quiz).toEqual({ l1: { 0: { choice: 2, ok: false } } })
   })
 
