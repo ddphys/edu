@@ -42,13 +42,15 @@ export default function LessonList({ course, progress, onReset, links = true, hi
         aside={cover && <img className="poster__cover" src={cover} alt="" />}
       >
         {course.about && <p className="poster__about">{course.about}</p>}
-        <div className="teacher">
-          <div className="teacher__photo">{photoSrc ? <img src={photoSrc} alt="" /> : (course.teacher?.name || '?')[0]}</div>
-          <div>
-            <div className="teacher__role">Преподаватель</div>
-            {course.teacher?.name}
+        {course.teacher?.name?.trim() && (
+          <div className="teacher">
+            <div className="teacher__photo">{photoSrc ? <img src={photoSrc} alt="" /> : course.teacher.name.trim()[0]}</div>
+            <div>
+              <div className="teacher__role">Преподаватель</div>
+              {course.teacher.name}
+            </div>
           </div>
-        </div>
+        )}
       </Poster>
 
       <h2 className="list-title">Уроки</h2>
