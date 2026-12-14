@@ -113,11 +113,28 @@ export default function App() {
     )
 
   if (status === 'loading' || redirect) return <div className="page muted">Загрузка…</div>
+  // Тренажёру курсы не нужны: при сбое их загрузки он всё равно открывается
+  if (status === 'error' && route.page === 'trainers')
+    return (
+      <div className="page page--tr">
+        <Suspense fallback={<div className="muted">Открываем тренажёр…</div>}>
+          <Trainers route={route} />
+        </Suspense>
+      </div>
+    )
   if (status === 'error')
     return (
       <div className="page">
-        <p>Не удалось загрузить курсы. Проверьте связь и обновите страницу.</p>
+        <p>Не удалось загрузить курсы. Проверьте связь и попробуйте ещё раз.</p>
         <p className="muted">{String(error?.message ?? error)}</p>
+        <p>
+          <button type="button" className="btn btn--primary" onClick={() => actions.reload()}>
+            Повторить
+          </button>{' '}
+          <a className="btn btn--ghost" href={href.trainers()}>
+            К тренажёрам
+          </a>
+        </p>
       </div>
     )
 
@@ -136,14 +153,38 @@ export default function App() {
   // Каталог, курс и урок открываются плакатной шапкой во всю ширину окна — она встаёт вплотную к шапке сайта
   const poster = Boolean(route.page === 'catalog' || (route.page === 'course' && course) || (route.page === 'lesson' && lesson))
 
+  // Курс из адреса есть в списке, но не загрузился из-за связи — это не «курс не найден»
+  const courseFailed = Boolean(route.courseId && !course && content.failed?.includes(route.courseId))
+
   let body
-  if (route.page === 'catalog') body = <Catalog site={site} courses={courses} progress={progress} imageUrl={(c, name) => api.imageUrl(c.id, name)} hideXp={hideXp} />
+  if (route.page === 'catalog')
+    body = (
+      <Catalog
+        site={site}
+        courses={courses}
+        progress={progress}
+        imageUrl={(c, name) => api.imageUrl(c.id, name)}
+        hideXp={hideXp}
+        failed={content.failed?.length ?? 0}
+        onRetry={() => actions.reload()}
+      />
+    )
   else if (route.page === 'legacy-lesson') body = <NotFound what="Урок" />
   else if (route.page === 'trainers')
     body = (
       <Suspense fallback={<div className="muted">Открываем тренажёр…</div>}>
         <Trainers route={route} />
       </Suspense>
+    )
+  else if (courseFailed)
+    body = (
+      <div className="notfound">
+        <h1>Курс не загрузился</h1>
+        <p className="muted">Проверьте связь и попробуйте ещё раз.</p>
+        <button type="button" className="btn btn--primary" onClick={() => actions.reload()}>
+          Повторить
+        </button>
+      </div>
     )
   else if (!course) body = <NotFound what={route.page === 'unknown' ? 'Адрес' : 'Курс'} />
   else if (route.page === 'course') body = <LessonList course={course} progress={progress.courses[course.id]} onReset={reset} hideXp={hideXp} />

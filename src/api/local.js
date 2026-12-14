@@ -19,17 +19,33 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
   let journal = null
   let settings = null
 
-  const getContent = () => (publicPromise ??= source.loadPublic())
+  // Неудачная загрузка не запоминается: следующее действие ученика (повторная отправка,
+  // «Повторить») запросит контент заново, без обновления страницы и без потери введённого.
+  // Запись снимается, только если её ещё не заменили (не мешаем invalidateContent и новым запросам).
+  const forgetOnFail = (promise, drop) => {
+    promise.catch(() => drop(promise))
+    return promise
+  }
+
+  const getContent = () =>
+    (publicPromise ??= forgetOnFail(source.loadPublic(), (p) => {
+      if (publicPromise === p) publicPromise = null
+    }))
 
   // Полный курс (с ответами) и быстрый поиск задач по id
   const getFull = (courseId) =>
-    (fullPromises[courseId] ??= (async () => {
-      const { courses } = await getContent()
-      const pub = courses.find((c) => c.id === courseId)
-      if (!pub) throw new Error(`Курс «${courseId}» не найден`)
-      const course = mergeCourse(pub, await source.loadPrivate(courseId))
-      return { course, tasks: new Map(courseTasks(course).map((t) => [t.id, t])) }
-    })())
+    (fullPromises[courseId] ??= forgetOnFail(
+      (async () => {
+        const { courses } = await getContent()
+        const pub = courses.find((c) => c.id === courseId)
+        if (!pub) throw new Error(`Курс «${courseId}» не найден`)
+        const course = mergeCourse(pub, await source.loadPrivate(courseId))
+        return { course, tasks: new Map(courseTasks(course).map((t) => [t.id, t])) }
+      })(),
+      (p) => {
+        if (fullPromises[courseId] === p) delete fullPromises[courseId]
+      },
+    ))
 
   async function getTask(courseId, taskId) {
     const { course, tasks } = await getFull(courseId)
