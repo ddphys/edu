@@ -8,6 +8,7 @@ import ThemeToggle from './components/ThemeToggle.jsx'
 import { forgetStarted } from './components/hwStarted.js'
 import { totalXp } from './api/progress.js'
 import { href, legacyTarget, parseRoute } from './routes.js'
+import { useTopbarAutoHide } from './topbarHide.js'
 import { useStore } from './store.jsx'
 
 const pct = (x) => Math.round(x * 100) + '%'
@@ -38,6 +39,13 @@ export default function App() {
   const [route, setRoute] = useState(currentRoute)
   const [showRules, setShowRules] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  // Телефон: шапка уходит при прокрутке вниз и возвращается от движения вверх. Открытое меню держит её на месте
+  const topbarHidden = useTopbarAutoHide() && !showRules && !showSettings
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (topbarHidden) root.dataset.topbar = 'hidden'
+    else delete root.dataset.topbar
+  }, [topbarHidden])
 
   useEffect(() => {
     const onHash = () => {
