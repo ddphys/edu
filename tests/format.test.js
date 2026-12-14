@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contentToFiles, filesToContent, mergeCourse, splitCourse, toJson } from '../src/content/format.js'
 import { checkContentDir } from '../scripts/content-fs.js'
@@ -65,16 +67,28 @@ describe('опубликованный контент (public/content)', () => {
     expect(issues.filter((i) => i.level === 'error')).toEqual([])
   })
 
-  it('старый курс перенесён с теми же id: 3 урока, 7 задач, вопрос к видео', () => {
+  it('старый курс перенесён с теми же id и ключами: 3 урока, 7 задач', () => {
     const course = content.courses.find((c) => c.id === 'physics-olymp-10-11')
     expect(course.lessons.map((l) => l.id)).toEqual(['l1', 'l2', 'l3'])
     expect(courseTasks(course).map((t) => t.id)).toEqual(['l1t1', 'l1t2', 'l1t3', 'l2t1', 'l2t2', 'l3t1', 'l3t2'])
     expect(courseTasks(course).map((t) => t.answer)).toEqual([8, -6, 25, 5, 50, 9, 20])
-    expect(course.lessons[0].quiz).toHaveLength(1)
-    expect(course.lessons[0].quiz[0].correct).toBe(1)
     // l1t2 и l1t3 собраны в группу
     expect(course.lessons[0].tasks[1].title).toBe('Тренировочные задачи')
     expect(allTasks(course.lessons[0])).toHaveLength(3)
+  })
+
+  // A01: три урока вели на посторонний ролик RUTUBE, у первого был вопрос к нему
+  it('нет постороннего ролика, вопросов без видео и вымышленного преподавателя', () => {
+    const raw = readdirSync('public/content', { recursive: true })
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => readFileSync(join('public/content', f), 'utf8'))
+      .join('\n')
+    expect(raw).not.toContain('09391c5817d4189bc014b23f904e324c')
+    expect(raw).not.toContain('Дипсикович')
+    for (const course of content.courses)
+      for (const lesson of course.lessons ?? []) {
+        if (!lesson.videoUrl) expect(lesson.quiz ?? [], `${course.id}/${lesson.id}`).toEqual([])
+      }
   })
 
   it('старый прогресс переносится в существующий курс', () => {
