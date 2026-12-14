@@ -93,7 +93,12 @@ export function StoreProvider({ api, children }) {
     }
 
     return {
-      reload: load,
+      // «Повторить» после сбоя связи: забыть загруженное и запросить контент заново,
+      // не уходя со страницы. Прогресс и введённые ответы остаются на месте.
+      async reload() {
+        api.invalidateContent?.()
+        await load()
+      },
       // Ещё раз записать то, что не записалось; вернёт { ok, failing }
       async retrySave() {
         const next = await api.retrySave()

@@ -7,6 +7,7 @@ import Task from './Task.jsx'
 import { markStarted, wasStarted } from './hwStarted.js'
 import { STORAGE_NOTE, allTasks, isGroup, normalizeState, parseVideo, plural, taskMaxXp } from '../lib.js'
 import { href } from '../routes.js'
+import { holdTopbar } from '../topbarHide.js'
 import { useStore } from '../store.jsx'
 
 const STATUS = {
@@ -434,6 +435,8 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     if (!order.includes(taskId)) return
     setExpanded((x) => ({ ...x, [taskId]: true }))
     lockUntil.current = Date.now() + 900
+    // Переход к задаче — программная прокрутка: шапка сайта не должна от неё прятаться или мигать
+    holdTopbar()
     setCurrent(taskId)
     setJump({ id: taskId, smooth, at: Date.now() })
   }

@@ -5,7 +5,8 @@
 //   страница открылась и показала своё содержимое; в консоли нет ошибок;
 //   ничего не вылезает за экран по ширине; текст на главных кнопках читается (контраст).
 // И сценарии: обложка ДЗ и оглавление задач, неверный и верный ответ на задачу, журнал попыток, переключатель темы,
-// версия для печати, первый ученик и пробник в бланке ЕГЭ, серия заданий в тренажёре «Сила трения».
+// мобильная шапка при прокрутке, восстановление после сбоя связи, версия для печати, первый ученик и пробник в бланке ЕГЭ,
+// серия заданий в тренажёре «Сила трения».
 //
 // Курсы и задачи берутся из public/content, поэтому правка контента проверки не ломает.
 const { spawn } = require('node:child_process')
@@ -308,6 +309,84 @@ async function twoTabs(browser) {
   const events = await a.evaluate(() => JSON.parse(localStorage.getItem('edu-attempts-v1') ?? '{"events":[]}').events)
   check(events.filter((e) => e.kind === 'correct').length === 2, `${where}: в журнале не по одному «верно» на задачу`)
   await context.close()
+}
+
+// Сбой связи (P01): запрос обрывается, ученик нажимает ещё раз — без перезагрузки страницы.
+// Сообщения консоли об оборванных запросах здесь ожидаемы, поэтому ловим только ошибки страницы.
+async function networkRecovery(browser) {
+  const quietPage = async (context, where) => {
+    const page = await context.newPage()
+    await page.route((url) => url.hostname !== 'localhost', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }))
+    page.on('pageerror', (e) => failures.push(`${where}: ошибка на странице — ${e.message}`))
+    return page
+  }
+
+  // 1. Первый запрос ответов оборван: введённое число остаётся, вторая отправка проходит, зачёт один
+  if (solvable) {
+    const where = 'сбой связи при ответе'
+    const context = await browser.newContext(devices['iPhone 13'])
+    const page = await quietPage(context, where)
+    // Связи нет и при открытии урока (предзагрузка подсказок), и при первой отправке
+    let down = true
+    let requests = 0
+    await page.route(`**/courses/${solvable.course.id}/answers.json*`, (route) => {
+      requests++
+      return down ? route.abort('internetdisconnected') : route.continue()
+    })
+    await open(page, lessonHash(solvable))
+    await page.locator('.hw-cover__go').click()
+    const answer = String(solvable.course.answers[solvable.task.id].answer).replace('.', ',')
+    const card = page.locator('.card', { has: page.locator(`#f-${solvable.task.id}`) })
+    await card.locator('input').first().fill(answer)
+    await card.locator('button[type=submit]').click()
+    const failedMsg = await card.locator('.msg').filter({ hasText: 'Проверьте связь' }).waitFor({ timeout: 3000 }).then(() => true, () => false)
+    check(failedMsg, `${where}: при обрыве нет сообщения о связи`)
+    check((await card.locator('input').first().inputValue()) === answer, `${where}: после сбоя введённое число стёрлось`)
+    const before = requests
+    down = false
+    await card.locator('button[type=submit]').click()
+    check(requests > before, `${where}: повторная отправка не запросила ответы заново`)
+    check(await card.locator('.result--ok').waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: повторная отправка без перезагрузки не засчитала ответ`)
+    const events = await page.evaluate(() => JSON.parse(localStorage.getItem('edu-attempts-v1') ?? '{"events":[]}').events)
+    check(events.filter((e) => e.kind === 'correct').length === 1, `${where}: зачёт записан не один раз`)
+    await context.close()
+  }
+
+  // 2. Недоступен индекс сайта: тренажёр всё равно открывается, на главной есть «Повторить»
+  {
+    const where = 'недоступный индекс'
+    const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+    const page = await quietPage(context, where)
+    let down = true
+    await page.route('**/content/site.json*', (route) => (down ? route.fulfill({ status: 503, body: '' }) : route.continue()))
+    await open(page, '#/trainers/friction/1')
+    check(await page.locator('.tr-task').waitFor({ timeout: 5000 }).then(() => true, () => false), `${where}: тренажёр не открылся`)
+    await open(page, '#/')
+    const retry = page.getByRole('button', { name: 'Повторить' })
+    check(await retry.isVisible(), `${where}: нет кнопки «Повторить»`)
+    down = false
+    await retry.click()
+    check(await page.locator('.catalog').waitFor({ timeout: 3000 }).then(() => true, () => false), `${where}: «Повторить» не загрузил каталог без перезагрузки`)
+    await context.close()
+  }
+
+  // 3. Недоступен один курс: каталог открывается, о сбое сказано, тренажёр работает
+  {
+    const where = 'недоступный курс'
+    const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+    const page = await quietPage(context, where)
+    let down = true
+    await page.route(`**/courses/${sample.course.id}/course.json*`, (route) => (down ? route.abort('internetdisconnected') : route.continue()))
+    await open(page, '#/')
+    check(await page.locator('.poster').first().isVisible(), `${where}: главная не открылась`)
+    check(await page.locator('.msg').filter({ hasText: 'не загрузил' }).isVisible(), `${where}: нет сообщения о незагруженном курсе`)
+    await open(page, `#/course/${sample.course.id}`)
+    check(await page.getByRole('heading', { name: 'Курс не загрузился' }).isVisible(), `${where}: вместо сообщения о сбое — «не найден»`)
+    down = false
+    await page.getByRole('button', { name: 'Повторить' }).click()
+    check(await page.locator('.notfound').waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false), `${where}: «Повторить» не открыл курс`)
+    await context.close()
+  }
 }
 
 // Домашнее задание: обложка с объёмом и кнопкой «Приступить», после неё — задачи со списком
@@ -694,6 +773,189 @@ async function frictionTrainer(browser) {
   }
 }
 
+// Мобильная шапка при прокрутке (U01, матрица в docs/review/BACKLOG.md): уходит после прокрутки вниз,
+// возвращается от короткого движения вверх, не реагирует на дрожание, программные переходы и вложенную прокрутку.
+// Прокрутка по шагам с ожиданием кадров — как палец, который ведёт страницу
+const frames = (page, n = 2) => page.evaluate((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n) }), n)
+async function scrollPath(page, points) {
+  for (const y of points) {
+    await page.evaluate((y) => window.scrollTo(0, y), y)
+    await frames(page)
+  }
+  await page.waitForTimeout(260) // сдвиг шапки длится 0,2 с
+}
+const range = (from, to, step = 20) => {
+  const out = []
+  const s = Math.sign(to - from) * step
+  for (let y = from; s > 0 ? y < to : y > to; y += s) out.push(y)
+  return [...out, to]
+}
+const barState = (page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('.topbar').getBoundingClientRect()
+    const strip = document.querySelector('.lesson .hw-bar')
+    const visible = strip && strip.offsetParent !== null
+    return {
+      hidden: document.documentElement.dataset.topbar === 'hidden',
+      barBottom: bar.bottom,
+      barH: bar.height,
+      stripTop: visible ? strip.getBoundingClientRect().top : null,
+      stickTop: visible ? parseFloat(getComputedStyle(strip).top) : null,
+      y: scrollY,
+      max: document.documentElement.scrollHeight - innerHeight,
+    }
+  })
+
+async function mobileTopbar(browser) {
+  const phone = devices['iPhone 13']
+  const sizes = [
+    [320, 568],
+    [390, 844],
+    [412, 915],
+  ]
+  for (const [w, h] of sizes)
+    for (const theme of ['light', 'dark']) {
+      const where = `мобильная шапка ${w}×${h} (${theme === 'dark' ? 'тёмная' : 'светлая'} тема)`
+      const context = await browser.newContext({ ...phone, viewport: { width: w, height: h }, colorScheme: theme })
+      const page = await newPage(context, where)
+
+      // Обычная страница — урок до начала ДЗ, затем тренажёр (карта уровней)
+      for (const [label, hash] of [['урок', lessonHash(sample)], ['тренажёр', '#/trainers/friction']]) {
+        await open(page, hash)
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(500)
+        const s0 = await barState(page)
+        if (s0.max < 320) continue // страница короче проверки — на этом экране прокручивать нечего
+        const anchor = () => page.evaluate(() => { const el = document.querySelector('h1, .tr-level'); return el.getBoundingClientRect().top + scrollY })
+        const a0 = await anchor()
+        check(!s0.hidden && s0.barBottom > 0, `${where}, ${label}: в начале страницы шапка не видна`)
+        await scrollPath(page, range(0, 280))
+        const s1 = await barState(page)
+        check(s1.hidden && s1.barBottom <= 0.5, `${where}, ${label}: после 280 px вниз шапка не ушла (низ ${s1.barBottom})`)
+        check(Math.abs((await anchor()) - a0) < 1, `${where}, ${label}: текст сдвинулся, когда шапка ушла`)
+        await scrollPath(page, range(280, 0))
+        check(!(await barState(page)).hidden, `${where}, ${label}: в начале страницы шапка не вернулась`)
+      }
+
+      // ДЗ: полоса задач занимает место шапки без просвета, дрожание не переключает, 12–18 px вверх — возвращают
+      await open(page, lessonHash(sample))
+      await page.locator('.hw-cover__go').click()
+      await page.locator('#homework .task').first().waitFor()
+      await page.waitForTimeout(1300)
+      await scrollPath(page, [0])
+      const { max } = await barState(page)
+      const mid = Math.max(320, Math.round(max / 2))
+      if (max < 340) {
+        failures.push(`${where}: ДЗ короче ${340} px — проверить шапку в ДЗ не на чем`)
+        await context.close()
+        continue
+      }
+      await scrollPath(page, range(0, 280))
+      let s = await barState(page)
+      check(s.hidden && s.barBottom <= 0.5, `${where}, ДЗ: после 280 px вниз шапка не ушла`)
+      await scrollPath(page, range(280, mid))
+      s = await barState(page)
+      check(s.hidden && s.stripTop !== null && Math.abs(s.stripTop) <= 0.5, `${where}, ДЗ: между краем экрана и полосой задач просвет ${s.stripTop}px`)
+      await scrollPath(page, [mid + 2, mid, mid + 2, mid, mid - 2, mid, mid + 2])
+      check((await barState(page)).hidden, `${where}, ДЗ: дрожание ±2 px вернуло шапку`)
+      await scrollPath(page, range(mid + 2, mid - 12, 3))
+      s = await barState(page)
+      check(!s.hidden && s.barBottom >= s.barH - 0.5, `${where}, ДЗ: 14 px вверх не вернули шапку целиком`)
+      check(s.stripTop !== null && Math.abs(s.stripTop - s.barBottom) <= 1, `${where}, ДЗ: полоса задач не встала под вернувшейся шапкой`)
+      await scrollPath(page, [mid - 10, mid - 12, mid - 10, mid - 12])
+      check(!(await barState(page)).hidden, `${where}, ДЗ: дрожание у видимой шапки спрятало её`)
+
+      // Переход по номеру задачи — программная прокрутка: шапка не мигает, задача видна под полосой
+      await scrollPath(page, range(mid - 12, mid + 60))
+      check((await barState(page)).hidden, `${where}, ДЗ: шапка не ушла перед переходом по номеру`)
+      await page.evaluate(() => {
+        window.__flips = 0
+        new MutationObserver(() => (window.__flips += 1)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-topbar'] })
+      })
+      const segs = page.locator('button.hw-bar__seg')
+      if ((await segs.count()) > 0) {
+        await segs.first().click()
+        await page.waitForTimeout(1300)
+        check((await page.evaluate(() => window.__flips)) === 0, `${where}, ДЗ: переход к задаче переключил шапку`)
+        const target = await page.locator('.hw-anchor').first().boundingBox()
+        const st = await barState(page)
+        const cover = Math.max(st.barBottom, (st.stripTop ?? 0) + 50)
+        check(target && target.y >= cover - 2, `${where}, ДЗ: задача после перехода под шапкой или полосой`)
+      }
+
+      // Tab на ссылку шапки возвращает её, пока фокус там; меню держит шапку открытой, Esc закрывает
+      await scrollPath(page, range((await barState(page)).y, (await barState(page)).y + 60))
+      if ((await barState(page)).hidden) {
+        await page.locator('.topbar__nav').first().focus()
+        await page.waitForTimeout(260)
+        s = await barState(page)
+        check(!s.hidden && s.barBottom > 0, `${where}: фокус в шапке не вернул её`)
+        await page.locator('.settings-btn').click()
+        await scrollPath(page, range(s.y, s.y + 80))
+        check(!(await barState(page)).hidden, `${where}: шапка ушла при открытых настройках`)
+        await page.keyboard.press('Escape')
+        check((await page.locator('.settings-pop').count()) === 0, `${where}: Esc не закрыл настройки`)
+      }
+
+      // Поворот: после смены ориентации у шапки и полосы нет остаточного отступа
+      await page.setViewportSize({ width: h, height: w })
+      await page.waitForTimeout(500)
+      s = await barState(page)
+      if (s.stripTop !== null) {
+        // Липкая полоса встаёт ровно под видимую шапку или к краю экрана, когда шапка ушла
+        const expected = s.hidden ? 0 : s.barBottom
+        check(Math.abs(s.stickTop - expected) <= 1, `${where}: после поворота полоса задач прилипает на ${s.stickTop}px при шапке до ${s.barBottom}`)
+      }
+      if (h > 700) {
+        // На ширине компьютера шапка не прячется
+        check(!s.hidden && s.barBottom > 0, `${where}: после поворота на широкий экран шапка спрятана`)
+      }
+      await page.setViewportSize({ width: w, height: h })
+      await page.waitForTimeout(300)
+      await scrollPath(page, [0])
+      check(!(await barState(page)).hidden, `${where}: после поворота в начале страницы шапка не видна`)
+
+      // Вложенная прокрутка: список задач в шторке не двигает шапку
+      await scrollPath(page, range(0, mid))
+      await page.locator('.hw-bar__head').click()
+      const sheet = page.locator('.hw-sheet__panel')
+      await sheet.waitFor()
+      await page.waitForTimeout(500)
+      const before = (await barState(page)).hidden
+      await sheet.evaluate((el) => el.scrollBy(0, 200))
+      await sheet.hover()
+      await page.mouse.wheel(0, -200)
+      await page.waitForTimeout(300)
+      check((await barState(page)).hidden === before, `${where}: прокрутка в шторке переключила шапку`)
+      await page.keyboard.press('Escape')
+      await context.close()
+    }
+
+  // Запрет анимации: шапка уходит без анимированного сдвига
+  {
+    const where = 'мобильная шапка, prefers-reduced-motion'
+    const context = await browser.newContext({ ...phone, reducedMotion: 'reduce' })
+    const page = await newPage(context, where)
+    await open(page, lessonHash(sample))
+    const t = await page.evaluate(() => [getComputedStyle(document.querySelector('.topbar')).transitionDuration])
+    check(t.every((d) => d.split(',').every((x) => parseFloat(x) === 0)), `${where}: у шапки осталась анимация (${t})`)
+    await context.close()
+  }
+
+  // Компьютер: шапка на месте при любой прокрутке
+  {
+    const where = 'шапка на компьютере 1366×850'
+    const context = await browser.newContext({ viewport: { width: 1366, height: 850 } })
+    const page = await newPage(context, where)
+    await open(page, lessonHash(sample))
+    const { max } = await barState(page)
+    await scrollPath(page, range(0, Math.min(600, max)))
+    const s = await barState(page)
+    check(!s.hidden && s.barBottom >= s.barH - 0.5, `${where}: шапка спряталась`)
+    await context.close()
+  }
+}
+
 // ---------- запуск ----------
 async function waitForServer() {
   for (let i = 0; i < 100; i++) {
@@ -722,7 +984,7 @@ async function main() {
     ]
     for (const device of sizes) for (const theme of ['light', 'dark']) await visitFormulas(browser, device, theme)
     for (const device of sizes) for (const theme of ['light', 'dark']) await walkPages(browser, device, theme)
-    for (const scenario of [homeworkStart, solveTask, storageFailure, twoTabs, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
+    for (const scenario of [homeworkStart, mobileTopbar, solveTask, networkRecovery, storageFailure, twoTabs, toggleTheme, hideXp, printSheet, egeBlank, frictionTrainer]) {
       try {
         await scenario(browser)
       } catch (e) {

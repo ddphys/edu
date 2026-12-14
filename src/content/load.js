@@ -18,11 +18,15 @@ async function getJson(path) {
 
 // Источник контента для страницы ученика. У редактора свой источник — черновик.
 export const httpSource = {
-  // Открытая часть: сайт и все курсы
+  // Открытая часть: сайт и все курсы. Курс, который не загрузился, не ломает остальные:
+  // он попадает в failed, а каталог и другие курсы открываются как обычно.
   async loadPublic() {
     const site = await getJson(paths.site)
-    const courses = await Promise.all((site.courses ?? []).map((id) => getJson(paths.course(id))))
-    return { site, courses }
+    const ids = site.courses ?? []
+    const results = await Promise.allSettled(ids.map((id) => getJson(paths.course(id))))
+    const courses = results.filter((r) => r.status === 'fulfilled').map((r) => r.value)
+    const failed = ids.filter((id, i) => results[i].status === 'rejected')
+    return failed.length ? { site, courses, failed } : { site, courses }
   },
   // Закрытая часть курса. Нужна только локальной проверке ответов; с сервером этот запрос исчезнет.
   loadPrivate: (courseId) => getJson(paths.answers(courseId)),

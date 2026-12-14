@@ -2,6 +2,7 @@
 // Верно засчитывается, только если оба шага верны с первой попытки. После ошибки — карточка разбора.
 import { useEffect, useRef, useState } from 'react'
 import { href } from '../../routes.js'
+import { holdTopbar } from '../../topbarHide.js'
 import { useStore } from '../../store.jsx'
 import MathText from '../../components/Math.jsx'
 import { current, stats } from '../engine.js'
@@ -81,7 +82,10 @@ function Task({ inst, onNext, api }) {
 
   // Карточка разбора появляется под вариантами — прокручиваем к ней
   useEffect(() => {
-    if (step === 'done') sheet.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (step !== 'done') return
+    // Программная прокрутка: мобильная шапка сайта от неё не прячется
+    holdTopbar()
+    sheet.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [step])
 
   const dirChosen = dir !== undefined
