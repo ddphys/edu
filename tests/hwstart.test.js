@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { forgetStarted, markStarted, wasStarted } from '../src/components/hwStarted.js'
 
-// Простое хранилище строк с тем же интерфейсом, что у localStorage
+// String store with the localStorage interface
 function fakeStorage() {
   const map = new Map()
   return {
@@ -21,8 +21,8 @@ afterEach(() => {
   else delete globalThis.localStorage
 })
 
-describe('отметка «Приступить к ДЗ»', () => {
-  it('запоминается по курсу и уроку', () => {
+describe('Homework start flag', () => {
+  it('persists per course and lesson', () => {
     globalThis.localStorage = fakeStorage()
     expect(wasStarted('demo', 'throw')).toBe(false)
     markStarted('demo', 'throw')
@@ -31,7 +31,7 @@ describe('отметка «Приступить к ДЗ»', () => {
     expect(wasStarted('other', 'throw')).toBe(false)
   })
 
-  it('сброс прогресса курса забывает отметки только этого курса', () => {
+  it('clears only the selected course flags on progress reset', () => {
     globalThis.localStorage = fakeStorage()
     markStarted('demo', 'throw')
     markStarted('demo', 'incline')
@@ -44,7 +44,7 @@ describe('отметка «Приступить к ДЗ»', () => {
     expect(localStorage.getItem('edu-progress-v2')).toBe('{}')
   })
 
-  it('без хранилища или с хранилищем, которое бросает ошибки, ничего не ломается', () => {
+  it('handles missing storage and storage errors', () => {
     delete globalThis.localStorage
     expect(wasStarted('demo', 'throw')).toBe(false)
     expect(() => markStarted('demo', 'throw')).not.toThrow()

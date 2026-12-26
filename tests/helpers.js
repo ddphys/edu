@@ -1,43 +1,43 @@
-// Общие заготовки для тестов
+// Shared test fixtures
 import { DEFAULT_XP_RULES } from '../src/lib.js'
 import { splitCourse } from '../src/content/format.js'
 
-// Небольшой полный курс: задача с одним ответом, задача с двумя полями, группа, вопрос к видео
+// One course with a single answer, a grouped two-field problem and a video question.
 export function sampleCourse(overrides = {}) {
   return {
     id: 'demo',
-    title: 'Курс',
-    teacher: { name: 'Преподаватель' },
+    title: 'Course',
+    teacher: { name: 'Teacher' },
     ...structuredClone(DEFAULT_XP_RULES),
     lessons: [
       {
         id: 'l1',
-        title: 'Первый урок',
+        title: 'First lesson',
         videoUrl: 'https://youtu.be/dQw4w9WgXcQ',
-        quiz: [{ time: 10, question: 'Вопрос?', options: ['А', 'Б', 'В'], correct: 1, explain: 'Потому что Б' }],
+        quiz: [{ time: 10, question: 'Question?', options: ['A', 'B', 'C'], correct: 1, explain: 'Because B is correct' }],
         tasks: [
           {
             id: 't1',
             type: 'number',
             level: 3,
-            title: 'Одно число',
-            text: 'Найдите $x$',
+            title: 'One number',
+            text: 'Find $x$',
             answer: 8,
-            hints: ['Первая', 'Вторая'],
-            solution: 'Разбор $x = 8$',
+            hints: ['First hint', 'Second hint'],
+            solution: 'Solution $x = 8$',
           },
           {
-            title: 'Группа',
+            title: 'Group',
             tasks: [
               {
                 id: 't2',
                 type: 'number',
                 level: 2,
-                title: 'Два поля',
-                text: 'Найдите время и дальность',
+                title: 'Two fields',
+                text: 'Find the time and range',
                 parts: [
-                  { label: 'Время, с', answer: 2 },
-                  { label: 'Дальность, м', answer: 34.6, tolerance: 0.1 },
+                  { label: 'Time, s', answer: 2 },
+                  { label: 'Range, m', answer: 34.6, tolerance: 0.1 },
                 ],
               },
             ],
@@ -50,11 +50,11 @@ export function sampleCourse(overrides = {}) {
 }
 
 export const sampleContent = (courseOverrides) => ({
-  site: { title: 'Сайт', legacyCourse: 'demo' },
+  site: { title: 'Site', legacyCourse: 'demo' },
   courses: [sampleCourse(courseOverrides)],
 })
 
-// Источник контента для локального api из полного контента (как у предпросмотра в редакторе)
+// Serve full content through the local API as in the editor preview.
 export function sourceOf(content) {
   const parts = Object.fromEntries(content.courses.map((c) => [c.id, splitCourse(c)]))
   return {

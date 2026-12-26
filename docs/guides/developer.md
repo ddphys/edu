@@ -1,90 +1,61 @@
-# Для разработчика
+# Developer guide
 
-Запуск, проверки и публикация — в [README](../../README.md#для-разработчика).
+See the [README](../../README.md#development) for startup, checks and publication.
 
-## Как устроен формат
+## Content format
 
-Весь контент — это файлы в папке `public/content`. Их пишет редактор и читает сайт,
-другого источника нет.
+The editor writes and the site reads the same files. `public/content` is the only content source.
 
 ```
 public/content/
-  site.json                          название сайта и порядок курсов
-  courses/<id курса>/course.json     открытая часть курса
-  courses/<id курса>/answers.json    закрытая часть курса
-  courses/<id курса>/images/…        картинки курса
-originals/courses/<id курса>/images/… несжатые оригиналы картинок (на сайт не попадают)
+  site.json                       site name and course order
+  courses/<id>/course.json        public course data
+  courses/<id>/answers.json       private course data
+  courses/<id>/images/…           course images
+originals/courses/<id>/images/…   uncompressed originals outside the site
 ```
 
-Курс разделён на две части:
+- `course.json` holds everything visible before answering, including settings, lessons, problem statements, types, choices, field labels, hint counts and video questions without answers.
+- `answers.json` holds correct answers and tolerances, hints, solutions, grading criteria and video answers with explanations. Problem records use problem `id`.
 
-- **Открытая** (`course.json`) — всё, что ученик может видеть до ответа: настройки курса,
-  уроки, условия задач, тип задачи, варианты ответа, подписи полей, число подсказок,
-  вопросы к видео без ответов.
-- **Закрытая** (`answers.json`) — верные ответы и допуски, подсказки, разборы, критерии
-  проверки, ответы и пояснения к вопросам по видео. Записи лежат по `id` задач.
+The browser currently needs both for grading. A future server will keep the private part, send public content, release hints on request and solutions after submission, and never send answer keys.
 
-Сейчас сайт получает обе части, потому что проверять ответ больше некому. Когда появится
-сервер, он будет отдавать ученику только открытую часть, а закрытую оставит у себя:
-подсказку — по запросу, разбор — после ответа, верные ответы — никогда.
+The indented JSON is readable. Manual edits are unnecessary but still validated. Editor and build share checks for duplicate IDs, missing answers or statements, absent images, invalid formulas, out-of-range video answers, unrecognized video links and more. Errors identify the location and block publication by failing the build.
 
-Файлы можно читать и глазами — это обычный JSON с отступами. Править их руками не нужно,
-но если поправили — сборка всё равно проверит результат.
+Pages fetch content on opening. They request public data separately. Only grading code requests private data, so that request can disappear on migration. The editor starts with the exact published files. Course changes need no full site download.
 
-**Проверка корректности** одна и та же в редакторе и при сборке сайта: повторяющиеся `id`,
-задача без ответа или без условия, ссылка на картинку, которой нет, ошибка в формуле,
-вопрос к видео с верным вариантом вне списка, нераспознанная ссылка на видео и так далее.
-Сборка с ошибками в контенте падает и пишет, где именно ошибка, — на сайт битая версия не попадает.
+## Code map
 
-Контент загружается **запросом при открытии страницы**, а не вшивается в код при сборке.
-Так сайт уже сейчас работает как с сервером: страница отдельно запрашивает открытую часть,
-а закрытую берёт только код проверки ответов — при переезде этот запрос просто исчезнет.
-Заодно редактор при первом открытии читает ровно те файлы, которые опубликованы,
-а обновление курса не заставляет учеников заново скачивать весь сайт.
-
-## Устройство кода
-
-Что где лежит:
-
-| Папка | Что в ней |
+| Path | Responsibility |
 | --- | --- |
-| `src/lib.js` | Чистые функции: разбор числа, XP и штрафы, пауза, ссылки на видео. |
-| `src/content/` | Формат контента (`format.js`), разметка текста (`text.js`), проверка корректности (`validate.js`), загрузка (`load.js`). |
-| `src/types/<тип>/` | Типы задач, по папке на тип. |
-| `src/api/` | Интерфейс к прогрессу, настройкам и проверке ответов и его локальная реализация; журнал попыток (`attempts.js`), настройки (`settings.js`). |
-| `src/theme.js` | Светлая и тёмная тема: выбор, хранение, кнопка в шапке. |
-| `src/components/` | Страницы ученика. |
-| `src/admin/` | Редактор. Подгружается отдельным файлом, на страницу ученика его код не попадает. |
-| `src/ege/` | Бланк проверки ЕГЭ. Тоже подгружается отдельным файлом. |
-| `src/trainers/` | Тренажёры (пока «Сила трения»). Тоже отдельным файлом. См. раздел «Тренажёры». |
-| `scripts/content-fs.js` | Проверка папки `public/content` при сборке и в `npm run check`. |
-| `tests/` | Тесты (Vitest). |
-| `e2e/` | Автопроход сайта в браузере (Playwright). |
-| `docs/` | Описание бланка ЕГЭ, план «Работы над ошибками», план и ключ ответов тренажёра трения. |
+| `src/lib.js` | Pure number parsing, XP, penalties, cooldown and video links. |
+| `src/content/` | Format (`format.js`), markup (`text.js`), validation (`validate.js`) and loading (`load.js`). |
+| `src/types/<type>/` | One directory per problem type. |
+| `src/api/` | Progress, settings and grading interface and local implementation, attempts (`attempts.js`) and settings (`settings.js`). |
+| `src/theme.js` | Theme choice, persistence and header toggle. |
+| `src/components/` | Student pages. |
+| `src/admin/` | Editor loaded separately from student pages. |
+| `src/ege/` | Separately loaded EGE grading form. |
+| `src/trainers/` | Separately loaded trainers, currently friction. See [Trainers](trainers.md). |
+| `scripts/content-fs.js` | Validate `public/content` during builds and `npm run check`. |
+| `tests/` | Vitest tests. |
+| `e2e/` | Playwright browser walkthrough. |
+| `docs/` | EGE form, mistake review plan, friction plan and key. |
 
-**Новый тип задачи** добавляется одной папкой `src/types/<тип>/` и одной строкой
-в `src/types/index.js`. В папке три файла:
+## New problem type
 
-- `index.js` — данные и правила: что отдавать ученику до ответа (`split` / `merge`),
-  правила корректности (`validate`), проверка ответа (`check`), что показать после (`reveal`),
-  что добавить к условию на листе для печати (`sheet`, необязательно).
-- `View.jsx` — поле ответа у ученика.
-- `Editor.jsx` — форма в редакторе.
+Register one line in `src/types/index.js` and add three files in `src/types/<type>/`.
 
-Шапка задачи, цена, подсказки, «Я не знаю», пауза и разбор — общие для всех типов
-(`src/components/Task.jsx`, `src/api/engine.js`), типу их писать не нужно.
+- `index.js` defines public and private data (`split`, `merge`), validation (`validate`), grading (`check`), post-answer display (`reveal`) and optional print additions (`sheet`).
+- `View.jsx` renders student input.
+- `Editor.jsx` renders the editor form.
 
-**Переезд на сервер.** Страницы не обращаются к `localStorage` и к ответам напрямую — только
-к методам из `src/api/index.js` (все асинхронные): получить контент, получить прогресс,
-получить и сохранить настройки (`getSettings`, `saveSettings`), взять подсказку, отправить ответ,
-«Я не знаю», ответить на вопрос к видео, приложить фото решения, получить журнал попыток.
-Результат действия несёт `stored`: удалось ли его записать. `getStorage()`, `subscribeStorage()`,
-`retrySave()` и `exportData()` сообщают о сбое записи, повторяют её и отдают копию.
-Сейчас за ними стоит `src/api/local.js` (браузер). Для сервера нужно написать вторую реализацию
-с теми же методами, которая делает запросы, и подставить её в `src/api/index.js`. Правила проверки
-(`src/api/engine.js`, `src/types/*/index.js`, `src/lib.js`) не зависят от браузера, их можно
-запускать на сервере как есть. Доступ к фото решения по тарифу — метод `getViewer()`:
-сейчас он разрешает всем.
+`src/components/Task.jsx` and `src/api/engine.js` share the header, value, hints, “I don't know”, cooldown and solution across types.
 
-Зависимости: `react`, `katex` (формулы), `fflate` (zip-архив, только в редакторе),
-для разработки — `vite` и `vitest` (тесты).
+## Server migration
+
+Pages use async `src/api/index.js` methods for content, progress, settings (`getSettings`, `saveSettings`), hints, submissions, giving up, video responses, solution photos and attempt logs. They access neither answers nor progress storage directly. Action results include `stored` for write success. `getStorage()`, `subscribeStorage()`, `retrySave()` and `exportData()` expose failures, retries and backups.
+
+Replace `src/api/local.js` in `src/api/index.js` with a network implementation of the same methods. Run browser-independent grading (`src/api/engine.js`, `src/types/*/index.js`, `src/lib.js`) unchanged on the server. `getViewer()` controls subscription access to solution photos and currently allows everyone.
+
+Dependencies include `react`, `katex` for formulas and editor-only `fflate` for ZIP. Development uses `vite` and `vitest`.

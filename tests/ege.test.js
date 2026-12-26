@@ -4,25 +4,25 @@ import { PART1_MAX, PART2_MAX, TOTAL, calc, examsOf, kindOf, primaryFor, toTest 
 import { asciiName, isOurs, merge, norm, parseText, serialize, toLists } from '../src/ege/data.js'
 import { LS_KEY, createLocalEgeStore } from '../src/ege/store.js'
 
-// Пробник ex_2 из примера данных бланка (ege-data-sample.json)
+// Mock exam ex_2 from the sample form data (ege-data-sample.json)
 const EX2 = { studentId: 'st_alina', title: 'Пробник 2', date: '2026-11-03', scores: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 7: 1, 8: 1, 9: 1, 10: 2, 14: 2, 15: 0, 18: 2 } }
 
-describe('бланк ЕГЭ: структура экзамена', () => {
-  it('45 первичных, части 28 и 17', () => {
+describe('EGE form exam structure', () => {
+  it('totals 45 raw points across parts worth 28 and 17', () => {
     expect(TOTAL).toBe(45)
     expect(PART1_MAX).toBe(28)
     expect(PART2_MAX).toBe(17)
     expect(EGE.scale).toHaveLength(TOTAL + 1)
   })
 
-  it('темы покрывают каждое задание ровно один раз и в сумме дают 45', () => {
+  it('covers each problem exactly once with topics totaling 45 points', () => {
     const all = EGE.topics.flatMap((t) => t.tasks).sort((a, b) => a - b)
     expect(all).toEqual(Array.from({ length: 26 }, (_, i) => i + 1))
     const sum = EGE.topics.reduce((s, t) => s + t.tasks.reduce((a, n) => a + EGE.maxes[n - 1], 0), 0)
     expect(sum).toBe(45)
   })
 
-  it('шкала не убывает, порог 36 = 8 первичных', () => {
+  it('uses a nondecreasing scale with a threshold of 36 at 8 raw points', () => {
     for (let i = 1; i < EGE.scale.length; i++) expect(EGE.scale[i]).toBeGreaterThanOrEqual(EGE.scale[i - 1])
     expect(primaryFor(36)).toBe(8)
     expect(toTest(8)).toBe(36)
@@ -30,8 +30,8 @@ describe('бланк ЕГЭ: структура экзамена', () => {
   })
 })
 
-describe('бланк ЕГЭ: расчёт', () => {
-  it('контрольный пример: 14 первичных, 48 тестовых, баллы по темам', () => {
+describe('EGE form calculations', () => {
+  it('checks the reference scores of 14 raw and 48 scaled and the topic breakdown', () => {
     const c = calc(EX2)
     expect(c.p).toBe(14)
     expect(c.test).toBe(48)
@@ -40,7 +40,7 @@ describe('бланк ЕГЭ: расчёт', () => {
     expect(c.checked).toBe(12)
   })
 
-  it('«не решал» даёт 0, считается проверенным и теряет максимум', () => {
+  it('counts an unattempted problem as graded with zero credit and full loss', () => {
     const c = calc({ scores: { 24: -1, 26: 4 } })
     expect(c.p).toBe(4)
     expect(c.checked).toBe(2)
@@ -49,11 +49,11 @@ describe('бланк ЕГЭ: расчёт', () => {
     expect(c.p2).toBe(4)
   })
 
-  it('балл выше максимума обрезается', () => {
+  it('caps scores at the maximum', () => {
     expect(calc({ scores: { 1: 5 } }).p).toBe(1)
   })
 
-  it('состояние задания', () => {
+  it('identifies problem status', () => {
     expect(kindOf(undefined, 2)).toBe('')
     expect(kindOf(-1, 2)).toBe('skip')
     expect(kindOf(2, 2)).toBe('full')
@@ -61,7 +61,7 @@ describe('бланк ЕГЭ: расчёт', () => {
     expect(kindOf(0, 2)).toBe('zero')
   })
 
-  it('пробники по дате, при равной дате по времени создания', () => {
+  it('sorts exams by date and breaks ties by creation time', () => {
     const list = [
       { id: 'b', studentId: 's', date: '2026-11-03', createdAt: 2 },
       { id: 'c', studentId: 'x', date: '2026-01-01', createdAt: 1 },
@@ -72,10 +72,10 @@ describe('бланк ЕГЭ: расчёт', () => {
   })
 })
 
-describe('бланк ЕГЭ: формат данных и слияние', () => {
+describe('EGE form data format and merging', () => {
   const rec = (t, extra = {}) => ({ _t: t, ...extra })
 
-  it('узнаёт свой файл и не трогает чужой', () => {
+  it('recognizes its own files and leaves unrelated files alone', () => {
     expect(isOurs({ app: 'ege-blank' })).toBe(true)
     expect(isOurs({ students: {} })).toBe(true)
     expect(isOurs({ foo: 1 })).toBe(false)
@@ -84,23 +84,23 @@ describe('бланк ЕГЭ: формат данных и слияние', () =>
     expect(parseText('   ')).toBeNull()
   })
 
-  it('побеждает более новая версия записи', () => {
-    const a = norm({ exams: { e: rec(1, { title: 'старое' }) } })
-    const b = norm({ exams: { e: rec(2, { title: 'новое' }) } })
-    expect(merge(a, b).exams.e.title).toBe('новое')
-    expect(merge(b, a).exams.e.title).toBe('новое')
+  it('keeps the newer record', () => {
+    const a = norm({ exams: { e: rec(1, { title: 'old' }) } })
+    const b = norm({ exams: { e: rec(2, { title: 'new' }) } })
+    expect(merge(a, b).exams.e.title).toBe('new')
+    expect(merge(b, a).exams.e.title).toBe('new')
   })
 
-  it('удалённое не возвращается из старой копии', () => {
+  it('prevents stale copies from restoring deleted records', () => {
     const live = norm({ exams: {}, deleted: { 'exams/e': 5 } })
     const old = norm({ exams: { e: rec(3) } })
     expect(merge(live, old).exams.e).toBeUndefined()
     expect(merge(old, live).exams.e).toBeUndefined()
-    // но запись, изменённая после удаления, остаётся
+    // A record edited after deletion survives.
     expect(merge(live, norm({ exams: { e: rec(9) } })).exams.e).toBeDefined()
   })
 
-  it('слияние ничего не теряет', () => {
+  it('preserves all records on merge', () => {
     const a = norm({ students: { s1: rec(1) }, exams: { e1: rec(1) } })
     const b = norm({ students: { s2: rec(1) }, exams: { e2: rec(1) } })
     const m = merge(a, b)
@@ -108,7 +108,7 @@ describe('бланк ЕГЭ: формат данных и слияние', () =>
     expect(Object.keys(m.exams).sort()).toEqual(['e1', 'e2'])
   })
 
-  it('файл читается обратно', () => {
+  it('reads back the saved file', () => {
     const s = norm({ students: { s: rec(1, { name: 'Алина К.', goal: 80 }) }, exams: { e: rec(2, EX2) }, deleted: { 'exams/old': 3 } })
     const back = parseText(serialize(s))
     expect(back).toEqual(s)
@@ -117,18 +117,18 @@ describe('бланк ЕГЭ: формат данных и слияние', () =>
     expect(calc(lists.exams[0]).test).toBe(48)
   })
 
-  it('имя файла латиницей', () => {
+  it('transliterates filenames to Latin characters', () => {
     expect(asciiName('Результат Алина К. 2026-11-03.png')).toBe('Rezultat-Alina-K.-2026-11-03.png')
   })
 })
 
-describe('бланк ЕГЭ: хранилище в браузере', () => {
+describe('EGE form browser storage', () => {
   const memoryStorage = () => {
     const m = new Map()
     return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), map: m }
   }
 
-  it('сохраняет сразу, читает обратно, помнит удалённое', async () => {
+  it('saves immediately, restores records and remembers deletions', async () => {
     const storage = memoryStorage()
     const store = createLocalEgeStore({ storage, win: null })
     await store.ready
@@ -145,26 +145,26 @@ describe('бланк ЕГЭ: хранилище в браузере', () => {
     expect(JSON.parse(storage.map.get(LS_KEY)).deleted['exams/e']).toBeGreaterThan(0)
   })
 
-  it('снимок не меняется без изменений и сообщает подписчикам', async () => {
+  it('keeps unchanged snapshots stable and notifies subscribers', async () => {
     const store = createLocalEgeStore({ storage: memoryStorage(), win: null })
     await store.ready
     const s1 = store.getSnapshot()
     expect(store.getSnapshot()).toBe(s1)
     let calls = 0
     const off = store.subscribe(() => calls++)
-    store.put('students', { id: 's', name: 'Б' })
+    store.put('students', { id: 's', name: 'B' })
     expect(calls).toBe(1)
     expect(store.getSnapshot()).not.toBe(s1)
     off()
   })
 
-  it('копия вливается, а чужой файл отклоняется', async () => {
+  it('merges a backup and rejects unrelated files', async () => {
     const store = createLocalEgeStore({ storage: memoryStorage(), win: null })
     await store.ready
-    store.put('students', { id: 's1', name: 'А' })
-    const copy = serialize(norm({ students: { s1: { name: 'А', _t: 1 }, s2: { name: 'Б', _t: 1 } } }))
+    store.put('students', { id: 's1', name: 'A' })
+    const copy = serialize(norm({ students: { s1: { name: 'A', _t: 1 }, s2: { name: 'B', _t: 1 } } }))
     expect(store.file.importText(copy)).toEqual({ students: 1, exams: 0 })
-    expect(store.getSnapshot().students.map((s) => s.name).sort()).toEqual(['А', 'Б'])
+    expect(store.getSnapshot().students.map((s) => s.name).sort()).toEqual(['A', 'B'])
     expect(() => store.file.importText('{"x":1}')).toThrow('Это не файл данных бланка')
     expect(() => store.file.importText('{"app":"ege-blank"}')).toThrow('В файле нет учеников и пробников')
   })

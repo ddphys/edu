@@ -1,93 +1,47 @@
-# Скрытие XP: план
+# Hide XP
 
-Ученик может отключить показ XP: ни цены задач, ни «−N XP» за ошибку и подсказку, ни сумм он
-больше не видит. Начисление при этом не меняется: XP считаются и хранятся как обычно,
-преподаватель видит их полностью.
+Students can hide prices, error and hint deductions and totals. Keep calculating and storing XP normally. Teachers retain full visibility.
 
-## Принятые решения
+## Owner decisions, December 2026
 
-Решения владельца, декабрь 2026:
+1. Label the checkbox simply “Hide XP”. Do not tell students that scoring continues or teachers can see it. Never falsely claim scoring stops.
+2. Show teachers who hides XP. Let them filter future rankings to everyone or only students with visible XP.
+3. Start before the server exists. Save locally through `api` so the setting can move to profiles without page changes.
 
-1. **Ученику не сообщается**, что XP продолжают считаться и видны преподавателю. Подпись
-   у переключателя — просто «Скрывать XP», без пояснений. При этом на странице не должно быть
-   неверных утверждений вроде «XP не начисляются».
-2. **Преподаватель видит, у кого XP скрыты.** В будущем рейтинге он выбирает: показать всех
-   или только тех, у кого XP не скрыты.
-3. Делаем сейчас, не дожидаясь сервера: переключатель и настройка — в браузере ученика,
-   через интерфейс `api`, чтобы с сервером настройка переехала в профиль без переделки страниц.
+## Stages
 
-## Этапы
+1. Site switch and browser storage complete. Gemini wrote the code. Opus ported and checked it.
+2. Server profile, teacher indicator and ranking filter await the [backend](../STATE.md).
+3. Ask about XP during first sign-in onboarding once accounts exist.
 
-| Этап | Что | Статус |
-| --- | --- | --- |
-| 1 | Переключатель на сайте, настройка в браузере | сделано: код написал Gemini, перенёс и проверил Opus |
-| 2 | Настройка в профиле на сервере; отметка у преподавателя; фильтр рейтинга | ждёт сервера ([бэкенд](../STATE.md)) |
-| 3 | Вопрос о показе XP в онбординге при первом входе | после аккаунтов |
+## Stage 1 specification
 
-## Этап 1. ТЗ
+In `src/api/index.js` document and add `getSettings()` → `{ hideXp: boolean }` (default `hideXp: false`) and `saveSettings(patch)` returning saved settings. In `src/api/local.js` use the progress `kv` and `localStorage` key `edu-settings-v1`. Default on missing or corrupt values. Preserve settings across course resets.
 
-### Настройка
+In `src/store.jsx` load settings alongside progress and expose `hideXp` and an immediate update action without reload. Change display only. Keep scoring, penalties, cooldowns, progress and `src/api/attempts.js` bit-for-bit identical.
 
-- В интерфейс `api` (`src/api/index.js`, описание методов в шапке файла) добавить:
-  - `getSettings()` → `{ hideXp: boolean }`, по умолчанию `hideXp: false`;
-  - `saveSettings(patch)` → настройки после сохранения.
-- Локальная реализация (`src/api/local.js`): ключ `edu-settings-v1` в `localStorage`
-  через тот же `kv`, что у прогресса. Повреждённое или пустое значение → настройки по умолчанию.
-  Сброс прогресса курса настройку не трогает.
-- `src/store.jsx` загружает настройки вместе с прогрессом и отдаёт компонентам значение `hideXp`
-  и действие для его смены. Смена применяется сразу, без перезагрузки страницы.
-- Настройка влияет **только на показ**. Начисление, штрафы, пауза после ошибок, прогресс
-  и журнал попыток (`src/api/attempts.js`) не меняются ни в одном бите.
+Place a settings gear (`aria-label="Настройки"`) beside the theme toggle. Use the XP rules popover style (`topbar__in--pop`) with one checkbox. Close on outside click or second press. Keep the gear when XP is hidden so students can restore it. Check phone header overflow in the walkthrough.
 
-### Где переключать
+### When `hideXp: true`
 
-- В шапке, рядом с переключателем темы, — кнопка «Настройки» (значок шестерёнки,
-  `aria-label="Настройки"`). Она открывает всплывающую панель в стиле окна «Как начисляется опыт»
-  (`topbar__in--pop`) с одним флажком «Скрывать XP». Закрывается так же, как окно правил:
-  щелчком мимо и повторным нажатием.
-- Кнопка остаётся на месте, когда XP скрыты, — иначе показ нельзя вернуть.
-- На телефоне шапка не должна вылезать за экран (это проверяет автопроход).
+Remove XP numbers and mentions. Use neutral wording only where needed.
 
-### Что скрыть при `hideXp: true`
+| Location | Changes |
+| --- | --- |
+| Header, `src/App.jsx` | Remove “N XP ?” and its rules panel. Ask to reset all course progress without mentioning XP. |
+| Problem, `src/components/Task.jsx` | Remove value badge, floating −4, + N XP and breakdown (20 − 5 for hint…). Keep the hint link without −N XP. Ask only whether to reveal answer and solution. Keep error feedback without deductions and answer-viewed status without 0 XP. |
+| Lesson, `src/components/Lesson.jsx` | Replace collapsed +N XP with solved. Replace cover earnings, maximum and prices with k of n solved, n problems and ✓. Use solved icons without +N or XP in contents and problem sheet. |
+| Catalog, `src/components/Catalog.jsx` | Remove XP tile and XP suffix after k of n solved. |
+| Lesson list, `src/components/LessonList.jsx` | Remove XP tile. |
 
-Убрать числа XP и слова про XP, ничего не оставив на их месте, кроме нейтрального текста:
+This inventory covers `main` on 2026-12-07. Before editing, run `grep -rn "XP\|xp" src` and apply the same rule to other student XP displays, including cooldown text. Leave `src/admin/`, `src/ege/` and trainers alone. Preserve confetti, correct/uncredited status, explanations, hints and cooldowns.
 
-| Место | Сейчас | При скрытых XP |
-| --- | --- | --- |
-| Шапка, `src/App.jsx` | кнопка «N XP ?» и окно «Как начисляется опыт» | кнопки и окна нет |
-| Шапка, сброс курса | «Сбросить весь прогресс и XP по курсу…» | «Сбросить весь прогресс по курсу…» |
-| Задача, `src/components/Task.jsx` | плашка «N XP» и всплывающее «−4» | нет |
-| | «Подсказка −N XP» | «Подсказка» |
-| | «Показать ответ и разбор? XP за задачу не будет.» | «Показать ответ и разбор?» |
-| | после неверного ответа «…, −N XP.» | только текст замечания |
-| | «+ N XP» и разбор «20 − 5 за подсказку…» | нет |
-| | «Ответ просмотрен — 0 XP» | «Ответ просмотрен» |
-| Урок, `src/components/Lesson.jsx` | свёрнутая задача «+N XP» | «решена» |
-| | обложка ДЗ «… · N из M XP», «до M XP», у задач «M XP» / «✓ N XP» | без XP: «Решено k из n», «n задач», «✓» |
-| | оглавление и лист задач «+N», «· N XP» | значок решённой задачи, без чисел XP |
-| Каталог, `src/components/Catalog.jsx` | плитка XP, «Решено k из n · N XP» | без плитки XP, «Решено k из n» |
-| Список уроков, `src/components/LessonList.jsx` | плитка XP | без плитки XP |
+### Checks
 
-Это перечень на момент `main` от 2026-12-07. Перед работой найди все остальные места, где
-ученику показываются XP (`grep -rn "XP\|xp" src`), и скрой их по тому же правилу. Редактор
-(`src/admin/`), бланк ЕГЭ (`src/ege/`) и тренажёры не трогать: это не экраны ученика с XP.
+- In `tests/` cover reading, writing, defaults, corrupt values, reset persistence and identical awards with `hideXp: true`.
+- In `e2e/walk.cjs` enable hiding. Check lesson and problem for no XP text and wrong answers for no −N XP. Reload and verify hiding persists. Disable and verify restoration. Cover phone and desktop in both themes.
+- Update `docs/guides/student.md` and the API section in `docs/guides/developer.md` if present.
 
-Конфетти, статус «верно / не засчитана», разбор, подсказки и пауза остаются как есть.
-Если в тексте паузы есть слова про XP, их тоже убрать.
+## Stage 2 requires the server
 
-### Проверки
-
-- Юнит-тесты (`tests/`): чтение и запись настроек, значение по умолчанию, повреждённое значение,
-  сброс прогресса не меняет настройку, при `hideXp: true` начисление XP по задаче то же самое.
-- Автопроход (`e2e/walk.cjs`): включить «Скрывать XP» → на странице урока и задачи нет текста
-  «XP», неверный ответ не показывает «−N XP»; перезагрузить страницу → XP всё ещё скрыты;
-  выключить → XP снова видны. На телефоне и компьютере, в светлой и тёмной теме.
-- Обновить руководство ученика `docs/guides/student.md` и раздел интерфейса `api`
-  в `docs/guides/developer.md`, если он там описан.
-
-## Этап 2. С сервером (не делать сейчас)
-
-- `hideXp` хранится в профиле ученика; `getSettings`/`saveSettings` ходят на сервер.
-- У преподавателя в списке учеников и в журнале — отметка «XP скрыты».
-- В рейтинге — фильтр «Все / Только с видимыми XP».
-- Открытый вопрос: показывать ли ученика со скрытыми XP в рейтинге, который видят сами ученики.
+Do not implement yet. Store `hideXp` in profiles. Send `getSettings` and `saveSettings` to the server. Flag hidden XP in teacher student lists and logs. Filter rankings by everyone or visible XP only. Whether students see hidden-XP peers in their own rankings remains open.

@@ -1,91 +1,57 @@
-# Тренажёр «Сила трения»: задание на реализацию
+# Friction trainer implementation brief
 
-Задание для исполнителя (отдельный чат). Работа идёт **по этапам**: один заход — один этап.
-После этапа — публикация, преподаватель смотрит на телефоне, затем следующий заход.
+For the implementer in a separate chat. Complete one stage per session. Publish, wait for teacher review on a phone, then start the next stage.
 
-## Что прочитать перед работой
+## Read first
 
-1. `docs/trainer-friction.md` — план: цель, уровни, алгоритм разбора, **принятые решения**.
-2. `docs/trainer-friction-tasks.md` — **ключ ответов**: все ситуации, верный тип и направление,
-   фраза разбора. Ответы не менять, ситуаций не добавлять. Сомнение — спросить преподавателя.
-3. `docs/trainer-friction-mockups/maket-B2.png` — выбранный внешний вид (светлая и тёмная тема).
-   `docs/trainer-friction-mockups/mockups.html` — исходник макета (вариант `?v=B`), из него можно
-   брать стили. Варианты A и C и первая версия B отклонены — на них не ориентироваться.
-4. `README.md` сайта — как устроен сайт, тесты и проверки.
+1. `docs/trainer-friction.md` for goals, levels, explanation algorithm and decisions.
+2. `docs/trainer-friction-tasks.md` for every situation, type, direction and explanation. Never change answers or add situations. Ask the teacher if unsure.
+3. `docs/trainer-friction-mockups/maket-B2.png` for both themes. Reuse styles from `docs/trainer-friction-mockups/mockups.html` (`?v=B`). Ignore rejected A, C and original B.
+4. `README.md` for site structure and checks.
 
-## Главные решения (кратко, подробно — в плане)
+## Decisions
 
-- Кнопка **«Тренажёры»** в шапке сайта, видна всем.
-- **XP нет.** Тренажёр с опытом курсов не связан.
-- **Все уровни открыты сразу.** Отметок «уровень пройден» нет.
-- **Серии по 10 заданий.** Полоска прогресса показывает, сколько заданий серии позади.
-  После 10-го — итог серии («✓ 8 из 10») и кнопки «Ещё серия» / «К уровням».
-- **Счётчик** верных ответов в текущей серии («✓ 6 из 8») — вверху, как на макете.
-- Задание — два шага: **сначала тип** (покоя / скольжения / трения нет / не определить без
-  расчёта), **потом направление** кнопками-вариантами под рисунком. Если тип «нет» или
-  «не определить» — шага 2 нет.
-- Задание засчитывается верным, только если оба шага отвечены верно с первой попытки.
-- После неверного ответа: верный вариант подсвечен, на рисунке появляется стрелка трения,
-  карточка разбора (светлая, с цветной полосой сверху — **не** тёмное окно) с фразой «Почему»
-  и кнопками «Не понял» / «Понял, дальше». «Не понял» раскрывает разбор по шагам алгоритма.
-  После верного ответа — короткое «Верно» и кнопка «Дальше» (разбор можно открыть по желанию).
-- Ситуация с ошибкой повторяется ещё раз позже в этой же серии, в зеркальном виде, если он есть.
-- Стиль — **игровые карточки** по макету B2: крупный текст, кнопки-карточки с «тенью снизу»,
-  скругления. Не похоже на школьную «виртуальную лабораторию». Тёмная тема — через
-  существующий переключатель сайта (`data-theme`).
-- Шрифт интерфейса тренажёра — Manrope, обозначения сил — STIX Two Text, оба подключаются
-  **из пакетов npm** (`@fontsource/...`), без запросов к Google Fonts.
-- Рисунки строятся кодом (SVG), без картинок-файлов, и работают в обеих темах.
-- Ответы пишутся в общий журнал попыток (`src/api/attempts.js`), как ответы на задачи курсов.
+- Show Trainers in the header for everyone. No XP, course scoring or passed-level markers. Unlock every level immediately.
+- Each series has 10 problems. Show completion progress and a top counter (✓ 6 of 8). After problem 10, show results (✓ 8 of 10) and buttons to retry or return to levels.
+- Ask static, sliding, none or indeterminate without calculation, then direction via buttons below the diagram. Skip direction for the last two types. Credit only if every required step is right first time.
+- On error highlight the right option and draw the friction arrow. Use a light card with a colored top stripe, a reason and buttons for stepwise help or continuing. Avoid dark popups. For correct answers give brief confirmation, Next and optional explanation.
+- Repeat a missed situation once later in the series, mirrored where possible.
+- Follow B2 game cards with large text, rounded corners and shadows below buttons. Avoid the school virtual lab style. Follow the site `data-theme` toggle.
+- Bundle Manrope for UI and STIX Two Text for forces from npm `@fontsource/...`. No Google Fonts requests. Generate SVG in code for both themes without image files.
+- Log answers like course attempts via `src/api/attempts.js`.
 
-## Этапы
+## Stage 1 · Framework and levels 1–2 complete
 
-### Этап 1 (первый заход): каркас и уровни 1–2 — СДЕЛАН
+All 12 items are complete. A retry replaces an unseen item to keep exactly 10. Keep the site header during practice. A wrong first step opens feedback immediately and skips direction. Use dashed arrows for unknown magnitudes (1.10, 2.9). See `README.md`.
 
-Сделано по всем 12 пунктам. Решения, принятые при реализации: повтор ошибки занимает место ещё не показанного
-задания (серия всегда из 10); шапка сайта остаётся на экране задания; ошибка на шаге 1 сразу открывает разбор
-(шаг 2 не задаётся); стрелки неизвестной величины (1.10, 2.9) нарисованы пунктиром. Описание — в `README.md`.
+1. Add `#/trainers`, `#/trainers/friction` and `#/trainers/friction/<level>` to `src/routes.js` and test in `tests/routes.test.js`.
+2. Fit the header button in `src/App.jsx` even on phones.
+3. Load `src/trainers/` separately with `lazy` like the editor and EGE form.
+4. List one Friction card.
+5. Show seven level cards. Mark unfinished 3–7 coming soon and disable entry.
+6. Draw mirrored SVG with hatched table, incline, wall, block, string, `v`, `F` and `a` arrows, target highlight and feedback friction arrow.
+7. Randomize level order and mirroring in a 10-item series with retries, counter, bar and results.
+8. Cover all level 1 and 2 situations in the key.
+9. Give a hint and expandable steps. Fixed supports need no frame switch until stage 2.
+10. In Vitest check each situation and mirror against the key. Flip horizontal direction and slope, preserve vertical direction, require exactly 10 and return errors to the queue.
+11. In `e2e/walk.cjs` enter via the header and answer incorrectly and correctly. Check overflow on desktop and phone in both themes.
+12. Update `README.md` trainer coverage and mark stage 1 complete in the plan.
 
-1. Маршруты `#/trainers`, `#/trainers/friction`, `#/trainers/friction/<уровень>` в `src/routes.js`
-   (с тестами в `tests/routes.test.js`).
-2. Кнопка «Тренажёры» в шапке (`src/App.jsx`), на телефоне тоже помещается.
-3. Код тренажёра — в `src/trainers/`, подгружается отдельным файлом (`lazy`), как редактор и бланк ЕГЭ.
-4. Страница списка тренажёров: одна карточка «Сила трения».
-5. Страница уровней: все 7 уровней карточками. Уровни 3–7 пока с пометкой «скоро» и не открываются.
-6. Рисовалка схем (SVG): стол со штриховкой, наклонная плоскость, стена, брусок, нить, стрелки
-   `v`, `F`, `a`, подсветка тела, о котором вопрос, стрелка трения для разбора. Зеркалирование.
-7. Движок серии: 10 заданий из ситуаций уровня в случайном порядке и с случайным зеркалом,
-   повтор ошибок, счётчик, полоска, итог серии.
-8. Уровни 1 и 2 — все ситуации из ключа.
-9. Разбор: подсказка + раскрытие по шагам. Переключатель «Из класса / Сидим на опоре» на уровнях
-   1–2 не нужен (опора неподвижна) — он появится на этапе 2.
-10. Тесты (vitest): для **каждой** ситуации уровней 1–2 и её зеркала ответ движка совпадает с
-    ключом; зеркало отражает «влево/вправо» и склон, но не «вверх/вниз»; серия — ровно 10 заданий;
-    ошибка возвращает ситуацию в серию.
-11. Автопроход `e2e/walk.cjs`: открыть тренажёр из шапки, пройти задание неверно и верно,
-    телефон и компьютер, светлая и тёмная тема, нет вылезания за экран.
-12. Обновить `README.md` (раздел про тренажёры) и отметить в плане, что этап 1 сделан.
+## Stage 2 · Levels 3–4
 
-### Этап 2: уровни 3–4
+Add horizontal and inclined belts, a board with a block and questions identifying which body acts on which. For moving supports animate a classroom/support frame switch in feedback. In the support frame the support stays still and the body moves relative to it.
 
-Лента транспортёра (горизонтальная и наклонная), доска с бруском, вопрос «на какое тело со стороны
-какого». Переключатель «Из класса / Сидим на опоре» с анимацией (опора стоит, тело едет
-относительно неё) — в разборе ситуаций с движущейся опорой.
+## Stage 3 · Levels 5–6
 
-### Этап 3: уровни 5–6
+Add a truck and box, person, car wheel, cart with wall, top view of disk, corner and rotating cylinder. Follow key directions for buttons.
 
-Грузовик с ящиком, человек, колесо автомобиля, тележка со стенкой; диск сверху, поворот,
-вращающийся цилиндр. Кнопки направлений — по ключу.
+## Stage 4 · Level 7
 
-### Этап 4: уровень 7
+Ask several questions per diagram. Include a pulley with string and weight and a board on an incline.
 
-Задание из нескольких вопросов по одному рисунку, блок с нитью и грузом, доска на наклонной.
+## Stage handoff
 
-## Как сдавать этап
-
-1. `npm test`, `npm run build`, `npm run e2e` — всё зелёное.
-2. Коммит в рабочую ветку, pull request в `main` и **слияние в `main`** (преподаватель разрешил
-   сливать сразу) — чтобы сайт обновился.
-3. В ответе преподавателю: что сделано, ссылка на сайт, скриншоты телефона (светлая и тёмная тема),
-   что не получилось или вызвало сомнение.
-4. Сомнения по физике или по внешнему виду — **спрашивать**, а не решать молча.
+1. Require green `npm test`, `npm run build` and `npm run e2e`.
+2. Commit to the working branch, open a PR into `main` and merge into `main` for publication. The teacher authorized immediate merging for this brief. Follow current repository merge authority.
+3. Tell the teacher what changed, link the site, include phone screenshots in both themes and list failures or uncertainties.
+4. Ask about physics or design doubts. Never decide them silently.

@@ -1,82 +1,63 @@
-# edu — образовательная платформа по физике
+# edu physics learning platform
 
-В этом репозитории мы разрабатываем сайт. Преподаватель будет создавать курсы, добавлять записи и наполнять уроки через интерфейс платформы. Ниже описаны возможности текущего прототипа.
+Teachers will create courses, add recordings and edit lessons in the browser. The prototype includes these pages.
 
-- **Каталог курсов** (`#/`) — карточки курсов с обложкой и прогрессом.
-- **Страница курса** (`#/course/<курс>`) — описание и уроки строками с прогрессом по задачам.
-- **Урок** (`#/course/<курс>/lesson/<урок>`) — запись занятия и под ней домашнее задание
-  (подсказки по шагам, «Я не знаю», попытки, XP). ДЗ открывается обложкой с кнопкой «Приступить к ДЗ»,
-  во время решения виден список задач (подробнее — в [руководстве «Оформление»](docs/guides/design.md)). У домашнего задания есть
-  версия для печати.
-- **Тренажёры** (`#/trainers`) — кнопка «Тренажёры» в шапке, видна всем. Пока один: «Сила трения».
-  Подробнее — в [руководстве «Тренажёры»](docs/guides/trainers.md).
-- **Формулы** (`./formuly/`) — интерактивный справочник, открывается ссылкой в шапке сайта.
-- **Редактор курса** (`#/admin`) — здесь курс наполняется. Ссылки на него на сайте нет,
-  адрес нужно набрать руками.
-- **Бланк проверки ЕГЭ** (`#/ege`) — страница преподавателя: баллы за пробники, история, ученики,
-  карточка с результатом. Открывается кнопкой «Подсчёт баллов ЕГЭ» в шапке сайта. Подробнее — в [руководстве «Бланк проверки ЕГЭ»](docs/guides/ege-blank.md).
+- **Catalog** (`#/`) shows course covers and progress.
+- **Course** (`#/course/<course>`) lists lessons and problem progress below a description.
+- **Lesson** (`#/course/<course>/lesson/<lesson>`) puts printable homework below the recording. Start on the cover, then use the problem list, stepwise hints, “I don't know”, attempts and XP. See [Design](docs/guides/design.md).
+- **Trainers** (`#/trainers`) is visible to everyone in the header. [Friction](docs/guides/trainers.md) is the first trainer.
+- **Formulas** (`./formuly/`) opens the interactive reference from the header.
+- **Course editor** (`#/admin`) requires entering the address manually. No site link points to it.
+- **EGE scoring form** (`#/ege`) opens from the header's EGE scoring button. Teachers can enter mock exam scores, see history, manage students and generate a results card. See the [form guide](docs/guides/ege-blank.md).
 
-Старые ссылки вида `#/lesson/l1` открываются: они ведут в тот курс, который раньше был единственным.
+Legacy links such as `#/lesson/l1` still open the original course.
 
-Сайт целиком работает в браузере, сервера у него нет. Поэтому ответы и решения
-лежат в файлах сайта, и технически подкованный ученик может их посмотреть.
-По той же причине у редактора нет пароля: он ничего бы не защищал. Редактор меняет
-только черновик в вашем браузере — на сайт изменения попадают, когда вы кладёте
-выгруженный архив в репозиторий.
+Everything runs in the browser. Without a server, technically skilled students can inspect answers and solutions in site files. An editor password would offer no protection. Edits affect only your browser draft until you add the exported archive contents to the repository.
 
-## Команды для работы с ИИ
+## AI commands
 
-| Что написать в чате | Что сделает помощник |
+| Chat command | Assistant action |
 | --- | --- |
-| Ревизия проекта | Сверит документацию с файлами проекта и проверит, актуальны ли ограничения. |
-| Передача контекста | Подготовит сводку и сообщение для продолжения работы в новом чате. |
-| Принять контекст | Сверит сводку с рабочей веткой и уточнит, с какого шага продолжить. |
+| Project review | Check documentation against project files and reassess constraints. |
+| Send context | Prepare a summary and message for a new chat. |
+| Accept context | Verify the summary against the working branch and identify where to resume. |
 
-Если помощник впервые открывает проект, укажите ему [AGENTS.md](AGENTS.md). Для команды «Принять контекст» приложите ссылку на рабочий PR или сводку.
+Point new assistants to [AGENTS.md](AGENTS.md). Include the working PR link or summary with “Accept context”.
 
-## Документация
+## Documentation
 
-Руководства в `docs/guides/`:
-
-| Руководство | О чём |
+| Guide | Contents |
 | --- | --- |
-| [Как наполнять курс](docs/guides/editor.md) | Редактор, текст и картинки, типы задач, id, выгрузка архива и загрузка его в репозиторий через сайт GitHub. |
-| [Сайт глазами ученика](docs/guides/student.md) | Правила XP и проверка числа, вид задачи, версия для печати, вопросы по ходу видео, прогресс и журнал попыток. |
-| [Бланк проверки ЕГЭ](docs/guides/ege-blank.md) | Экраны, хранение данных, настройки экзамена, код модуля. |
-| [Тренажёры](docs/guides/trainers.md) | Как устроен тренажёр «Сила трения» и как добавить ситуацию или уровень. |
-| [Оформление](docs/guides/design.md) | Цвета, шапки, обложка ДЗ, список задач, итог урока, тёмная тема, превью ссылки. |
-| [Для разработчика](docs/guides/developer.md) | Как устроен формат контента, что где лежит в коде, новый тип задачи, переезд на сервер. |
+| [Course editing](docs/guides/editor.md) | Editor, text, images, problem types, IDs, archive export and upload through GitHub. |
+| [Student experience](docs/guides/student.md) | XP, number checks, problem layout, printing, in-video questions, progress and attempt log. |
+| [EGE scoring form](docs/guides/ege-blank.md) | Screens, storage, exam settings and module code. |
+| [Trainers](docs/guides/trainers.md) | Friction trainer internals and adding situations or levels. |
+| [Design](docs/guides/design.md) | Colors, headers, homework cover, problem list, lesson results, dark theme and link previews. |
+| [Developer guide](docs/guides/developer.md) | Content format, code map, new problem types and server migration. |
 
-Планы и материалы направлений в `docs/`:
+Plans and resources in `docs/` include
 
-- Тренажёр «Сила трения»: [план](docs/trainer-friction.md), [ключ ответов](docs/trainer-friction-tasks.md) (тест сверяет с ним код), [задание по этапам](docs/trainer-friction-impl.md), [макеты](docs/trainer-friction-mockups/README.md).
-- [Работа над ошибками](docs/work-on-errors.md).
-- [Справочник «Формулы»](docs/formuly/STATE.md).
-- [Промпты для ИИ](docs/prompts/) и [архив](docs/archive/README.md) завершённых ТЗ.
+- Friction trainer [plan](docs/trainer-friction.md), [answer key checked by tests](docs/trainer-friction-tasks.md), [stages](docs/trainer-friction-impl.md) and [mockups](docs/trainer-friction-mockups/README.md).
+- [Mistake review](docs/work-on-errors.md).
+- [Formula reference](docs/formuly/STATE.md).
+- [AI prompts](docs/prompts/) and [completed specifications](docs/archive/README.md).
 
-Где сейчас работа — в [STATE.md](STATE.md), правила для ИИ — в [AGENTS.md](AGENTS.md).
+See [STATE.md](STATE.md) for current work and [AGENTS.md](AGENTS.md) for agent rules.
 
-## Для разработчика
+## Development
 
 ```bash
 npm install
-npm run dev      # разработка
-npm test         # тесты
-npm run check    # проверить контент в public/content
-npm run build    # сборка в dist/ (сначала проверяет контент)
-npm run preview  # посмотреть собранный сайт локально
-npm run e2e      # автопроход собранного сайта в браузере (нужен Playwright)
+npm run dev      # development
+npm test         # unit tests
+npm run check    # validate public/content
+npm run build    # validate content and build dist/
+npm run preview  # preview locally
+npm run e2e      # walk the built site in a browser with Playwright
 ```
 
-Сайт публикуется на Vercel (https://ddphys.vercel.app/) сам после каждого изменения в ветке `main`.
-Vercel не ждёт тестов, поэтому сливать в `main` можно только после зелёной проверки ветки
-(`.github/workflows/check.yml`: тесты, сборка и автопроход). Та же проверка запускается и на `main`.
+Vercel automatically publishes https://ddphys.vercel.app/ on every change to `main` without waiting for tests. Merge only after the branch passes `.github/workflows/check.yml`. It runs tests, builds and walks the site on every branch, including `main`.
 
-**Автопроход** (`e2e/walk.cjs`) открывает собранный сайт в настоящем браузере и проходит все страницы
-на компьютере и телефоне, в светлой и тёмной теме: страница открылась, в консоли нет ошибок, ничего
-не вылезает за экран, текст на главных кнопках читается. Отдельно проверяет сценарии: неверный
-и верный ответ на задачу, журнал попыток, переключатель темы, версию для печати, первый пробник
-в бланке ЕГЭ, серию заданий в тренажёре «Сила трения». Курсы и задачи он берёт из `public/content`, поэтому правка контента его не ломает.
-Проверку запускает `.github/workflows/check.yml` на каждой ветке, поэтому поломка видна до слияния.
+`e2e/walk.cjs` opens every page on desktop and mobile in both themes. It checks loading, console errors, overflow and primary button readability. It also exercises incorrect and correct answers, the attempt log, theme switch, printing, the first EGE mock exam and a friction series. It reads courses and problems from `public/content` to accommodate content changes.
 
-Формат контента, устройство кода, новый тип задачи и переезд на сервер — в [руководстве для разработчика](docs/guides/developer.md).
+See the [developer guide](docs/guides/developer.md) for implementation and migration details.

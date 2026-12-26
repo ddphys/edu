@@ -1,7 +1,7 @@
 name: Check
 
-# Проверка каждой ветки, включая main: тесты, сборка и автопроход сайта в браузере.
-# Сайт публикует Vercel, он тестов не ждёт, поэтому в main сливается только зелёная ветка.
+# Test, build and walk the site in a browser on every branch, including main.
+# Vercel publishes without waiting for tests. Merge only passing branches into main.
 on:
   push:
 
@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # Браузер для автопрохода ставится только здесь, в зависимости сайта он не входит
+      # Install the walkthrough browser only in CI. Keep it out of site dependencies.
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e

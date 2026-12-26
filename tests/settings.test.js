@@ -12,29 +12,29 @@ function setup(initialKv = {}) {
   return { api, kv, clock }
 }
 
-describe('настройки ученика (getSettings / saveSettings)', () => {
-  it('по умолчанию hideXp выключен', async () => {
+describe('Student settings (getSettings / saveSettings)', () => {
+  it('defaults hideXp to false', async () => {
     const { api } = setup()
     expect(await api.getSettings()).toEqual({ hideXp: false })
   })
 
-  it('сохраняет настройку в kv и читает её после «перезагрузки»', async () => {
+  it('persists the setting in kv across reloads', async () => {
     const { api, kv } = setup()
     expect(await api.saveSettings({ hideXp: true })).toEqual({ hideXp: true })
     expect(JSON.parse(kv.data[KEY_SETTINGS])).toEqual({ hideXp: true })
 
-    // Новый экземпляр api поверх того же хранилища
+    // Create a fresh API instance over the same store.
     const reloaded = createLocalApi({ source: sourceOf(sampleContent()), kv })
     expect(await reloaded.getSettings()).toEqual({ hideXp: true })
 
-    // Пустой патч и лишние поля не ломают сохранённое значение
+    // Empty patches and extra fields leave the saved value intact.
     expect(await reloaded.saveSettings({ extra: 123 })).toEqual({ hideXp: true })
     expect(await reloaded.saveSettings({ hideXp: false })).toEqual({ hideXp: false })
     expect(JSON.parse(kv.data[KEY_SETTINGS])).toEqual({ hideXp: false })
   })
 
-  it('повреждённое или пустое значение в хранилище даёт настройки по умолчанию', async () => {
-    for (const raw of ['', '{сломано', 'null', '[]', '42', '{"hideXp":"yes"}']) {
+  it('falls back to defaults for corrupt or empty stored values', async () => {
+    for (const raw of ['', '{broken', 'null', '[]', '42', '{"hideXp":"yes"}']) {
       const kv = memoryKv({ [KEY_SETTINGS]: raw })
       expect(readSettings(kv)).toEqual({ hideXp: false })
       const api = createLocalApi({ source: sourceOf(sampleContent()), kv })
@@ -42,7 +42,7 @@ describe('настройки ученика (getSettings / saveSettings)', () =>
     }
   })
 
-  it('сброс прогресса курса и всего прогресса не меняет настройки', async () => {
+  it('preserves settings across course and full progress resets', async () => {
     const { api, kv } = setup()
     await api.saveSettings({ hideXp: true })
     await api.submitAnswer('demo', 't1', ['8'])
@@ -55,7 +55,7 @@ describe('настройки ученика (getSettings / saveSettings)', () =>
     expect(await api.getSettings()).toEqual({ hideXp: true })
   })
 
-  it('при hideXp: true прогресс, начисление XP и журнал попыток совпадают байт в байт', async () => {
+  it('keeps progress, XP and attempt logs byte-identical with hideXp enabled', async () => {
     async function runScenario(hideXp) {
       const { api, kv, clock } = setup()
       if (hideXp) await api.saveSettings({ hideXp: true })

@@ -1,105 +1,51 @@
-# Сайт глазами ученика
+# Student experience
 
-## Правила XP
+## XP rules
 
-Настройки — в редакторе, в разделе «Настройки курса». У каждого курса они свои.
+Course settings in the editor control scoring per course.
 
-- **Цена задачи** — по уровню сложности (1–5): по умолчанию 5 / 10 / 20 / 35 / 50 XP.
-  Без уровня — уровень по умолчанию (2). Точное значение можно задать полем «Точная цена».
-- **Ошибка** −20% цены, **подсказка** −25% цены — вычитаются, не перемножаются.
-  Штраф округляется до целого XP, поэтому у дешёвых задач доля немного другая:
-  у задачи за 5 XP подсказка стоит 1 XP, у задачи за 10 XP — 3 XP.
-- Если ученик решил сам, он получает не меньше 25% цены. «Я не знаю» — 0 XP.
-- Попытки не ограничены. С 3-й ошибки после каждой неверной отправки — пауза 20 секунд.
-- Ученик видит у задачи текущую цену, цену подсказки на ссылке «Подсказка», а после решения — разбор
-  («20 − 5 за подсказку − 4 за ошибку»). Правила кратко — по клику на XP в шапке.
-- В шапке показан XP по всем курсам вместе.
-- **Скрытие XP.** В шапке рядом с переключателем темы есть кнопка настроек (шестерёнка) с флажком
-  «Скрывать XP». Если его включить, цены задач, штрафы и суммы XP не показываются на страницах ученика;
-  само начисление XP, прогресс и журнал попыток при этом не меняются.
+- Difficulty 1–5 defaults to 5 / 10 / 20 / 35 / 50 XP. Missing difficulty defaults to 2. The exact value field overrides it.
+- Subtract 20% of base value per error and 25% per hint. Penalties add and round to whole XP. A hint costs 1 XP on a 5 XP problem and 3 on a 10 XP problem.
+- Solving independently earns at least 25% of the value. “I don't know” earns zero.
+- Attempts are unlimited. Starting with the third error, every wrong submission triggers a 20-second cooldown.
+- Problems show current value, hint cost on the hint link and a breakdown after solving (e.g. 20 − 5 for a hint − 4 for an error). Select header XP for the rules. The total covers all courses.
+- The gear beside the theme switch has a hide XP checkbox. It hides prices, penalties and totals on student pages while scoring, progress and attempt logs continue unchanged.
 
-Эти правила одинаковы для всех типов задач. Что считается ошибкой:
+All types share these rules. Errors depend on the problem.
 
-- **Число, одно поле.** Неверное число — ошибка.
-- **Число, несколько полей.** Верные поля фиксируются; одна неверная отправка — одна ошибка,
-  сколько бы полей ни было неверно.
-- **Выбор одного варианта.** Неверный вариант — ошибка. Проверенный неверный вариант
-  помечается и повторно не выбирается. Перебором всех вариантов задачу решить можно,
-  но каждая попытка стоит 20% цены, а с третьей ошибки включается пауза.
-- **Выбор нескольких вариантов.** Засчитывается только точный набор. Любой другой набор —
-  одна ошибка; какие именно варианты отмечены неверно, ученику не сообщается, иначе ответ
-  легко подобрать.
+- One number field counts a wrong number as one error.
+- Multiple number fields lock correct entries. Each wrong submission counts once regardless of incorrect field count.
+- Single choice marks and disables rejected options. Trying every option can solve the problem but costs 20% per error with cooldown from the third.
+- Multiple choice requires the exact set. Any other set counts once. Individual mistakes stay hidden to discourage guessing.
 
-### Как проверяется число
+### Number checks
 
-- пробелы не учитываются, в том числе внутри числа: `1 000`, `- 6`;
-- дефис, минус и тире — один и тот же знак: `-6`, `−6`, `–6`, `—6`;
-- точка и запятая равнозначны: `2.5` и `2,5`;
-- если введено не число (например, `8 м/с`), ученик видит просьбу ввести число,
-  ошибка не считается и XP не снимается. Так же не считается ошибкой пустой ответ
-  и отправка без выбранного варианта.
+Ignore spaces even inside numbers (`1 000`, `- 6`). Accept hyphen, minus and dashes (`-6`, `−6`, `–6`, `—6`) and either decimal separator (`2.5`, `2,5`). Nonnumeric input such as `8 m/s` prompts for a number. Invalid input, empty answers and missing selections cost neither errors nor XP.
 
-## Как выглядит задача у ученика
+## Problem layout
 
-Страница сделана так, чтобы ученик видел задачу, а не интерфейс:
+The statement, field and single submit button take priority. Hint, give-up and photo links sit quietly below. A small value appears right of the title. The correct answer and explanation appear only after answering or giving up. Previously solved problems collapse to clickable rows such as “1. Flight time · +5 XP”. Newly solved ones stay open for review.
 
-- На виду только условие, поле ответа и одна кнопка «Ответить».
-- «Подсказка», «Я не знаю» и «Приложить фото решения» — неброские ссылки под полем.
-  Цена задачи — мелкой подписью справа от названия.
-- Правильный ответ и разбор появляются только после ответа или «Я не знаю».
-- Задачи, решённые в прошлый раз, свёрнуты в одну строку («1. Время полёта · +5 XP»)
-  и раскрываются по щелчку. Задача, решённая только что, остаётся открытой — чтобы прочитать разбор.
+### Printing
 
-### Версия для печати
+The print link under homework opens all lesson statements, diagrams and options without inputs, hints or solutions. Print to paper or PDF. Work in a notebook and submit online using the lesson address at the bottom. Printouts always use the light theme.
 
-Под заголовком «Домашнее задание» есть ссылка «Версия для печати». Она открывает лист со всеми
-задачами урока: условия, чертежи и варианты ответа подряд, без полей ввода, подсказок и разборов.
-Кнопка «Напечатать» отправляет лист на принтер или сохраняет в PDF. Решение ученик пишет в тетради,
-ответы вводит на сайте — адрес урока напечатан внизу листа. На бумаге лист всегда светлый,
-даже если на сайте включена тёмная тема.
+## In-video questions
 
-## Вопросы по ходу видео
+Playback pauses for a choice overlay at the configured time. Enter a timestamp (`1:35` or `95` seconds), question, choices, correct option and post-answer explanation in the editor.
 
-В указанный момент видео встаёт на паузу и поверх него появляется вопрос с вариантами ответа.
-В редакторе у вопроса задаются время (`1:35` или `95` секунд), текст, варианты, верный вариант
-и пояснение, которое показывается после ответа.
+- Questions award no XP.
+- Answered questions do not recur during playback. Rewinding can show skipped questions again.
+- At the end, retry wrong and skipped questions once each. Skipping a retry consumes it. Then show the correct count.
+- For videos with questions, use the fullscreen control below the player. It expands the entire block so questions stay visible without exiting fullscreen. Native player fullscreen is disabled. On iPhone the block fills the browser window.
+- Responses use question positions within the lesson. Reordering published questions or removing one in the middle assigns old answers to different questions.
 
-- XP за эти вопросы не начисляется.
-- Отвеченный вопрос по ходу видео повторно не задаётся; пропущенный появится снова,
-  если перемотать назад.
-- Когда видео заканчивается, вопросы с ошибкой и пропущенные задаются ещё раз —
-  каждый по одному разу (пропуск в повторе тоже считается), в конце показывается
-  число верных ответов.
-- У видео с вопросами своя кнопка «На весь экран» под плеером: разворачивается весь
-  блок, поэтому вопрос виден поверх видео и из полного экрана не выбивает. Родная
-  кнопка полного экрана в плеере при этом отключена. На айфоне блок растягивается
-  на всё окно браузера.
-- Ответы учеников привязаны к порядковому номеру вопроса в уроке. Если у опубликованного
-  урока поменять вопросы местами или удалить вопрос из середины, старые ответы учеников
-  окажутся у других вопросов.
+## Progress
 
-## Прогресс ученика
+`localStorage` key `edu-progress-v2` stores progress per course only on this browser and device. Clearing browser data erases it. The course page and lesson homework remind students. `edu-settings-v1` holds personal settings including hidden XP and survives a progress reset. Solution photos use IndexedDB.
 
-Прогресс хранится в браузере ученика (`localStorage`, ключ `edu-progress-v2`), отдельно
-по каждому курсу. Он сохраняется только в этом браузере на этом устройстве: на другом телефоне
-или компьютере его не будет, а очистка данных браузера его сотрёт (об этом напоминает подпись
-на странице курса и под домашним заданием в уроке). Личные настройки ученика (в том числе «Скрывать XP») хранятся под ключом
-`edu-settings-v1` и при сбросе прогресса не стираются. Фото решений — там же, в хранилище
-для файлов (IndexedDB).
+When storage is full or blocked, the current tab still credits answers. A warning above the page offers retry and backup download. Each action rereads progress and changes only its own problem. Two tabs on one course see each other's updates immediately without overwriting unrelated work.
 
-Если браузер отказал в записи (кончилось место, запрет в настройках), ответы засчитываются
-в открытой вкладке, но над страницей появляется предупреждение «Прогресс не сохраняется»
-с кнопками «Повторить сохранение» и «Скачать копию». Две вкладки с одним курсом не затирают
-друг друга: каждое действие перечитывает прогресс и меняет только свою задачу, а вторая вкладка
-сразу видит то, что решено в первой.
+**Attempt log** `edu-attempts-v1` records each wrong and correct answer, hint, give-up and time the problem was visible. It affects neither XP nor grading and survives progress resets. Until a server exists it stays in the student's browser, invisible to teachers. See `docs/work-on-errors.md` for future review.
 
-**Журнал попыток.** Кроме прогресса сайт записывает, что именно отвечал ученик: каждый неверный
-и верный ответ, взятые подсказки, «Я не знаю» и сколько времени задача была на экране
-(ключ `edu-attempts-v1`). На XP и проверку ответа журнал не влияет, а сброс прогресса его не стирает.
-Пока сервера нет, журнал остаётся в браузере ученика и преподавателю не виден. Он собирается
-заранее для «Работы над ошибками» — план в `docs/work-on-errors.md`.
-
-Раньше курс был один, и прогресс лежал под ключом `edu-progress-v1`. При первом открытии
-нового сайта он переносится сам — в курс, выбранный в редакторе в разделе
-«Сайт и список курсов» → «Прогресс со старого сайта». Старый ключ не удаляется
-и остаётся запасной копией.
+On first opening the new site, single-course `edu-progress-v1` data migrates automatically to the course selected for legacy progress under site and course list settings. The old key remains as a backup.

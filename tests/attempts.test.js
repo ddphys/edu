@@ -11,8 +11,8 @@ function setup() {
   return { api, kv, clock }
 }
 
-describe('журнал попыток', () => {
-  it('записывает сами неверные ответы, время и подсказки', async () => {
+describe('attempt log', () => {
+  it('records actual wrong answers, time and hints', async () => {
     const { api, kv, clock } = setup()
     await api.submitAnswer('demo', 't1', ['-8'], { ms: 41_000 })
     clock.now += 60_000
@@ -25,11 +25,11 @@ describe('журнал попыток', () => {
       { at: 1_060_000, course: 'demo', task: 't1', kind: 'hint', ms: 5_000, hints: 1, errors: 1 },
       { at: 1_060_000, course: 'demo', task: 't1', kind: 'correct', input: ['8'], ms: 12_301, hints: 1, errors: 1 },
     ])
-    // Журнал лежит в хранилище и переживает перезагрузку страницы
+    // Stored events survive page reloads.
     expect(readJournal(kv).events).toHaveLength(3)
   })
 
-  it('неразобранный ввод тоже записывается, но ошибкой не считается', async () => {
+  it('records unparseable input without counting an error', async () => {
     const { api } = setup()
     const r = await api.submitAnswer('demo', 't1', ['8 м/с'])
     expect(r.kind).toBe('invalid')
@@ -37,7 +37,7 @@ describe('журнал попыток', () => {
     expect(events).toEqual([{ at: 1_000_000, course: 'demo', task: 't1', kind: 'invalid', input: ['8 м/с'], hints: 0, errors: 0 }])
   })
 
-  it('«Я не знаю» записывается; повторные действия над завершённой задачей — нет', async () => {
+  it('logs giving up and ignores further actions on a completed problem', async () => {
     const { api } = setup()
     await api.skipTask('demo', 't1', { ms: 900 })
     await api.submitAnswer('demo', 't1', ['8'])
@@ -46,14 +46,14 @@ describe('журнал попыток', () => {
     expect(events.map((e) => e.kind)).toEqual(['skip'])
   })
 
-  it('на проверку ответа и на прогресс журнал не влияет', async () => {
+  it('leaves grading and progress unchanged', async () => {
     const { api } = setup()
     const r = await api.submitAnswer('demo', 't1', ['7'], { ms: 1 })
     expect(r.state).not.toHaveProperty('ms')
     expect(JSON.stringify(await api.getProgress())).not.toMatch(/"input"|"events"/)
   })
 
-  it('сброс прогресса журнал не стирает, а оставляет в нём отметку', async () => {
+  it('logs a progress reset while preserving prior events', async () => {
     const { api } = setup()
     await api.submitAnswer('demo', 't1', ['7'])
     await api.resetProgress('demo')
@@ -62,16 +62,16 @@ describe('журнал попыток', () => {
     expect(events[1]).toEqual({ at: 1_000_000, course: 'demo', kind: 'reset' })
   })
 
-  it('повреждённый журнал не мешает работе: начинается новый', async () => {
+  it('starts a new log after corruption', async () => {
     const { api, kv } = setup()
-    kv.set(KEY_ATTEMPTS, '{не json')
+    kv.set(KEY_ATTEMPTS, '{invalid json')
     await api.submitAnswer('demo', 't1', ['7'])
     expect((await api.getAttempts()).events).toHaveLength(1)
   })
 })
 
 describe('addEvent', () => {
-  it('обрезает длинный ввод и неправдоподобное время, старые события вытесняет', () => {
+  it('limits long input and implausible durations and evicts older events', () => {
     const journal = emptyJournal()
     addEvent(journal, { at: 1, course: 'c', task: 't', kind: 'wrong', input: ['x'.repeat(500)], ms: 9e9 })
     expect(journal.events[0].input[0]).toHaveLength(120)
@@ -85,8 +85,8 @@ describe('addEvent', () => {
   })
 })
 
-describe('summarize: сводка по задачам', () => {
-  it('собирает по задачам неверные ответы, подсказки и время; задачи без ошибок не попадают', async () => {
+describe('summarize by problem', () => {
+  it('groups wrong answers, hints and time by problem and omits error-free problems', async () => {
     const { api, clock } = setup()
     await api.submitAnswer('demo', 't1', ['-8'], { ms: 40_000 })
     await api.submitAnswer('demo', 't1', ['80'], { ms: 20_000 })
@@ -101,7 +101,7 @@ describe('summarize: сводка по задачам', () => {
     expect(summarize(await api.getAttempts(), 'other')).toEqual({})
   })
 
-  it('считает с последнего сброса прогресса', async () => {
+  it('counts from the latest progress reset', async () => {
     const { api } = setup()
     await api.submitAnswer('demo', 't1', ['7'])
     await api.resetProgress('demo')

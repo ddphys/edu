@@ -10,13 +10,13 @@ import { sampleContent } from './helpers.js'
 
 const png = (text = 'png') => new Blob([text], { type: 'image/png' })
 
-// Черновик: образцовый курс с двумя картинками, одна из них сжата и хранит оригинал
+// Sample draft with two images, including a compressed copy and its original.
 function draft() {
   const content = decorate(sampleContent())
   const course = content.courses[0]
   course.images = { 'scheme.png': { w: 100, h: 50 }, 'photo.jpg': { w: 1600, h: 1200 } }
   course.cover = 'photo.jpg'
-  course.lessons[0].tasks[0].text += '\n\n![Чертёж](scheme.png|200)'
+  course.lessons[0].tasks[0].text += '\n\n![Diagram](scheme.png|200)'
   const files = {
     'scheme.png': { blob: png('scheme'), orig: null },
     'photo.jpg': { blob: new Blob(['small'], { type: 'image/jpeg' }), orig: { blob: png('ORIGINAL-BIG'), name: 'Фото доски.PNG' } },
@@ -24,8 +24,8 @@ function draft() {
   return { content, course, files }
 }
 
-describe('архив для репозитория', () => {
-  it('файлы лежат так, как в репозитории: public/content и originals', async () => {
+describe('repository archive', () => {
+  it('places files under public/content and originals', async () => {
     const { content, files } = draft()
     const zip = unzipSync(new Uint8Array(await (await buildArchive(content, () => files)).arrayBuffer()))
     expect(Object.keys(zip).sort()).toEqual([
@@ -40,7 +40,7 @@ describe('архив для репозитория', () => {
     expect(new TextDecoder().decode(zip['originals/courses/demo/images/photo.PNG'])).toBe('ORIGINAL-BIG')
   })
 
-  it('служебные поля редактора в архив не попадают, ответы — только в answers.json', async () => {
+  it('omits editor metadata and stores answers only in answers.json', async () => {
     const { content, files } = draft()
     const zip = unzipSync(new Uint8Array(await (await buildArchive(content, () => files)).arrayBuffer()))
     const text = (name) => new TextDecoder().decode(zip[name])
@@ -49,7 +49,7 @@ describe('архив для репозитория', () => {
     expect(JSON.parse(text('public/content/courses/demo/answers.json')).tasks.t1.answer).toBe(8)
   })
 
-  it('выгрузить и загрузить обратно — тот же контент и те же картинки', async () => {
+  it('preserves content and images on export and reimport', async () => {
     const { content, files } = draft()
     const back = await readArchive(await buildArchive(content, () => files))
     expect(contentToFiles(back.content)).toEqual(contentToFiles(content))
@@ -61,7 +61,7 @@ describe('архив для репозитория', () => {
     expect(validateContent(back.content)).toEqual([])
   })
 
-  it('архив, перепакованный вместе с внешней папкой, тоже читается', async () => {
+  it('reads archives repacked inside a wrapper directory', async () => {
     const { content, files } = draft()
     const { zipSync } = await import('fflate')
     const inner = unzipSync(new Uint8Array(await (await buildArchive(content, () => files)).arrayBuffer()))
@@ -72,24 +72,24 @@ describe('архив для репозитория', () => {
     expect(Object.keys(back.images.demo)).toHaveLength(2)
   })
 
-  it('понятные сообщения: не архив, чужой архив, потерянная картинка', async () => {
-    await expect(readArchive(new Blob(['это не zip']))).rejects.toThrow(/не читается как zip/)
+  it('reports invalid ZIPs, unrelated archives and missing images', async () => {
+    await expect(readArchive(new Blob(['invalid zip']))).rejects.toThrow(/не читается как zip/)
     const { zipSync, strToU8 } = await import('fflate')
-    await expect(readArchive(new Blob([zipSync({ 'readme.txt': strToU8('привет') })]))).rejects.toThrow(/нет файла public\/content\/site.json/)
+    await expect(readArchive(new Blob([zipSync({ 'readme.txt': strToU8('hello') })]))).rejects.toThrow(/нет файла public\/content\/site.json/)
     const { content } = draft()
     await expect(buildArchive(content, () => ({}))).rejects.toThrow(/файл картинки «(scheme.png|photo.jpg)» потерян/)
   })
 })
 
-describe('замечания редактора', () => {
+describe('editor issues', () => {
   const images = (d) => Object.fromEntries(Object.entries(d.files).map(([name, r]) => [`${d.course._key}/${name}`, r]))
 
-  it('черновик из опубликованного — без замечаний', () => {
+  it('finds no issues in a draft based on published content', () => {
     const d = draft()
     expect(draftIssues(d.content, images(d))).toEqual([])
   })
 
-  it('смена id опубликованной задачи — отдельное предупреждение с возвратом', () => {
+  it('warns when a published problem ID changes and offers to restore it', () => {
     const d = draft()
     d.course.lessons[0].tasks[0].id = 't1-new'
     const issues = draftIssues(d.content, images(d))
@@ -101,7 +101,7 @@ describe('замечания редактора', () => {
     expect(d.course.lessons[0].tasks[0].id).toBe('t1')
   })
 
-  it('то же для задачи в группе, урока и курса', () => {
+  it('also restores IDs for grouped problems, lessons and courses', () => {
     const d = draft()
     d.course.lessons[0].tasks[1].tasks[0].id = 'other'
     d.course.lessons[0].id = 'lesson-1'
@@ -113,24 +113,24 @@ describe('замечания редактора', () => {
     expect([d.course.id, d.course.lessons[0].id, d.course.lessons[0].tasks[1].tasks[0].id]).toEqual(['demo', 'l1', 't2'])
   })
 
-  it('новая задача с id, который раньше был у другой, унаследует чужой прогресс', () => {
+  it('warns when a new problem would inherit progress from a reused ID', () => {
     const d = draft()
     const lesson = d.course.lessons[0]
     lesson.tasks[0].id = 't1-renamed'
-    lesson.tasks.push({ ...newTask(d.course, lesson, 'number'), id: 't1', title: 'Новая', text: 'Условие', answer: 1 })
+    lesson.tasks.push({ ...newTask(d.course, lesson, 'number'), id: 't1', title: 'New problem', text: 'Statement', answer: 1 })
     const messages = draftIssues(d.content, images(d)).map((i) => i.message).join('\n')
     expect(messages).toMatch(/id «t1» раньше был у другой задачи/)
   })
 
-  it('новая задача и новый урок предупреждений не дают', () => {
+  it('accepts new lessons and problems without warnings', () => {
     const d = draft()
     const lesson = newLesson(d.course)
     d.course.lessons.push(lesson)
-    lesson.tasks.push({ ...newTask(d.course, lesson, 'number'), title: 'Новая', text: 'Условие', answer: 1 })
+    lesson.tasks.push({ ...newTask(d.course, lesson, 'number'), title: 'New problem', text: 'Statement', answer: 1 })
     expect(draftIssues(d.content, images(d))).toEqual([])
   })
 
-  it('потерянный файл картинки — ошибка, тяжёлый файл — предупреждение', () => {
+  it('reports missing images as errors and large images as warnings', () => {
     const d = draft()
     const all = images(d)
     delete all[`${d.course._key}/scheme.png`]
@@ -141,11 +141,11 @@ describe('замечания редактора', () => {
   })
 })
 
-describe('модель черновика', () => {
-  it('новые id не совпадают ни с существующими, ни с прежними опубликованными', () => {
+describe('draft model', () => {
+  it('avoids existing and previously published IDs', () => {
     const d = draft()
     const lesson = d.course.lessons[0]
-    lesson.tasks[0].id = 'renamed' // l1t… свободны, но прежний id t1 занят
+    lesson.tasks[0].id = 'renamed' // l1t… IDs are available, but the original t1 remains reserved.
     expect(newLesson(d.course).id).toBe('l2')
     expect(newTask(d.course, lesson, 'choice')).toMatchObject({ id: 'l1t1', type: 'choice', options: ['', ''], correct: [] })
     lesson._orig = 'l2'
@@ -153,7 +153,7 @@ describe('модель черновика', () => {
     expect(newCourse(d.content).id).toBe('course-1')
   })
 
-  it('перенос задачи в группу, из группы и перестановка', () => {
+  it('moves problems into and out of groups and reorders them', () => {
     const d = draft()
     const lesson = d.course.lessons[0]
     const [t1, group] = lesson.tasks
@@ -162,26 +162,26 @@ describe('модель черновика', () => {
     expect(lesson.tasks).toHaveLength(1)
     expect(group.tasks.map((t) => t.id)).toEqual(['t1', 't2'])
     moveItem(lesson, t2._key, { group: null, before: group._key })
-    expect(lesson.tasks.map((x) => x.id ?? 'группа')).toEqual(['t2', 'группа'])
+    expect(lesson.tasks.map((x) => x.id ?? 'group')).toEqual(['t2', 'group'])
     moveItem(lesson, t2._key, { group: null, before: null })
-    expect(lesson.tasks.map((x) => x.id ?? 'группа')).toEqual(['группа', 't2'])
+    expect(lesson.tasks.map((x) => x.id ?? 'group')).toEqual(['group', 't2'])
     expect(courseTasks(d.course).map((t) => t.id)).toEqual(['t1', 't2'])
   })
 
-  it('группу нельзя положить в группу, перенос в никуда ничего не ломает', () => {
+  it('ignores nested groups, missing destinations and unknown items', () => {
     const d = draft()
     const lesson = d.course.lessons[0]
     const before = structuredClone(lesson.tasks)
     const group = lesson.tasks[1]
     moveItem(lesson, group._key, { group: group._key, before: null })
     expect(lesson.tasks).toEqual(before)
-    moveItem(lesson, lesson.tasks[0]._key, { group: 'нет-такой', before: null })
+    moveItem(lesson, lesson.tasks[0]._key, { group: 'missing-group', before: null })
     expect(lesson.tasks).toEqual(before)
-    moveItem(lesson, 'нет-такого', { group: null, before: null })
+    moveItem(lesson, 'missing-item', { group: null, before: null })
     expect(lesson.tasks).toEqual(before)
   })
 
-  it('перестановка уроков по ключу', () => {
+  it('reorders lessons by key', () => {
     const list = [{ _key: 'a' }, { _key: 'b' }, { _key: 'c' }]
     moveByKey(list, 'c', 'a')
     expect(list.map((x) => x._key)).toEqual(['c', 'a', 'b'])
@@ -191,7 +191,7 @@ describe('модель черновика', () => {
     expect(list.map((x) => x._key)).toEqual(['a', 'b', 'c'])
   })
 
-  it('имя файла картинки: латиница, расширение по типу, без повторов', () => {
+  it('transliterates image names, uses the MIME type for extensions and avoids duplicates', () => {
     expect(imageName('Схема опыта.PNG', 'image/png')).toBe('shema-opyta.png')
     expect(imageName('IMG_2041.HEIC.jpeg', 'image/jpeg')).toBe('img-2041-heic.jpg')
     expect(imageName('чертёж №2 (финал).svg', 'image/svg+xml')).toBe('chertezh-2-final.svg')
@@ -199,17 +199,17 @@ describe('модель черновика', () => {
     expect(imageName('a.png', 'image/png', ['a.png', 'a-2.jpg'])).toBe('a-3.png')
   })
 
-  it('где используется картинка и переименование во всех текстах', () => {
+  it('counts image uses and renames references across text fields', () => {
     const d = draft()
     d.course.lessons[0].quiz[0].options[0] = '![](scheme.png)'
-    d.course.lessons[0].tasks[0].hints[0] = 'Смотрите ![Чертёж](scheme.png) и не путайте с myscheme.png'
+    d.course.lessons[0].tasks[0].hints[0] = 'See ![Diagram](scheme.png) and distinguish it from myscheme.png'
     expect(imageUsage(d.course)).toEqual({ 'photo.jpg': 1, 'scheme.png': 3 })
     renameImage(d.course, 'scheme.png', 'scheme.jpg')
     renameImage(d.course, 'photo.jpg', 'photo.png')
     expect(imageUsage(d.course)).toEqual({ 'photo.png': 1, 'scheme.jpg': 3 })
     expect(d.course.cover).toBe('photo.png')
     expect(Object.keys(d.course.images).sort()).toEqual(['photo.png', 'scheme.jpg'])
-    expect(d.course.lessons[0].tasks[0].text).toContain('![Чертёж](scheme.jpg|200)')
+    expect(d.course.lessons[0].tasks[0].text).toContain('![Diagram](scheme.jpg|200)')
     expect(d.course.lessons[0].tasks[0].hints[0]).toContain('myscheme.png')
     expect(validateContent(d.content)).toEqual([])
   })
