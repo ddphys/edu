@@ -1,0 +1,122 @@
+.resources .rs-shell {
+  container: resources / inline-size;
+  color: var(--text);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.resources .rs-shell [hidden], .resources .rs-notice:empty, .resources .rs-feedback:empty { display: none; }
+.resources .rs-shell :is(p,h3,ol,ul) { margin: 0; padding: 0; }
+.resources .rs-row, .resources .rs-tabs, .resources .rs-notice, .resources .rs-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.resources .rs-row { justify-content: space-between; gap: 12px; }
+.resources .rs-tabs {
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: var(--radius);
+  gap: 3px;
+  max-width: 100%;
+}
+.resources .rs-tabs button {
+  flex: 1 1 auto;
+  padding: 9px 14px;
+  background: transparent;
+  color: var(--text-2);
+  border-color: transparent;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.resources .rs-tabs button[aria-pressed="true"] { background: #2f54eb; color: white; }
+.resources .rs-tabs button[aria-pressed="false"]:hover, .resources .rs-shell .rs-mark:hover { background: var(--accent-soft); color: var(--accent); }
+.resources .rs-shell .rs-offline { color: var(--accent); }
+.resources .rs-shell .rs-intro { color: var(--text-2); margin: 15px 0 20px; font-size: .92rem; }
+.resources .rs-notice { margin-bottom: 12px; font-size: .9rem; }
+.resources .rs-notice.rs-error { position: sticky; top: 76px; z-index: 1; }
+.resources .rs-error, .resources .rs-correct { border-radius: 10px; padding: 10px 12px !important; color: var(--red-text); background: var(--red-bg); }
+.resources .rs-correct { color: var(--green-text); background: var(--green-bg); }
+.resources .rs-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.resources .rs-plan, .resources .rs-body, .resources .rs-catalogue { min-width: 0; }
+.resources .rs-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.resources .rs-field :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; text-overflow: ellipsis; }
+.resources .rs-plan select { font-weight: 700; }
+.resources .rs-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) minmax(0, .78fr);
+  gap: 14px;
+}
+.resources .rs-catalogue > .rs-row { margin: 14px 0; font-size: .92rem; font-weight: 700; }
+.resources .rs-list { list-style: none; display: grid; }
+.resources .rs-shell .rs-steps { margin: 20px 0 16px; }
+.resources .rs-results { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.resources .rs-entry, .resources .rs-practice, .resources .rs-empty {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.resources .rs-shell .rs-entry { display: grid; grid-template-columns: minmax(0,1fr) 40px; align-items: start; gap: 12px; }
+.resources .rs-steps .rs-entry {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  background: transparent;
+}
+.resources .rs-steps .rs-entry:last-child { padding-bottom: 0; }
+.resources .rs-kicker { color: var(--accent); font-size: .8rem; font-weight: 800; letter-spacing: .015em; }
+.resources .rs-shell h3 { font-family: inherit; margin: 5px 0 7px; font-size: 1.12rem; font-weight: 800; line-height: 1.35; }
+.resources .rs-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: .22em; }
+.resources .rs-link:hover, .resources .rs-link:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+.resources .rs-body p { font-size: .93rem; color: var(--text-2); }
+.resources .rs-meta, .resources .rs-info { color: var(--text-2); font-size: .8rem; margin-top: 10px; }
+.resources .rs-shell .rs-mark { display: grid; place-items: center; padding: 0; height: 40px; width: 40px; font-size: 1.45rem; line-height: 1; }
+.resources .rs-shell .rs-mark[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.resources .rs-practice { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 95px; }
+.resources .rs-practice h3 { margin: 0; font: 600 1.12rem/1.45 var(--display); }
+.resources .rs-plot { display: block; width: 100%; max-height: 215px; border-radius: 12px; background: var(--accent-soft); }
+.resources .rs-plot path { fill: none; stroke: var(--text-2); stroke-width: 1.4; stroke-linejoin: round; }
+.resources .rs-plot text { font-size: 12px; font-weight: 700; fill: var(--text); }
+.resources .rs-plot .rs-ink { stroke: var(--accent); stroke-width: 3; }
+.resources .rs-plot .rs-area { fill: var(--accent); opacity: .14; stroke: none; }
+.resources .rs-plot .rs-guides { stroke-dasharray: 4 4; opacity: .65; }
+.resources .rs-answer { align-items: end; }
+.resources .rs-answer label { flex: 1 1 88px; }
+.resources .rs-answer button { min-height: 44px; }
+.resources .rs-practice .rs-feedback { margin-top: 12px; font-size: .9rem; }
+.resources .rs-shell summary { cursor: pointer; font-weight: 700; padding-block: 4px; }
+.resources .rs-practice details { border-top: 1px solid var(--line); padding-top: 9px; }
+.resources .rs-shell details p { padding-top: 8px; }
+.resources .rs-info { margin-top: 20px; border-top: 1px solid var(--line); padding: 12px 0; }
+@container resources (max-width: 790px) {
+  .resources .rs-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .resources .rs-route, .resources .rs-results { grid-template-columns: minmax(0,1fr); }
+}
+@container resources (max-width: 530px) {
+  .resources .rs-tabs { width: 100%; box-sizing: border-box; }
+  .resources .rs-tabs button { font-size: .82rem; padding: 9px 5px; }
+  .resources .rs-row { gap: 8px; }
+  .resources .rs-entry, .resources .rs-practice { padding: 14px; }
+  .resources .rs-shell .rs-entry { column-gap: 6px; }
+  .resources .rs-filters { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .resources .rs-answer .primary { flex: 1 0 auto; }
+}
+@container resources (max-width: 335px) {
+  .resources .rs-answer .primary { flex-basis: 100%; }
+  .resources .rs-tabs button { flex-basis: 100%; }
+}

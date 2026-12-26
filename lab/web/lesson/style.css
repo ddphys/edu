@@ -1,0 +1,111 @@
+.lesson { container-type: inline-size; }
+.lesson .ls-tabs, .lesson .ls-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.lesson .ls-tabs button, .lesson .ls-steps button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 12px;
+  text-align: left;
+}
+.lesson .ls-tabs button { justify-content: space-between; border: 2px solid transparent; }
+.lesson .ls-tabs button span { font-size: .84rem; font-weight: 600; }
+.lesson .ls-tabs [aria-pressed=true] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lesson .ls-steps { margin: 12px 0 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lesson .ls-steps button { background: transparent; font-size: .9rem; padding: 7px 4px; }
+.lesson .ls-steps button span:first-child {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  background: var(--card);
+  border-radius: 50%;
+}
+.lesson .ls-steps button[aria-current] { color: var(--accent); }
+.lesson .ls-steps button[aria-current] span:first-child { background: #2f54eb; color: white; }
+.lesson h2 { font: 600 clamp(19px, 3cqi, 25px)/1.35 var(--display); letter-spacing: -.025em; }
+.lesson h3 { font-size: 1.1rem; line-height: 1.4; margin-top: 18px; }
+.lesson .ls-panel { margin: 0 0 12px; }
+.lesson .ls-split { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 24px; align-items: start; }
+.lesson .ls-copy { max-width: 46rem; min-width: 0; }
+.lesson .ls-formula {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 16px;
+  border-radius: var(--radius);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.lesson .ls-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.lesson .ls-row input { width: 9rem; }
+.lesson .ls-status, .lesson .ls-caption { color: var(--text-2); font-size: .93rem; }
+.lesson .ls-status { margin-top: 6px; }
+.lesson .ls-link { color: var(--accent); padding: 8px 4px; font-size: .9rem; background: transparent; }
+.lesson .ls-response { display: grid; gap: 12px; }
+.lesson .ls-response summary { cursor: pointer; padding-block: 10px; color: var(--accent); font-weight: 700; }
+.lesson .ls-feedback, .lesson .ls-warning { color: var(--red-text); background: var(--red-bg); margin: 0; }
+.lesson .ls-feedback:not(:empty), .lesson .ls-warning:not(:empty), .lesson .ls-result {
+  padding: 16px;
+  border-radius: var(--radius);
+}
+.lesson .ls-warning:not(:empty) { margin-bottom: 16px; }
+.lesson .ls-feedback:empty { position: absolute; }
+.lesson .ls-result { color: var(--green-text); background: var(--green-bg); }
+.lesson .ls-result p { margin: 8px 0 0; }
+.lesson .ls-result p + strong { display: block; margin-top: 14px; }
+.lesson .ls-equation { font-weight: 700; }
+.lesson .ls-board {
+  margin: 0;
+  padding: clamp(10px, 2cqi, 20px);
+  background: var(--card);
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+.lesson .ls-board svg { display: block; width: 100%; max-height: 260px; }
+.lesson .ls-board text { font: 700 18px Manrope, sans-serif; fill: var(--text); }
+.lesson .ls-guide, .lesson .ls-arc, .lesson .ls-string { stroke: var(--muted); fill: none; stroke-width: 1.5; }
+.lesson .ls-guide { stroke-dasharray: 4 5; }
+.lesson .ls-arc { stroke: var(--accent); stroke-width: 2; }
+.lesson .ls-string { stroke: var(--text); stroke-width: 2.5; }
+.lesson .ls-marker, .lesson .ls-pin { fill: var(--text); }
+.lesson .ls-bob { fill: var(--accent); stroke: var(--card); stroke-width: 3; }
+.lesson .ls-board figcaption { display: grid; gap: 8px; margin-top: 12px; }
+.lesson .ls-reading {
+  display: grid;
+  grid-template-columns: 8.4em 1fr 4.4em;
+  gap: 6px;
+  align-items: center;
+  font-size: .9rem;
+}
+.lesson .ls-reading b { text-align: right; }
+.lesson .ls-track, .lesson .ls-fill { display: block; height: 8px; border-radius: 4px; background: var(--border); }
+.lesson .ls-color-0 { background: var(--accent); }
+.lesson .ls-color-1 { background: var(--green-text); }
+.lesson .ls-color-2 { background: var(--text-2); }
+.lesson .ls-motion { display: flex; align-items: center; min-height: 44px; gap: 8px; margin-bottom: 6px; }
+.lesson .ls-motion input { width: 20px; height: 20px; flex: none; }
+.lesson :is(h2, .ls-stop, .ls-result) { scroll-margin-block: 1rem; }
+@container (max-width: 735px) {
+  .lesson .ls-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .lesson .ls-board svg { max-height: 200px; }
+}
+@container (max-width: 600px) {
+  .lesson .ls-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0 18px; }
+  .lesson .ls-tabs button { padding: 9px 6px; font-size: .94rem; }
+  .lesson .ls-steps button { flex-wrap: nowrap; font-size: .84rem; gap: 5px; }
+  .lesson .ls-row { gap: 8px; }
+  .lesson .ls-row button { padding-inline: 11px; }
+  .lesson .ls-reading { grid-template-columns: 1fr auto; gap: 2px; }
+  .lesson .ls-track { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson button { transition: none; }
+}

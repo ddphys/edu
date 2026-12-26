@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DDFizz</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/access.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Перейти к содержанию</a>
+  <div id="frame" hidden>
+    <aside id="rail">
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#3054eb"/><path d="M10 28V12h8a8 8 0 1 1 0 16z" stroke="white" stroke-width="3.5" fill="none"/><circle cx="30" cy="11" r="4" fill="#cbf67f"/></svg>DDFizz</div>
+      <nav id="navigation" aria-label="Разделы"></nav>
+      <div id="rail-bottom"><span class="live-dot"></span>Локальная версия</div>
+    </aside>
+    <div class="page-wrap">
+      <header class="appbar">
+        <button id="menu" aria-label="Меню" aria-expanded="false">☰</button>
+        <span id="brand-mini">DDFizz</span>
+        <button id="role" title="Логин и пароль"></button>
+        <button id="switcher"></button>
+        <button id="theme" title="Сменить тему" aria-label="Сменить тему"></button>
+        <button id="exit">Выйти</button>
+      </header>
+      <main id="workspace" tabindex="-1">
+        <div class="headline"><h1 id="section-name"></h1><button id="pick" hidden></button></div>
+        <div id="content"></div>
+      </main>
+    </div>
+  </div>
+  <dialog id="account-box" aria-label="Логин и пароль"></dialog>
+  <main id="gate"><p id="message" role="status">Открываем кабинет…</p><div id="login-form"></div></main>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

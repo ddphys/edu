@@ -1,0 +1,79 @@
+.sheet {overflow-wrap:anywhere; min-width:0}
+.sheet h2 {font-size:1.22rem; letter-spacing:-.02em; margin:0}
+.sheet .ws-grid {display:grid; grid-template-columns:1.13fr 1fr; gap:18px; align-items:start}
+.sheet .ws-panel {min-width:0; border:1px solid var(--border); border-radius:var(--radius); padding:clamp(14px,2vw,24px)}
+.sheet .ws-panel h2 {margin-bottom:14px}
+.sheet .ws-note, .sheet .ws-warning {font-size:.89rem; line-height:1.5; color:var(--text-2); margin:0}
+.sheet .ws-warning {background:var(--red-bg); color:var(--red-text); padding:10px; border-radius:8px}
+.sheet .ws-note:empty {display:none}
+.sheet .ws-row, .sheet .ws-actions {display:flex; align-items:center; flex-wrap:wrap; gap:6px; justify-content:space-between}
+.sheet .ws-row:has(>[hidden]):has(>.ws-note:empty) {display:none}
+.sheet .ws-row > .ws-note {flex:1 1 8rem}
+.sheet .ws-search {display:grid; gap:5px; font-size:.94rem; font-weight:700}
+.sheet .ws-search input {width:100%; font-size:1rem; font-weight:400}
+.sheet fieldset {margin:14px 0; padding:0; border:0; min-width:0}
+.sheet legend {padding:0 0 6px; font-size:.94rem; font-weight:700}
+.sheet .ws-tags {max-height:12rem; overflow:auto; padding:5px; margin:9px -5px 3px}
+.sheet .ws-tags label, .sheet .ws-layout label {
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer; padding:7px 10px;
+  min-height:40px; border:1px solid var(--border); border-radius:10px;
+  max-width:100%; margin:0 5px 6px 0; font-size:.91rem; vertical-align:top
+}
+.sheet .ws-layout label {display:flex; padding:12px; margin-right:0}
+.sheet .ws-layout strong {font-family:var(--display); font-size:.86rem}
+.sheet fieldset input {margin:0; width:17px; height:17px; flex:none}
+.sheet fieldset label:has(:checked), .sheet .ws-toggle[aria-pressed=true] {
+  background:var(--accent-soft); border-color:var(--accent); color:var(--accent)
+}
+.sheet .ws-editor button:not(.primary) {font-size:.89rem; padding:9px 12px}
+.sheet .ws-editor .ws-link {background:none; color:var(--accent); padding-inline:4px}
+.sheet .ws-list {padding:0 5px; margin:0 -5px; list-style:none; max-height:27rem; overflow:auto}
+.sheet .ws-list > li {border-top:1px solid var(--line); padding:12px 0}
+.sheet .ws-picked li {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.sheet .ws-picked strong {flex:1 1 10rem}
+.sheet .ws-actions {justify-content:start}
+.sheet .ws-actions button {min-width:42px}
+.sheet .ws-editor .ws-actions button:nth-child(-n+2) {font-size:1.05rem}
+.sheet .ws-picked .ws-note, .sheet .ws-picked .ws-warning, .sheet .ws-picked .ws-question {width:100%}
+.sheet summary {cursor:pointer; color:var(--text); font-weight:700; padding-block:8px}
+.sheet summary:hover {color:var(--accent)}
+.sheet .ws-question {font-size:.95rem; line-height:1.55}
+.sheet .ws-text, .sheet .ws-options li {white-space:pre-wrap; margin:0 0 .45em}
+.sheet .ws-instruction {font-weight:600; margin:.5em 0}
+.sheet .ws-options {padding-left:2em; margin:0}
+.sheet .ws-options li {padding-left:.2em}
+.sheet .ws-blank {display:flex; align-items:baseline; gap:.6em; flex-wrap:wrap; margin-top:.5em}
+.sheet .ws-blank span {flex:1 1 6em; border-bottom:1px solid currentColor; min-height:1.1em}
+.sheet .ws-tools {margin:26px 0 16px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px}
+.sheet .ws-tools > div {flex:1 1 18rem}
+.sheet .ws-tools h2 {margin-bottom:5px}
+.sheet .ws-disclosure {max-width:20rem}
+.sheet .ws-disclosure summary {color:var(--accent)}
+.sheet .ws-disclosure button {margin-top:8px; border:1px solid var(--border)}
+.sheet .ws-preview {background:var(--card); padding:clamp(8px,2vw,25px); border-radius:var(--radius)}
+.sheet .ws-preview > p {padding:10px}
+.sheet .ws-paper {max-width:48rem; margin:auto; background:var(--bg); padding:clamp(14px,4vw,48px); border-radius:9px}
+.sheet .ws-person {display:flex; flex-wrap:wrap; gap:0 24px; margin-top:8px}
+.sheet .ws-person > div {flex:1 1 10rem}
+.sheet .ws-person > div:first-child {flex-grow:3}
+.sheet .ws-item {border-top:1px solid var(--border); margin-top:20px; padding-top:16px}
+.sheet .ws-item h3 {font-size:1rem; margin:0 0 .5em}
+.sheet .ws-lines div {height:9mm; border-bottom:1px solid var(--border)}
+@media (max-width:780px), (min-width:941px) and (max-width:1050px) {
+  .sheet .ws-grid {grid-template-columns:minmax(0,1fr)}
+  .sheet .ws-results {max-height:21rem}
+}
+@media print {
+  .sheet .ws-editor {display:none!important}
+  .sheet .ws-preview, .sheet .ws-paper {
+    padding:0; margin:0; max-width:none; border-radius:0; color:#000; background:white;
+    font:11pt/1.4 Arial,sans-serif; --border:#888; color-scheme:light
+  }
+  .sheet .ws-paper h2 {font-size:15pt; break-after:avoid}
+  .sheet .ws-item {break-inside:avoid; margin-top:4mm; padding-top:3mm}
+  .sheet .ws-item h3 {font-size:11.5pt; break-after:avoid}
+  .sheet .ws-question {font-size:11pt; line-height:1.4}
+  .sheet .ws-blank, .sheet .ws-options li, .sheet .ws-lines {break-inside:avoid}
+  .sheet .ws-instruction {break-after:avoid}
+  .sheet .ws-key p {margin:0}
+}

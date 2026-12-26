@@ -1,0 +1,127 @@
+.focus {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.focus .fc-head,.focus .fc-tools,.focus .fc-actions,.focus .fc-filters {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.focus .fc-head,.focus .fc-tools {justify-content:space-between}
+.focus .fc-head {margin-bottom:14px}
+.focus .fc-note,.focus .fc-row small {font-size:14px;color:var(--text-2);font-weight:400}
+.focus .fc-reload,.focus .fc-back {
+  background:transparent;
+  color:var(--accent);
+  font-size:14px;
+  padding:8px;
+}
+.focus .fc-warning {padding:14px;color:var(--red-text);background:var(--red-bg);border-radius:var(--radius)}
+.focus [aria-disabled=true] {opacity:.7;cursor:progress}
+.focus .fc-pair {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px}
+.focus .fc-next,.focus .fc-week,.focus .fc-detail {
+  padding:clamp(16px,3cqi,32px);
+  border-radius:20px;
+}
+.focus .fc-next {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  background:var(--accent-soft);
+}
+.focus .fc-kicker {color:var(--accent);font-size:14px}
+.focus .fc-next h2,.focus .fc-detail h2 {
+  font:600 clamp(21px,3cqi,32px)/1.28 var(--display);
+  letter-spacing:-.035em;
+  margin:12px 0;
+  max-width:100%;
+}
+.focus .fc-next p {max-width:100%;margin:0 0 12px}
+.focus .fc-next p:last-of-type {margin-bottom:24px}
+.focus .fc-next button {margin-top:auto;min-height:46px;padding-inline:24px}
+.focus .fc-week {background:var(--card)}
+.focus .fc-week h2,.focus .fc-head h2 {font-size:21px;margin:0}
+.focus .fc-week p {margin:5px 0}
+.focus .fc-week ol {
+  margin:18px 0;
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  padding:0;
+  list-style:none;
+  gap:clamp(3px,.65cqi,8px);
+}
+.focus .fc-week li {font-size:13px;font-weight:600;text-align:center;color:var(--text-2)}
+.focus .fc-week strong {
+  margin-top:7px;
+  min-height:42px;
+  display:grid;
+  place-items:center;
+  background:var(--bg);
+  border-radius:10px;
+  font-size:16px;
+}
+.focus .fc-week strong.fc-hit {background:var(--green-bg);color:var(--green-text)}
+.focus .fc-week [aria-current] {color:var(--accent);font-weight:700}
+.focus .fc-week [aria-current] strong {box-shadow:inset 0 0 0 2px var(--accent)}
+.focus .fc-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.focus .fc-list {margin-top:32px}
+.focus .fc-list .fc-head {margin-bottom:10px}
+.focus .fc-list progress {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:8px;
+  border:none;
+  background:var(--card);
+  border-radius:10px;
+  overflow:hidden;
+}
+.focus .fc-list progress::-webkit-progress-bar {background:var(--card)}
+.focus .fc-list progress::-webkit-progress-value {background:var(--accent);border-radius:10px}
+.focus .fc-list progress::-moz-progress-bar {background:var(--accent)}
+.focus .fc-tools {margin:22px 0 12px}
+.focus .fc-filters {gap:6px}
+.focus .fc-filters button {font-size:14px;padding-inline:12px}
+.focus .fc-filters [aria-pressed=true] {background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.focus .fc-tools select {width:min(230px,100%);font-size:14px;min-height:42px}
+.focus .fc-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 12px;
+  gap:14px;
+  width:100%;
+  align-items:center;
+  text-align:left;
+  padding:16px 10px;
+  border-radius:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  overflow-wrap:anywhere;
+}
+.focus .fc-row small {display:block;margin-top:5px}
+.focus .fc-row > span:last-child {font-size:23px;color:var(--text-2)}
+.focus .fc-state {padding:6px 10px;border-radius:9px;font-size:13px;color:var(--text-2);background:var(--card)}
+.focus .fc-correct {background:var(--green-bg);color:var(--green-text)}
+.focus .fc-pending {background:var(--accent-soft);color:var(--accent)}
+.focus .fc-detail {max-width:820px;border:1px solid var(--border)}
+.focus .fc-detail .fc-back {padding-left:0}
+.focus .fc-detail details {background:var(--card);padding:12px 16px;margin:10px 0;border-radius:var(--radius)}
+.focus .fc-detail summary {cursor:pointer;font-weight:700}
+.focus .fc-body {margin:18px 0;white-space:pre-wrap;line-height:1.75}
+.focus .fc-actions {margin:26px 0 12px}
+.focus .fc-detail p:last-child {margin-bottom:0}
+.focus :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+@container (max-width:740px) {
+  .focus .fc-pair {grid-template-columns:minmax(0,1fr)}
+  .focus .fc-tools select {width:100%}
+}
+@container (max-width:510px) {
+  .focus .fc-filters {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .focus .fc-filters button {padding:8px 4px;font-size:13px}
+  .focus .fc-row {grid-template-columns:minmax(0,1fr) 12px;gap:8px;padding-inline:4px}
+  .focus .fc-state {justify-self:start}
+  .focus .fc-row > span:last-child {grid-column:2;grid-row:1/3}
+  .focus .fc-actions button {width:100%}
+  .focus .fc-week strong {font-size:14px}
+}

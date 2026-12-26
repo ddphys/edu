@@ -1,0 +1,109 @@
+.notebook { container-type:inline-size }
+.notebook .nb-work {
+  display:grid;
+  grid-template-columns:minmax(235px, 26%) minmax(0, 1fr);
+  align-items:start;
+  gap:clamp(18px, 3cqi, 36px);
+}
+.notebook :is(.nb-library, .nb-paper, .nb-grid label, .nb-row-title) { min-width:0 }
+.notebook button { display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:14px }
+.notebook svg {
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+.notebook .nb-tools { display:grid; gap:12px }
+.notebook .nb-new { background:var(--accent-soft); color:var(--accent); min-height:46px }
+.notebook .nb-new:hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--accent) }
+.notebook .nb-search { position:relative }
+.notebook .nb-search svg { position:absolute; top:50%; left:11px; transform:translateY(-50%); color:var(--muted); pointer-events:none }
+.notebook .nb-search input.nb-query[type=search] { width:100%; padding-left:37px }
+.notebook :is(input,textarea)::placeholder { color:var(--muted); opacity:1 }
+.notebook .nb-list-heading { display:flex; align-items:center; justify-content:space-between; margin:24px 4px 12px }
+.notebook h2 { font-size:17px; margin:0 }
+.notebook :is(.nb-count,.nb-meta,.nb-status,.nb-other,.nb-symbols span) { font-size:13px; font-weight:600; color:var(--text-2) }
+.notebook .nb-empty { font-size:14px; color:var(--text-2); padding:14px 4px; border-top:1px solid var(--line); margin:0 }
+.notebook .nb-list { max-height:58vh; overflow-y:auto; padding:5px; margin:-5px; scrollbar-width:thin }
+.notebook .nb-row { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; padding:12px; text-align:left; width:100%; background:transparent }
+.notebook .nb-row + .nb-row { margin-top:4px }
+.notebook .nb-row:hover:not(:disabled) { background:var(--card) }
+.notebook .nb-row[aria-current], .notebook .nb-row[aria-current]:hover:not(:disabled) { background:var(--accent-soft); color:var(--accent) }
+.notebook .nb-row-title { display:flex; gap:6px; align-items:center; font-size:15px; line-height:1.55 }
+.notebook .nb-row-title span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.notebook .nb-row-pin { display:flex; color:var(--accent) }
+.notebook .nb-row-pin svg { width:16px; height:16px }
+.notebook .nb-all { width:100%; margin-top:18px; color:var(--text-2) }
+.notebook .nb-paper { background:var(--card); padding:clamp(14px, 2.5cqi, 26px); border-radius:var(--radius) }
+.notebook .nb-top, .notebook .nb-footer, .notebook .nb-options, .notebook .nb-symbols {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.notebook .nb-top { justify-content:space-between }
+.notebook .nb-modes { display:flex; gap:4px; padding:4px; background:var(--bg); border-radius:12px; max-width:100% }
+.notebook .nb-modes button { background:transparent; color:var(--text-2); padding:9px 13px; min-height:38px; border-radius:9px }
+.notebook .nb-modes [aria-pressed=true] { color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent) }
+.notebook .nb-pin { color:var(--text-2); padding:9px }
+.notebook .nb-other { margin:10px 0 0; color:var(--accent) }
+.notebook .nb-paper input.nb-title[type=text] {
+  width:100%;
+  margin:16px 0 18px;
+  padding:6px 0 12px;
+  border:0;
+  border-bottom:1px solid var(--border);
+  border-radius:0;
+  background:transparent;
+  font:700 clamp(20px, 2.4cqi, 25px)/1.35 Manrope,Arial,sans-serif;
+  letter-spacing:-.02em;
+}
+.notebook .nb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.notebook :is(.nb-law,.nb-check) { grid-column:1/-1 }
+.notebook .nb-caption { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; margin-bottom:7px }
+.notebook .nb-step { color:var(--accent); font:600 13px/1 var(--display) }
+.notebook textarea { width:100%; display:block; line-height:1.55; min-height:70px }
+.notebook .nb-symbols { gap:5px; margin-top:14px }
+.notebook .nb-symbols span { margin-right:6px }
+.notebook .nb-symbols button { background:var(--field); font:600 18px/1.2 Manrope,Arial,sans-serif; padding:4px; min-height:36px; width:36px; border-radius:8px }
+.notebook .nb-footer { margin-top:18px; padding-top:16px; border-top:1px solid var(--border) }
+.notebook .nb-status { margin-right:auto }
+.notebook .nb-download { background:var(--field); padding-inline:12px }
+.notebook .nb-remove { width:42px; padding:0; color:var(--text-2) }
+.notebook .nb-remove:hover:not(:disabled), .notebook .nb-warning { background:var(--red-bg); color:var(--red-text) }
+.notebook .nb-status.nb-error { color:var(--red-text) }
+.notebook .nb-warning { border-radius:var(--radius); padding:16px; margin-bottom:16px; font-size:15px }
+.notebook .nb-warning button { background:var(--bg); color:var(--text) }
+
+@container (max-width:790px) {
+  .notebook .nb-work { grid-template-columns:minmax(0,1fr) }
+  .notebook .nb-tools { grid-template-columns:auto minmax(0,1fr); align-items:center }
+  .notebook .nb-list-heading { margin:14px 0 8px }
+  .notebook .nb-list { max-height:155px }
+  .notebook .nb-empty { padding:8px 0 }
+  .notebook .nb-all { margin-top:10px; width:auto }
+}
+@container (max-width:565px) {
+  .notebook .nb-grid { grid-template-columns:minmax(0,1fr); gap:12px }
+  .notebook .nb-pin span, .notebook .nb-modes svg { display:none }
+  .notebook .nb-modes { flex:1 }
+  .notebook .nb-modes button { flex:auto; padding-inline:8px }
+  .notebook .nb-pin { min-width:38px; padding-inline:6px }
+  .notebook .nb-footer .nb-status { order:-1; width:100% }
+  .notebook .nb-symbols span { display:none }
+  .notebook .nb-symbols button { flex:1 0 36px }
+}
+@container (max-width:410px) {
+  .notebook .nb-tools { grid-template-columns:minmax(0,1fr); gap:8px }
+  .notebook .nb-footer .primary { width:100% }
+  .notebook .nb-download { flex:1 }
+  .notebook .nb-top { flex-wrap:nowrap; gap:4px }
+  .notebook .nb-modes { min-width:0 }
+  .notebook .nb-modes button { font-size:13px; padding-inline:4px }
+  .notebook .nb-modes button:first-child { flex-basis:40% }
+  .notebook .nb-modes button:last-child { flex-basis:60% }
+}

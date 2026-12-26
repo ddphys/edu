@@ -1,0 +1,159 @@
+.teacher {
+  container: teacher / inline-size;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.teacher .t-frame {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.teacher .t-frame:disabled { cursor: progress }
+.teacher :is(h2,h3,p) { margin: 0 }
+.teacher h2 { font-size: 18px; letter-spacing: -.025em }
+.teacher h3 { font-size: 16px }
+.teacher :is(button,input,select) { font-size: 14px }
+.teacher button { padding: 10px 13px }
+.teacher .t-meta { display: block; color: var(--text-2); font-size: 13px; font-weight: 500; line-height: 1.5 }
+.teacher .t-top, .teacher .t-side, .teacher .t-detail, .teacher .t-box, .teacher .t-invite {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+}
+.teacher .t-stats {
+  display: grid;
+  grid-template-columns: 1.45fr repeat(4,1fr) auto;
+  align-items: center;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  gap: 12px;
+}
+.teacher .t-group .t-meta { margin-top: 5px }
+.teacher .t-stat { border-left: 1px solid var(--border); padding-left: clamp(12px,2cqw,26px) }
+.teacher .t-stat strong { font: 600 23px/1.3 var(--display); letter-spacing: -.035em }
+.teacher .t-correct { color: var(--green-text) }
+.teacher .t-pending { color: var(--accent) }
+.teacher .t-skipped { color: var(--text-2) }
+.teacher .t-refresh, .teacher .t-create button:not(.primary) { background: var(--field); border: 1px solid var(--line) }
+.teacher .t-row, .teacher .t-bar, .teacher .t-line, .teacher .t-fields, .teacher .t-create {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.teacher .t-bar { margin: 6px 0 20px }
+.teacher .t-modes { display: flex; padding: 4px; background: var(--card); border-radius: 12px; margin-right: auto }
+.teacher .t-modes button { flex: 1 0 auto; color: var(--text-2); min-height: 38px }
+.teacher .t-modes [aria-pressed=true] { color: var(--accent); background: var(--field); box-shadow: 0 1px 5px #10193914 }
+.teacher .t-add { background: var(--accent-soft); color: var(--accent) }
+.teacher .t-link { color: var(--accent); background: transparent; padding-inline: 8px; justify-self: start }
+.teacher .t-create, .teacher .t-invite, .teacher .t-box {
+  background: var(--card);
+  padding: 16px;
+  border-radius: var(--radius);
+}
+.teacher .t-create { align-items: end; margin: -12px 0 20px }
+.teacher .t-create label { display: grid; gap: 5px; font-weight: 700; font-size: 14px; flex: 1 1 240px; min-width: 0 }
+.teacher .t-create .t-meta { flex-basis: 100% }
+.teacher .t-alert { background: var(--red-bg); color: var(--red-text); padding: 14px; margin-bottom: 16px; border-radius: 10px }
+.teacher .t-layout { display: grid; grid-template-columns: minmax(242px,31%) minmax(0,1fr); align-items: start; gap: clamp(20px,3cqw,36px) }
+.teacher .t-side { border: 1px solid var(--line); padding: 15px; border-radius: var(--radius); gap: 10px }
+.teacher .t-row { justify-content: space-between }
+.teacher .t-list {
+  max-height: min(52vh,560px);
+  display: grid;
+  gap: 4px;
+  margin: 0 -7px -6px;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.teacher .t-item { text-align: left; background: transparent; padding: 13px; font-size: 15px; line-height: 1.4 }
+.teacher .t-item .t-meta, .teacher .t-title .t-meta { margin-top: 4px }
+.teacher .t-item[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 3px 0 var(--accent) }
+.teacher .t-empty { padding: 28px 20px; text-align: center; color: var(--text-2); border: 1px dashed var(--border); border-radius: var(--radius) }
+.teacher .t-detail h2 { font-size: 23px; flex: 1 1 200px; min-width: 0 }
+.teacher .t-line { font-size: 14px; margin-top: -6px; gap: 4px 16px }
+.teacher .t-invite { border: 1px solid var(--border); background: var(--bg) }
+.teacher .t-invite > button { justify-self: start }
+.teacher .t-fields :is(input,select) { flex: 1 1 196px; width: 0; min-height: 44px }
+.teacher .t-fields button { flex: 0 0 auto; min-height: 44px }
+.teacher .t-box { margin: 5px 0 8px; gap: 8px }
+.teacher .t-box h3 { font-size: 14px }
+.teacher .t-confirm { font-size: 14px }
+.teacher .t-preview { font-size: 14px }
+.teacher summary { cursor: pointer }
+.teacher .t-preview summary { font-weight: 700; color: var(--accent); padding: 6px 0 }
+.teacher .t-preview p { white-space: pre-wrap }
+.teacher .t-history > .t-row:first-child { margin-bottom: 10px }
+.teacher .t-history > .t-meta:last-child { margin-top: 12px; color: var(--muted) }
+.teacher .t-record, .teacher .t-missing { border-top: 1px solid var(--line); font-size: 15px }
+.teacher .t-missing { padding-block: 8px }
+.teacher .t-missing strong { margin-right: auto }
+.teacher .t-record summary {
+  list-style: none;
+  padding: 15px 3px;
+  display: grid;
+  grid-template-columns: 12px minmax(0,1fr) auto;
+  align-items: start;
+  gap: 6px 10px;
+}
+.teacher .t-record summary::-webkit-details-marker { display: none }
+.teacher .t-record summary::before {
+  content: '';
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  transform: rotate(-45deg);
+}
+.teacher .t-record[open] summary::before { transform: rotate(45deg) }
+.teacher .t-record summary:hover strong { color: var(--accent) }
+.teacher .t-record summary > .t-meta { grid-column: 2 / -1 }
+.teacher .t-badge { border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 700; background: var(--card) }
+.teacher .t-badge.t-correct { background: var(--green-bg) }
+.teacher .t-badge.t-pending { background: var(--accent-soft) }
+.teacher .t-record[open] { padding-bottom: 14px }
+.teacher .t-record > .t-meta { margin: 0 0 5px 24px }
+.teacher .t-events { padding: 6px 14px; margin: 9px 0 0; background: var(--card); border-radius: 10px; font-size: 14px }
+.teacher .t-events li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 }
+.teacher .t-events li + li { border-top: 1px solid var(--line) }
+.teacher .t-events li span:last-child { white-space: pre-wrap }
+@container teacher (max-width: 760px) {
+  .teacher .t-layout { grid-template-columns: minmax(0,1fr); gap: 18px }
+  .teacher .t-side { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .teacher .t-side > :is(.t-row,.t-list,.t-meta) { grid-column: 1 / -1 }
+  .teacher .t-list { max-height: 200px }
+  .teacher .t-stats { grid-template-columns: repeat(4,minmax(0,1fr)); padding: 14px; gap: 10px }
+  .teacher .t-group { grid-column: 1 / 4; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px }
+  .teacher .t-group .t-meta { margin: 0 }
+  .teacher .t-refresh { grid-column: 4; grid-row: 1; justify-self: end; max-width: none }
+  .teacher .t-stat { padding-left: 0; border: 0 }
+}
+@container teacher (max-width: 570px) {
+  .teacher .t-modes { width: 100% }
+  .teacher .t-bar { justify-content: space-between; gap: 8px; margin-bottom: 13px }
+  .teacher .t-bar button, .teacher .t-refresh { padding: 9px; font-size: 13px }
+  .teacher .t-fields button { flex: 1 1 130px }
+  .teacher .t-fields :is(input,select) { font-size: 16px }
+  .teacher .t-record summary { grid-template-columns: 10px minmax(0,1fr); gap: 6px }
+  .teacher .t-badge { grid-column: 2; justify-self: start }
+}
+@container teacher (max-width: 440px) {
+  .teacher .t-side { grid-template-columns: minmax(0,1fr); padding: 12px }
+  .teacher .t-list { max-height: 164px }
+  .teacher .t-stats { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .teacher .t-group { grid-column: 1 }
+  .teacher .t-refresh { grid-column: 2 }
+  .teacher .t-stat { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding-top: 7px }
+  .teacher .t-stat strong { font-size: 19px }
+  .teacher .t-bar > button { flex: 1 1 120px; padding-inline: 3px }
+  .teacher .t-modes button { flex: 1 1 50%; min-width: 0 }
+  .teacher .t-create button { flex-grow: 1 }
+}
+@media print {
+  .teacher .t-invite, .teacher .t-bar, .teacher .t-create, .teacher .t-box, .teacher .t-refresh { display: none }
+}

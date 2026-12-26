@@ -1,0 +1,88 @@
+.health {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.health .health-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 30px);
+}
+.health .health-summary { flex: 1 1 22rem; min-width: 0 }
+.health .health-banner h2 {
+  display: flex;
+  gap: .55em;
+  align-items: baseline;
+  margin: 0 0 7px;
+  font-size: clamp(19px, 2.4vw, 25px);
+  letter-spacing: -.025em;
+}
+.health .health-banner h2::before {
+  content: "";
+  flex: none;
+  width: .48em;
+  height: .48em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 .19em var(--accent-soft);
+  align-self: flex-start;
+  margin: .4em 0 0 .18em;
+}
+.health .health-banner[data-tone="good"] h2::before {
+  background: var(--green-text);
+  box-shadow: 0 0 0 .19em var(--green-bg);
+}
+.health .health-banner[data-tone="bad"] h2::before {
+  background: var(--red-text);
+  box-shadow: 0 0 0 .19em var(--red-bg);
+}
+.health .health-banner button { min-width: min(185px, 100%) }
+.health .health-banner button[aria-disabled] { cursor: progress }
+.health p { margin: 0; color: var(--text-2); font-size: .9rem }
+.health .health-stats, .health .health-grid {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.health .health-stats > div {
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--accent-soft);
+  color: var(--text-2);
+  border-radius: var(--radius);
+}
+.health .health-stats dt { font-weight: 600; font-size: .92rem }
+.health .health-stats dd {
+  color: var(--accent);
+  font: 600 clamp(23px, 3vw, 34px)/1.2 var(--display);
+  letter-spacing: -.04em;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.health .health-note { font-size: .84rem; margin: -4px 0 6px }
+.health .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.health .health-panel {
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.health .health-panel h3 { margin: 0 0 10px; font-size: 1.08rem }
+.health .health-panel strong { font-size: .96rem; color: var(--text-2) }
+.health .health-panel [data-tone="good"] { color: var(--green-text) }
+.health .health-panel [data-tone="bad"] { color: var(--red-text) }
+.health .health-panel p { margin-top: 5px }
+@media (max-width: 740px) {
+  .health .health-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .health .health-stats dt { min-height: 2.8em; line-height: 1.4 }
+}
+@media (max-width: 560px) {
+  .health .health-grid { grid-template-columns: minmax(0, 1fr) }
+  .health .health-banner button { width: 100% }
+  .health .health-stats dt { font-size: .85rem }
+}

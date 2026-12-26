@@ -1,0 +1,13 @@
+{
+  "mode": "synthetic-offline",
+  "bind": "127.0.0.1",
+  "node": "24.24.0",
+  "schema": 2,
+  "storage": "persistent-local",
+  "volumeId": "1622d42941df46798d9217c835e5a984",
+  "web": "web",
+  "database": "data/pilot.sqlite",
+  "backup": "backups",
+  "writers": 1,
+  "stopped": true
+}

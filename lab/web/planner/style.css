@@ -1,0 +1,184 @@
+.planner {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.planner :is(p, h2, h3, ul) { margin: 0 }
+.planner h2 { font: 600 clamp(18px, 3cqi, 25px)/1.35 var(--display); letter-spacing: -.035em }
+.planner h3 { font-size: 19px }
+.planner svg {
+  flex: none; width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.planner button, .planner .pl-save {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; font-size: 14px;
+}
+.planner :is(.pl-between, .pl-toolbar, .pl-tools, .pl-undo, .pl-actions, .pl-shortcuts,
+  .pl-warning, .pl-notice, .pl-footer, .pl-stats, .pl-budget, .pl-check, .pl-presets) {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.planner :is(.pl-between, .pl-toolbar, .pl-warning, .pl-stats) { justify-content: space-between }
+.planner .pl-note, .planner .pl-group-head span, .planner .pl-meta, .planner .pl-duration,
+.planner .pl-stats, .planner .pl-legend, .planner .pl-undo, .planner small {
+  color: var(--text-2); font-size: 14px; font-weight: 500;
+}
+.planner h2 + .pl-note, .planner h3 + .pl-note { margin-top: 5px }
+.planner .pl-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.planner .pl-toolbar { margin-bottom: 18px }
+.planner .pl-tabs {
+  display: flex; gap: 3px; border-radius: 12px; background: var(--card); padding: 4px;
+}
+.planner .pl-tabs button { background: transparent; color: var(--text-2); min-height: 38px; padding: 9px 16px }
+.planner .pl-tabs button[aria-pressed=true] {
+  background: var(--field); color: var(--accent); box-shadow: 0 1px 5px #1429631a;
+}
+.planner .pl-save { color: var(--text-2); font-size: 13px; gap: 4px }
+.planner .pl-save svg { width: 15px; color: var(--green-text) }
+.planner .pl-icon { width: 42px; min-height: 42px; padding: 0; color: var(--text-2) }
+.planner .pl-link { background: transparent; color: var(--accent); padding: 8px 4px; min-height: 38px; gap: 4px }
+.planner .pl-link svg { width: 16px }
+.planner .pl-link:hover:not(:disabled) { color: var(--accent-hover); background: transparent; text-decoration: underline }
+.planner .pl-undo { min-height: 40px; margin: -10px 0 8px; gap: 8px }
+.planner .pl-panel { border-radius: var(--radius); background: var(--card); padding: clamp(14px, 3cqi, 26px) }
+.planner .pl-next, .planner .pl-presets button { background: var(--field); color: var(--accent) }
+.planner .pl-week {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 1cqi, 12px); margin-top: 21px;
+}
+.planner .pl-day {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+  gap: 12px; padding: 13px clamp(4px, 1.5cqi, 16px); min-width: 0;
+  background: var(--field); color: var(--text); border-radius: 10px;
+  font-size: 14px; font-weight: 600; line-height: 1.35;
+}
+.planner .pl-date { display: flex; justify-content: space-between; align-items: baseline; gap: 3px; color: var(--text-2) }
+.planner .pl-date b { color: var(--text); font-size: 18px }
+.planner .pl-ratio { color: var(--text-2); font-size: 13px; text-align: left }
+.planner .pl-ratio b { color: var(--text); font-size: 15px }
+.planner .pl-day.is-past { background: transparent; box-shadow: inset 0 0 0 1px var(--line) }
+.planner .is-past :is(.pl-date b, .pl-ratio b) { color: var(--text-2) }
+.planner .pl-day.is-today { box-shadow: inset 0 0 0 2px var(--accent) }
+.planner .pl-day.is-today .pl-date, .planner .pl-day.is-today .pl-date b { color: var(--accent) }
+.planner .pl-day.is-over .pl-ratio, .planner .pl-day.is-over .pl-ratio b, .planner .pl-danger {
+  color: var(--red-text); font-weight: 700;
+}
+.planner .pl-track {
+  display: block; position: relative; height: 6px; width: 100%; background: var(--line);
+  overflow: hidden; border-radius: 8px;
+}
+.planner .pl-fill, .planner .pl-spent { position: absolute; inset: 0 auto 0 0; background: var(--accent) }
+.planner .pl-spent { background: var(--green-text) }
+.planner .is-over .pl-fill { background: var(--red-text) }
+.planner .pl-legend { margin-top: 9px; margin-bottom: -8px; gap: 2px 8px }
+.planner .pl-queue-head { gap: 14px 30px }
+.planner .pl-queue-head > div { flex: 1 1 290px }
+.planner .pl-budget { align-items: flex-end; gap: 8px }
+.planner .pl-budget .pl-field { flex: 1 1 130px; max-width: 150px }
+.planner .pl-budget button { min-height: 45px }
+.planner .pl-panel > .pl-track { margin: 20px 0 10px; height: 9px; background: var(--border) }
+.planner .pl-stats { gap: 5px 16px }
+.planner .pl-stats b { color: var(--text); white-space: nowrap }
+.planner .pl-stats span:first-child b { color: var(--green-text) }
+.planner .pl-stats span:nth-child(2) b { color: var(--accent) }
+.planner .pl-presets { gap: 6px; margin-top: 10px }
+.planner .pl-presets button { font-size: 13px; min-height: 36px; padding: 7px 12px }
+.planner .pl-presets button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent) }
+.planner .pl-reserve { margin-top: 10px; color: var(--accent) }
+.planner .pl-warning, .planner .pl-notice {
+  font-size: 14px; background: var(--red-bg); color: var(--red-text);
+  padding: 14px 16px; border-radius: 12px; margin-top: 18px;
+}
+.planner .pl-warning > div, .planner .pl-notice > div { flex: 1 1 260px }
+.planner .pl-warning p, .planner .pl-notice p { margin-top: 4px }
+.planner .pl-notice { margin: 0 0 12px }
+.planner .pl-notice:empty { display: none }
+.planner .pl-repair, .planner .pl-notice button { color: var(--red-text); background: var(--field) }
+.planner .pl-group, .planner .pl-empty { margin-top: 28px }
+.planner .pl-group-head { margin: 0 0 8px }
+.planner .pl-list { padding: 0; list-style: none }
+.planner .pl-row {
+  display: grid; align-items: center; grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 10px; padding: 14px 0; border-top: 1px solid var(--line);
+}
+.planner .pl-done { background: transparent; width: 42px; padding: 0 }
+.planner .pl-done svg { width: 24px; height: 24px; border: 1.5px solid var(--muted); border-radius: 8px; stroke: transparent }
+.planner .is-done .pl-done svg { background: var(--green-bg); stroke: var(--green-text); border-color: var(--green-text) }
+.planner .is-done .pl-copy strong { color: var(--text-2) }
+.planner .pl-copy strong { display: block; line-height: 1.4 }
+.planner .pl-meta { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 3px; font-size: 13px }
+.planner .pl-carry { color: var(--accent); font-weight: 700 }
+.planner .pl-actions { gap: 6px; justify-content: end }
+.planner .pl-actions .pl-link { margin-right: 6px }
+.planner .pl-star { background: transparent }
+.planner .pl-star svg { width: 21px; height: 21px }
+.planner .pl-star[aria-pressed=true] { color: var(--accent); background: var(--accent-soft) }
+.planner .pl-star[aria-pressed=true] svg { fill: currentColor }
+.planner .pl-edit { padding: 9px 12px; min-width: 102px }
+.planner .pl-edit svg { width: 16px; color: var(--text-2) }
+.planner .pl-duration { min-width: 102px; text-align: center }
+.planner .pl-empty { padding: 24px 12px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius) }
+.planner .pl-footnote { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 24px }
+.planner .pl-shortcuts { margin-top: 6px; gap: 0 16px }
+.planner .pl-dialog {
+  width: min(475px, 94vw); max-width: none; max-height: 94dvh;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: clamp(15px, 3vw, 26px);
+}
+.planner .pl-dialog::backdrop { background: #0c143c70 }
+.planner .pl-dialog h2 { font: 700 20px/1.3 Manrope, Arial, sans-serif }
+.planner .pl-stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) }
+.planner .pl-field { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 700 }
+.planner .pl-field input, .planner .pl-field select { font-size: 16px; font-weight: 500; width: 100% }
+.planner .pl-check { font-size: 15px; font-weight: 600 }
+.planner .pl-check input { width: 20px; height: 20px; margin: 0 }
+.planner .pl-limits, .planner .pl-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.planner .pl-pair { grid-template-columns: minmax(0, 1fr) 108px }
+.planner .pl-footer { justify-content: end; padding-top: 14px; border-top: 1px solid var(--line) }
+.planner .pl-delete { margin-right: auto; color: var(--red-text); background: var(--red-bg) }
+@container (max-width: 700px) {
+  .planner .pl-row { grid-template-columns: 38px minmax(0, 1fr); align-items: start; gap: 6px }
+  .planner .pl-actions { grid-column: 2; justify-content: start; gap: 4px }
+  .planner .pl-day { padding-inline: 8px }
+  .planner .pl-date { flex-direction: column; align-items: center; gap: 0 }
+  .planner .pl-ratio { text-align: center; font-size: 12px }
+  .planner .pl-ratio b { font-size: inherit }
+  .planner .pl-toolbar { gap: 12px }
+  .planner .pl-tools { margin-left: auto }
+}
+@container (max-width: 560px) {
+  .planner .pl-tabs, .planner .pl-tools { width: 100% }
+  .planner .pl-tabs button { flex: 1; padding-inline: 5px; gap: 5px; font-size: 13px }
+  .planner .pl-save { margin-right: auto; font-size: 12px }
+  .planner .pl-week { gap: 3px; margin-top: 15px }
+  .planner .pl-day { padding: 9px 3px; font-size: 12px; gap: 7px; border-radius: 7px }
+  .planner .pl-date b { font-size: 15px }
+  .planner .pl-ratio { font-size: 11px }
+  .planner .pl-ratio b { display: block; font-size: 13px }
+  .planner .pl-week.pl-wide { grid-template-columns: minmax(0, 1fr) }
+  .planner .pl-wide .pl-day {
+    display: grid; grid-template-columns: 56px minmax(16px, 1fr) 100px;
+    align-items: center; min-height: 38px; padding: 6px 10px;
+  }
+  .planner .pl-wide .pl-date { flex-direction: row; align-items: baseline }
+  .planner .pl-wide .pl-ratio { text-align: right; font-size: 12px }
+  .planner .pl-wide .pl-ratio b { display: inline }
+  .planner .pl-legend, .planner .pl-legend .pl-link { font-size: 12px }
+  .planner .pl-budget { width: 100% }
+  .planner .pl-budget .pl-field { max-width: none }
+  .planner .pl-budget button, .planner .pl-tools button.primary { padding-inline: 11px; font-size: 13px }
+  .planner .pl-actions .pl-link { margin-right: auto }
+  .planner .pl-group-head h3 { font-size: 17px }
+  .planner .pl-next { font-size: 13px; padding: 8px 10px; min-height: 36px }
+}
+@container (max-width: 380px) {
+  .planner .pl-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px }
+  .planner .pl-presets button { padding-inline: 3px; font-size: 12px }
+  .planner .pl-actions { grid-column: 1 / -1; margin-top: 4px }
+  .planner .pl-edit { min-width: 0; padding: 8px; gap: 4px }
+  .planner .pl-actions .pl-link { font-size: 13px }
+  .planner .pl-pair, .planner .pl-limits { grid-template-columns: minmax(0, 1fr) }
+}

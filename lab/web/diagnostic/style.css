@@ -1,0 +1,214 @@
+.diagnostic {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.diagnostic .dg-top, .diagnostic .dg-line, .diagnostic .dg-actions, .diagnostic .dg-review h4 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.diagnostic .dg-switch {
+  display: flex;
+  background: var(--card);
+  border-radius: 13px;
+  padding: 4px;
+  max-width: 100%;
+}
+.diagnostic .dg-switch button {
+  flex: 1 1 auto;
+  padding-inline: clamp(9px, 2cqi, 22px);
+}
+.diagnostic .dg-switch button[aria-pressed=true] {
+  background: var(--field);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #0e23441c, inset 0 0 0 1px var(--border);
+}
+.diagnostic .dg-reset {
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.diagnostic .dg-info, .diagnostic .dg-foot, .diagnostic .dg-small {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.diagnostic .dg-info { margin: 14px 0 20px; font-size: 15px; }
+.diagnostic .dg-foot { margin: 18px 0 0; }
+.diagnostic .dg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(326px, 33%);
+  align-items: start;
+  gap: 20px;
+}
+.diagnostic .dg-card, .diagnostic .dg-confirm, .diagnostic .dg-result {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: clamp(14px, 2.6cqi, 28px);
+}
+.diagnostic .dg-focus {
+  font: 600 clamp(17px, 2.4cqi, 22px)/1.35 var(--display);
+  letter-spacing: -.025em;
+  margin: 0;
+  scroll-margin-top: 20px;
+}
+.diagnostic .dg-count {
+  color: var(--accent);
+  font-size: 14px;
+}
+.diagnostic .dg-prompt { margin: 20px 0; }
+.diagnostic .dg-with-plot {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 44%;
+  gap: 14px;
+}
+.diagnostic .dg-prompt p { font-size: 17px; font-weight: 600; margin: 0; }
+.diagnostic .dg-plot {
+  background: var(--card);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 315px;
+  display: block;
+  margin-inline: auto;
+  font-size: 16px;
+  font-weight: 600;
+}
+.diagnostic .dg-options {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.diagnostic .dg-choice, .diagnostic .dg-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 46px;
+}
+.diagnostic .dg-choice {
+  border-radius: 11px;
+  background: var(--field);
+  font-weight: 600;
+  border: 1px solid var(--border);
+  padding: 13px;
+}
+.diagnostic .dg-choice:hover, .diagnostic .dg-choice:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.diagnostic .dg-choice:has(:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
+.diagnostic .dg-flag {
+  color: var(--text-2);
+  font-size: 15px;
+  width: fit-content;
+  margin-block: 6px;
+}
+.diagnostic .dg-flag:has(:disabled) { cursor: default; }
+.diagnostic .dg-flag input, .diagnostic .dg-choice input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; }
+.diagnostic .dg-status:empty { margin: 0; }
+.diagnostic .dg-actions { padding-top: 16px; border-top: 1px solid var(--line); }
+.diagnostic .dg-actions button:first-child { margin-right: auto; }
+.diagnostic .dg-actions .primary { min-width: 108px; }
+.diagnostic .dg-map {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+}
+.diagnostic .dg-map h3, .diagnostic .dg-result h3 { font-size: 18px; margin: 0; }
+.diagnostic .dg-map h3 { margin-bottom: 14px; }
+.diagnostic .dg-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 39px);
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-block: 9px;
+}
+.diagnostic .dg-row button {
+  position: relative;
+  padding: 0;
+  min-height: 39px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.diagnostic .dg-row button.dg-skip { border: 1.5px dashed var(--text-2); }
+.diagnostic .dg-row button:is(.dg-answered, .dg-doubt) { background: var(--accent-soft); color: var(--accent); }
+.diagnostic .dg-row button.dg-answered::after, .diagnostic .dg-row button.dg-doubt::after {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  right: 2px;
+  font-size: 10px;
+  line-height: 1;
+}
+.diagnostic .dg-row button.dg-doubt::after { content: '?'; font-size: 12px; }
+.diagnostic .dg-row button[aria-current=step], .diagnostic .dg-row button[aria-current=step]:hover {
+  background: #2f54eb;
+  border-color: white;
+  color: white;
+}
+.diagnostic .dg-map p { margin: 16px 0 0; font-size: 13px; }
+.diagnostic .dg-confirm, .diagnostic .dg-results { margin-top: 22px; }
+.diagnostic .dg-confirm button { margin: 4px 8px 0 0; }
+.diagnostic .dg-confirm p, .diagnostic .dg-results p { margin: 10px 0; }
+.diagnostic .dg-reason, .diagnostic .dg-status:not(:empty) {
+  background: var(--accent-soft);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-block: 14px;
+}
+.diagnostic .dg-result { margin-top: 14px; }
+.diagnostic .dg-tool { font-size: 14px; margin: 4px 0; }
+.diagnostic .dg-result summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 700;
+  padding-block: 10px;
+}
+.diagnostic .dg-review { border-top: 1px solid var(--line); padding: 18px 0 8px; }
+.diagnostic .dg-review .dg-plot { margin: 10px 0; }
+.diagnostic .dg-review h4 span { font-size: 14px; color: var(--text-2); }
+.diagnostic .dg-review h4 .dg-correct { color: var(--green-text); }
+.diagnostic .dg-review h4 .dg-missed { color: var(--red-text); }
+@container (max-width: 855px) {
+  .diagnostic .dg-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .diagnostic .dg-row { grid-template-columns: 1fr repeat(3, 44px); }
+  .diagnostic .dg-row button { min-height: 44px; }
+}
+@container (max-width: 510px) {
+  .diagnostic .dg-with-plot { grid-template-columns: minmax(0, 1fr); }
+  .diagnostic .dg-top { gap: 2px; justify-content: flex-end; }
+  .diagnostic .dg-switch { width: 100%; font-size: 14px; }
+  .diagnostic .dg-info { margin: 0 0 12px; }
+  .diagnostic .dg-prompt { margin: 14px 0; }
+  .diagnostic .dg-prompt p { font-size: 16px; }
+  .diagnostic .dg-plot { max-width: 260px; }
+  .diagnostic .dg-options { gap: 8px; }
+  .diagnostic .dg-choice { gap: 8px; padding: 10px; font-size: 15px; }
+  .diagnostic .dg-actions { gap: 7px; }
+  .diagnostic .dg-actions button { padding-inline: 9px; font-size: 14px; }
+  .diagnostic .dg-actions .primary { min-width: 75px; }
+  .diagnostic .dg-line { gap: 5px; }
+}
+@container (max-width: 365px) {
+  .diagnostic .dg-actions .primary { width: 100%; }
+  .diagnostic .dg-row { grid-template-columns: 1fr repeat(3, 36px); gap: 5px; }
+  .diagnostic .dg-row button { min-height: 38px; }
+  .diagnostic .dg-options { grid-template-columns: minmax(0, 1fr); }
+  .diagnostic .dg-map { padding: 14px 10px; }
+}

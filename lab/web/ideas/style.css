@@ -1,0 +1,17 @@
+.ideas .ideas-head,.ideas .ideas-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.ideas .ideas-head strong{margin-right:auto}
+.ideas .pitch{padding:clamp(18px,4vw,50px);background:#223dcc;color:#fff;border-radius:20px;position:relative;isolation:isolate;overflow:hidden}
+.ideas .pitch:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;top:-80px;right:-180px;border:1px solid #c0d6fb55;box-shadow:0 0 0 44px #92a5f91a,0 0 0 94px #92a5f91a,0 0 0 146px #92a5f91a;z-index:-1}
+.ideas .pitch small{font-weight:700;color:#dae5ff}
+.ideas .pitch h2{font:650 clamp(24px,3vw,42px)/1.2 var(--display);margin:26px 0 14px;letter-spacing:-.04em}
+.ideas .pitch p{font-size:18px;max-width:48ch}
+.ideas .pitch button{color:white;border:1px solid #bccdfb;background:#2341ce}
+.ideas .pitch button:first-child{background:#d4fc95;color:#132435;border-color:transparent;margin-right:auto}
+.ideas .pitch button:hover{background:white;color:#2337a8}
+.ideas .pitch .ideas-controls{margin:34px 0 0}
+.ideas .idea-index{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:0 20px}
+.ideas .idea-index button{display:grid;grid-template-columns:24px 1fr 16px;gap:10px;align-items:center;text-align:left;padding:16px 8px;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+.ideas .idea-index button[aria-current]{color:var(--accent)}
+.ideas .idea-index button:hover{background:var(--card)}
+.ideas .idea-index small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ideas .idea-index button span:last-child{color:var(--accent)}

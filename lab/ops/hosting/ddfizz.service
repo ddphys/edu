@@ -1,0 +1,24 @@
+[Unit]
+Description=DDFizz isolated rehearsal
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=ddfizz
+Group=ddfizz
+WorkingDirectory=/opt/ddfizz/current
+EnvironmentFile=/etc/ddfizz/host.env
+StateDirectory=ddfizz
+StateDirectoryMode=0700
+UMask=0077
+ExecStartPre=/usr/bin/node /opt/ddfizz/current/lab/ops/hosting/check-config.mjs --service
+ExecStart=/usr/bin/node /opt/ddfizz/current/lab/hosted.mjs
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitCORE=0

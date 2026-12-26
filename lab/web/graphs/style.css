@@ -1,0 +1,89 @@
+.graphs .g-main { container-type:inline-size }
+.graphs .g-bar, .graphs .g-progress, .graphs .g-top, .graphs .g-actions,
+.graphs .g-notice, .graphs .g-option-title, .graphs .g-vertex {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+}
+.graphs .g-bar { justify-content:space-between; padding-bottom:18px; border-bottom:1px solid var(--line) }
+.graphs .g-modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card); padding:4px; border-radius:13px }
+.graphs .g-modes button { font-size:15px; padding:10px 18px; color:var(--text-2) }
+.graphs .g-modes [aria-pressed=true] { color:white; background:#2f54eb }
+.graphs .g-progress { color:var(--text-2); font-size:14px; font-variant-numeric:tabular-nums }
+.graphs .g-progress progress { display:block; width:126px; height:8px; border:0; border-radius:10px; overflow:hidden; background:var(--line) }
+.graphs .g-progress progress::-webkit-progress-bar { background:var(--line) }
+.graphs .g-progress progress::-webkit-progress-value { background:var(--accent); border-radius:10px }
+.graphs .g-top { margin:20px 0 16px; gap:8px; font-size:14px }
+.graphs .g-top select { padding:8px 10px; font-weight:600; background:var(--card); min-height:40px }
+.graphs .g-save { margin-left:auto; color:var(--text-2) }
+.graphs .g-prompt h2 { font-size:clamp(20px, 3cqi, 25px); margin:0 0 10px; letter-spacing:-.02em }
+.graphs .g-prompt h2:focus, .graphs .g-feedback:focus { outline:none }
+.graphs .g-prompt p { max-width:80ch; line-height:1.6; margin-bottom:20px }
+.graphs .g-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0 }
+.graphs .g-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; border:0; padding:0; margin:0; min-width:0; align-items:start }
+.graphs .g-option, .graphs .g-panel {
+  background:var(--field); border:1px solid var(--border); border-radius:var(--radius); min-width:0;
+}
+.graphs .g-choice { display:block; padding:14px 10px 4px; cursor:pointer }
+.graphs .g-choice:has(:disabled) { cursor:default }
+.graphs .g-option-title { margin:0 4px 10px; font-weight:700; gap:8px }
+.graphs .g-option input { width:19px; height:19px; margin:0 }
+.graphs .g-option:has(input:enabled):hover { border-color:var(--accent) }
+.graphs .g-option:has(input:enabled:checked) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:var(--accent-soft) }
+.graphs .g-tag { margin-left:auto; font-size:13px }
+.graphs .g-option.g-right, .graphs .g-option.g-wrong { border-color:currentColor }
+.graphs .g-table { margin:0 14px; color:var(--text-2); font-size:14px; border-top:1px solid var(--line) }
+.graphs .g-table summary { cursor:pointer; padding:10px 0; font-weight:600; min-height:42px }
+.graphs .g-table summary:hover { color:var(--accent) }
+.graphs .g-table table { width:100%; margin-bottom:12px; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums }
+.graphs .g-table :is(th,td) { padding:4px; border:1px solid var(--border); color:var(--text) }
+.graphs .g-table caption { text-align:left; padding-bottom:8px }
+.graphs .g-plot { display:block; width:100%; max-width:490px; height:auto; margin:0 auto 6px; font:600 16px Manrope,Arial,sans-serif; font-variant-numeric:tabular-nums }
+.graphs .g-gridline { stroke:var(--border); stroke-width:.9 }
+.graphs .g-axis { stroke:var(--text-2); stroke-width:1.5; fill:none; stroke-linejoin:round }
+.graphs .g-tick { fill:var(--text-2) }
+.graphs .g-unit, .graphs .g-sign { fill:var(--text); font-weight:700 }
+.graphs .g-curve { fill:none; stroke:var(--accent); stroke-width:3.3; stroke-linecap:round; stroke-linejoin:round }
+.graphs .g-dot { fill:var(--accent); stroke:var(--field); stroke-width:1.2 }
+.graphs .g-positive { fill:var(--accent); fill-opacity:.2; stroke:var(--accent) }
+.graphs .g-negative { fill:var(--red-text); fill-opacity:.16; stroke:var(--red-text); stroke-dasharray:3 2 }
+.graphs .g-guide, .graphs .g-triangle { stroke:var(--text); stroke-dasharray:4 3; fill:var(--accent); fill-opacity:.13 }
+.graphs .g-cursor { fill:var(--field); stroke:var(--text); stroke-width:2 }
+.graphs .g-split { display:grid; grid-template-columns:1.25fr 1fr; align-items:start; gap:20px }
+.graphs .g-panel { padding-top:14px }
+.graphs .g-caption { display:block; margin:0 18px 8px }
+.graphs .g-editor { padding:20px; border-radius:var(--radius); background:var(--card); min-width:0 }
+.graphs .g-entry { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px }
+.graphs .g-entry .g-sign-button { background:var(--field); border:1px solid var(--border); padding:8px 12px; font-size:20px }
+.graphs .g-sub { color:var(--text-2); font-size:14px; margin:10px 0 0 }
+.graphs .g-vertex { margin-top:10px; font-weight:600 }
+.graphs .g-vertex select { flex:1; margin-left:auto }
+.graphs .g-probe { display:flex; flex-wrap:wrap; justify-content:space-between; padding:0 16px 6px; gap:4px; font-size:14px; color:var(--text-2) }
+.graphs .g-probe span+span { color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums }
+.graphs .g-probe input { width:100%; cursor:pointer; margin:0; min-height:34px }
+.graphs .g-actions, .graphs .g-feedback { margin-top:20px }
+.graphs .g-actions button { min-height:46px; padding-inline:22px }
+.graphs .g-right { color:var(--green-text); background:var(--green-bg) }
+.graphs .g-wrong, .graphs .g-notice { color:var(--red-text); background:var(--red-bg) }
+.graphs .g-feedback, .graphs .g-notice { border-radius:var(--radius); padding:18px 20px; scroll-margin-top:12px }
+.graphs .g-feedback p { color:var(--text); margin:6px 0; max-width:84ch }
+.graphs .g-tip { font-weight:700 }
+.graphs .g-notice { margin-bottom:14px }
+.graphs .g-invalid { color:var(--red-text); margin:12px 0 0; font-weight:600 }
+.graphs .g-invalid:empty, .graphs .g-notice:empty, .graphs .g-save:empty { display:none }
+@container (max-width:740px) {
+  .graphs .g-choices, .graphs .g-split { grid-template-columns:minmax(0,1fr); gap:12px }
+  .graphs .g-choice { padding-top:10px }
+  .graphs .g-option .g-plot { max-width:310px }
+  .graphs .g-option-title { margin-bottom:4px }
+}
+@container (max-width:540px) {
+  .graphs .g-modes, .graphs .g-progress { width:100% }
+  .graphs .g-modes button { font-size:14px; padding:8px 4px }
+  .graphs .g-progress progress { width:0; flex:1 }
+  .graphs .g-bar { padding-bottom:12px }
+  .graphs .g-top { margin-top:14px }
+  .graphs .g-top select { flex:auto }
+  .graphs .g-editor, .graphs .g-feedback { padding:14px }
+  .graphs .g-entry select { padding:8px 4px }
+  .graphs .g-actions { gap:8px }
+  .graphs .g-actions button { flex:auto; padding-inline:12px }
+}

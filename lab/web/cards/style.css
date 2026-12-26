@@ -1,0 +1,81 @@
+.cards { container-type: inline-size; }
+.cards .body {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cards :is(p, h2, h3) { margin: 0; }
+.cards .metrics, .cards .layout, .cards .pair, .cards .ratings {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cards .metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: 18px;
+}
+.cards .metric {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  color: var(--text-2);
+  font-weight: 600;
+  padding-inline: clamp(8px, 2.5cqi, 28px);
+  border-inline-start: 1px solid var(--line);
+}
+.cards .metric:first-child { padding-inline-start: 0; border: 0; }
+.cards .metric strong {
+  font: 600 clamp(20px, 3cqi, 28px)/1.25 var(--display);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cards .metric:first-child strong { color: var(--accent); }
+.cards .layout { grid-template-columns: minmax(0, 1fr) minmax(245px, 31%); align-items: start; }
+.cards :is(.paper, .side, details, .failure) {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: clamp(16px, 3cqi, 32px);
+  min-width: 0;
+}
+.cards :is(.paper, .side) { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.cards .paper { border-top: 4px solid var(--accent); }
+.cards h2 { font-size: clamp(19px, 2.4cqi, 25px); line-height: 1.4; }
+.cards :is(h2, .answer p, .response p) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cards .side { background: var(--card); border-color: transparent; padding: 20px; gap: 14px; }
+.cards .meta, .cards .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.cards .meta { font-weight: 600; font-size: 14px; color: var(--text-2); }
+.cards .topic { background: var(--accent-soft); color: var(--accent); border-radius: 7px; padding: 5px 10px; }
+.cards .note, .cards .next small { font-size: 14px; color: var(--text-2); }
+.cards .next { border-top: 1px solid var(--border); padding-top: 14px; }
+.cards .next p { margin: 4px 0; font-weight: 600; }
+.cards label { display: grid; gap: 6px; font-weight: 700; min-width: 0; }
+.cards :is(textarea, select) { width: 100%; font-weight: 400; }
+.cards :is(button, summary, select) { min-height: 44px; }
+.cards .ratings { gap: 10px; }
+.cards .ratings button { padding: 13px 10px; }
+.cards .ratings small { display: block; font-size: 14px; font-weight: 600; margin-top: 5px; }
+.cards .answer { background: var(--green-bg); color: var(--green-text); padding: 16px; border-radius: 10px; }
+.cards .answer h3 { margin-bottom: 6px; font-size: 16px; }
+.cards details { margin-top: 16px; padding-block: 6px; }
+.cards details[open] { padding-bottom: 20px; }
+.cards summary { font-weight: 700; padding-block: 10px; cursor: pointer; color: var(--accent); }
+.cards details > :not(summary, :empty) { margin-top: 14px; }
+.cards .validation { color: var(--red-text); }
+.cards .save-status:not(:empty) { margin-bottom: 12px; color: var(--text-2); font-size: 14px; }
+.cards .failure { margin-bottom: 16px; background: var(--red-bg); color: var(--red-text); }
+.cards .failure .actions { margin-top: 12px; color: var(--text); }
+.cards :is(h2, h3, [role=alert]) { scroll-margin-block: 18px; }
+@container (max-width: 715px) {
+  .cards .layout { grid-template-columns: minmax(0, 1fr); }
+  .cards .metric { flex-direction: column; align-items: flex-start; font-size: 14px; }
+  .cards .side { padding: 16px; }
+}
+@container (max-width: 470px) {
+  .cards .metrics { grid-template-columns: 1.45fr 1fr 1.1fr; }
+  .cards .metric { font-size: 12px; padding-inline: 6px; }
+  .cards .pair, .cards .ratings { grid-template-columns: minmax(0, 1fr); }
+  .cards .actions button { width: 100%; }
+}

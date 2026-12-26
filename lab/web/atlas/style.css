@@ -1,0 +1,64 @@
+.atlas { container-type:inline-size; }
+.atlas .intro { font-size:14px; color:var(--text-2); margin:0 0 18px; }
+.atlas .filters { display:grid; gap:10px; grid-template-columns:minmax(0,1fr) auto auto; }
+.atlas .controls,.atlas .group,.atlas .count,.atlas .top,.atlas .given,.atlas .answer,.atlas .notice {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+}
+.atlas .controls { justify-content:space-between; margin:14px 0 20px; }
+.atlas button { font-size:14px; }
+.atlas .group { padding:4px; gap:2px; background:var(--card); border-radius:12px; }
+.atlas .group button { min-height:38px; padding:8px 14px; color:var(--text-2); }
+.atlas .group button[aria-pressed=true] { background:var(--bg); color:var(--accent); box-shadow:0 1px 4px #12285e22; }
+.atlas .filters button[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.atlas .total { font-size:14px; font-variant-numeric:tabular-nums; color:var(--text-2); }
+.atlas .count button { background:transparent; padding:6px; color:var(--accent); }
+.atlas .notice,.atlas .empty { background:var(--card); padding:14px; border-radius:var(--radius); margin-bottom:14px; }
+.atlas .warning { color:var(--red-text); background:var(--red-bg); }
+.atlas .warning button { background:var(--bg); color:var(--text); }
+.atlas .results { display:grid; gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.atlas .tile { padding:12px 20px 0; min-width:0; border:1px solid var(--line); border-radius:var(--radius); }
+.atlas .top { font-size:13px; color:var(--text-2); font-weight:600; }
+.atlas .topic { flex:1; }
+.atlas .code { font-weight:700; color:var(--accent); letter-spacing:.03em; }
+.atlas .star { background:transparent; min-width:44px; font:24px/1 Arial,sans-serif; padding:6px; margin-right:-8px; }
+.atlas .star[aria-pressed=true] { color:var(--accent); }
+.atlas .star[aria-disabled=true] { opacity:.55; cursor:default; }
+.atlas h3 { margin:6px 0 0; font-size:18px; }
+.atlas .law,.atlas .calculation { overflow-x:auto; padding:10px 1px; }
+.atlas .law { color:var(--text); font-size:25px; min-height:80px; display:grid; align-items:center; }
+.atlas math { font-family:"Cambria Math",math; }
+.atlas math[display=block] { width:max-content; margin:0 auto; }
+.atlas .condition,.atlas .tip { font-size:14px; color:var(--text-2); margin:0 0 14px; }
+.atlas details { border-top:1px solid var(--line); }
+.atlas summary { padding:13px 0; font-weight:700; font-size:14px; color:var(--accent); cursor:pointer; }
+.atlas .meaning { display:grid; grid-template-columns:minmax(40px,auto) 1fr auto; align-items:baseline; gap:6px; font-size:14px; }
+.atlas .meaning math { font-size:19px; }
+.atlas .meaning strong { font-size:13px; color:var(--text-2); font-weight:600; }
+.atlas .variables { display:grid; gap:6px; }
+.atlas .match { font-size:14px; padding:8px 10px; margin-bottom:12px; background:var(--accent-soft); border-radius:8px; }
+.atlas .tip { margin:14px 0; padding-left:12px; border-left:3px solid var(--accent); }
+.atlas .task { margin:0 -8px 12px; background:var(--card); padding:14px; border-radius:10px; font-size:15px; }
+.atlas .given,.atlas .answer { font-size:14px; margin:9px 0; }
+.atlas .given math,.atlas .answer math { font-size:18px; max-width:100%; overflow-x:auto; padding:3px 0; }
+.atlas .step { margin:12px 0 0; font-size:14px; font-weight:700; }
+.atlas .calculation { font-size:19px; margin-bottom:6px; }
+.atlas .answer { margin:0; padding:10px; color:var(--green-text); background:var(--green-bg); border-radius:8px; }
+@container (max-width: 760px) {
+  .atlas .results { grid-template-columns:minmax(0,1fr); }
+  .atlas .filters { grid-template-columns:minmax(0,1fr) auto; }
+  .atlas .filters input { grid-column:1/-1; }
+}
+@container (max-width: 460px) {
+  .atlas .controls { gap:6px; margin:10px 0; }
+  .atlas .group,.atlas .count { width:100%; justify-content:space-between; }
+  .atlas .group button { flex:1; padding:8px 4px; font-size:13px; }
+  .atlas .filters { gap:7px; }
+  .atlas .filters select,.atlas .filters button { font-size:13px; padding-inline:8px; }
+  .atlas .tile { padding:8px 14px 0; }
+  .atlas .task { padding:12px; }
+  .atlas .calculation { font-size:16px; }
+  .atlas .meaning { grid-template-columns:minmax(30px,auto) 1fr auto; font-size:13px; }
+}
+@container (max-width: 320px) {
+  .atlas .calculation { font-size:15px; margin-inline:-8px; }
+}
