@@ -1,23 +1,25 @@
-# Конструктор формулы-ответа: ТЗ пилота
+# Formula answer builder pilot specification
 
-Основа: [план](formula-input.md) и [отчёт ресёрча](formula-input-research.md). Здесь — решения Opus по вопросам из отчёта и задание на первую реализацию.
+Based on the [plan](formula-input.md) and [research report](formula-input-research.md). This brief records Opus's decisions and the first implementation task.
 
-## Решения по вопросам из отчёта
+## Pilot decisions
 
-| Вопрос | Решение для пилота |
+| Question | Decision |
 | --- | --- |
-| Поле ввода | MathLive, версия закреплена точно (`0.111.4`). Загружается только при открытии задачи типа `formula`, через `import()`. В основной сборке его нет. |
-| Разбор и проверка | **Свой небольшой разборщик** подмножества LaTeX, которое выдаёт наше поле, и свой вычислитель. Compute Engine в пилот не берём. Причины: он весит от 144 КиБ с gzip, выпуски идут каждую неделю с меняющимися требованиями к Node, а tg, ctg, запятую и неявное умножение нам всё равно настраивать самим. Свой модуль без зависимостей потом переедет на сервер без переделки. |
-| Режим ответа | Точный. Проверка идёт на всей области задачи. 1,73 вместо √3 не засчитывается, но и не считается ошибкой: ученик видит «Почти. Запишите числа точно, например √3, а не 1,73», XP не снимается. |
-| Пустой знаменатель | Если числитель заполнен, пустой знаменатель равен 1. |
-| Исход «нужна проверка» | В пилоте его нет. Если проверить не удалось (мало точек, где эталон определён), ученик видит «Не удалось проверить запись, упростите её», XP не снимается. |
-| XP и попытки | Как у остальных типов: общий механизм `Task.jsx` и `engine.js` не меняется. |
-| Первое применение | Одна демозадача № 26 в курсе `demo`. |
-| Набор букв | Один на механику (ниже) и полный алфавит отдельной вкладкой. |
-| Лишняя переменная, размерность | В пилоте без отдельных подсказок: такой ответ просто неверен. Вернуться после пробы с учениками. |
-| Типичные ошибки | Механизм есть. Пояснения для демозадачи утверждает преподаватель при слиянии PR. |
+| Input | Pin MathLive to `0.111.4`. Load with `import()` only when opening a `formula` problem. Keep it out of the main bundle. |
+| Parsing and grading | Write a small parser for the field's LaTeX subset and a custom evaluator. Exclude Compute Engine. It costs at least 144 KiB gzipped, releases weekly with changing Node requirements and still needs custom tg, ctg, comma and implicit multiplication support. A dependency-free module can move to the server unchanged. |
+| Answer mode | Exact over the full problem domain. Give no credit or penalty for 1,73 in place of √3. Ask for exact numbers and give √3 as the example. |
+| Empty denominator | Treat as 1 when the numerator is filled. |
+| Review required | No such state in the pilot. If too few points support reference evaluation, ask the student to simplify and retry without XP loss. |
+| XP and attempts | Use shared `Task.jsx` and `engine.js` unchanged. |
+| First use | One problem 26 demo in `demo`. |
+| Symbols | Mechanics set below plus a separate full alphabet tab. |
+| Extra variables and dimensions | Mark wrong without specific hints. Revisit after student trials. |
+| Common mistakes | Include the mechanism. Teacher approves demo feedback when merging the PR. |
 
-## Данные задачи
+## Problem data
+
+Preserve the draft student-facing notes in this example.
 
 ```json
 {
@@ -37,96 +39,98 @@
 }
 ```
 
-- Открытая часть (`split` → `pub`): `lhs`, `palette`. Закрытая: `answer`, `vars`, `mistakes`. Переменные закрыты, потому что их список подсказывает ответ.
-- Границы `min` и `max` не входят в область. Числа или выражения в нашей записи (`\pi/2`).
-- Имя переменной — нормализованная запись: `g`, `\tau`, `v_0`, `m_1`. Индекс — часть имени. `m` и `M` различаются.
+- Public (`split` → `pub`) fields are `lhs` and `palette`. Keep `answer`, `vars` and `mistakes` private. The variable list would suggest the answer.
+- Bounds `min` and `max` are exclusive. Accept numbers and expressions such as `\pi/2`.
+- Normalize names like `g`, `\tau`, `v_0` and `m_1`. Subscripts belong to names. Distinguish `m` and `M`.
 
-## Разборщик
+## Parser
 
-Принимает LaTeX из поля, возвращает дерево или ошибку с понятным текстом.
+Return an expression tree or actionable error from field LaTeX.
 
-- Числа: цифры, десятичная запятая (`2,5`, `2{,}5`). Точку тоже принимать.
-- Буквы: латинские и греческие (`\alpha`, `\tau`, …), с индексом `_0`, `_{1}`, `_{\text{max}}`.
-- Операции: `+`, `-`, `\cdot`, `\times`, неявное умножение, `\frac{}{}`, `^{}`, `\sqrt{}`, `\sqrt[n]{}`, скобки `()` и `\left(…\right)`, константа `\pi`.
-- Функции: `\sin`, `\cos`, `\tan` и `\operatorname{tg}` (тангенс), `\cot` и `\operatorname{ctg}` (котангенс). `\mathrm{tg}` и `\mathrm{ctg}` — тоже. Степень функции: `\sin^2\alpha` = (sin α)².
-- Аргумент функции без скобок — одно число и/или одна буква: `\sin\alpha`, `\sin 2\alpha`. Если без скобок идут две буквы подряд (`\sin\alpha\tau`), это ошибка разбора: «Поставьте скобки: sin(ατ) или sin α · τ».
-- Пустая клетка (`\placeholder{}` или пустые `{}`), незакрытая скобка, неизвестная команда — ошибка разбора с текстом, что исправить. XP не снимается.
+- Accept digits, decimal commas (`2,5`, `2{,}5`) and decimal points.
+- Accept Latin and Greek letters (`\alpha`, `\tau`, …) with subscripts such as `_0`, `_{1}` and `_{\text{max}}`.
+- Support `+`, `-`, `\cdot`, `\times`, implicit multiplication, `\frac{}{}`, `^{}`, `\sqrt{}`, `\sqrt[n]{}`, `()`, `\left(…\right)` and the constant `\pi`.
+- Support `\sin`, `\cos`, tangent (`\tan`, `\operatorname{tg}`, `\mathrm{tg}`) and cotangent (`\cot`, `\operatorname{ctg}`, `\mathrm{ctg}`). Interpret `\sin^2\alpha` as (sin α)².
+- An unparenthesized argument can contain one number and/or one letter, e.g. `\sin\alpha` or `\sin 2\alpha`. Reject two consecutive letters (`\sin\alpha\tau`). Ask the student to distinguish sin(ατ) from sin α · τ using parentheses.
+- Explain how to fix empty cells (`\placeholder{}` or empty `{}`), unmatched parentheses and unknown commands. Parse errors cost no XP.
 
-## Проверка
+## Grading
 
-Модуль без React: `src/types/formula/check.js` (разбор, вычисление, сравнение). Вызывается из `index.js` в `check()`.
+Keep parsing, evaluation and comparison in React-free `src/types/formula/check.js`. Call it from `check()` in `index.js`.
 
-1. Разобрать эталон и ответ ученика.
-2. Точки: 30 наборов значений. Генератор случайных чисел с начальным значением от id задачи, чтобы проверка была воспроизводимой. Для `angle: true` в наборы входят π/6, π/4, π/3 (если лежат в области) и значения у краёв области. Буквы ученика, которых нет в `vars`, получают случайные значения от 0,5 до 5.
-3. Вычислитель возвращает «не определено», если делитель по модулю меньше 1e-12, если под корнем чётной степени отрицательное число (меньше −1e-12), в полюсах tg и ctg (|cos| или |sin| меньше 1e-12) и при нечисловом результате. Тогда R·cos 2α / cos 2α не определено при α = π/4.
-4. Точка учитывается, если эталон в ней определён. Если таких точек меньше 20, исход «не удалось проверить».
-5. Если ответ ученика не определён хотя бы в одной учитываемой точке, ответ неверен с пояснением «Ваш ответ не определён при некоторых допустимых значениях».
-6. Совпадение: |a − b| ≤ 1e-9 · max(|a|, |b|) + 1e-12 во всех учитываемых точках → верно.
-7. Иначе сравнить так же с каждой формулой из `mistakes` → неверно, с её пояснением.
-8. Иначе, если в ответе есть десятичное число и расхождение во всех точках не больше 2 %, ученик видит «Почти. Запишите числа точно…», XP не снимается.
-9. Иначе неверно.
+1. Parse the reference and submission.
+2. Generate 30 value sets with a reproducible random seed from the problem ID. For `angle: true` include π/6, π/4 and π/3 where in domain, plus points near both ends. Assign random values from 0.5 to 5 to submitted letters absent from `vars`.
+3. Return undefined for absolute divisors below 1e-12, even-root radicands below −1e-12, tg or ctg poles (absolute cosine or sine respectively below 1e-12) and nonnumeric results. Thus R·cos 2α / cos 2α is undefined at α = π/4.
+4. Count only points where the reference is defined. Below 20, report inability to check without penalty.
+5. If the submission is undefined at any counted point, mark wrong and explain it is undefined for some allowed values.
+6. Accept if |a − b| ≤ 1e-9 · max(|a|, |b|) + 1e-12 at every counted point.
+7. Otherwise compare against each `mistakes` expression the same way. Mark a match wrong and show its note.
+8. Otherwise, if the submission contains a decimal and differs by at most 2% everywhere, ask for exact numbers without XP loss.
+9. Otherwise mark wrong.
 
-`check()` возвращает то же, что у других типов: `{ invalid }`, `{ correct: true, patch }`, `{ correct: false, patch, note }`. После завершения `reveal` отдаёт эталон, отображение — через KaTeX.
+Use the common `check()` outputs `{ invalid }`, `{ correct: true, patch }` and `{ correct: false, patch, note }`. On completion `reveal` returns the reference for KaTeX display.
 
-## Поле и панель
+## Input and panel
 
-- Слева неизменяемое `lhs =` (KaTeX). Справа поле MathLive, изначально `\frac{\placeholder{}}{\placeholder{}}`, курсор в числителе.
-- Настройки MathLive: десятичный разделитель — запятая; меню поля и звуки отключены; шрифты из нашей сборки, без внешних CDN; сокращения `tg`, `ctg`, `tau`, `alpha` и другие греческие буквы по названию.
-- Своя экранная панель MathLive на четыре вкладки:
-  - «Буквы» — набор `mechanics`: g, m, M, h, H, l, L, R, r, t, T, v, v₀, u, a, F, N, k, x, y, s, S, p, α, β, φ, μ, τ, ω, ρ, m₁, m₂;
-  - «Функции» — дробь, √, ⁿ√, x², xⁿ, индекс, ( ), sin, cos, tg, ctg, π;
-  - «123» — цифры, запятая, +, −, ·;
-  - «abc» — полный латинский и греческий алфавит.
-- В каждой вкладке нижний ряд одинаков: ←, →, ⌫, отмена, «Очистить», «Проверить» (отправляет форму задачи).
-- Телефон: системная клавиатура не появляется, панель открывается при касании поля, поле видно над панелью в обеих ориентациях. Кнопки не меньше 44 × 44 CSS-пикселей.
-- Компьютер: набор с клавиатуры работает; кнопка «Панель символов» рядом с полем открывает ту же панель, при первом фокусе она открыта.
-- Подпись для дикторов: «Ответ: v₀ равно».
-- Лист для печати: «v₀ = ______».
+Render a fixed `lhs =` on the left with KaTeX. Start MathLive on the right with `\frac{\placeholder{}}{\placeholder{}}` and the cursor in the numerator. Use decimal commas, disable field menus and sounds, bundle fonts without external CDNs and support shortcuts for `tg`, `ctg`, `tau`, `alpha` and other Greek names.
 
-## Редактор курса
+Provide four custom MathLive tabs.
 
-В пилоте — простые поля: `lhs`, `answer`, `vars` и `mistakes` текстом, под ними предпросмотр KaTeX. `validate()` проверяет, что эталон разбирается, переменные эталона описаны в `vars`, а эталон определён хотя бы в 20 точках из 30.
+- Letters (`mechanics`) — g, m, M, h, H, l, L, R, r, t, T, v, v₀, u, a, F, N, k, x, y, s, S, p, α, β, φ, μ, τ, ω, ρ, m₁, m₂.
+- Functions — fraction, √, ⁿ√, x², xⁿ, subscript, ( ), sin, cos, tg, ctg, π.
+- 123 — digits, comma, +, −, ·.
+- abc — full Latin and Greek alphabets.
 
-## Проверки
+Repeat ←, →, ⌫, undo, clear and check (submit the problem form) along the bottom of every tab.
 
-- Vitest для `check.js`. Принимать: эталон; 2√3gτ/(3 sin α); эталон · sin(α + 2π) / sin α; (2/√3)·gτ/sin α; запись через `\tan` и `\operatorname{tg}` в отдельной формуле. Отвергать: эталон · cos 2α / cos 2α; эталон / 2 (пояснение из `mistakes`); cos вместо sin (пояснение); 2gτ/(√3 · 0,5); формула с лишней буквой m. «Почти»: 2gτ/(1,73 sin α). Ошибки разбора: пустая клетка, `\sin\alpha\tau`, незакрытая скобка. Разбор `2{,}5` = 2,5.
-- `npm test`, `npm run build`, `npm run e2e` зелёные. В автопроход добавить демозадачу: на экране телефона (Playwright, iPhone) набрать ответ кнопками панели и получить «Верно»; на компьютере набрать с клавиатуры.
-- В отчёте: размер основной сборки до и после (gzip) и размер отдельного куска с MathLive.
+- On phones suppress the system keyboard. Tap the field to open the panel. Keep the field visible above it in both orientations. Buttons must be at least 44 × 44 CSS pixels.
+- On desktop support physical typing. Open the panel on first focus and via an adjacent symbol panel button.
+- Screen readers announce “Answer, v₀ equals”. Print `v₀ = ______`.
 
-## Промпт для ChatGPT
+## Course editor
 
-**Запускать на: Astra, усилие: высокое.** Новый модуль с разборщиком, вычислителем и интеграцией сторонней библиотеки, много крайних случаев.
+Use simple text fields for `lhs`, `answer`, `vars` and `mistakes` with KaTeX preview below. `validate()` requires a parsable reference, all its variables in `vars` and defined values at 20 or more of 30 points.
+
+## Checks
+
+Vitest coverage for `check.js` must include these cases.
+
+- Accept the reference, 2√3gτ/(3 sin α), reference · sin(α + 2π) / sin α and (2/√3)·gτ/sin α. Test `\tan` and `\operatorname{tg}` in a separate formula.
+- Reject reference · cos 2α / cos 2α, half the reference (matching `mistakes` note), cos replacing sin (matching note), 2gτ/(√3 · 0,5) and an extra m.
+- Treat 2gτ/(1,73 sin α) as almost correct. Reject empty cells, `\sin\alpha\tau` and unclosed parentheses as parse errors. Parse `2{,}5` as 2,5.
+
+Pass `npm test`, `npm run build` and `npm run e2e`. Add the demo to the walkthrough. Enter a correct answer with panel buttons on a Playwright iPhone and via keyboard on desktop. Report gzipped main size before and after and the separate MathLive chunk size.
+
+## ChatGPT prompt
+
+Use Astra with high effort for the parser, evaluator, third-party integration and edge cases.
 
 ```text
-Ты — исполнитель в репозитории ddphys/edu на GitHub (образовательный сайт по физике, https://ddphys.vercel.app/). Нужен доступ к репозиторию с записью и выполнение команд. Отвечай по-русски.
+Implement the formula answer builder pilot in ddphys/edu on GitHub (physics education site, https://ddphys.vercel.app/). You need write access and command execution. Reply in Russian.
 
-Владелец — преподаватель физики. Проверяющий — Claude Opus. Он напрямую тебе недоступен: спорное и неясное не решай сам, а записывай в блок «Вопросы к Opus» в конце отчёта.
+The owner teaches physics. Reviewer Claude Opus is unavailable directly. Record disputed or unclear points under “Questions for Opus” at the end of your report. Do not resolve them unilaterally.
 
-ЗАДАЧА
-Реализовать пилот «конструктора формулы-ответа»: новый тип задачи formula и одну демозадачу № 26 в курсе demo.
+Add the formula problem type and one problem 26 example to the demo course.
 
-ПРОЧИТАЙ СНАЧАЛА
-1. AGENTS.md и STATE.md (правила репозитория обязательны).
-2. docs/formula-input-tz.md — ТЗ, работай строго по нему.
-3. docs/formula-input.md — план и docs/formula-input-research.md — отчёт ресёрча (для контекста).
-4. src/types/index.js, src/types/number/ (образец типа), src/components/Task.jsx.
+Read first
+1. AGENTS.md and STATE.md. Repository rules are mandatory.
+2. docs/formula-input-tz.md. Follow this specification strictly.
+3. docs/formula-input.md and docs/formula-input-research.md for context.
+4. src/types/index.js, src/types/number/ as the model and src/components/Task.jsx.
 
-ПОРЯДОК
-- Ветка work/formula-input от свежего main.
-- Сначала check.js с тестами vitest, потом View.jsx и панель, потом Editor.jsx, демозадача и автопроход.
-- Проверки по AGENTS.md: npm ci, npm test, npm run build, npm run e2e.
-- Обнови STATE.md (строку «Конструктор формулы-ответа» и «Незавершённое в Git»).
-- Создай PR в main. PR меняет сайт, поэтому НЕ сливай его: слияние — за владельцем.
+Sequence
+- Branch work/formula-input from current main.
+- Start with check.js and Vitest tests, then View.jsx and panel, then Editor.jsx, demo and walkthrough.
+- Run npm ci, npm test, npm run build and npm run e2e per AGENTS.md.
+- Update the formula answer builder row and Open Git work in STATE.md.
+- Open a PR into main. It changes the site. Only the owner may merge.
 
-НЕ ДЕЛАЙ
-- Не меняй общий механизм XP, попыток и подсказок.
-- Не подключай Compute Engine и другие движки, не бери MathLive из CDN.
-- Не меняй ключи других задач.
+Leave shared XP, attempt and hint logic and other answer keys unchanged. Do not add Compute Engine or other engines. Never load MathLive from a CDN.
 
-ОТЧЁТ
-1. Ссылка на PR и что сделано по пунктам ТЗ.
-2. Результаты проверок (команды и итог).
-3. Размеры сборки до и после.
-4. Что не сделано или сделано иначе, чем в ТЗ, и почему.
-5. Вопросы к Opus.
+Report
+1. PR link and work by specification item.
+2. Check commands and results.
+3. Build sizes before and after.
+4. Gaps and deviations with reasons.
+5. Questions for Opus.
 ```
