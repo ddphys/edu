@@ -1,59 +1,34 @@
-# Бланк проверки ЕГЭ
+# EGE scoring form
 
-Адрес: `https://ddphys.vercel.app/#/ege`. Открывать на компьютере в Chrome или Edge —
-только они умеют сами писать данные в файл.
+Open `https://ddphys.vercel.app/#/ege` on desktop Chrome or Edge for automatic file writes.
 
-- **Проверка** (`#/ege`) — выбор пробника, тап по баллу за каждое из 26 заданий (повторный тап снимает балл,
-  «–» значит «не решал»). Справа итог: тестовый балл, порог, цель, потери, баллы по темам, график перевода
-  и кнопка «Карточка для ученика» (PNG 1080×1520).
-- **История** (`#/ege/history`) — график тестового балла и список пробников; название и дату можно поправить.
-- **Ученики** (`#/ege/students`) — список, цели, добавление и удаление. Ниже блок «Данные».
+- **Grading** (`#/ege`). Select a mock exam and tap a score for each of 26 problems. Tap again to clear. “–” means unattempted. The right panel shows scaled score, threshold, goal, losses, topic scores, conversion chart and a student card button (1080×1520 PNG).
+- **History** (`#/ege/history`). View the scaled score chart and mock exams. Edit names and dates.
+- **Students** (`#/ege/students`). Manage students and goals. The data panel sits below.
 
-## Где хранятся данные
+## Storage
 
-Сервера пока нет, поэтому данные бланка живут у преподавателя:
+Without a server, only the teacher's browser and connected file hold records. Students and site visitors cannot see them. Each score immediately updates `localStorage` key `ege-blank-data-v1` and rewrites `ege-данные.json` if connected. Create or open the file in the data panel. The browser remembers it but may require reconnecting after restart.
 
-- в браузере (`localStorage`, ключ `ege-blank-data-v1`) — пишется сразу после каждого балла;
-- в файле `ege-данные.json` на компьютере, если он подключён в блоке «Данные» («Создать файл данных»
-  или «Открыть файл данных»). Файл перезаписывается после каждого балла. Браузер запоминает файл,
-  но после перезапуска может попросить подтвердить доступ — кнопка «Подключить снова».
+**Migration** from standalone `blank-ege.html` or another computer uses Open data file with the previous `ege-данные.json`. Records merge. Download and upload copies for backups or transfers without connecting a file, including on phones.
 
-Ученики и посетители сайта этих данных не видят: они есть только в браузере и файле преподавателя.
+Merging takes the latest edit per score. Different problems graded in two tabs or on two computers sharing a file both survive. Older copies cannot resurrect deletions. Conflicting scores for the same problem appear above the form with both values. Keep the current value or take the other.
 
-**Перенос со старой версии** (отдельной страницы `blank-ege.html`): в блоке «Данные» нажать
-«Открыть файл данных» и выбрать прежний `ege-данные.json`. Данные сливаются, ничего не затирается.
-Так же переносятся данные на другой компьютер. «Скачать копию» и «Загрузить копию» — резервная копия
-и перенос без подключения файла (например, с телефона). Копии сливаются по полям: каждый балл берётся
-из той копии, где его меняли позже, поэтому разные номера, проверенные в двух вкладках или на двух
-компьютерах с одним файлом, сохраняются оба. Удалённое из старой копии не возвращается.
-Если один и тот же номер поставили по-разному в двух местах, над бланком появляется расхождение:
-видно оба значения, можно оставить текущее или взять другое.
+Saved beside the title confirms the write to the connected file or otherwise to the browser. If storage is full or blocked, look for the failure status and retry button. Download a copy before closing.
 
-«Сохранено» рядом с заголовком значит, что запись действительно прошла: в файл, если он подключён,
-иначе в браузер. Если браузер отказал в записи (нет места, запрет), там «не сохранилось» и кнопка
-«повторить»; до закрытия страницы стоит скачать копию.
+## Exam settings
 
-## Настройки экзамена
+`src/ege/config.js` defines conversion, threshold, maximum scores, topics and colors. If FIPI changes conversion, edit only the scale. `tests/ege.test.js` checks full problem coverage, topic totals against the maximum and 14 raw → 48 scaled.
 
-Шкала перевода, порог, максимальные баллы, темы и их цвета — в `src/ege/config.js`.
-Если ФИПИ поменяет шкалу, править нужно только её. Тесты (`tests/ege.test.js`) проверяют, что темы
-покрывают все задания и в сумме дают максимум, а контрольный пример даёт 14 первичных → 48 тестовых.
+## Development
 
-## Для разработчика
-
-| Файл | Что в нём |
+| Path | Responsibility |
 | --- | --- |
-| `src/ege/config.js` | Структура экзамена и шкала. |
-| `src/ege/calc.js` | Расчёты: первичный, тестовый, части, темы, «до порога». Чистые функции. |
-| `src/ege/data.js` | Формат файла данных и слияние копий. Чистые функции. |
-| `src/ege/store.js` | Хранилище в браузере и файл данных. |
-| `src/ege/card.js` | Рисование карточки на canvas. |
-| `src/ege/Ege.jsx` и `*View.jsx` | Страница и три экрана. Свой вид и цвета — `ege.css` (всё с приставкой `e-`). |
+| `src/ege/config.js` | Exam structure and scale. |
+| `src/ege/calc.js` | Pure calculations for raw and scaled scores, parts, topics and points to threshold. |
+| `src/ege/data.js` | File format and pure merge logic. |
+| `src/ege/store.js` | Browser and file storage. |
+| `src/ege/card.js` | Canvas results card. |
+| `src/ege/Ege.jsx` and `*View.jsx` | Page and three screens. `ege.css` defines colors and `e-` styles. |
 
-**Переезд на сервер.** Экраны работают только с методами хранилища: `subscribe`, `getSnapshot`,
-`put(вид, запись)`, `remove(вид, id)`. Для сервера нужна вторая реализация с теми же методами
-(оптимистичное обновление и статус «сохранено / сохраняю / не сохранилось» в `getSnapshot().status`),
-подставить её в `getStore()` в `src/ege/Ege.jsx`. Блок «Данные» показывается, только если у хранилища
-есть `file`, — у серверной версии его не будет. Для переноса накопленных данных в базу подойдёт
-файл `ege-данные.json`: его формат описан в начале `src/ege/data.js`.
-Исходное описание модуля (шкала, темы, принятые решения, найденные ошибки, идеи) — [docs/archive/README-blank-ege.md](../archive/README-blank-ege.md).
+For server migration, implement `subscribe`, `getSnapshot`, `put(kind, record)` and `remove(kind, id)` with optimistic updates and saved, saving or failed states in `getSnapshot().status`. Substitute in `getStore()` in `src/ege/Ege.jsx`. The data panel appears only for stores with `file`, which the server version will omit. Import existing `ege-данные.json` records using the format at the start of `src/ege/data.js`. See [original module notes](../archive/README-blank-ege.md) for the scale, topics, decisions, errors and ideas.

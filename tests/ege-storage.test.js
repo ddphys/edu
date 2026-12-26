@@ -1,4 +1,4 @@
-// Бланк ЕГЭ: честное «сохранено» (D01) и две вкладки или два компьютера с одним файлом (D02)
+// EGE form save status (D01) and concurrent tabs or computers sharing a file (D02)
 import { describe, expect, it } from 'vitest'
 import { merge, norm, stamp } from '../src/ege/data.js'
 import { LS_KEY, createLocalEgeStore } from '../src/ege/store.js'
@@ -17,7 +17,7 @@ function memoryStorage() {
   return s
 }
 
-// Файл данных в духе File System Access API
+// Mock data file with a File System Access API interface
 function fakeFile(text = '') {
   const f = {
     name: 'ege.json',
@@ -49,26 +49,26 @@ const score = (store, n, v, id = 'e') => {
   store.put('exams', { ...e, scores: { ...e.scores, [n]: v } })
 }
 
-describe('D01: бланк не пишет «сохранено», если запись не прошла', () => {
-  it('браузер отказал с самого начала: «не сохранилось» и подсказка скачать копию', async () => {
+describe('D01 save status reflects actual writes', () => {
+  it('shows failure and suggests downloading a copy when browser storage fails from the start', async () => {
     const storage = memoryStorage()
     storage.broken = true
     const store = await open(storage)
-    store.put('students', { id: 's', name: 'Ученик' })
+    store.put('students', { id: 's', name: 'Student' })
     const snap = store.getSnapshot()
     expect(snap.status).toBe('err')
     expect(snap.notice.text).toMatch(/Скачай копию/)
-    // Копию забрать можно: в ней есть то, что не записалось
-    expect(JSON.parse(store.file.exportText()).students.s.name).toBe('Ученик')
+    // The exported copy includes unsaved data.
+    expect(JSON.parse(store.file.exportText()).students.s.name).toBe('Student')
   })
 
-  it('отказ после первого успеха, затем повтор', async () => {
+  it('retries after a successful write followed by a failure', async () => {
     const storage = memoryStorage()
     const store = await open(storage)
-    store.put('students', { id: 's', name: 'Ученик' })
+    store.put('students', { id: 's', name: 'Student' })
     expect(store.getSnapshot().status).toBe('ok')
     storage.broken = true
-    store.put('exams', { id: 'e', studentId: 's', title: 'Пробник', scores: { 1: 1 } })
+    store.put('exams', { id: 'e', studentId: 's', title: 'Mock exam', scores: { 1: 1 } })
     expect(store.getSnapshot().status).toBe('err')
     storage.broken = false
     await store.retry()
@@ -76,7 +76,7 @@ describe('D01: бланк не пишет «сохранено», если за�
     expect(JSON.parse(storage.map.get(LS_KEY)).exams.e.scores).toEqual({ 1: 1 })
   })
 
-  it('с файлом: браузер отказал, файл записан — «сохранено»; отказали оба — «не сохранилось»', async () => {
+  it('reports success if the file saves despite browser failure and failure if both writes fail', async () => {
     const storage = memoryStorage()
     const handle = fakeFile()
     const store = await open(storage, { win: fileWin(handle), idb: noIdb })
@@ -84,32 +84,32 @@ describe('D01: бланк не пишет «сохранено», если за�
     expect(store.getSnapshot().file.state).toBe('ready')
 
     storage.broken = true
-    store.put('students', { id: 's', name: 'Ученик' })
+    store.put('students', { id: 's', name: 'Student' })
     expect(store.getSnapshot().status).toBe('saving')
     await store.flush()
     expect(store.getSnapshot().status).toBe('ok')
-    expect(JSON.parse(handle.text).students.s.name).toBe('Ученик')
+    expect(JSON.parse(handle.text).students.s.name).toBe('Student')
 
     handle.broken = true
-    store.put('students', { id: 's', name: 'Ученик 2' })
+    store.put('students', { id: 's', name: 'Student 2' })
     await store.flush()
     expect(store.getSnapshot().status).toBe('err')
     expect(store.getSnapshot().notice.text).toMatch(/ни в файл .*, ни в браузер/)
   })
 })
 
-describe('D02: две копии бланка не затирают друг друга', () => {
+describe('D02 concurrent forms preserve both copies of independent changes', () => {
   async function twoTabs() {
     const storage = memoryStorage()
     const a = await open(storage, { writer: 'A' })
-    a.put('students', { id: 's', name: 'Ученик' })
-    a.put('exams', { id: 'e', studentId: 's', title: 'Пробник', scores: {} })
-    // Вторая вкладка открыта после этого и сообщений от первой больше не получает
+    a.put('students', { id: 's', name: 'Student' })
+    a.put('exams', { id: 'e', studentId: 's', title: 'Mock exam', scores: {} })
+    // The second tab opens later and receives no further messages from the first.
     const b = await open(storage, { writer: 'B' })
     return { storage, a, b }
   }
 
-  it('разные номера одного пробника в двух вкладках сохраняются оба', async () => {
+  it('keeps scores for different problems in the same exam across tabs', async () => {
     const { storage, a, b } = await twoTabs()
     score(a, 3, 1)
     score(b, 7, 2)
@@ -119,7 +119,7 @@ describe('D02: две копии бланка не затирают друг д�
     expect(fresh.getSnapshot().conflicts).toEqual([])
   })
 
-  it('один номер по-разному: видны обе копии, выбор «другая» берёт её балл', async () => {
+  it('shows both conflicting scores and applies the other score on request', async () => {
     const { storage, a, b } = await twoTabs()
     score(a, 5, 1)
     score(b, 5, 2)
@@ -130,13 +130,13 @@ describe('D02: две копии бланка не затирают друг д�
     fresh.resolve('exams', 'e', 'other')
     expect(examOf(fresh).scores[5]).toBe(1)
     expect(fresh.getSnapshot().conflicts).toEqual([])
-    // Разобранный конфликт не возвращается из копий, где он ещё лежит
+    // Older copies cannot reopen a resolved conflict.
     const again = await open(storage)
     expect(again.getSnapshot().conflicts).toEqual([])
     expect(examOf(again).scores[5]).toBe(1)
   })
 
-  it('выбор «оставить» сохраняет текущую версию', async () => {
+  it('keeps the current version when selected', async () => {
     const { storage, a, b } = await twoTabs()
     score(a, 5, 1)
     score(b, 5, 2)
@@ -146,21 +146,21 @@ describe('D02: две копии бланка не затирают друг д�
     expect(fresh.getSnapshot().conflicts).toEqual([])
   })
 
-  it('удаление в одной вкладке не воскрешается старым снимком другой', async () => {
+  it('ignores stale snapshots from another tab after deletion', async () => {
     const { storage, a, b } = await twoTabs()
     a.remove('exams', 'e')
-    b.put('students', { id: 's', name: 'Другое имя' })
+    b.put('students', { id: 's', name: 'Different name' })
     const fresh = await open(storage)
     expect(fresh.getSnapshot().exams).toEqual([])
-    expect(fresh.getSnapshot().students[0].name).toBe('Другое имя')
+    expect(fresh.getSnapshot().students[0].name).toBe('Different name')
   })
 
-  it('два компьютера с одним файлом: баллы обоих остаются в файле', async () => {
+  it('saves scores from both computers to the same file', async () => {
     const handle = fakeFile()
     const a = await open(memoryStorage(), { win: fileWin(handle), idb: noIdb, writer: 'A' })
     await a.file.create()
-    a.put('students', { id: 's', name: 'Ученик' })
-    a.put('exams', { id: 'e', studentId: 's', title: 'Пробник', scores: {} })
+    a.put('students', { id: 's', name: 'Student' })
+    a.put('exams', { id: 'e', studentId: 's', title: 'Mock exam', scores: {} })
     await a.flush()
     const b = await open(memoryStorage(), { win: fileWin(handle), idb: noIdb, writer: 'B' })
     await b.file.open()
@@ -172,27 +172,27 @@ describe('D02: две копии бланка не затирают друг д�
   })
 })
 
-describe('D02: слияние записей (data.js)', () => {
-  const e0 = stamp('exams', null, { title: 'П', scores: { 1: 1 } }, 100, 'A')
+describe('D02 record merging (data.js)', () => {
+  const e0 = stamp('exams', null, { title: 'M', scores: { 1: 1 } }, 100, 'A')
 
-  it('копия, видевшая другую, берётся целиком: снятый балл не возвращается', () => {
-    const e1 = stamp('exams', e0, { title: 'П', scores: {} }, 200, 'A')
+  it('uses the complete newer copy if it saw the other one, preserving score removal', () => {
+    const e1 = stamp('exams', e0, { title: 'M', scores: {} }, 200, 'A')
     const m = merge(norm({ exams: { e: e0 } }), norm({ exams: { e: e1 } }))
     expect(m.exams.e.scores).toEqual({})
     expect(m.conflicts).toEqual({})
   })
 
-  it('независимые правки разных полей сливаются без конфликта', () => {
-    const x = stamp('exams', e0, { title: 'Новое', scores: { 1: 1 } }, 200, 'A')
-    const y = stamp('exams', e0, { title: 'П', scores: { 1: 0 } }, 300, 'B')
+  it('merges independent edits to different fields without conflicts', () => {
+    const x = stamp('exams', e0, { title: 'New', scores: { 1: 1 } }, 200, 'A')
+    const y = stamp('exams', e0, { title: 'M', scores: { 1: 0 } }, 300, 'B')
     const m = merge(norm({ exams: { e: x } }), norm({ exams: { e: y } }))
-    expect(m.exams.e).toMatchObject({ title: 'Новое', scores: { 1: 0 } })
+    expect(m.exams.e).toMatchObject({ title: 'New', scores: { 1: 0 } })
     expect(m.conflicts).toEqual({})
   })
 
-  it('старые записи без _vv сливаются как раньше — по времени', () => {
-    const m = merge(norm({ exams: { e: { title: 'старое', _t: 1 } } }), norm({ exams: { e: { title: 'новое', _t: 2 } } }))
-    expect(m.exams.e.title).toBe('новое')
+  it('merges legacy records without _vv by timestamp', () => {
+    const m = merge(norm({ exams: { e: { title: 'old', _t: 1 } } }), norm({ exams: { e: { title: 'new', _t: 2 } } }))
+    expect(m.exams.e.title).toBe('new')
     expect(m.conflicts).toEqual({})
   })
 })

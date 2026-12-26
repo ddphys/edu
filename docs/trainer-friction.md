@@ -1,126 +1,85 @@
-# Тренажёр «Направление силы трения»: план
+# Friction direction trainer plan
 
-Цель: научить ученика уверенно указывать направление силы трения в задачах уровня **№ 26 ЕГЭ**
-(механика с обоснованием). Сразу давать такие задачи нельзя — слишком сложно. Поэтому тренажёр
-ведёт от простого к сложному: брусок на столе → наклонная плоскость → движущаяся опора →
-тело на теле → ускоряющиеся системы → вращение → полные задачи в духе № 26.
+Build confidence identifying friction in EGE problem 26 (mechanics with justification). Full problems are too hard at first. Progress from a block on a table through slopes, moving supports, stacked bodies, acceleration and rotation to complete exam problems.
 
-Это первый тренажёр. Раздел строится так, чтобы следующие (силы натяжения, импульс, знаки
-проекций…) добавлялись рядом без переделки.
+Design this first trainer so others (tension, momentum, signs of projections) can sit alongside it without rework.
 
-## Что видит ученик
+## Student flow
 
-1. **В шапке** сайта, рядом с XP, — кнопка **«Тренажёры»**. Видна на всех страницах ученика.
-2. **`#/trainers`** — список тренажёров. Пока одна карточка: «Сила трения», с прогрессом по уровням.
-3. **`#/trainers/friction`** — карта уровней (как список уроков у курса). Все уровни открыты сразу.
-4. **`#/trainers/friction/<уровень>`** — сама тренировка: серия коротких заданий по одному.
+1. Show Trainers beside XP on every student page.
+2. `#/trainers` lists one Friction card with level progress.
+3. `#/trainers/friction` shows a map like the course lesson list. Unlock all levels immediately.
+4. `#/trainers/friction/<level>` serves one short problem at a time.
 
-### Одно задание
+### One problem
 
-- Рисунок-схема: тела, опоры, стрелки скорости **v**, ускорения **a**, внешних сил **F**.
-  Под рисунком — одна-две строки условия («Брусок покоится», «Доску тянут вправо, брусок
-  по ней скользит»).
-- Ученик сначала выбирает **тип трения** на указанное тело (подсвечено на рисунке):
-  «покоя», «скольжения», «трения нет» или «без расчёта не определить».
-  Затем — **направление**: одна из стрелок вдоль поверхности соприкосновения.
-- На поздних уровнях на рисунке несколько контактов — ответ даётся для каждого
-  (например: трение на брусок со стороны доски, на доску со стороны бруска, на доску со стороны пола).
-- После ответа: верно/неверно, правильная стрелка на рисунке и короткий разбор по алгоритму ниже.
-  Неверно ответивший получает такую же ситуацию ещё раз чуть позже (в другом виде — зеркально,
-  с другим углом).
+Show bodies, supports, velocity **v**, acceleration **a** and applied force **F** arrows. Add one or two lines below, e.g. a stationary block or a board pulled right with a slipping block.
 
-### Алгоритм, который тренажёр показывает в каждом разборе
+Highlight the body. Ask for friction type first (static, sliding, none or indeterminate without calculation), then direction along the contact surface where applicable. Later levels ask about every contact, e.g. board on block, block on board and floor on board.
 
-1. Какие поверхности касаются тела? Трение — только в местах контакта.
-2. Есть ли **проскальзывание** — скорость тела **относительно опоры** (не относительно земли)?
-   - Есть → трение **скольжения**, направлено против относительной скорости.
-3. Проскальзывания нет → трение **покоя** (или его нет). Что было бы без трения:
-   куда тело начало бы скользить относительно опоры? Трение покоя — против этой «тенденции».
-   Если тело должно ускоряться вместе с опорой — трение покоя и сообщает ему это ускорение.
-4. Сила трения на опору — по третьему закону Ньютона: равна и противоположна.
-5. Если без чисел нельзя понять, куда «тенденция» (например, тело на наклонной тянут вверх
-   с силой меньшей или большей $mg\sin\alpha$), — ответ «не определить без расчёта»,
-   а в разборе показано условие, от которого всё зависит.
+Show correctness, the right arrow and a short explanation. Repeat errors later in a different form, mirrored or at another angle.
 
-## Уровни
+### Explanation algorithm
 
-| № | Тема | Примеры ситуаций |
+1. Which surfaces touch the body? Friction acts only at contacts.
+2. Does the body slip relative to the support? Use relative velocity in the support frame. Sliding friction opposes that velocity.
+3. Without slipping, friction is static or absent. Which way would the body start sliding relative to the support without friction? Static friction opposes that tendency. When the body must accelerate with the support, static friction provides that acceleration.
+4. By Newton's third law, friction on the support is equal and opposite.
+5. If the tendency requires numbers (e.g. an uphill pull above or below $mg\sin\alpha$), answer “cannot determine without calculation” and show the deciding condition.
+
+## Levels
+
+| Level | Topic | Examples |
 | --- | --- | --- |
-| 1 | Горизонтальная опора, опора неподвижна | Брусок покоится, сил вдоль стола нет (трения нет). Брусок толкают, он не сдвинулся (покоя, против F). Брусок скользит по инерции (скольжения, против v). Тянут под углом. Брусок движется влево, а сила вправо (против v, не против F). |
-| 2 | Наклонная плоскость | Покоится (вверх по склону). Съезжает (вверх). Толкнули вверх, едет вверх (вниз). Тянут вверх равномерно (вниз). Удерживают силой вдоль склона — «зависит от величины силы». Прижат к стене силой (вверх, вдоль стены). |
-| 3 | Движущаяся опора | Горизонтальная лента транспортёра: ящик положили на ленту (по движению ленты, пока не сравнялись скорости; потом нет). Наклонный транспортёр поднимает ящик (вверх). Лента движется быстрее/медленнее ящика. |
-| 4 | Тело на теле | Брусок на доске, тянут доску / тянут брусок; едут вместе (покоя) или с проскальзыванием (скольжения). Брусок влетает на доску. Отдельно — силы на брусок и на доску (пары по 3-му закону). Пол гладкий / шероховатый. |
-| 5 | Ускорение и тяга | Ящик в кузове разгоняющегося / тормозящего грузовика. Человек идёт, начинает идти (трение вперёд). Ведущие и ведомые колёса автомобиля. Брусок, прижатый к передней стенке ускоряющейся тележки. |
-| 6 | Вращение | Монета на равномерно вращающемся диске (к центру). Диск раскручивается (наклонена: к центру + по касательной). Автомобиль на повороте. Брусок на внутренней стенке вращающегося цилиндра (вверх). |
-| 7 | Задачи в духе № 26 | Связанные через блок тела (одно на столе / на наклонной). Брусок на доске на наклонной плоскости. Система тел с несколькими контактами — указать все силы трения и тип каждой. |
+| 1 | Fixed horizontal support | Rest without horizontal forces (none). Push without motion (static against F). Coasting (sliding against v). Pull at an angle. Move left under a rightward force (oppose v). |
+| 2 | Incline | Rest or slide down (uphill). Continue up after a push or steady pull (downhill). Hold with a parallel force (depends on magnitude). Press against a wall (up along wall). |
+| 3 | Moving support | Place a box on a horizontal conveyor (along belt until speeds match, then none). Lift it on an inclined belt (uphill). Belt faster or slower than box. |
+| 4 | Stacked bodies | Pull the board or block. Move together (static) or slip (sliding). Block slides onto board. Separate third-law forces on board and block. Smooth or rough floor. |
+| 5 | Acceleration and traction | Box on accelerating or braking truck. Walking or starting to walk (forward friction). Driven and free wheels. Block pressed against front wall of accelerating cart. |
+| 6 | Rotation | Coin on uniformly turning disk (inward) or speeding disk (inward plus tangential). Cornering car. Block inside rotating cylinder (upward). |
+| 7 | Problem 26 style | Bodies linked over pulley with one on table or incline. Block on board on incline. Identify all friction forces and types across multiple contacts. |
 
-Внутри уровня задания идут от очевидных к «ловушкам» (типичные ошибки ниже).
+Progress within a level from obvious cases to common traps.
 
-### Типичные ошибки, на которые нацелены ловушки
+- Friction can point along motion on a conveyor or when walking.
+- Sliding friction opposes relative velocity regardless of applied force.
+- Measure velocity relative to the support, even when it moves over the ground.
+- A stationary block on a horizontal table need not experience friction.
+- Include friction on the board from the block, opposite to that on the block.
+- On inclines friction can point downhill.
 
-- «Трение всегда против движения» — а на ленте транспортёра и у идущего человека оно вдоль движения.
-- «Трение против приложенной силы» — при скольжении оно против относительной скорости, а не против F.
-- Скорость берётся относительно земли, а не относительно опоры.
-- Покоящееся тело на горизонтальном столе «имеет трение».
-- Трение на доску со стороны бруска забыто или направлено так же, как на брусок.
-- На наклонной трение «всегда вверх по склону».
+## Implementation plan
 
-## Как устроено внутри
+- Load a separate bundle on demand like the editor and EGE form. Only visitors to trainers download it.
+- Register `#/trainers`, `#/trainers/<trainer>` and `#/trainers/<trainer>/<level>` in `src/routes.js`. Put the header button in `src/App.jsx`.
+- Under `src/trainers/`, use small seeded functions in `friction/scenes/` to vary left/right, angle and moving body. Return diagram description, question, answer and explanation steps. About 40 templates yield hundreds of variants.
+- `draw/` generates theme-aware SVG for supports, inclines, blocks, boards, belts, pulley and string, disks, v / a / F arrows and highlights. The original sketch included arrow controls. Follow the direction button decision below.
+- `engine.js` manages the level queue, retries and completion condition.
+- Planned local progress key `edu-trainers-v1` is separate from course progress. Send answers to `src/api/attempts.js` for future teacher review (mistake review plan).
+- Test every template for a single answer consistent with the explanation across variants. Mirroring must mirror answers. In `e2e/walk.cjs` open the trainer and try wrong and right answers, including mobile and dark mode.
 
-- **Отдельная часть сайта**, подгружается отдельным файлом, как редактор и бланк ЕГЭ:
-  ученику, который не открыл тренажёр, его код не скачивается.
-- Маршруты в `src/routes.js`: `#/trainers`, `#/trainers/<тренажёр>`, `#/trainers/<тренажёр>/<уровень>`.
-  Кнопка «Тренажёры» — в шапке в `src/App.jsx`.
-- Папка `src/trainers/`:
-  - `friction/scenes/` — **шаблоны ситуаций**. Шаблон — небольшая функция: по случайному
-    зерну выбирает вариант (влево/вправо, угол, что движется) и возвращает описание рисунка,
-    вопрос, верный ответ и шаги разбора. Так из ~40 шаблонов получаются сотни непохожих заданий.
-  - `draw/` — рисование схемы в SVG из описания: опора, наклонная, брусок, доска, лента,
-    блок с нитью, диск, стрелки v / a / F, подсветка тела, стрелки-кнопки ответа.
-    Рисунки строятся кодом, картинки рисовать не нужно, тёмная тема работает сама.
-  - `engine.js` — очередь заданий уровня, повтор ошибок, условие прохождения.
-- **Прогресс** — в браузере, отдельным ключом (`edu-trainers-v1`), как прогресс курсов.
-  Ответы пишутся в общий журнал попыток (`src/api/attempts.js`), чтобы позже их увидел
-  преподаватель — см. «Работа над ошибками».
-- **Проверка**: тесты на каждый шаблон (при любых случайных вариантах верный ответ один и
-  согласуется с разбором; зеркальный вариант даёт зеркальный ответ); автопроход `e2e/walk.cjs`
-  открывает тренажёр, отвечает неверно и верно, проверяет телефон и тёмную тему.
+## Stages
 
-## Этапы
-
-| Этап | Что появляется |
+| Stage | Deliverable |
 | --- | --- |
-| 0 | Кнопка «Тренажёры», страница-список, пустая карта уровней |
-| 1 | Рисовалка схем, механика ответа и разбора, уровни 1–2 — **сделан** |
-| 2 | Уровни 3–4 (движущаяся опора, тело на теле, ответ для нескольких контактов) |
-| 3 | Уровни 5–6 |
-| 4 | Уровень 7, доводка по отзывам учеников, сводка ошибок |
+| 0 | Trainers button, list and empty level map |
+| 1 | Diagram drawing, answers, explanations and levels 1–2, complete |
+| 2 | Levels 3–4, moving support, stacked bodies and multiple contacts |
+| 3 | Levels 5–6 |
+| 4 | Level 7, student feedback refinements and error summary |
 
-После каждого этапа — публикация, вы смотрите на телефоне и решаете, что поправить.
+Publish after each stage for the teacher to review on a phone and decide what to change.
 
-## Принятые решения
+## Decisions
 
-- **Тип трения спрашиваем первым шагом**: сначала ученик выбирает «покоя», «скольжения» или «трения нет»,
-  потом указывает направление.
-- **Отметок «уровень пройден» нет.** Просто тренировка.
-- **XP нет.** Тренажёр — отдельная вещь, с опытом курсов не связан.
-- **Все уровни доступны сразу.**
-- **Набор ситуаций** — по таблице уровней выше.
-- **Задания пишутся в коде** (шаблонами), редактор для них не нужен.
-- **Кнопка «Тренажёры» видна всем** с первого этапа.
-- **Направление — тестовым вопросом**: кнопки-варианты под рисунком (влево / вправо;
-  на наклонной — вверх / вниз по склону и т. п.), не стрелки на рисунке.
-- **Прототип преподавателя (задача №168102)** — только ориентир, к нему не привязываемся.
-  Выглядеть как школьная «виртуальная лаборатория» тренажёр не должен.
-- **Внешний вид — «игровые карточки»** (макет `docs/trainer-friction-mockups/maket-B2.png`):
-  крупный текст, вопрос по одному шагу на экран, кнопки-карточки. Разбор — в светлой карточке
-  с цветной полосой сверху, без резкого тёмного окна. Есть тёмная тема.
-- **Счётчик верных ответов** («✓ 6 из 8») показываем.
-- **Серии по 10 заданий**: полоска прогресса — по серии; после 10-го задания итог и «Ещё серия».
-- **Разбор после ответа**: короткая подсказка с кнопками «Не понял» / «Понял, дальше»
-  и переключатель «Из класса / Сидим на опоре» с анимацией.
+- Ask type before direction. Use choice buttons below the diagram (left/right, uphill/downhill, etc.). Never use diagram arrows for input.
+- Practice only. No passed-level markers, XP or course scoring. Open all levels immediately. Show Trainers to everyone from the first stage.
+- Use the level table and coded templates. No editor needed.
+- Teacher prototype problem 168102 is a reference only. Avoid a school virtual lab appearance.
+- Follow `docs/trainer-friction-mockups/maket-B2.png`. Use game cards, large text, one step per screen, card buttons and a light feedback card with a colored top stripe. Avoid a jarring dark overlay. Support dark mode.
+- Show the correct counter (✓ 6 of 8), progress through 10 problems, results after the tenth and another series option.
+- Give a brief hint with help and continue buttons. Animate the switch between classroom and support frames.
 
-## Дальше
+## Next
 
-- Ключ ответов ко всем ситуациям: `docs/trainer-friction-tasks.md`.
-- Задание на реализацию по этапам: `docs/trainer-friction-impl.md`.
+See `docs/trainer-friction-tasks.md` for all answers and `docs/trainer-friction-impl.md` for staged implementation.

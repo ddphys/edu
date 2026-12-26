@@ -1,40 +1,27 @@
-# Тренажёры
+# Trainers
 
-Короткие серии заданий, отдельно от курсов. XP они не дают и с прогрессом курсов не связаны.
-План и принятые решения — `docs/trainer-friction.md`, ключ ответов — `docs/trainer-friction-tasks.md`,
-задание по этапам — `docs/trainer-friction-impl.md`.
+Short series run separately from courses without XP or course progress. See `docs/trainer-friction.md` for decisions, `docs/trainer-friction-tasks.md` for answers and `docs/trainer-friction-impl.md` for stages.
 
-- `#/trainers` — список тренажёров; `#/trainers/friction` — карта уровней (все открыты, неготовые с пометкой
-  «скоро»); `#/trainers/friction/<уровень>` — серия заданий.
-- **Серия — 10 заданий** в случайном порядке, у каждого случайное зеркало (влево/вправо, наклон склона)
-  и угол склона. Полоска показывает, сколько заданий позади, счётчик — «✓ верных из отвеченных».
-- **Задание — два шага**: тип трения (покоя / скольжения / трения нет / не определить без расчёта), потом
-  направление. После «нет» и «не определить» шага 2 нет. Верно, только если оба шага верны с первой попытки.
-- **Ошибка**: верный вариант подсвечивается, на рисунке появляется стрелка трения, в карточке — фраза «Почему»
-  и кнопки «Не понял» (разбор по шагам) и «Понял, дальше». Ошибка повторяется позже в этой же серии,
-  в зеркальном виде и с другим углом. Повтор занимает место ещё не показанного задания, серия остаётся
-  из 10; ошибка в последнем задании повтора не получает, ошибка в повторе — нового повтора.
-- **Ответы** пишутся в общий журнал попыток (`edu-attempts-v1`) как события курса `trainer-friction`,
-  номер ситуации (`1.2`) — в поле `task`, ответ ученика — в `input` (`rest`, `slide`, `none`, `unknown`
-  и `left`, `right`, `up`, `down`).
-- **Шрифты** — Manrope (текст) и STIX Two Text (обозначения сил), из пакетов `@fontsource/*`, без Google Fonts.
-  Скачиваются только вместе с кодом тренажёра.
-- Сделаны уровни 1–2 (этап 1). Уровни 3–7 — по этапам из `docs/trainer-friction-impl.md`.
+- `#/trainers` lists trainers. `#/trainers/friction` shows all levels unlocked, unfinished ones marked coming soon. `#/trainers/friction/<level>` opens a series.
+- Each series has 10 problems in random order with random mirroring (left/right and slope orientation) and slope angle. The bar shows completed problems. The counter shows ✓ correct out of answered.
+- Choose static, sliding, none or cannot determine without calculation, then direction. Skip direction for the last two types. All required steps must be right on the first try.
+- Errors highlight the right option, show the friction arrow and explain why. Choose step-by-step help or continue. Repeat mistakes later in the same series with a mirrored diagram and different angle. Replace an unseen problem to keep 10. Never repeat an error on the last problem or on a repeat.
+- Log answers in `edu-attempts-v1` under course `trainer-friction` with the situation number (e.g. `1.2`) in `task` and response in `input` (`rest`, `slide`, `none`, `unknown` and `left`, `right`, `up`, `down`).
+- Load Manrope for text and STIX Two Text for forces from `@fontsource/*` only with trainer code. No Google Fonts requests.
+- Stage 1 covers levels 1–2. Follow the implementation plan for levels 3–7.
 
-## Как устроен код тренажёра
+## Code map
 
-| Файл | Что в нём |
+| Path | Responsibility |
 | --- | --- |
-| `src/trainers/Trainers.jsx` | Список, карта уровней. Подгружается отдельным файлом (`lazy` в `App.jsx`). |
-| `src/trainers/engine.js` | Серия: очередь из 10, повтор ошибок, счётчик. Чистые функции, случайность — параметром. |
-| `src/trainers/friction/scenes/` | **Шаблоны ситуаций** по уровням: текст, рисунок, верный ответ, фраза «Почему». Ответы — как в ключе. |
-| `src/trainers/friction/instance.js` | Ситуация + зеркало + угол = задание; проверка ответа, кнопки шага 2, шаги разбора. |
-| `src/trainers/friction/Play.jsx` | Экран задания, карточка разбора, итог серии. |
-| `src/trainers/draw/` | Рисовалка схем в SVG: `geometry.js` (рамка с зеркалом и поворотом, места стрелок), `Scene.jsx`. |
-| `src/trainers/trainers.css` | Стили (всё с приставкой `tr-`), светлая и тёмная палитра. |
+| `src/trainers/Trainers.jsx` | List and level map loaded via `lazy` in `App.jsx`. |
+| `src/trainers/engine.js` | Pure functions for the 10-item queue, retries and count with injected randomness. |
+| `src/trainers/friction/scenes/` | Situation templates by level with text, diagram, answer and reason from the key. |
+| `src/trainers/friction/instance.js` | Apply mirroring and angle, check answers, select direction buttons and explain steps. |
+| `src/trainers/friction/Play.jsx` | Problem, feedback card and results. |
+| `src/trainers/draw/` | SVG drawing with `geometry.js` for mirror, rotation and arrows, and `Scene.jsx`. |
+| `src/trainers/trainers.css` | `tr-` styles and light and dark palettes. |
 
-**Новая ситуация или уровень.** Ситуация — объект в `scenes/levelN.js`; уровень подключается строкой в
-`scenes/index.js` и в `friction/levels.js` (`ready: true`). Новый тренажёр — строка в `TRAINERS` в `src/routes.js`.
-Тест `tests/trainers.test.js` сверяет **каждую** ситуацию (и её зеркало) с таблицами ключа
-`docs/trainer-friction-tasks.md` — тип, направление и фраза «Почему» должны совпадать слово в слово.
-Поэтому ответ нельзя поправить только в коде: сначала правится ключ.
+Add situations as objects in `scenes/levelN.js`. Register levels in `scenes/index.js` and `friction/levels.js` (`ready: true`). Register new trainers in `TRAINERS` in `src/routes.js`.
+
+`tests/trainers.test.js` checks every situation and mirror against `docs/trainer-friction-tasks.md`. Type, direction and explanation must match exactly. Change the key first with teacher approval.

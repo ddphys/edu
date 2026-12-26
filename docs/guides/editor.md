@@ -1,165 +1,76 @@
-# Как наполнять курс
+# Edit a course
 
-В текущем прототипе редактор сохраняет черновик в браузере, а для публикации пока нужен экспорт. Порядок работы с этой версией:
+The prototype saves drafts in your browser. To publish, edit the course, export a ZIP and upload its contents through GitHub. Allow a minute or two for the automatic update.
 
-1. Открыть редактор и внести изменения.
-2. Выгрузить архив.
-3. Положить содержимое архива в репозиторий через сайт GitHub.
-4. Через минуту-две сайт обновится сам.
+## 1. Editor
 
-## 1. Редактор
+On a desktop or laptop open `https://ddphys.vercel.app/#/admin`. The first visit copies published content into a local draft. Each edit saves automatically and survives reloads. To move the draft to another browser or computer, export it and use the archive import button there.
 
-Откройте `https://ddphys.vercel.app/#/admin` на компьютере или ноутбуке.
+- **Left** contains course selection, settings, images and lessons. Drag lessons or use arrows to reorder them. Use + Lesson to add one. At the bottom, edit the site title and course order, add a course or reset the draft.
+- **Center** contains the current edit.
+- **Right** previews the student's phone view. Try problems to check answer acceptance. Preview progress never persists. Restart clears it. On smaller screens use the top preview button.
 
-При первом открытии редактор берёт то, что сейчас опубликовано на сайте, и делает из этого
-**черновик**. Черновик хранится в вашем браузере, сохраняется сам после каждой правки
-и переживает перезагрузку страницы. В другом браузере или на другом компьютере его нет —
-туда он переносится архивом (кнопка «Загрузить архив»).
+**Course settings** include name, description, catalog and header cover, teacher, values by difficulty, error and hint penalties and a cooldown to deter guessing.
 
-Что где находится:
+**Lessons** contain a title, topics (one per line), video, in-video questions and homework.
 
-- **Слева** — выбор курса, «Настройки курса», «Картинки» и список уроков. Уроки можно
-  перетаскивать мышью или двигать стрелками, «＋ Урок» добавляет новый.
-  Внизу — «Сайт и список курсов» (название сайта, порядок курсов, новый курс) и «Сбросить черновик».
-- **В середине** — то, что вы редактируете.
-- **Справа** — предпросмотр: страница так, как её увидит ученик на телефоне. В нём можно
-  решать задачи и проверять, что ваш ответ принимается. Прогресс предпросмотра никуда
-  не сохраняется, кнопка «Начать заново» его обнуляет. На небольшом экране предпросмотр
-  открывается кнопкой «Предпросмотр» вверху.
+**Video** accepts YouTube, Rutube, Kinescope or direct mp4/webm URLs. Check the detected provider or warning below the field. Mark shorts as vertical. Keep videos outside GitHub, which rejects files over 100 MB.
 
-**Настройки курса**: название, описание, обложка (для каталога и шапки курса),
-преподаватель, цены задач по уровням сложности, штрафы за ошибку и подсказку, пауза от перебора.
+**Problems** can be numeric or multiple choice. Add a group for several short numbered problems. Drag a problem by its header, including into or out of groups, move with arrows, copy or delete. Click its header to expand.
 
-**Урок**: название, темы (каждая строка — отдельный пункт), видео,
-вопросы по ходу видео, домашнее задание.
+**Issues** appear under fields as you edit. Open the list at the top and select a row to jump to its field. Red errors block export because they break the build. Review yellow warnings even though export is allowed.
 
-**Видео**: вставьте ссылку на YouTube, Rutube, Kinescope или прямую ссылку на файл mp4/webm.
-Под полем сразу видно, какая платформа распознана; если ссылка не распознана — будет замечание.
-Галочка «Вертикальное видео» — для шортсов. Сами видеофайлы в репозитории хранить не стоит:
-GitHub не принимает файлы больше 100 МБ.
+## Statements, hints and solutions
 
-**Задачи**: кнопки «＋ Число» и «＋ Выбор варианта» добавляют задачу, «＋ Группа задач» —
-ячейку с номерами для нескольких коротких задач. Задачу можно перетащить мышью за шапку
-(в том числе в группу и из неё), подвинуть стрелками, скопировать или удалить.
-Щелчок по шапке разворачивает задачу.
+- Use LaTeX `$...$` inline and `$$...$$` on a separate line.
+- Use `**text**` for bold. Blank lines start paragraphs. Single line breaks stay intact.
+- Insert images with `![Caption](filename.png)`, omit the caption with `![](filename.png)` or specify pixel width with `![Caption](filename.png|320)`.
 
-**Замечания**: редактор всё время проверяет курс. Замечание показывается прямо под полем,
-к которому относится, а кнопка «Замечания» вверху открывает общий список — щелчок по строке
-переносит к нужному полю. Красные — ошибки: с ними архив не выгрузится, потому что сайт
-с такими данными не соберётся. Жёлтые — предупреждения: выгрузить можно, но лучше посмотреть.
+Paste a copied image or screenshot with Ctrl+V at the cursor, drop a file on the text field or use the image button below it to choose an upload or local file. Preview the rendered text to see the student view. Pasting outside text fields adds the image to course images only.
 
-## Текст задач, подсказок и разборов
+## Images
 
-- Формулы пишутся в LaTeX: `$...$` — в строке, `$$...$$` — отдельной строкой.
-- Жирный текст: `**текст**`.
-- Пустая строка — новый абзац, обычный перенос строки — перенос строки.
-- Картинка: `![Подпись](имя-файла.png)`. Подпись можно не писать: `![](имя-файла.png)`.
-  Ширину в пикселях можно задать так: `![Подпись](имя-файла.png|320)`.
+Use images in statements, hints, solutions, choices and video questions. The images panel shows dimensions, file size and usage count. Replace or delete images there, drag files in or paste from the clipboard.
 
-Картинку в текст можно добавить тремя способами — как удобнее:
+- Filenames are transliterated automatically (e.g. `shema-opyta.png`). Pasted images use the problem ID, e.g. `l2t3.png`.
+- Photos and screenshots over 300 KB or over 1600 pixels on the longer side are resized and compressed. The archive keeps originals under `originals` for repository storage outside the site. Choose the uncompressed option to restore the original on the site.
+- The editor warns if the compressed file still exceeds 300 KB.
+- SVG and GIF bypass compression. SVG requires `width` and `height` or `viewBox`.
+- Use PNG, JPEG, WebP, GIF or SVG. Convert iPhone HEIC photos to JPEG.
 
-- **Ctrl+V.** Скопируйте картинку или сделайте снимок экрана, поставьте курсор в нужное место
-  текста и нажмите Ctrl+V — картинка встанет туда, где стоял курсор.
-- **Перетащить** файл с компьютера прямо на поле с текстом.
-- Кнопка **«＋ Картинка»** под полем: выбрать из уже загруженных или с компьютера.
+## Problem types
 
-Кнопка «Как это выглядит» показывает текст так, как его увидит ученик.
-Если нажать Ctrl+V, когда курсор не стоит в поле с текстом, картинка просто добавится
-в раздел «Картинки» курса.
+**Number** accepts a numeric answer with optional tolerance. Enable multiple labeled fields to require every field correct.
 
-## Картинки
+**Choice** accepts one option or, with multiple correct options enabled, the exact set. Choices support formulas and images.
 
-Картинки работают в условии, подсказках, разборе, вариантах ответа и вопросах к видео.
-Все картинки курса собраны в разделе «Картинки»: там видно размер, вес и сколько раз
-картинка используется, её можно заменить или удалить. Туда тоже можно перетащить файлы
-или вставить картинку из буфера.
+**Solution photos** can accompany a normal answer on any enabled problem. Students can photograph notebook work, choose a file, drag it in or paste with Ctrl+V. Until a server exists, photos stay in the student's browser. They have no XP effect. Enter grading criteria alongside for future teacher or AI review. Students cannot see them in the interface.
 
-- Имя файла редактор сам переводит в латиницу: «Схема опыта.png» станет `shema-opyta.png`.
-  Картинка, вставленная из буфера, получает имя по id задачи: `l2t3.png`.
-- **Тяжёлые картинки сжимаются сами.** Фотография или снимок экрана тяжелее 300 КБ или больше
-  1600 пикселей по большей стороне уменьшается и сжимается. Оригинал при этом сохраняется
-  и попадает в архив в отдельную папку `originals` — на сайт он не выкладывается, но остаётся
-  в репозитории на случай, если понадобится исходное качество. Кнопка «Без сжатия» возвращает
-  оригинал на сайт.
-- Если картинка и после сжатия тяжелее 300 КБ, редактор об этом предупредит.
-- SVG и GIF не сжимаются. У SVG должны быть заданы размеры (`width` и `height` или `viewBox`).
-- Подходят PNG, JPEG, WebP, GIF и SVG. Фото с айфона в формате HEIC не подойдёт —
-  сохраните его как JPEG.
+Every problem has a title, statement, difficulty (1–5), hints and solution. Omit hints to hide the hint button and omit the solution to skip it after submission. Advanced options at the bottom contain `id` and exact XP value.
 
-## Типы задач
+## Protect IDs
 
-**Число.** Ученик вводит число. Можно задать допуск (на сколько ответ может отличаться).
-Галочка «Несколько полей ответа» превращает задачу в несколько подписанных полей:
-засчитывается, когда верны все.
+Progress uses problem `id`. Use Latin letters, digits, hyphens and underscores.
 
-**Выбор варианта.** Ученик выбирает один вариант или, если включено «Несколько верных
-вариантов», отмечает все верные. В вариантах работают формулы и картинки.
+- Changing a published problem ID resets its student progress and XP. The editor warns and offers to restore the previous ID.
+- Reusing another problem's ID inherits its progress. The editor assigns unused IDs automatically.
+- Changing a lesson ID breaks old links. Changing a course ID changes its directory and resets the whole course's progress.
 
-У любой задачи можно включить **«Можно приложить фото решения»**: ученик вводит ответ как
-обычно и дополнительно может сфотографировать своё решение из тетради. Пока сервера нет,
-фото хранится только в браузере ученика, никуда не отправляется и на XP не влияет.
-Ученик может выбрать файл, перетащить его или вставить из буфера (Ctrl+V).
-Рядом задаются **критерии проверки** — что должно быть в решении. Ученик их не видит;
-они понадобятся, когда решения будет проверять преподаватель или нейросеть.
+## 2. Export
 
-У каждой задачи есть название, условие, сложность (1–5), подсказки и разбор.
-Без подсказок у задачи нет кнопки подсказки, без разбора после ответа он не показывается.
-`id` задачи и точная цена в XP спрятаны в блоке «Дополнительно» внизу задачи — они нужны редко.
+The top export button downloads `edu-content-<date>.zip` or lists errors to fix. It includes `public/content/` for course data and published images and, if compression occurred, `originals/` for uncompressed files. The ZIP also backs up the draft. Import it in the editor on any computer.
 
-## Про id — это важно
+## 3. Upload through GitHub
 
-По `id` задачи хранится прогресс ученика.
+1. Extract `public` and, if present, `originals`.
+2. Open `https://github.com/ddphys/edu` at the root on `main`. Look for `public`, `src` and `README.md`.
+3. Choose **Add file → Upload files**.
+4. Drag in the full folders using Chrome, Edge or Firefox. GitHub places the files and replaces previous versions.
+5. Wait for all uploads, enter a short description such as “Add lesson 4” and choose **Commit changes**.
+6. Check **Actions** after a minute or two. Green indicates successful checks. On red, open the run and look for the lesson and problem in the diagnostic. Confirm publication separately because Vercel does not wait for Actions. A failed content build leaves the previous site in place.
 
-- Если поменять `id` у уже опубликованной задачи, прогресс по ней у учеников обнулится:
-  решённая задача снова станет нерешённой, XP за неё пропадут. Редактор предупреждает
-  об этом отдельно и предлагает кнопку «Вернуть прежний id».
-- Если дать новой задаче `id`, который раньше был у другой, она унаследует чужой прогресс.
-  Редактор сам подбирает новым задачам `id`, которых ещё не было.
-- `id` урока попадает в адрес страницы: поменяете — старые ссылки на урок перестанут
-  открываться. `id` курса — это ещё и имя его папки; поменяете — обнулится весь прогресс по курсу.
+Upload at most 100 files at a time, each at most 25 MB. For many images, upload `public` first and `originals` separately. Omit `originals` if unnecessary.
 
-В `id` можно использовать латинские буквы, цифры, дефис и подчёркивание.
+Uploads delete nothing. Removed images or courses remain in the repository. Extra files may trigger a build warning but do not stop the site. To remove a file manually, open it on GitHub and choose **… → Delete file**.
 
-## 2. Выгрузка
-
-Кнопка **«Выгрузить архив»** вверху скачивает файл `edu-content-<дата>.zip`.
-Если в курсе есть ошибки, архив не выгрузится — редактор покажет, что исправить.
-
-В архиве две папки:
-
-```
-public/content/…     — данные курсов и картинки, из них собирается сайт
-originals/…          — несжатые оригиналы картинок (если что-то сжималось)
-```
-
-Архив — это ещё и резервная копия черновика: кнопка «Загрузить архив» открывает его
-обратно в редакторе, на любом компьютере.
-
-## 3. Как положить архив в репозиторий через сайт GitHub
-
-1. Распакуйте архив на компьютере. Получатся папки `public` и (если были сжатые картинки) `originals`.
-2. Откройте репозиторий на GitHub: `https://github.com/ddphys/edu`. Убедитесь, что вы на главной
-   странице репозитория (видны папки `public`, `src` и файл `README.md`), а не внутри какой-то папки,
-   и что выбрана ветка `main`.
-3. Нажмите **Add file → Upload files**.
-4. Перетащите мышью папки `public` и `originals` целиком в область загрузки. GitHub сам разложит
-   файлы по своим местам и заменит старые версии. (Перетаскивание папок работает в Chrome, Edge
-   и Firefox.)
-5. Дождитесь, пока все файлы загрузятся, внизу напишите пару слов о том, что изменилось
-   (например, «Добавлен урок 4»), и нажмите **Commit changes**.
-6. Откройте вкладку **Actions**. Через минуту-две напротив вашего изменения появится зелёная
-   галочка — сайт обновился. Красный крестик значит, что сайт не обновился и остался прежним:
-   откройте запись и посмотрите сообщение — там по-русски написано, в каком уроке и какой задаче
-   ошибка.
-
-Что нужно знать:
-
-- За один раз GitHub принимает до 100 файлов и файлы не больше 25 МБ каждый. Если картинок
-  очень много, загрузите сначала `public`, потом `originals`.
-- **Загрузка ничего не удаляет.** Если вы удалили в редакторе картинку или курс, их файлы
-  останутся в репозитории. Сайту это не мешает (при сборке будет только предупреждение
-  про лишний файл), но при желании их можно удалить вручную: откройте файл на GitHub →
-  меню «…» → Delete file.
-- Папку `originals` можно не загружать, если оригиналы картинок вам не нужны.
-- Если курс правят двое, договоритесь об очерёдности: редактор не объединяет чужие правки.
-  Чтобы начать с того, что сейчас на сайте, нажмите «Сбросить черновик».
+Coordinate turns with other editors. Drafts cannot merge other people's edits. Reset the draft to start from the published site.

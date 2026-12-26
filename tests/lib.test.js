@@ -18,8 +18,8 @@ import {
 } from '../src/lib.js'
 import { getParts, isCorrect } from '../src/types/number/index.js'
 
-// Настройки XP теперь лежат в курсе. Тесты проверяют правила с настройками по умолчанию —
-// теми же, что были в src/data/course.js.
+// Courses now hold XP settings. Use the defaults previously defined
+// in src/data/course.js to test scoring rules.
 const course = DEFAULT_XP_RULES
 const taskMaxXp = (task) => taskMaxXpIn(task, course)
 const errorCost = (task) => errorCostIn(task, course)
@@ -28,8 +28,8 @@ const minXp = (task) => minXpIn(task, course)
 const calcXp = (task, hints, errors) => calcXpIn(task, course, hints, errors)
 const cooldownAfter = (errors) => cooldownAfterIn(errors, course)
 
-describe('parseNumber — разбор числа', () => {
-  it('понимает целые и дробные числа', () => {
+describe('parseNumber', () => {
+  it('parses integers and decimals', () => {
     expect(parseNumber('8')).toBe(8)
     expect(parseNumber('2.5')).toBe(2.5)
     expect(parseNumber('2,5')).toBe(2.5)
@@ -39,28 +39,28 @@ describe('parseNumber — разбор числа', () => {
     expect(parseNumber('0')).toBe(0)
   })
 
-  it('не учитывает пробелы, в том числе внутри числа и неразрывные', () => {
+  it('ignores spaces, including internal and nonbreaking spaces', () => {
     expect(parseNumber(' 1 000 ')).toBe(1000)
     expect(parseNumber('1 000')).toBe(1000)
     expect(parseNumber('- 6')).toBe(-6)
   })
 
-  it('дефис, минус и тире — один и тот же знак', () => {
+  it('treats hyphens, minus signs and dashes alike', () => {
     for (const s of ['-6', '−6', '–6', '—6', '‐6']) expect(parseNumber(s)).toBe(-6)
   })
 
-  it('всё, что не число, даёт null', () => {
+  it('returns null for invalid numbers', () => {
     for (const s of ['8 м/с', 'abc', '1e3', '', '   ', '1,2,3', '--5', '5-', '1/2', null, undefined])
       expect(parseNumber(s)).toBeNull()
   })
 
-  it('для полей числового ответа везде используется обычная клавиатура (чтобы был минус)', () => {
+  it('uses the standard keyboard for all numeric answers so a minus sign is available', () => {
     expect(answerInputMode).toBe('text')
   })
 })
 
-describe('isCorrect и getParts — проверка ответа', () => {
-  it('без допуска нужен точный ответ', () => {
+describe('Answer checking with isCorrect and getParts', () => {
+  it('requires an exact match without a tolerance', () => {
     expect(isCorrect({ answer: 8 }, '8')).toBe(true)
     expect(isCorrect({ answer: 8 }, '8,0')).toBe(true)
     expect(isCorrect({ answer: 8 }, '8.1')).toBe(false)
@@ -68,7 +68,7 @@ describe('isCorrect и getParts — проверка ответа', () => {
     expect(isCorrect({ answer: -6 }, '6')).toBe(false)
   })
 
-  it('допуск включает границы', () => {
+  it('includes both tolerance limits', () => {
     const part = { answer: 34.6, tolerance: 0.1 }
     expect(isCorrect(part, '34,6')).toBe(true)
     expect(isCorrect(part, '34.7')).toBe(true)
@@ -76,47 +76,47 @@ describe('isCorrect и getParts — проверка ответа', () => {
     expect(isCorrect(part, '34.71')).toBe(false)
   })
 
-  it('не число — не верно', () => {
+  it('rejects nonnumeric input', () => {
     expect(isCorrect({ answer: 8 }, '8 м/с')).toBe(false)
     expect(isCorrect({ answer: 0 }, '')).toBe(false)
   })
 
-  it('задача с одним ответом превращается в одно поле', () => {
+  it('converts a single answer to one field', () => {
     expect(getParts({ answer: 8, tolerance: 0.5 })).toEqual([{ label: 'Ваш ответ', answer: 8, tolerance: 0.5 }])
   })
 
-  it('задача с parts отдаёт свои поля', () => {
+  it('returns the fields defined in parts', () => {
     const parts = [{ label: 'a', answer: 1 }, { label: 'b', answer: 2 }]
     expect(getParts({ parts })).toBe(parts)
   })
 })
 
-describe('XP — цена задачи и штрафы', () => {
+describe('XP values and penalties', () => {
   const byLevel = (level) => ({ level })
 
-  it('цена по уровню: 5 / 10 / 20 / 35 / 50, без уровня — как у уровня 2', () => {
+  it('awards 5 / 10 / 20 / 35 / 50 by level and defaults to level 2', () => {
     expect([1, 2, 3, 4, 5].map((l) => taskMaxXp(byLevel(l)))).toEqual([5, 10, 20, 35, 50])
     expect(taskMaxXp({})).toBe(10)
   })
 
-  it('поле xp важнее уровня', () => {
+  it('gives the xp field priority over level', () => {
     expect(taskMaxXp({ level: 5, xp: 12 })).toBe(12)
   })
 
-  it('ошибка стоит 20% цены, округление до целого, не меньше 1', () => {
+  it('deducts 20% per error rounded to whole XP with a minimum of 1', () => {
     expect([1, 2, 3, 4, 5].map((l) => errorCost(byLevel(l)))).toEqual([1, 2, 4, 7, 10])
     expect(errorCost({ xp: 1 })).toBe(1)
   })
 
-  it('подсказка стоит 25% цены: у задачи за 5 XP — 1, за 10 XP — 3', () => {
+  it('charges 25% per hint, or 1 XP at 5 XP and 3 XP at 10 XP', () => {
     expect([1, 2, 3, 4, 5].map((l) => hintCost(byLevel(l)))).toEqual([1, 3, 5, 9, 13])
   })
 
-  it('минимум за самостоятельное решение — 25% цены', () => {
+  it('guarantees at least 25% for independent solutions', () => {
     expect([1, 2, 3, 4, 5].map((l) => minXp(byLevel(l)))).toEqual([1, 3, 5, 9, 13])
   })
 
-  it('штрафы вычитаются, а не перемножаются', () => {
+  it('subtracts penalties additively', () => {
     const t = byLevel(3) // 20 XP
     expect(calcXp(t, 0, 0)).toBe(20)
     expect(calcXp(t, 1, 0)).toBe(15)
@@ -124,7 +124,7 @@ describe('XP — цена задачи и штрафы', () => {
     expect(calcXp(t, 1, 2)).toBe(7)
   })
 
-  it('решил сам — не меньше минимума, сколько бы ни было ошибок', () => {
+  it('preserves the minimum for independent solutions regardless of error count', () => {
     const t = byLevel(3)
     expect(calcXp(t, 2, 3)).toBe(5)
     expect(calcXp(t, 0, 100)).toBe(5)
@@ -132,46 +132,46 @@ describe('XP — цена задачи и штрафы', () => {
   })
 })
 
-describe('cooldownAfter — пауза от перебора', () => {
-  it('первые две ошибки без паузы, с третьей — 20 секунд после каждой', () => {
+describe('cooldownAfter guessing protection', () => {
+  it('skips the first two errors and waits 20 seconds after each subsequent error', () => {
     expect([0, 1, 2].map(cooldownAfter)).toEqual([0, 0, 0])
     expect([3, 4, 10].map(cooldownAfter)).toEqual([20000, 20000, 20000])
   })
 })
 
-describe('errorsOf — чтение старых сохранений', () => {
-  it('новое сохранение: берётся errors', () => {
+describe('errorsOf legacy saves', () => {
+  it('reads errors from current saves', () => {
     expect(errorsOf({ errors: 2, attempts: 7, status: 'correct' })).toBe(2)
     expect(errorsOf({ errors: 0, attempts: 5 })).toBe(0)
   })
 
-  it('старое сохранение: attempts включает верную попытку', () => {
+  it('accounts for the correct attempt in legacy attempts', () => {
     expect(errorsOf({ attempts: 3, status: 'correct' })).toBe(2)
     expect(errorsOf({ attempts: 1, status: 'correct' })).toBe(0)
     expect(errorsOf({ attempts: 0, status: 'correct' })).toBe(0)
   })
 
-  it('старое сохранение без верного ответа: все попытки — ошибки', () => {
+  it('counts all attempts as errors in unsolved legacy problems', () => {
     expect(errorsOf({ attempts: 3, status: 'pending' })).toBe(3)
     expect(errorsOf({ attempts: 2, status: 'wrong' })).toBe(2)
     expect(errorsOf({ attempts: 2, status: 'skipped' })).toBe(2)
   })
 
-  it('normalizeState дополняет состояние и не теряет ошибки старого сохранения', () => {
+  it('fills missing state via normalizeState without losing legacy errors', () => {
     expect(normalizeState(undefined)).toEqual(emptyTaskState)
     expect(normalizeState({ status: 'correct', attempts: 3, xp: 3 })).toMatchObject({ errors: 2, hintsUsed: 0, okParts: [], xp: 3 })
     expect(normalizeState({ status: 'pending', attempts: 2 }).errors).toBe(2)
     expect(normalizeState({ errors: 1, attempts: 9 }).errors).toBe(1)
   })
 
-  it('пустое состояние — ноль ошибок', () => {
+  it('reports zero errors for empty state', () => {
     expect(errorsOf({})).toBe(0)
     expect(errorsOf(emptyTaskState)).toBe(0)
   })
 })
 
-describe('parseVideo — разбор ссылки на видео', () => {
-  it('YouTube во всех видах ссылок', () => {
+describe('parseVideo URL handling', () => {
+  it('handles all supported YouTube links', () => {
     const id = 'dQw4w9WgXcQ'
     for (const url of [
       `https://www.youtube.com/watch?v=${id}`,
@@ -190,7 +190,7 @@ describe('parseVideo — разбор ссылки на видео', () => {
     }
   })
 
-  it('Rutube: ссылка, встраивание и голый id', () => {
+  it('handles Rutube links, embeds and bare IDs', () => {
     const id = '09391c5817d4189bc014b23f904e324c'
     const expected = { type: 'rutube', id, embed: `https://rutube.ru/play/embed/${id}` }
     expect(parseVideo(`https://rutube.ru/video/${id}/`)).toEqual(expected)
@@ -199,7 +199,7 @@ describe('parseVideo — разбор ссылки на видео', () => {
     expect(parseVideo(id.toUpperCase())).toEqual(expected)
   })
 
-  it('Rutube: видео по ссылке с ключом доступа', () => {
+  it('handles Rutube links with access keys', () => {
     const id = '09391c5817d4189bc014b23f904e324c'
     expect(parseVideo(`https://rutube.ru/video/private/${id}/?p=AbC-1_x`).embed).toBe(
       `https://rutube.ru/play/embed/${id}/?p=AbC-1_x`,
@@ -212,36 +212,36 @@ describe('parseVideo — разбор ссылки на видео', () => {
     expect(parseVideo('https://kinescope.io/embed/abcDEF123')).toEqual(expected)
   })
 
-  it('прямая ссылка на файл', () => {
+  it('handles direct file URLs', () => {
     expect(parseVideo('https://example.com/lesson.mp4')).toEqual({ type: 'file', src: 'https://example.com/lesson.mp4' })
     expect(parseVideo('https://example.com/a.WEBM?x=1').type).toBe('file')
     expect(parseVideo('https://example.com/a.mov#t=5').type).toBe('file')
   })
 
-  it('пустая и нераспознанная ссылка — null', () => {
-    for (const url of ['', '   ', null, undefined, 'https://example.com/page', 'просто текст'])
+  it('returns null for empty or unknown links', () => {
+    for (const url of ['', '   ', null, undefined, 'https://example.com/page', 'plain text'])
       expect(parseVideo(url)).toBeNull()
   })
 
-  it('пробелы вокруг ссылки не мешают', () => {
+  it('ignores surrounding whitespace', () => {
     expect(parseVideo('  https://youtu.be/dQw4w9WgXcQ \n').type).toBe('youtube')
   })
 })
 
-describe('allTasks — задачи урока плоским списком', () => {
-  it('раскрывает группы и сохраняет порядок', () => {
-    const lesson = { tasks: [{ id: 'a' }, { title: 'Группа', tasks: [{ id: 'b' }, { id: 'c' }] }, { id: 'd' }] }
+describe('allTasks flat lesson list', () => {
+  it('expands groups in order', () => {
+    const lesson = { tasks: [{ id: 'a' }, { title: 'Group', tasks: [{ id: 'b' }, { id: 'c' }] }, { id: 'd' }] }
     expect(allTasks(lesson).map((t) => t.id)).toEqual(['a', 'b', 'c', 'd'])
   })
 
-  it('урок без задач и пустая группа', () => {
+  it('handles lessons without problems and empty groups', () => {
     expect(allTasks({})).toEqual([])
-    expect(allTasks({ tasks: [{ title: 'Пусто', tasks: [] }] })).toEqual([])
+    expect(allTasks({ tasks: [{ title: 'Empty', tasks: [] }] })).toEqual([])
   })
 })
 
-describe('plural — склонение', () => {
-  it('подсказка / подсказки / подсказок', () => {
+describe('plural inflection', () => {
+  it('selects the correct Russian form of hint', () => {
     const f = (n) => plural(n, 'подсказку', 'подсказки', 'подсказок')
     expect([1, 21, 101].map(f)).toEqual(['подсказку', 'подсказку', 'подсказку'])
     expect([2, 3, 4, 22].map(f)).toEqual(['подсказки', 'подсказки', 'подсказки', 'подсказки'])
@@ -249,8 +249,8 @@ describe('plural — склонение', () => {
   })
 })
 
-describe('emptyTaskState — начальное состояние задачи', () => {
-  it('задача ждёт решения, без ошибок, подсказок и XP', () => {
+describe('emptyTaskState', () => {
+  it('starts pending without errors, hints or XP', () => {
     expect(emptyTaskState).toEqual({
       status: 'pending',
       errors: 0,

@@ -1,164 +1,146 @@
-# Модуль «Бланк проверки ЕГЭ по физике»: передача агенту, который собирает сайт
+# Physics EGE scoring form migration handoff
 
-Это один из модулей будущей платформы репетитора по физике (подготовка к ЕГЭ, группы до 5–6 учеников). Модуль уже работает как самостоятельная HTML-страница. Задача агента: перенести его в платформу, сохранив логику, внешний вид и принятые решения, и заменить локальное хранение на базу сайта.
+The standalone HTML module belongs in a physics tutoring platform for EGE groups of up to 5–6 students. Preserve logic, appearance and decisions while replacing local storage with the site database.
 
-Файлы в пакете:
+| Package file | Purpose |
+| --- | --- |
+| `README-blank-ege.md` | This handoff |
+| `blank-ege.html` | Working single-file reference. Double-click to open in Chrome without building. |
+| `ege-data-sample.json` | Sample in the current format |
 
-| Файл | Что это |
-|---|---|
-| `README-blank-ege.md` | Этот документ: всё, что нужно знать |
-| `blank-ege.html` | Эталонная рабочая реализация (один файл, без сборки). Открывается в Chrome двойным щелчком |
-| `ege-data-sample.json` | Пример файла данных в текущем формате |
+The teacher, Danil Denisovich, grades mock exams, shows results and sends a results card.
 
-Пользователь: преподаватель (Данил Денисович). Проверяет пробники учеников, выставляет первичные баллы по заданиям, показывает ученику результат и отправляет ему картинку-карточку.
+## 1. Workflow
 
----
+1. Select student and exam. Tap the raw score for each of 26 problems.
+2. Immediately show raw score out of 45, scaled score out of 100 on the official scale, progress toward threshold 36 and personal goal, and topic scores.
+3. Show exam history as a scaled score chart and list.
+4. List students and goals.
+5. Generate a 1080×1520 PNG card for the student.
 
-## 1. Что делает модуль
+## 2. Physics EGE 2026
 
-1. Преподаватель выбирает ученика и пробник, тапает балл за каждое из 26 заданий.
-2. Сразу видно: первичный балл (из 45), тестовый (из 100) по официальной шкале, прогресс к порогу 36 и к личной цели ученика, баллы по темам.
-3. История пробников ученика: график роста тестового балла и список пробников.
-4. Список учеников с целями.
-5. Кнопка «Карточка для ученика»: генерирует PNG 1080×1520 с результатом, его отправляют ученику.
+Source — FIPI 2026 methodological guidelines.
 
----
-
-## 2. Структура ЕГЭ по физике 2026 (источник: методические рекомендации ФИПИ 2026)
-
-### Максимальные баллы по заданиям (всего 45)
+### Maximum scores
 
 ```
-Задание: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 | 21 22 23 24 25 26
-Макс:    1 1 1 1 2 2 1 1 2 2  1  1  1  2  2  1  2  2  1  1  |  3  2  2  3  3  4
+Problem  1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 | 21 22 23 24 25 26
+Maximum  1 1 1 1 2 2 1 1 2 2  1  1  1  2  2  1  2  2  1  1  |  3  2  2  3  3  4
 ```
-Часть 1: задания 1–20 (28 баллов). Часть 2: задания 21–26 (17 баллов).
 
-### Перевод первичных баллов в тестовые (индекс = первичный балл 0..45)
+Part 1 covers 1–20 (28 points). Part 2 covers 21–26 (17 points). Total 45.
+
+### Conversion indexed by raw score 0..45
 
 ```
 [0,5,9,14,18,23,27,32,36,39,41,43,44,46,48,49,51,53,54,56,58,59,61,62,64,65,67,68,70,71,73,74,76,77,79,80,82,84,86,88,90,92,94,96,98,100]
 ```
-Минимальный порог: 36 тестовых (8 первичных). Шкалу дал преподаватель. Её стоит держать в настройках, а не прошивать в коде, потому что она может меняться по годам.
 
-### Темы и цвета (утверждены преподавателем, менять нельзя)
+Minimum 36 scaled (8 raw). The teacher supplied this scale. Keep it configurable because it can change annually.
 
-| Тема | Задания | Макс. | Цвет (светлая / тёмная тема) |
-|---|---|---|---|
-| Механика | 1–6, 22, 26 | 14 | синий `#3B82F6` / `#6EA8FF` |
-| МКТ и термодинамика (одна тема) | 7–10, 23, 24 | 11 | зелёный `#2FAE62` / `#5FD08A` |
-| Электродинамика (вкл. оптику) | 11–15, 21, 25 | 13 | жёлтый `#EAB308` / `#F2C94C` |
-| Квантовая физика | 16–17 | 3 | красный `#E5483B` / `#F27B72` |
-| Методы познания | 19–20 | 2 | серый `#A3A9B5` / `#9AA3B2` |
-| Сквозное (по всем разделам) | 18 | 2 | чёрный `#16181D` / светлый `#ECEEF2` в тёмной теме |
+### Teacher-approved topics and colors
 
-Сумма максимумов по темам равна 45. Это хорошая проверка при переносе.
+Do not change these. Verify maxima total 45 on migration.
 
-Подсказки к заданиям (всплывают при наведении на номер): 13 «Электродинамика: колебания и оптика», 18 «Сквозное: по всем разделам», 21 «Качественная задача: электродинамика», 22 «Расчётная задача по механике», 23 «МКТ и термодинамика, расчётная задача», 24 «МКТ и термодинамика, высокий уровень», 25 «Геометрическая оптика», 26 «Механика с обоснованием».
+| Topic | Problems | Max | Light / dark |
+| --- | --- | --- | --- |
+| Mechanics | 1–6, 22, 26 | 14 | Blue `#3B82F6` / `#6EA8FF` |
+| Molecular kinetic theory and thermodynamics (one topic) | 7–10, 23, 24 | 11 | Green `#2FAE62` / `#5FD08A` |
+| Electrodynamics including optics | 11–15, 21, 25 | 13 | Yellow `#EAB308` / `#F2C94C` |
+| Quantum physics | 16–17 | 3 | Red `#E5483B` / `#F27B72` |
+| Scientific methods | 19–20 | 2 | Gray `#A3A9B5` / `#9AA3B2` |
+| Cross-topic | 18 | 2 | Black `#16181D` / light `#ECEEF2` |
 
----
+Number hover hints cover oscillations and optics in electrodynamics (13), all sections (18), qualitative electrodynamics (21), mechanics calculation (22), molecular theory and thermodynamics calculation (23) and advanced problem (24), geometrical optics (25) and mechanics with justification (26).
 
-## 3. Модель данных
+## 3. Data model
 
-Две сущности. Сейчас они хранятся одним JSON-файлом (см. `ege-data-sample.json`).
+Two entities share one JSON file. See `ege-data-sample.json`.
 
-**Student (ученик)**
-| Поле | Тип | Смысл |
-|---|---|---|
-| id | string | идентификатор |
-| name | string | имя, до 60 символов |
-| goal | int | цель в тестовых баллах, 36..100, по умолчанию 80 |
-| createdAt | int (ms) | время создания |
+| Student field | Type | Meaning |
+| --- | --- | --- |
+| id | string | Identifier |
+| name | string | Up to 60 characters |
+| goal | int | Scaled target 36..100, default 80 |
+| createdAt | int (ms) | Creation time |
 
-**Exam (пробник)**
-| Поле | Тип | Смысл |
-|---|---|---|
-| id | string | идентификатор |
-| studentId | string | ссылка на ученика |
-| title | string | например «Пробник 3», до 60 символов |
-| date | `YYYY-MM-DD` | дата пробника |
-| createdAt | int (ms) | время создания, второй ключ сортировки после даты |
-| scores | object | `{"<номер задания>": балл}` |
+| Exam field | Type | Meaning |
+| --- | --- | --- |
+| id | string | Identifier |
+| studentId | string | Student reference |
+| title | string | Up to 60 characters, e.g. Mock exam 3 |
+| date | `YYYY-MM-DD` | Exam date |
+| createdAt | int (ms) | Creation time, secondary sort after date |
+| scores | object | `{"<problem number>": score}` |
 
-Значения в `scores`:
-- ключа нет: задание ещё не проверено;
-- `0..max`: выставленный балл;
-- `-1`: «не решал» (не приступал). Даёт 0 баллов, считается проверенным, на карточке показывается «н/р».
+Missing keys mean ungraded. `0..max` is awarded credit. `-1` means unattempted, graded at zero and displayed as “н/р” on the card.
 
-Служебное (только в локальной версии): `_t` (время последнего изменения записи, мс) и `deleted` (`{"exams/<id>": время удаления}`). Нужны для слияния копий без потери данных. В базе сайта их заменяют обычные `updated_at` и мягкое удаление.
+Local-only `_t` (last record edit in ms) and `deleted` (`{"exams/<id>": deletion time}`) support lossless merges. Use `updated_at` and soft deletion in the database.
 
-### Расчёты (функция `calc` в `blank-ege.html`)
-- первичный = сумма баллов (без `-1`); тестовый = `CONV[первичный]`;
-- по частям: часть 1 (1–20), часть 2 (21–26);
-- по темам: набрано / потеряно / максимум;
-- потеряно = сумма (макс. − балл) по проверенным заданиям; «не решал» теряет максимум;
-- «до порога» и «до цели» = минимальный первичный, при котором `CONV[p] >= порог`, минус текущий первичный.
+### Calculations in `calc` in `blank-ege.html`
 
-Контрольный пример: пробник `ex_2` из `ege-data-sample.json` даёт 14 первичных и 48 тестовых. По темам: механика 5/14, МКТ 5/11, электродинамика 2/13, квантовая 0/3, методы 0/2, сквозное 2/2.
+- Sum scores excluding `-1` for raw. Scale via `CONV[raw]`.
+- Split by parts (1–20, 21–26). Report earned, lost and maximum by topic.
+- Sum maximum minus score over graded problems only. Unattempted loses the full maximum.
+- For threshold or goal, subtract current raw from the smallest p with `CONV[p] >= target`.
 
----
+Control case `ex_2` in `ege-data-sample.json` gives 14 raw and 48 scaled. Mechanics 5/14, molecular theory 5/11, electrodynamics 2/13, quantum 0/3, methods 0/2, cross-topic 2/2.
 
-## 4. Экраны и поведение
+## 4. Screens
 
-Навигация вверху: «Проверка», «История», «Ученики», справа выбор ученика.
+Top navigation includes grading, history and students, with student selection on the right.
 
-**Проверка**
-- Выбор пробника и кнопка «+ Пробник» (новый получает название «Пробник N» и сегодняшнюю дату).
-- Легенда тем, затем часть 1 и часть 2. На широком экране каждая часть в две колонки.
-- Строка задания: номер с цветной полоской темы слева, кнопки `–` (не решал), `0`, `1` … `max`. Тап ставит балл, повторный тап по тому же баллу снимает его.
-- Цвет состояния задания: зелёный (полный балл), жёлтый (частичный), красный (0), серый зачёркнутый (не решал), без цвета (не проверено). Цвета состояния и цвета тем разные, их нельзя смешивать.
-- Справа карточка итога: крупный тестовый балл, «N из 45 первичных», полоса прогресса, плашки «порог 36 пройден / до порога», «до цели», «потеряно», «не решал», полоски по темам, минималистичный график перевода (без сетки: кривая шкалы, пройденный участок выделен, пунктиры порога и цели, точка «14 → 48»).
-- На телефоне задания идут первыми, сверху липкая мини-полоска «14/45 → 48».
+**Grading**
 
-**История**: график тестового балла по пробникам (пунктиры порога и цели, клик по точке открывает пробник). Под ним список пробников (дата, название, первичный, тестовый). Нажатие на строку раскрывает редактирование названия и даты, кнопки «Открыть» и «Удалить» (удаление с подтверждением вторым нажатием).
+- Select or add a mock exam. Default to Mock exam N and today's date.
+- Follow the topic legend with parts 1 and 2, each in two columns on wide screens.
+- Each row has a left topic stripe, number and buttons `–` (unattempted), `0`, `1` … `max`. Tap to set, repeat to clear.
+- Full credit is green, partial yellow, zero red, unattempted gray struck through and ungraded uncolored. Keep status colors distinct from topic colors.
+- Right summary shows large scaled score, N of 45 raw, progress, threshold 36 passed or gap, goal gap, losses, unattempted count and topic bars. Show a gridless conversion curve highlighting the completed portion, dashed threshold and goal and point 14 → 48.
+- On phones put problems first below a sticky miniature 14/45 → 48 bar.
 
-**Ученики**: список (имя, цель, число пробников, последний тестовый балл), добавление, изменение, удаление с подтверждением (вместе с пробниками). В локальной версии здесь же блок «Данные».
+**History** plots scaled exam scores with dashed threshold and goal. Click a point to open the exam. List date, title, raw and scaled underneath. Expand a row to edit title/date, open or delete. Require a second press to confirm deletion.
 
-**Карточка для ученика (PNG)**: имя, пробник и дата, крупный тестовый балл, первичный, части 1/2, 26 клеток заданий (метка темы сверху, балл `x/max`, «н/р» или точка, если не проверено), блок «По темам», график перевода. Рисуется на canvas, шрифт Onest.
+**Students** lists name, goal, exam count and latest scaled score. Allow adding and editing. Confirm deletion including exams. The local version includes the data panel.
 
----
+**Student PNG** uses canvas and Onest. Include name, exam, date, large scaled score, raw, parts 1/2, 26 cells with topic marker above and `x/max`, “н/р” or dot if ungraded, topic breakdown and conversion chart.
 
-## 5. Дизайн (утверждённые решения)
+## 5. Approved design
 
-- Преподаватель просил: легко, современно, компактно, без перегруза. Первая версия была отклонена как тяжёлая (засечки, сетка на графике, всё на одном экране).
-- Шрифт **Onest** (Google Fonts), без засечек. Без моноширинных шрифтов.
-- Светлый фон `#F5F6F8`, карточки белые со скруглением 14px и тонкой обводкой, акцент `#3A5BD9`. Есть тёмная тема.
-- Графики минимальные: без сетки и лишних осей.
-- Цвета тем фиксированы (см. раздел 2).
-- Все тексты интерфейса по-русски, коротко. Длинные тире («—») в текстах не использовать.
+- Keep it light, modern and compact. The teacher rejected the heavy first version with serifs, chart grid and everything on one screen.
+- Use sans-serif **Onest** (Google Fonts). Avoid monospace.
+- Use `#F5F6F8` background, white cards with 14px corners and thin borders, and `#3A5BD9` accent. Support dark mode.
+- Avoid chart grids and extra axes. Keep section 2 topic colors fixed.
+- Keep UI copy short and in Russian without em dashes.
 
----
+## 6. Storage migration
 
-## 6. Хранение сейчас и что сделать на платформе
+Standalone `blank-ege.html` uses Chrome/Edge File System Access API to write `ege-data-sample.json` after every score with 350 ms delay and immediate flush on tab close. Keep a localStorage copy. Download and upload backups. Merge by record edit time without resurrecting deletions. A separate `<script>` shim implements `db` (`collection(name).onSnapshot`, `doc("students/<id>").set / delete`) independently of logic.
 
-**Сейчас (`blank-ege.html`)**: страница открывается локально в Chrome/Edge и через File System Access API пишет все данные в `ege-данные.json` после каждого балла (запись с задержкой 350 мс, а при закрытии вкладки сразу). Копия также лежит в localStorage. Есть «Скачать копию» и «Загрузить копию». Копии объединяются по времени изменения записи, удалённое не возвращается. В коде хранилище отделено от логики: интерфейс работает с объектом `db` (`collection(name).onSnapshot`, `doc("students/<id>").set / delete`). Его реализует отдельный `<script>` (шим), поэтому хранилище легко заменить.
+Platform recommendations follow.
 
-**На платформе** рекомендуется:
-1. Таблицы `students`, `exams` (scores как JSONB или отдельная таблица `exam_scores(exam_id, task_no, value)` со значениями `-1..4`), плюс `teacher_id`, `updated_at`, мягкое удаление.
-2. Роли: преподаватель видит и правит всех своих учеников; ученик в будущем видит только свои пробники и карточку (только чтение).
-3. Импорт: принять `ege-данные.json` текущего формата (раздел 3) и загрузить в базу, чтобы перенести накопленные данные.
-4. Сохранять балл сразу после тапа (оптимистичное обновление), с индикатором «сохранено / сохраняю / не сохранилось».
-5. Шкалу перевода, порог и разбивку по темам держать в конфиге или таблице.
-6. Генерацию карточки оставить на клиенте (canvas), см. `drawCard` в эталоне.
+1. Use `students` and `exams` with JSONB scores or separate `exam_scores(exam_id, task_no, value)` in `-1..4`. Include `teacher_id`, `updated_at` and soft deletion.
+2. Teachers see and edit their own students. Future students see only their own exams and card, read-only.
+3. Import current `ege-data-sample.json` records (section 3) into the database.
+4. Save immediately on tap with optimistic updates and saved/saving/failed status.
+5. Configure conversion, threshold and topics in settings or a table.
+6. Keep canvas generation client-side. See reference `drawCard`.
 
----
+## 7. Prevent known regressions
 
-## 7. Ошибки, которые уже были найдены и исправлены (не повторить при переносе)
+- Merge by modification time when connecting a file. Preserve earlier input.
+- Never restore deleted records from an old copy.
+- Validate before writing. Never overwrite unrelated or corrupt JSON.
+- Keep concurrent tabs from overwriting each other.
+- Save the final score before tab close.
+- Preserve input focus across list renders while typing an exam title.
 
-- Подключение файла не должно затирать данные, введённые до подключения: нужно сливать по времени изменения, а не заменять.
-- Удалённые записи не должны «воскресать» из старой копии.
-- Нельзя перезаписывать чужой или повреждённый JSON: проверять формат перед записью.
-- Две открытые вкладки не должны затирать друг друга.
-- Последний балл перед закрытием вкладки должен сохраниться.
-- Повторный рендер списка не должен сбивать фокус в поле, где преподаватель печатает (название пробника).
+## 8. Discussed ideas still pending
 
----
-
-## 8. Идеи на будущее (обсуждались, не сделаны)
-
-- Экран «Сводка» по всем ученикам и группам: средний балл, слабые темы.
-- Ввод баллов с клавиатуры: цифра ставит балл и переходит к следующему заданию.
-- Сравнение с прошлым пробником по каждому заданию.
-- Комментарий к заданию для ученика (попадает на карточку).
-- Ежедневная автоматическая резервная копия.
-- Личный кабинет ученика с его историей и карточками.
+- Group and student overview with average score and weak topics.
+- Keyboard digits to score and advance.
+- Compare each problem with the previous exam.
+- Student-facing comments per problem on the card.
+- Daily automatic backup.
+- Student account with personal history and cards.

@@ -4,7 +4,7 @@ import { memoryKv } from '../src/api/progress.js'
 import { httpSource } from '../src/content/load.js'
 import { sampleContent, sourceOf } from './helpers.js'
 
-// Источник, у которого первые n запросов указанного метода обрываются, как при пропаже связи
+// Simulate a lost connection by dropping the first n calls to the selected method.
 function flaky(source, method, n = 1) {
   let left = n
   const calls = { count: 0 }
@@ -16,7 +16,7 @@ function flaky(source, method, n = 1) {
         calls.count++
         if (left > 0) {
           left--
-          throw new Error('Не удалось загрузить: нет связи')
+          throw new Error('Could not load data while offline')
         }
         return source[method](...args)
       },
@@ -24,14 +24,14 @@ function flaky(source, method, n = 1) {
   }
 }
 
-describe('восстановление после сетевой ошибки (P01)', () => {
-  it('первый запрос ответов оборван — повторная отправка проходит без перезагрузки, зачёт однократный', async () => {
+describe('Network recovery (P01)', () => {
+  it('retries a failed answer request without reloading and awards credit once', async () => {
     const { source, calls } = flaky(sourceOf(sampleContent()), 'loadPrivate')
     const kv = memoryKv()
     const api = createLocalApi({ source, kv })
 
-    await expect(api.submitAnswer('demo', 't1', ['8'])).rejects.toThrow(/нет связи/)
-    // Сбой ничего не записал в прогресс
+    await expect(api.submitAnswer('demo', 't1', ['8'])).rejects.toThrow(/offline/)
+    // The failed request left progress unchanged.
     expect((await api.getProgress()).courses.demo?.tasks?.t1).toBeUndefined()
 
     const ok = await api.submitAnswer('demo', 't1', ['8'])
@@ -39,7 +39,7 @@ describe('восстановление после сетевой ошибки (P
     expect(ok.state.xp).toBe(20)
     expect(calls.count).toBe(2)
 
-    // Ещё одна отправка того же ответа не начисляет XP второй раз
+    // Submitting the same answer again awards no extra XP.
     const again = await api.submitAnswer('demo', 't1', ['8'])
     expect(again.kind).toBe('noop')
     const { tasks } = (await api.getProgress()).courses.demo
@@ -48,7 +48,7 @@ describe('восстановление после сетевой ошибки (P
     expect(correct).toHaveLength(1)
   })
 
-  it('две одновременные отправки после восстановления дают один зачёт', async () => {
+  it('awards credit once for concurrent submissions after recovery', async () => {
     const { source } = flaky(sourceOf(sampleContent()), 'loadPrivate')
     const api = createLocalApi({ source, kv: memoryKv() })
     await expect(api.submitAnswer('demo', 't1', ['8'])).rejects.toThrow()
@@ -57,25 +57,25 @@ describe('восстановление после сетевой ошибки (P
     expect((await api.getProgress()).courses.demo.tasks.t1.xp).toBe(20)
   })
 
-  it('неудачная предзагрузка урока (подсказки и разборы) не мешает следующему действию', async () => {
+  it('allows the next action after failing to preload lesson hints and solutions', async () => {
     const { source } = flaky(sourceOf(sampleContent()), 'loadPrivate')
     const api = createLocalApi({ source, kv: memoryKv() })
     await expect(api.getRevealed('demo', ['t1'])).rejects.toThrow()
     expect((await api.takeHint('demo', 't1')).kind).toBe('hint')
   })
 
-  it('оборванный запрос индекса сайта не запоминается: следующий вызов загружает заново', async () => {
+  it('retries a failed site index request on the next call', async () => {
     const { source, calls } = flaky(sourceOf(sampleContent()), 'loadPublic')
     const api = createLocalApi({ source, kv: memoryKv() })
-    await expect(api.getContent()).rejects.toThrow(/нет связи/)
+    await expect(api.getContent()).rejects.toThrow(/offline/)
     const content = await api.getContent()
     expect(content.courses.map((c) => c.id)).toEqual(['demo'])
-    // Успешный результат запомнен
+    // The successful response is cached.
     await api.getContent()
     expect(calls.count).toBe(2)
   })
 
-  it('пока индекс недоступен, тренажёр пишет попытки в журнал', async () => {
+  it('logs trainer attempts while the index is unavailable', async () => {
     const { source } = flaky(sourceOf(sampleContent()), 'loadPublic', 99)
     const api = createLocalApi({ source, kv: memoryKv() })
     await api.logAttempt({ course: 'trainer-friction', task: 1, kind: 'correct' })
@@ -83,27 +83,27 @@ describe('восстановление после сетевой ошибки (P
   })
 })
 
-describe('загрузка каталога: сбой одного курса локален', () => {
+describe('Catalog loading isolates course failures', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   const respond = (body) => ({ ok: true, status: 200, json: async () => body })
 
-  it('недоступный course.json не блокирует остальные курсы', async () => {
+  it('loads other courses when one course.json is unavailable', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url) => {
-        if (url.includes('site.json')) return respond({ title: 'Сайт', courses: ['a', 'b'] })
+        if (url.includes('site.json')) return respond({ title: 'Site', courses: ['a', 'b'] })
         if (url.includes('courses/a/')) return respond({ id: 'a', title: 'A', lessons: [] })
         throw new TypeError('Failed to fetch')
       }),
     )
     const { site, courses, failed } = await httpSource.loadPublic()
-    expect(site.title).toBe('Сайт')
+    expect(site.title).toBe('Site')
     expect(courses.map((c) => c.id)).toEqual(['a'])
     expect(failed).toEqual(['b'])
   })
 
-  it('без сбоев поля failed нет', async () => {
+  it('omits failed when all requests succeed', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url) =>
@@ -113,7 +113,7 @@ describe('загрузка каталога: сбой одного курса л
     expect(await httpSource.loadPublic()).not.toHaveProperty('failed')
   })
 
-  it('недоступный индекс — понятная ошибка', async () => {
+  it('reports a clear error for an unavailable index', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })))
     await expect(httpSource.loadPublic()).rejects.toThrow(/ошибка 503/)
   })

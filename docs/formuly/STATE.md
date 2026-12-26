@@ -1,30 +1,30 @@
-# «Формулы» в ddphys
+# Formulas in ddphys
 
-В шапке сайта размещена ссылка «Формулы». Она открывает `./formuly/`. В демо три карточки: M01 (равномерное движение), M18 (второй закон Ньютона) и T04 (внутренняя энергия одноатомного газа). У каждой есть интерактивные обозначения и один пример с решением. Для M18 используется задание [ФИПИ № 19F564](https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid=19F564), для M01 и T04 выбраны авторские задачи.
+The Formulas header link opens `./formuly/`. Each demo card has interactive symbols and one worked example. M01 (uniform motion) and T04 (internal energy of a monatomic gas) use original problems. M18 (Newton's second law) uses [FIPI 19F564](https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid=19F564).
 
-## Что делать дальше
+## Next steps
 
-1. Преподавателю посмотреть M01, M18 и T04 и утвердить вид карточки и раскрываемого примера.
-2. При расширении начать с подготовленных 25 карточек механики M01–M33 и 15 карточек квантовой физики. Для Q есть 15 переработанных примеров. [Подготовленные материалы в истории ветки](https://github.com/ddphys/edu/tree/0db9fa5a050e9be8bbaee407a1d20db23be8780e/docs/formuly/materials). Проверить пустой блок формулы в текстовой Q05, ядерные индексы в Q01 и Q02, таблицы в решениях и перенос строк в M25 на телефоне.
-3. Разметить M34–M66, затем разделы T и E. Сверять обозначения и условия применимости по [PDF справочника](./formuly-fizika-ege.pdf) и [решениям по кодификатору](https://github.com/ddphys/edu/blob/0db9fa5a050e9be8bbaee407a1d20db23be8780e/docs/formuly/materials/codifier-decisions.md). Сохранять ID при объединениях. Для выросшего каталога добавить поиск.
-4. При подборе задач использовать один простой пример на карточку, в том числе для равносильных записей. Если подходящей задачи ФИПИ нет, использовать авторскую. Решение включает «Дано», «Найти», подстановку и «Ответ». Для ответа с π давать также число, для изменения величин давать код и расшифровку. Черновая подборка из 204 позиций составлена до объединения карточек. [Подборка в истории ветки](https://github.com/ddphys/edu/blob/22d12619127fca101bdd0520d8db080acf0b578e/docs/formuly/materials/examples-v2.json).
+1. The teacher reviews M01, M18 and T04 and approves the card and expandable example layout.
+2. Expand with the [prepared materials](https://github.com/ddphys/edu/tree/0db9fa5a050e9be8bbaee407a1d20db23be8780e/docs/formuly/materials). Start with 25 mechanics cards M01–M33 and 15 quantum physics cards with 15 revised examples. Check the empty formula block in text-only Q05, nuclear indices in Q01 and Q02, solution tables and M25 line wrapping on phones.
+3. Mark up M34–M66, then T and E. Check symbols and applicability against the [reference PDF](./formuly-fizika-ege.pdf) and [exam syllabus decisions](https://github.com/ddphys/edu/blob/0db9fa5a050e9be8bbaee407a1d20db23be8780e/docs/formuly/materials/codifier-decisions.md). Preserve IDs across merges. Add search as the catalog grows.
+4. Choose one simple example per card, even for equivalent expressions. Write an original if no FIPI problem fits. Include givens, unknowns, substitution and answer. Give numerical equivalents for answers with π and both code and interpretation for changes in quantities. The [204-item draft](https://github.com/ddphys/edu/blob/22d12619127fca101bdd0520d8db080acf0b578e/docs/formuly/materials/examples-v2.json) predates card consolidation.
 
-## Открытые решения
+## Open decisions
 
-| Вопрос | Как работать до решения |
+| Question | Until decided |
 | --- | --- |
-| Объединять ли T14 с M66 и M04 с M64? Какие записи оставить в T30, E04 и N7? | Оставлять карточки отдельными, сохранять исходные записи. |
-| Куда поместить M41, T21, E06, E44, E45? | Оставлять в своих разделах с пометкой «сверх кодификатора». Для M12, M14 и M15 уже выбран раздел «Нет в кодификаторе». |
-| Как оформлять текстовые E11 и E17? | Добавлять формулу только там, где она естественна. Редакторские пояснения показывать отдельным блоком. |
-| Устраивают ли названия Q11, M09, M12, M29, M31 и добавленные редактором условия? Какие варианты задач и ответов утвердить для Q? | Вернуться при просмотре соответствующих карточек. В примерах Q есть предварительные варианты. Для E01.1, E40.1 и M36.1 отдельно оценить сложность дополнительного шага. |
-| Оставить ли цвета раздела на метке и рамке примера? | Сохранить вид демо до просмотра. |
+| Merge T14 with M66 and M04 with M64? Which expressions belong in T30, E04 and N7? | Keep cards separate and retain original expressions. |
+| Where do M41, T21, E06, E44 and E45 belong? | Keep in their sections marked “beyond the syllabus”. M12, M14 and M15 already belong in “Outside the syllabus”. |
+| How to present text-based E11 and E17? | Add formulas only where natural. Separate editorial explanations. |
+| Approve titles for Q11, M09, M12, M29 and M31 and editor-added conditions? Which Q problems and answers? | Decide at card review. Q examples are provisional. Assess the extra step in E01.1, E40.1 and M36.1 separately. |
+| Keep section colors on example labels and borders? | Keep the demo design until review. |
 
-Для Q осталось выбрать варианты примеров: один или два для Q04 и Q11, числовой или качественный для Q08 и Q14, задачу ФИПИ или авторскую для Q13, вариант распада для Q05 и набор искомых величин для Q03. Для следующих разделов пригодятся ещё два решения: как записывать в бланк ответ из двух чисел и где давать значения констант в авторской задаче. Эти вопросы можно отложить до просмотра соответствующего раздела.
+For Q, choose one or two examples for Q04 and Q11, numerical or qualitative for Q08 and Q14, FIPI or original for Q13, a decay variant for Q05 and unknowns for Q03. Later sections need conventions for entering two numbers on the answer sheet and giving constants in original problems. These decisions can wait for section review.
 
-Позднее запланированы блок констант, закрытые преподавательские пометки и режим повторения. Ближайший этап ограничен справочником.
+The next phase covers only the reference. Constants, private teacher notes and revision mode come later.
 
-## Сборка и проверка
+## Build and check
 
-Из корня платформы выполнить `npm ci` и `npm run build`. Сборка помещает справочник в public/formuly/. Для проверки карточек запустить собранный сайт и выполнить из formuly команду `npm run test:demo`, указав в BASE адрес раздела без завершающей косой черты. CHROME_BIN задаёт путь к Chromium. Уведомление об исходной MIT-лицензии хранится в formuly/LICENSE.
+Run `npm ci` and `npm run build` from the platform root. The reference builds into `public/formuly/`. To test cards, serve the build and run `npm run test:demo` from `formuly` with `BASE` set to the section URL without a trailing slash. `CHROME_BIN` points to Chromium. See `formuly/LICENSE` for the original MIT notice.
 
-В полной сборке проверены переход из каталога, выбор каждой из трёх карточек, открытие обозначения и решения и возврат к курсам при размерах 1366×850 и 390×844. Ссылка «← ddphys» находится над названием справочника на компьютере и в верхней панели на телефоне без открытия меню «Разделы». Вход и возврат через M18 проверяет корневой автопроход `npm run e2e`. Отдельный тест справочника прошёл 41 из 41. Шаблон `new.md` открывается из редактора. Проверена выгрузка HTML, LaTeX, Beamer и Typst.
+Full-build checks at 1366×850 and 390×844 covered navigation from the catalog, selecting all three cards, opening a symbol and solution, and returning to courses. “← ddphys” sits above the title on desktop and in the phone top bar outside the sections menu. Root `npm run e2e` checks entry and return via M18. The reference test passed 41/41. The editor opens `new.md`. HTML, LaTeX, Beamer and Typst exports were verified.

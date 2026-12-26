@@ -1,108 +1,61 @@
-# Работа над ошибками: план
+# Mistake review plan
 
-Цель: по неверным ответам ученика нейросеть определяет, **почему** он ошибся (невнимательность,
-знак, единицы, не та формула…), и подбирает ему задачи, которые стоит решить.
+Use AI to infer why students answer incorrectly and choose practice problems.
 
-## Принятые решения
+## Decisions and stages
 
-- Ответы ученика и разбор ошибок видит **только преподаватель**. Ученик не видит ни журнал, ни причины —
-  он получает только задачи, которые ему выдали.
-- Разбор и подбор задач идут **на сервере**. В браузере ученика только сбор.
-- Хранение в браузере — временное, до появления сервера. Перенос прогресса между устройствами
-  отдельно не делаем: с сервером он появится сам.
+Only teachers see responses and analysis. Students receive assigned problems without logs or reasons. The browser collects events temporarily. Analysis and recommendations run on the server. Defer cross-device progress until the server provides it.
 
-## Этапы
+### Stage 0 · Collection complete
 
-| Этап | Что появляется | Состояние |
-| --- | --- | --- |
-| 0 | Сбор: каждый ответ, время, подсказки | сделано |
-| 1 | Журнал уходит на сервер, преподаватель видит ошибки учеников | ждёт сервера |
-| 2 | Разбор причины нейросетью | ждёт сервера |
-| 3 | Подбор задач и выдача ученику | ждёт сервера |
+Previously only error counts survived. `src/api/attempts.js` now logs every raw submission (wrong, correct or unparseable, e.g. `8 m/s`), hints, “I don't know”, visible time before each action and progress resets. Resetting never erases the log.
 
-## Этап 0. Сбор — сделано
+Until the server exists, `edu-attempts-v1` stays in the student's browser, invisible to teachers. Clearing browser data or changing phones loses access. Time counts only while the tab is open and the problem visible. Students may work on paper or leave, so cap each interval at one hour.
 
-Раньше сайт помнил только число ошибок в задаче. Теперь он ведёт журнал попыток (`src/api/attempts.js`):
+### Stage 1 · Server required
 
-- каждый отправленный ответ как есть — и неверный, и верный, и неразобранный («8 м/с»);
-- взятые подсказки и «Я не знаю»;
-- сколько времени задача была на экране до каждого действия;
-- отметка о сбросе прогресса (сам журнал сброс не стирает).
+1. Send events to an `attempts` table with the same fields.
+2. Upload accumulated browser history at first sign-in to preserve earlier work.
+3. Never serve logs to students.
+4. Show teachers difficult problems per student (more errors, long thinking time, giving up) and frequent wrong answers per problem across the group. Many identical errors point to a problem or teaching issue.
 
-Ограничения, пока нет сервера:
+### Stage 2 · AI analysis requires the server
 
-- журнал лежит в браузере ученика (ключ `edu-attempts-v1`), преподаватель его не видит;
-- очистка браузера или смена телефона журнал стирает;
-- время — оценка: считается, пока вкладка открыта и задача на экране. Ученик мог решать на бумаге
-  или отойти, поэтому один промежуток ограничен часом.
+Supply the statement, correct answer, worked solution, grading criteria (already in editor), ordered attempts with times and hints, and any attached solution photo. A photo can reveal more than a number.
 
-## Этап 1. Сервер
+Require structured output for storage and analysis. Return one cause from the list, high/medium/low confidence, missing skill from stage 3 and one or two sentences locating the error for the teacher.
 
-1. События журнала уходят на сервер — таблица `attempts` с теми же полями, что сейчас.
-2. При первом входе ученика накопленный в браузере журнал загружается на сервер, чтобы собранное
-   до сервера не пропало.
-3. Ученику сервер журнал не отдаёт.
-4. Преподаватель видит: по ученику — его трудные задачи (больше ошибок, дольше думал, «Я не знаю»);
-   по задаче — частые неверные ответы всей группы. Если один и тот же неверный ответ дают многие,
-   дело в задаче или в объяснении темы, а не в ученике.
+Draft causes for teacher approval include inattention, arithmetic, sign or direction, units and SI conversion, order of magnitude, rounding, wrong formula or law, misreading, answer format, guessing and indeterminate.
 
-## Этап 2. Разбор нейросетью
+Use server rules first to save AI calls.
 
-**Что получает нейросеть:** условие задачи, верный ответ, разбор, критерии проверки (поле уже есть
-в редакторе), все ответы ученика по порядку с временем и подсказками. Если ученик приложил фото
-решения — ещё и фото: по нему причина видна гораздо точнее, чем по одному числу.
+| Difference from correct answer | Likely cause |
+| --- | --- |
+| Sign only | Sign or axis direction |
+| Factor 10, 100 or 1000 | Order of magnitude or prefixes (kilo, milli) |
+| Factor 3.6, 60 or 3600 | Unit conversion (km/h and m/s, minutes and seconds) |
+| Factor 2 | Missing or extra ½ |
+| Otherwise correct with different precision | Rounding |
+| Swapped fields | Inattention |
+| Parse failure | Format, e.g. units in field |
 
-**Что возвращает** (строго по форме, чтобы результат можно было хранить и считать):
+Analyze after completion only. Cache by problem and wrong answer across students, especially for common errors. Compare with 50–100 mistakes labeled manually by the teacher. Exclude low-confidence results from recommendations until teacher confirmation.
 
-- причина — одна из справочника ниже;
-- уверенность — высокая / средняя / низкая;
-- навык, которого не хватило (из справочника навыков, этап 3);
-- одно-два предложения для преподавателя: где именно ошибка.
+### Stage 3 · Selection and assignment require the server
 
-**Справочник причин** (черновик, утверждает преподаватель):
-невнимательность · арифметика · знак или направление · единицы и перевод в СИ · порядок величины ·
-округление · не та формула или закон · не понял условие · формат ответа · угадывал · не определить.
+1. Catalog skills such as axis projections, unit conversions, velocity graphs and Newton's second law.
+2. Tag each problem with one to three skills in the editor.
+3. Use cause and skill to select unsolved problems targeting that skill.
+4. If none exist in the course, AI drafts one. Require teacher approval in the editor before any generated problem reaches students.
+5. Present a separate list without reasons.
+6. Repeat practice on the same skill after 1, 3 and 7 days until solved without mistakes.
 
-**Как не тратить лишнего:**
+## Teacher decisions pending
 
-- часть ошибок числового ответа сервер узнаёт правилами, без нейросети, сравнивая неверный ответ с верным:
+- Approve or revise stage 2 causes.
+- Tag skills manually or confirm AI suggestions.
+- Assign selections automatically or require teacher review.
+- Decide whether to analyze photos.
+- Resolve personal data handling. The plan sends answers without names or email and hosts the server in Russia (152-FZ).
 
-  | Признак | Причина |
-  | --- | --- |
-  | отличается только знаком | знак, направление оси |
-  | отличается в 10, 100, 1000 раз | порядок величины, приставки (кило-, милли-) |
-  | отличается в 3,6 / 60 / 3600 раз | перевод единиц (км/ч и м/с, минуты и секунды) |
-  | отличается в 2 раза | потерян или лишний множитель ½ |
-  | верный с другим округлением | округление |
-  | в задаче с несколькими полями ответы перепутаны местами | невнимательность |
-  | ввод не разобран | формат ответа (единицы в поле) |
-
-- разбор хранится по паре «задача + неверный ответ». Тот же ответ у другого ученика второй раз
-  не разбирается — для популярных ошибок это основная экономия;
-- разбор идёт после завершения задачи, а не на каждый ответ.
-
-**Как проверить качество:** преподаватель вручную размечает 50–100 ошибок, сверяем с нейросетью.
-Разборы с низкой уверенностью в подбор задач не идут, пока преподаватель их не подтвердит.
-
-## Этап 3. Подбор задач и выдача ученику
-
-1. Справочник навыков: «проекции на ось», «перевод единиц», «график скорости», «второй закон Ньютона»…
-2. У каждой задачи в редакторе — один-три навыка.
-3. Причина ошибки + навык → сервер подбирает задачи на этот навык, которые ученик ещё не решал.
-4. Если такой задачи в курсе нет — нейросеть готовит черновик, преподаватель утверждает его в редакторе.
-   Без утверждения сгенерированная задача к ученику не попадает.
-5. Ученик видит подобранные задачи отдельным списком — без объяснения, почему они ему выданы.
-6. Повторение: задача на тот же навык возвращается через 1, 3 и 7 дней, пока не решена без ошибок.
-
-## Что ещё нужно решить преподавателю
-
-1. Справочник причин — утвердить или поправить список из этапа 2.
-2. Кто размечает навыки у задач: преподаватель вручную или нейросеть предлагает, а он подтверждает.
-3. Выдача задач: сервер выдаёт подобранное сам или преподаватель сначала просматривает подборку.
-4. Использовать ли в разборе фото решений.
-5. Персональные данные: ответы учеников уходят нейросети без имени и почты; сервер — в России (152-ФЗ).
-
-## Что делать до сервера
-
-Ничего сверх сбора: всё остальное живёт на сервере. Журнал копится в браузерах учеников
-и загрузится на сервер при первом входе.
+Until the server exists, collect only. Upload accumulated logs at first sign-in.

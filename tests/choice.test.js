@@ -10,7 +10,7 @@ import { courseTasks } from '../src/lib.js'
 import { CONTENT_DIR } from '../scripts/content-fs.js'
 import { sampleContent, sourceOf } from './helpers.js'
 
-// Образцовый курс с двумя задачами на выбор: один верный вариант и несколько
+// Sample course with single-choice and multiple-choice problems.
 function content(change = () => {}) {
   const c = sampleContent()
   c.courses[0].lessons[0].tasks.push(
@@ -18,24 +18,24 @@ function content(change = () => {}) {
       id: 'c1',
       type: 'choice',
       level: 3,
-      title: 'Один вариант',
-      text: 'Во сколько раз?',
-      options: ['В 2 раза', 'В $4$ раза', 'В 8 раз', 'Не изменится'],
+      title: 'Single choice',
+      text: 'By what factor?',
+      options: ['By 2', 'By $4$', 'By 8', 'No change'],
       correct: [1],
-      hints: ['Подсказка'],
-      solution: 'Разбор выбора',
+      hints: ['Hint'],
+      solution: 'Choice explanation',
     },
     {
       id: 'c2',
       type: 'choice',
       level: 3,
-      title: 'Несколько вариантов',
-      text: 'Отметьте верные',
-      options: ['Первое', 'Второе', 'Третье'],
+      title: 'Multiple choice',
+      text: 'Select all correct options',
+      options: ['First', 'Second', 'Third'],
       multiple: true,
       correct: [0, 2],
       attach: true,
-      rubric: ['Есть объяснение'],
+      rubric: ['Includes an explanation'],
     },
   )
   change(c.courses[0].lessons[0].tasks)
@@ -48,69 +48,69 @@ function setup(change) {
 }
 const messages = (issues) => issues.map((i) => i.message).join('\n')
 
-describe('выбор варианта: формат', () => {
-  it('варианты — в открытой части, верные номера и критерии — в закрытой', () => {
+describe('choice format', () => {
+  it('exposes options but keeps correct indices and grading criteria private', () => {
     const { course, answers } = splitCourse(content().courses[0])
     const [c1, c2] = courseTasks(course).slice(-2)
-    expect(c1).toEqual({ id: 'c1', type: 'choice', level: 3, title: 'Один вариант', text: 'Во сколько раз?', options: ['В 2 раза', 'В $4$ раза', 'В 8 раз', 'Не изменится'], hintCount: 1 })
+    expect(c1).toEqual({ id: 'c1', type: 'choice', level: 3, title: 'Single choice', text: 'By what factor?', options: ['By 2', 'By $4$', 'By 8', 'No change'], hintCount: 1 })
     expect(c2).toMatchObject({ multiple: true, attach: true })
-    expect(JSON.stringify(course)).not.toMatch(/"correct"|"rubric"|Есть объяснение/)
-    expect(answers.tasks.c1).toEqual({ correct: [1], hints: ['Подсказка'], solution: 'Разбор выбора' })
-    expect(answers.tasks.c2).toEqual({ correct: [0, 2], rubric: ['Есть объяснение'] })
+    expect(JSON.stringify(course)).not.toMatch(/"correct"|"rubric"|Includes an explanation/)
+    expect(answers.tasks.c1).toEqual({ correct: [1], hints: ['Hint'], solution: 'Choice explanation' })
+    expect(answers.tasks.c2).toEqual({ correct: [0, 2], rubric: ['Includes an explanation'] })
   })
 
-  it('разрезать и собрать обратно — тот же курс', () => {
+  it('preserves the course through splitting and merging', () => {
     const full = content().courses[0]
     const { course, answers } = splitCourse(full)
     expect(mergeCourse(course, answers)).toEqual(full)
   })
 })
 
-describe('выбор варианта: проверка корректности', () => {
+describe('choice validation', () => {
   const issuesAfter = (change) => validateContent(content(change))
   const c1 = (tasks) => tasks.at(-2)
 
-  it('хорошие задачи без замечаний', () => {
+  it('accepts valid problems without issues', () => {
     expect(validateContent(content())).toEqual([])
   })
 
-  it('нет верного варианта, номер вне списка, мало вариантов, пустой вариант', () => {
+  it('flags missing or out-of-range answers, too few options and blank options', () => {
     expect(messages(issuesAfter((t) => (c1(t).correct = [])))).toMatch(/Не отмечен верный вариант/)
     expect(messages(issuesAfter((t) => delete c1(t).correct))).toMatch(/Не отмечен верный вариант/)
     expect(messages(issuesAfter((t) => (c1(t).correct = [4])))).toMatch(/вне списка: вариантов всего 4/)
-    expect(messages(issuesAfter((t) => (c1(t).options = ['Один'])))).toMatch(/хотя бы два варианта/)
+    expect(messages(issuesAfter((t) => (c1(t).options = ['One'])))).toMatch(/хотя бы два варианта/)
     expect(messages(issuesAfter((t) => (c1(t).options[2] = ' ')))).toMatch(/Вариант 3 пустой/)
   })
 
-  it('несколько верных без признака «несколько» — ошибка', () => {
+  it('rejects multiple correct options unless multiple selection is enabled', () => {
     const issues = issuesAfter((t) => (c1(t).correct = [0, 1]))
     expect(messages(issues)).toMatch(/включите «Несколько верных»/)
     expect(issues[0].path).toBe('courses/0/lessons/0/tasks/2/correct')
   })
 
-  it('формулы и картинки в вариантах проверяются', () => {
+  it('validates formulas and images in options', () => {
     expect(messages(issuesAfter((t) => (c1(t).options[0] = '![](net.png)')))).toMatch(/Картинки «net.png» нет в курсе/)
     expect(messages(issuesAfter((t) => (c1(t).options[0] = '$\\frac{1$')))).toMatch(/Вариант 1: ошибка в формуле/)
   })
 })
 
-describe('выбор одного варианта: те же правила XP', () => {
-  it('верно с первого раза — полная цена, открываются разбор и верный вариант', async () => {
+describe('single-choice scoring', () => {
+  it('awards full XP and reveals the answer and explanation on first-try success', async () => {
     const { api, submit } = setup()
     expect((await api.getRevealed('demo', ['c1'])).c1.answer).toBeNull()
     const r = await submit('c1', [1])
     expect(r.kind).toBe('correct')
     expect(r.state).toMatchObject({ status: 'correct', xp: 20, answers: [1] })
-    expect(r.revealed).toMatchObject({ solution: 'Разбор выбора', answer: { correct: [1] } })
+    expect(r.revealed).toMatchObject({ solution: 'Choice explanation', answer: { correct: [1] } })
   })
 
-  it('ничего не выбрано — не ошибка', async () => {
+  it('treats an empty selection as invalid without penalty', async () => {
     const { submit } = setup()
     expect(await submit('c1', [])).toMatchObject({ kind: 'invalid', message: 'Выберите вариант ответа' })
     expect((await submit('c1', [7])).kind).toBe('invalid')
   })
 
-  it('ошибка −20%, проверенный вариант повторно не выбирается', async () => {
+  it('deducts 20% for an error and blocks rejected options', async () => {
     const { submit } = setup()
     const wrong = await submit('c1', [0])
     expect(wrong).toMatchObject({ kind: 'wrong', note: 'Неверно', xpLost: 4 })
@@ -123,7 +123,7 @@ describe('выбор одного варианта: те же правила XP'
     expect((await submit('c1', [1])).state.xp).toBe(16)
   })
 
-  it('с 3-й ошибки пауза; перебором нельзя получить меньше 25% и больше, чем осталось', async () => {
+  it('starts cooldown at the third error and limits credit to remaining XP with a 25% floor', async () => {
     const { submit, clock } = setup()
     await submit('c1', [0])
     await submit('c1', [2])
@@ -135,10 +135,10 @@ describe('выбор одного варианта: те же правила XP'
     expect((await submit('c1', [1])).state.xp).toBe(8)
   })
 
-  it('подсказка и «Я не знаю» работают так же, как у числа', async () => {
+  it('handles hints and giving up as for numeric answers', async () => {
     const { api, submit } = setup()
     const hint = await api.takeHint('demo', 'c1')
-    expect(hint.revealed.hints).toEqual(['Подсказка'])
+    expect(hint.revealed.hints).toEqual(['Hint'])
     expect((await submit('c1', [1])).state.xp).toBe(15)
 
     const other = setup().api
@@ -148,8 +148,8 @@ describe('выбор одного варианта: те же правила XP'
   })
 })
 
-describe('выбор нескольких вариантов', () => {
-  it('засчитывается только точный набор, порядок отметок не важен', async () => {
+describe('multiple selection', () => {
+  it('accepts only the exact set in any order', async () => {
     const { submit } = setup()
     expect((await submit('c2', [0])).kind).toBe('wrong')
     expect((await submit('c2', [0, 1, 2])).kind).toBe('wrong')
@@ -157,26 +157,26 @@ describe('выбор нескольких вариантов', () => {
     expect(ok.state).toMatchObject({ status: 'correct', errors: 2, answers: [0, 2], xp: 20 - 8 })
   })
 
-  it('после ошибки не сообщается, какие варианты неверны', async () => {
+  it('keeps individual wrong options hidden', async () => {
     const { submit } = setup()
     const wrong = await submit('c2', [0, 1])
     expect(wrong.note).toBe('Неверно')
     expect(wrong.state.tried).toBeUndefined()
     expect(wrong.revealed.answer).toBeNull()
-    // тот же набор можно отправить снова — это снова ошибка
+    // Submitting the same set again counts as another error.
     expect((await submit('c2', [0, 1])).state.errors).toBe(2)
   })
 
-  it('ничего не отмечено — не ошибка', async () => {
+  it('rejects empty selections without penalty', async () => {
     const { submit } = setup()
     expect(await submit('c2', [])).toMatchObject({ kind: 'invalid', message: 'Отметьте хотя бы один вариант' })
   })
 })
 
-describe('фото решения', () => {
+describe('solution photos', () => {
   const photo = (name = 'решение.jpg') => new Blob(['фото'], { type: 'image/jpeg' }) && Object.assign(new Blob(['фото'], { type: 'image/jpeg' }), { name })
 
-  it('ученик может приложить и убрать фото; на XP и состояние задачи это не влияет', async () => {
+  it('adds and removes photos without affecting XP or problem state', async () => {
     const { api } = setup()
     expect((await api.getViewer()).features.attachSolution).toBe(true)
     expect(await api.listAttachments('demo', 'c2')).toEqual([])
@@ -188,31 +188,31 @@ describe('фото решения', () => {
     expect(await api.removeAttachment('demo', 'c2', list[0].id)).toEqual([])
   })
 
-  it('не картинка и шестое фото отклоняются с понятным сообщением', async () => {
+  it('explains why a non-image or a sixth photo is rejected', async () => {
     const { api } = setup()
     await expect(api.addAttachment('demo', 'c2', new Blob(['x'], { type: 'application/pdf' }))).rejects.toThrow(/только фотографию/)
     for (let i = 0; i < 5; i++) await api.addAttachment('demo', 'c2', photo(`${i}.jpg`))
     await expect(api.addAttachment('demo', 'c2', photo())).rejects.toThrow(/не больше 5 фото/)
   })
 
-  it('без хранилища файлов возможность выключена', async () => {
+  it('disables attachments without file storage', async () => {
     const api = createLocalApi({ source: sourceOf(content()), kv: memoryKv() })
     expect((await api.getViewer()).features.attachSolution).toBe(false)
   })
 })
 
-// Демо-курс не показывается в каталоге (его нет в site.json), но остаётся образцом всех типов задач
-describe('демо-курс на диске (public/content/courses/demo)', () => {
+// The demo course is absent from site.json and the catalog but still illustrates every problem type.
+describe('demo course on disk (public/content/courses/demo)', () => {
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, rel), 'utf8'))
   const demo = mergeCourse(read('courses/demo/course.json'), read('courses/demo/answers.json'))
-  const demoContent = { site: { title: 'Сайт' }, courses: [demo] }
+  const demoContent = { site: { title: 'Site' }, courses: [demo] }
   const api = () => createLocalApi({ source: sourceOf(demoContent), kv: memoryKv(), now: () => 0 })
 
-  it('проходит проверку контента без ошибок', () => {
+  it('passes content validation without errors', () => {
     expect(validateContent(demoContent).filter((i) => i.level === 'error')).toEqual([])
   })
 
-  it('есть задачи обоих типов, с несколькими полями, с картинками и с фото решения', () => {
+  it('includes both types, multiple fields, images and solution photos', () => {
     const tasks = courseTasks(demo)
     expect(new Set(tasks.map((t) => t.type))).toEqual(new Set(['number', 'choice']))
     expect(tasks.some((t) => t.parts)).toBe(true)
@@ -222,7 +222,7 @@ describe('демо-курс на диске (public/content/courses/demo)', () =
     expect(tasks.some((t) => t.options?.some((o) => /!\[/.test(o)))).toBe(true)
   })
 
-  it('записанные ответы принимаются', async () => {
+  it('accepts the recorded answers', async () => {
     const a = api()
     const answers = {
       'throw-time': ['2'],

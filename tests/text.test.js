@@ -1,56 +1,56 @@
 import { describe, expect, it } from 'vitest'
 import { IMAGE_NAME, imageMarkup, parseInline, parseText, textFormulas, textImages } from '../src/content/text.js'
 
-describe('разметка текста', () => {
-  it('формулы в строке и отдельной строкой', () => {
-    expect(parseInline('Найдите $x$ и $$y = 2$$ сами')).toEqual([
-      { type: 'text', value: 'Найдите ' },
+describe('Text markup', () => {
+  it('parses inline and display formulas', () => {
+    expect(parseInline('Find $x$ and $$y = 2$$ yourself')).toEqual([
+      { type: 'text', value: 'Find ' },
       { type: 'math', value: 'x', display: false },
-      { type: 'text', value: ' и ' },
+      { type: 'text', value: ' and ' },
       { type: 'math', value: 'y = 2', display: true },
-      { type: 'text', value: ' сами' },
+      { type: 'text', value: ' yourself' },
     ])
   })
 
-  it('пустая строка — новый абзац', () => {
-    const blocks = parseText('Первый\nвсё ещё первый\n\nВторой')
+  it('starts a new paragraph at a blank line', () => {
+    const blocks = parseText('First\nstill first\n\nSecond')
     expect(blocks.map((b) => b.type)).toEqual(['p', 'p'])
-    expect(blocks[0].inline[0].value).toBe('Первый\nвсё ещё первый')
+    expect(blocks[0].inline[0].value).toBe('First\nstill first')
   })
 
-  it('картинка с подписью и шириной', () => {
-    expect(parseText('![Чертёж к задаче](scheme-1.png)')).toEqual([{ type: 'image', name: 'scheme-1.png', caption: 'Чертёж к задаче', width: null }])
+  it('parses image captions and widths', () => {
+    expect(parseText('![Problem diagram](scheme-1.png)')).toEqual([{ type: 'image', name: 'scheme-1.png', caption: 'Problem diagram', width: null }])
     expect(parseText('![](a.svg|320)')).toEqual([{ type: 'image', name: 'a.svg', caption: '', width: 320 }])
   })
 
-  it('картинка посреди абзаца делит его на части', () => {
-    const blocks = parseText('До картинки ![Подпись $v_0$](a.png) после картинки')
+  it('splits a paragraph around an image', () => {
+    const blocks = parseText('Before image ![Caption $v_0$](a.png) after image')
     expect(blocks.map((b) => b.type)).toEqual(['p', 'image', 'p'])
-    expect(blocks[1]).toMatchObject({ name: 'a.png', caption: 'Подпись $v_0$' })
-    expect(blocks[2].inline[0].value).toBe('после картинки')
+    expect(blocks[1]).toMatchObject({ name: 'a.png', caption: 'Caption $v_0$' })
+    expect(blocks[2].inline[0].value).toBe('after image')
   })
 
-  it('пустой текст и не строка не ломают разбор', () => {
+  it('handles empty and non-string input', () => {
     expect(parseText('')).toEqual([])
     expect(parseText(undefined)).toEqual([])
     expect(parseText(null)).toEqual([])
   })
 
-  it('список картинок и формул текста', () => {
-    const text = 'Смотрите ![Рис. $a$](one.png) и ![](two.svg|100), где $b = 1$'
+  it('lists images and formulas in text', () => {
+    const text = 'See ![Fig. $a$](one.png) and ![](two.svg|100), where $b = 1$'
     expect(textImages(text)).toEqual(['one.png', 'two.svg'])
     expect(textFormulas(text).formulas.map((f) => f.src)).toEqual(['a', 'b = 1'])
     expect(textFormulas(text).strayDollar).toBe(false)
-    expect(textFormulas('Цена 5$').strayDollar).toBe(true)
+    expect(textFormulas('Price 5$').strayDollar).toBe(true)
   })
 
-  it('имя файла картинки: латиница и известное расширение', () => {
+  it('requires Latin filenames with supported image extensions', () => {
     for (const ok of ['a.png', 'scheme-1.JPG', 'graph_2.svg', 'x.webp', 'foto.jpeg']) expect(IMAGE_NAME.test(ok)).toBe(true)
     for (const bad of ['чертёж.png', 'a b.png', 'a.bmp', '.png', 'a', '../a.png']) expect(IMAGE_NAME.test(bad)).toBe(false)
   })
 
-  it('разметка для вставки картинки читается обратно', () => {
-    expect(parseText(imageMarkup('a.png', 'Подпись', 200))[0]).toEqual({ type: 'image', name: 'a.png', caption: 'Подпись', width: 200 })
+  it('parses generated image markup', () => {
+    expect(parseText(imageMarkup('a.png', 'Caption', 200))[0]).toEqual({ type: 'image', name: 'a.png', caption: 'Caption', width: 200 })
     expect(imageMarkup('a.png')).toBe('![](a.png)')
   })
 })

@@ -1,11 +1,11 @@
-// Сохранение прогресса ученика: отказ записи (D01) и две вкладки (D02), docs/review/BACKLOG.md
+// Student progress write failures (D01) and two tabs (D02). See docs/review/BACKLOG.md.
 import { describe, expect, it } from 'vitest'
 import { KEY_ATTEMPTS } from '../src/api/attempts.js'
 import { createLocalApi } from '../src/api/local.js'
 import { KEY_V2, memoryKv, totalXp } from '../src/api/progress.js'
 import { sampleContent, sourceOf } from './helpers.js'
 
-// Хранилище, которое по команде отказывает в записи (как localStorage без места)
+// Simulate localStorage running out of space on demand.
 function flakyKv() {
   const inner = memoryKv()
   const kv = { broken: false, data: inner.data, get: inner.get, set: (k, v) => (kv.broken ? false : inner.set(k, v)) }
@@ -13,13 +13,13 @@ function flakyKv() {
 }
 
 const content = sampleContent()
-// Каждая «вкладка» — отдельный api над общим хранилищем, как две вкладки над одним localStorage
+// Each tab has its own API instance over shared storage.
 const tab = (kv) => createLocalApi({ source: sourceOf(content), kv, now: () => 1_000_000 })
 const stored = (kv) => JSON.parse(kv.data[KEY_V2])
 const events = (kv) => JSON.parse(kv.data[KEY_ATTEMPTS] ?? '{"events":[]}').events
 
-describe('D01: отказ записи не выдаётся за сохранение', () => {
-  it('отказ с самого начала: ответ засчитан, но stored: false и хранилище помечено', async () => {
+describe('D01 reports failed writes accurately', () => {
+  it('credits answers on initial write failure but flags storage and returns stored: false', async () => {
     const kv = flakyKv()
     kv.broken = true
     const api = tab(kv)
@@ -27,13 +27,13 @@ describe('D01: отказ записи не выдаётся за сохране
     expect(r.kind).toBe('correct')
     expect(r.stored).toBe(false)
     expect(api.getStorage()).toEqual({ ok: false, failing: expect.arrayContaining(['progress', 'journal']) })
-    // В этой вкладке ответ виден
+    // This tab still shows the answer.
     expect(totalXp(await api.getProgress())).toBe(20)
-    // А после «перезагрузки» его нет — и вкладка честно сказала об этом выше
+    // Reloading loses the answer as the earlier warning indicated.
     expect(totalXp(await tab(kv).getProgress())).toBe(0)
   })
 
-  it('отказ после первого успеха: первое сохранено, второе нет; повтор записывает', async () => {
+  it('preserves the first successful write and saves the failed second write on retry', async () => {
     const kv = flakyKv()
     const api = tab(kv)
     const seen = []
@@ -46,7 +46,7 @@ describe('D01: отказ записи не выдаётся за сохране
     expect(r.kind).toBe('correct')
     expect(r.stored).toBe(false)
     expect(Object.keys(stored(kv).courses.demo.tasks)).toEqual(['t1'])
-    // Пока хранилище не работает, незаписанное не теряется в памяти вкладки
+    // The tab keeps unsaved changes in memory while storage is unavailable.
     expect(Object.keys((await api.getProgress()).courses.demo.tasks).sort()).toEqual(['t1', 't2'])
     expect((await api.retrySave()).ok).toBe(false)
 
@@ -58,7 +58,7 @@ describe('D01: отказ записи не выдаётся за сохране
     expect(events(kv).map((e) => `${e.task}:${e.kind}`)).toEqual(['t1:correct', 't2:correct'])
   })
 
-  it('повтор и перезагрузка не удваивают XP', async () => {
+  it('avoids duplicate XP on retry and reload', async () => {
     const kv = flakyKv()
     const api = tab(kv)
     kv.broken = true
@@ -66,13 +66,13 @@ describe('D01: отказ записи не выдаётся за сохране
     kv.broken = false
     await api.retrySave()
     await api.retrySave()
-    // Повторная отправка того же ответа — noop, опыт не начисляется
+    // Resubmitting the same answer has no effect and awards no XP.
     expect((await api.submitAnswer('demo', 't1', ['8'])).kind).toBe('noop')
     expect(totalXp(await tab(kv).getProgress())).toBe(20)
     expect(events(kv).filter((e) => e.kind === 'correct')).toHaveLength(1)
   })
 
-  it('копия для скачивания содержит и незаписанное', async () => {
+  it('includes pending changes in downloadable backups', async () => {
     const kv = flakyKv()
     kv.broken = true
     const api = tab(kv)
@@ -85,7 +85,7 @@ describe('D01: отказ записи не выдаётся за сохране
     expect(copy.attempts.events.map((e) => e.kind)).toEqual(['correct'])
   })
 
-  it('настройки: отказ записи тоже виден', async () => {
+  it('reports settings write failures too', async () => {
     const kv = flakyKv()
     kv.broken = true
     const api = tab(kv)
@@ -94,12 +94,12 @@ describe('D01: отказ записи не выдаётся за сохране
   })
 })
 
-describe('D02: вторая вкладка не затирает первую', () => {
-  it('разные задачи в двух вкладках остаются обе', async () => {
+describe('D02 preserves changes from both tabs', () => {
+  it('retains answers to different problems in separate tabs', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)
-    // Обе вкладки открыли урок до ответа
+    // Both tabs opened the lesson before any submission.
     await a.getProgress()
     await b.getProgress()
     await a.submitAnswer('demo', 't1', ['8'])
@@ -109,7 +109,7 @@ describe('D02: вторая вкладка не затирает первую', 
     expect(totalXp(after)).toBe(totalXp(await a.getProgress()))
   })
 
-  it('ответ на видео в одной вкладке и задача в другой', async () => {
+  it('keeps a video answer from one tab and a problem answer from the other', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)
@@ -122,7 +122,7 @@ describe('D02: вторая вкладка не затирает первую', 
     expect(after.tasks.t1.status).toBe('correct')
   })
 
-  it('одна задача в двух вкладках: опыт и событие «верно» один раз', async () => {
+  it('awards XP and logs success only once for the same problem in two tabs', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)
@@ -132,12 +132,12 @@ describe('D02: вторая вкладка не затирает первую', 
     const second = await b.submitAnswer('demo', 't1', ['8'])
     expect(second.kind).toBe('noop')
     expect(second.state.status).toBe('correct')
-    expect(second.revealed.solution).toBe('Разбор $x = 8$')
+    expect(second.revealed.solution).toBe('Solution $x = 8$')
     expect(totalXp(stored(kv))).toBe(20)
     expect(events(kv).filter((e) => e.kind === 'correct')).toHaveLength(1)
   })
 
-  it('ошибки из обеих вкладок суммируются, а не перезаписываются', async () => {
+  it('adds errors from both tabs', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)
@@ -147,24 +147,24 @@ describe('D02: вторая вкладка не затирает первую', 
     expect(events(kv).map((e) => e.input[0])).toEqual(['1', '2'])
   })
 
-  it('сброс в одной вкладке не воскрешается старым снимком другой', async () => {
+  it('prevents a stale snapshot from undoing a reset in another tab', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)
     await a.submitAnswer('demo', 't1', ['8'])
-    await b.getProgress() // у b в памяти решённая t1
+    await b.getProgress() // b has a solved t1 in memory.
     await a.resetProgress('demo')
-    // b ничего не знает о сбросе и отвечает на вопрос к видео
+    // b answers a video question without knowing about the reset.
     await b.answerQuiz('demo', 'l1', 0, 1)
     const after = stored(kv).courses.demo
     expect(after.tasks).toEqual({})
     expect(after.quiz.l1[0]).toEqual({ choice: 1, ok: true })
     expect(totalXp(stored(kv))).toBe(0)
-    // Отметка о сбросе в журнале не потерялась из-за второй вкладки
+    // The second tab preserved the reset event.
     expect(events(kv).map((e) => e.kind)).toEqual(['correct', 'reset'])
   })
 
-  it('журнал из двух вкладок не теряет событий', async () => {
+  it('keeps all log events from both tabs', async () => {
     const kv = memoryKv()
     const a = tab(kv)
     const b = tab(kv)

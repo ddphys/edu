@@ -1,35 +1,34 @@
-# Состояние проекта
-> Правила работы проверены 2026-12-13 по `e905e6d` в `main`. На эту дату PR #36 уже слит, сводку обновляют в PR #37.
+# Project status
 
-Актуально на: 2026-12-14, коммит `076b4b8` в `main`
+Current as of 2026-12-26, `main` at `2607df7`. Workflow rules were checked on 2026-12-13 against `e905e6d`. [PR #36](https://github.com/ddphys/edu/pull/36) had already merged. PR #37 proposes a status update.
 
-## Направления
+## Workstreams
 
-| Направление | Статус | Следующий шаг | Подробности |
+| Workstream | Status | Next step | Details |
 | --- | --- | --- | --- |
-| Тренажёр «Сила трения» | в работе | После просмотра уровней 1–2 преподавателем перейти к уровням 3–4. | [План](docs/trainer-friction-impl.md) |
-| Справочник «Формулы» | ждёт решения | Посмотреть три демо-карточки и утвердить представление примера. | [Сводка справочника](docs/formuly/STATE.md) |
-| Работа над ошибками | ждёт внешнего | Продолжить передачу журнала после появления сервера. | [План](docs/work-on-errors.md) |
-| Конструктор формулы-ответа | отложено | Пилот готов в черновике PR #32. Вернуться по решению владельца: см. «Где остановились» в плане. | [План](docs/formula-input.md#где-остановились) |
-| Скрытие XP | ждёт внешнего | Этап 1 слит (флажок «Скрывать XP»). Этап 2 — отметка у преподавателя и фильтр рейтинга — после сервера. | [План](docs/hide-xp.md) |
-| Подготовка к запуску | ждёт решения | Владельцу слить PR с правками для ученика; перенести настоящий курс с другой платформы (сейчас на сайте заглушки). | [PR #36](https://github.com/ddphys/edu/pull/36) |
-| Бэкенд и публикация на VPS | отложено | Вернуться по решению владельца. | Ветки ниже. |
+| Friction trainer | in progress | Proceed to levels 3–4 after teacher review of levels 1–2. | [Plan](docs/trainer-friction-impl.md) |
+| Formula reference | awaiting decision | Review three demo cards and approve the example layout. | [Status](docs/formuly/STATE.md) |
+| Mistake review | awaiting external input | Resume log transfer when the server is available. | [Plan](docs/work-on-errors.md) |
+| Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
+| Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
+| Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
+| Backend and VPS deployment | deferred | Resume on owner decision. | Branches below. |
 
-## Незавершённое в Git
+## Open Git work
 
-- [PR #36](https://github.com/ddphys/edu/pull/36), `claude/keen-thompson-j59eb0` — ждёт слияния владельцем. Правки перед запуском: ответ не стирается после ошибки, минус на Android, вопросы в видео, предупреждение о хранении прогресса, демо-курс убран из каталога.
-- [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — отложено. Пилот конструктора формулы-ответа с правками Opus, черновик.
-- [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — отложено. Реализация ChatGPT, целиком входит в PR #32.
-- Ветка `claude/bold-edison-x641p9` — отложено. Вход, роли и приглашения.
-- Ветка `claude/brave-ramanujan-ld2prl` — отложено. Автодеплой на VPS.
+- [PR #37](https://github.com/ddphys/edu/pull/37), `work/general-review-20261211` — project audit, readiness and first pilot plan.
+- [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot with Opus fixes.
+- [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — deferred ChatGPT implementation, included in full in PR #32.
+- `claude/bold-edison-x641p9` — deferred sign-in, roles and invitations.
+- `claude/brave-ramanujan-ld2prl` — deferred automatic VPS deployment.
 
-## Ждёт решения владельца
+## Owner decisions pending
 
-- Ссылка «Подсчёт баллов ЕГЭ» в шапке ведёт на бланк проверки преподавателя: оставить ученикам или убрать.
-- Откуда и как переносить настоящий курс: платформа и формат материалов.
-- Подключить домен ddphys.ru к Vercel; после этого заменить адрес `ddphys.vercel.app` в README и в `og:url`/`og:image` в `index.html`.
-- Утвердить вид карточек «Формул» и раскрываемых примеров.
+- Keep the teacher's EGE scoring form link in the student header or remove it.
+- Choose the source platform and material format for the real course.
+- Connect ddphys.ru to Vercel, then replace `ddphys.vercel.app` in README and in `og:url` and `og:image` in `index.html`.
+- Approve the formula cards and expandable examples.
 
-## Следующий шаг
+## Next step
 
-README сокращён до оглавления, руководства — в `docs/guides/`, завершённые ТЗ — в `docs/archive/`. Дальше — по задаче владельца.
+The README indexes guides in `docs/guides/` and completed specifications in `docs/archive/`. Follow the owner's next request.

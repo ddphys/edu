@@ -1,78 +1,27 @@
-# Оформление
+# Design
 
-Все цвета сайта заданы в одном месте — в начале файла `src/styles.css` (блок `:root`):
-основной синий, зелёный и красный с отдельными оттенками для надписей, подложек и линий.
-Чтобы сделать тон светлее или спокойнее, достаточно поменять значения там.
+Edit `:root` at the top of `src/styles.css` to adjust blue, green and red tones for text, backgrounds and lines.
 
-**Каталог, страницы курса и урока** открываются плакатной шапкой (`src/components/Poster.jsx`): синий блок
-во всю ширину окна, крупный заголовок, под ним числа — сколько задач, сколько решено, сколько XP.
-У урока на фоне шапки стоит его номер, у курса справа — его обложка. На телефоне от плаката остаётся
-узкая синяя полоса с названием: список тем, числа и обложка там не показываются, а описание курса
-и преподаватель стоят под полосой на белом. Сами страницы — белый лист с плоскими плашками; их палитра
-лежит сразу под общей, в блоке `:root:is([data-page='catalog'], …)`, цвет шапки — в `--poster`.
-Лист для печати, редактор и бланк ЕГЭ остаются на общей палитре.
+**Catalog, course and lesson pages** use `src/components/Poster.jsx` for a full-width blue header with a large title and counts for problems, solved problems and XP. Lessons show their number in the background. Courses show the cover on the right. Phones show a narrow blue title strip without topics, counts or cover. The course description and teacher sit below on white. Flat panels on a white sheet use `:root:is([data-page='catalog'], …)` below the general palette and `--poster` for the header. Print sheets, the editor and EGE form retain the general palette.
 
-**Домашнее задание урока** начинается с обложки (`src/components/Lesson.jsx`): плакат в цвет шапки
-урока со списком всех задач (номер и название, задачи из групп — со сквозной нумерацией), сводкой
-«6 задач · до 75 XP», зелёной полосой прогресса, ссылкой на версию для печати и крупной кнопкой
-**«Приступить к ДЗ»**. По кнопке экран не прокручивается: обложка тает, а задачи мягко проявляются
-на её месте; страница сдвигается, только если нужной задачи совсем не видно, и то плавно и чуть-чуть.
-Щелчок по задаче в списке на обложке сразу открывает именно её. При следующих заходах обложка
-снова на месте, но уже со статусами задач (✓ / ✗ / ждёт) и кнопкой **«Продолжить ДЗ»**
-(откроется первая нерешённая задача; решённые раньше свёрнуты в строки), а когда на все задачи дан ответ — **«Посмотреть решения»**. То, что ученик
-нажимал «Приступить», запоминается в браузере (`localStorage`, ключ `edu-hw-started:<курс>/<урок>`,
-см. `src/components/hwStarted.js`); «Сбросить прогресс» на странице курса стирает и эти отметки.
-Если хранилище недоступно, ДЗ считается начатым, только когда у задач появились ответы.
-В предпросмотре редактора обложка тоже есть, но ничего не запоминается: «Начать заново» её возвращает.
+**Homework** starts with a cover in `src/components/Lesson.jsx` matching the lesson header. It lists all problem numbers and titles, numbered continuously across groups, with a summary such as 6 problems · up to 75 XP, green progress bar, print link and prominent start button. Starting fades the problems in where the cover was. Only a completely offscreen target triggers a small smooth scroll. Selecting a listed problem opens it directly.
 
-**Список задач во время решения.** На широком экране (от 1240px) слева от ленты задач стоит
-закреплённая колонка: номер, название и статус каждой задачи, решённые — целиком зелёные с галочкой,
-текущая обведена, рядом — вертикальная зелёная полоса «сколько решено». Колонка занимает пустое поле
-слева; на экранах около 1280px лента уступает ей несколько десятков пикселей. На узких экранах и
-в предпросмотре редактора под шапкой сайта закреплена полоса сегментов, как в сторис: сегмент —
-задача, решённые зелёные, ошибки красные, текущая выделена; над ней «Задача 3 из 6 · решено 2».
-Нажатие на эту подпись открывает снизу шторку со списком задач. Пока задач не больше 10, можно
-нажать и на отдельный сегмент; когда их больше, сегменты слишком узкие для пальца, поэтому нажатие
-в любом месте полосы открывает ту же шторку (порог — `SEG_TAP_MAX` в `Lesson.jsx`). Щелчок по пункту прокручивает
-к задаче и раскрывает её, если она свёрнута в строку. Колонка и полоса видны, только пока на экране
-раздел ДЗ. Задачи из группы идут подряд в одной карточке под названием группы — без вкладок.
+On return the cover shows ✓, ✗ or pending. Continue opens the first unsolved problem with earlier solved ones collapsed. Once all have answers, the button offers solutions. `src/components/hwStarted.js` records starting in `localStorage` under `edu-hw-started:<course>/<lesson>`. Resetting course progress clears these flags. Without storage, only recorded answers count as a start. Editor preview never persists the flag. Restart restores the cover.
 
-**Прогресс.** Зелёные полосы (`src/components/Progress.jsx`) стоят в шапке урока (на телефоне —
-тонкой полосой внизу синей шапки), на обложке ДЗ, в колонке и шторке задач. Они плавно дорастают
-при каждом верном ответе, а пункт решённой задачи в списке на миг «вспыхивает». Цвет — в `--progress`
-(и `--progress-poster` для синей шапки) в начале `src/styles.css`. Все анимации — только прозрачность
-и сдвиг (transform), без пересчёта раскладки страницы; при отключённых на устройстве анимациях их нет.
+**Navigation** appears only while homework is onscreen. From 1240px a sticky left column lists number, title and status, with a vertical green progress bar. Solved rows turn green with checks. The current row has an outline. The column uses the left margin, taking a few dozen pixels from the feed around 1280px.
 
-**Возврат к списку уроков.** В шапке урока «← Все уроки» — заметная плашка (на телефоне тоже, в неё
-легко попасть пальцем), а внизу страницы под соседними уроками — кнопка **«К списку уроков»**.
+Narrow screens and editor preview pin a segmented strip below the site header. Each segment represents one problem. Green means solved, red means incorrect and the current segment stands out. Tap the caption (e.g. problem 3 of 6 · 2 solved) for a bottom sheet. Up to 10 problems, tap individual segments directly. Above `SEG_TAP_MAX` in `Lesson.jsx`, tapping anywhere on the strip opens the sheet because segments are too narrow. Selecting a problem scrolls to it and expands a collapsed row. Group members appear in order on one titled card without tabs.
 
-**Пройденный урок.** Когда на все задачи урока дан ответ, под ними появляется итог. Если все решены
-верно — он зелёный и крупный («Молодец!», а без ошибок и подсказок — «Идеально!»), шапка урока
-становится зелёной с галочкой, а в момент последнего верного ответа по экрану летит салют
-(`src/components/Confetti.jsx`; при отключённых на устройстве анимациях его нет). Зелёными становятся
-и строка урока в списке, и шапка полностью решённого курса. Цвет — в `--poster-done`.
-Если решена только часть задач, итог спокойнее: «Ура, урок завершён!» на светло-синей плашке
-и салют поскромнее. Если не засчитана ни одна — просто «Урок завершён», без салюта.
+**Progress** bars (`src/components/Progress.jsx`) appear in the lesson header (thin lower edge on phones), homework cover, column and sheet. Correct answers smoothly extend the bars and briefly highlight the solved row. Set `--progress` and `--progress-poster` (blue header) in `src/styles.css`. Animations use opacity and transforms without reflow and respect disabled motion.
 
-**Правила опыта.** Кнопка со счётом XP в шапке сайта открывает плашку «Как начисляется опыт»:
-цена задачи, штрафы за ошибку и подсказку (числа берутся из настроек курса). Плашка лежит поверх
-страницы и закрывается повторным нажатием, клавишей Esc или щелчком мимо неё.
+**Return to lessons** via a prominent touch-friendly header link or a button below adjacent lessons at the foot of the page.
 
-**Шрифт заголовков** — Unbounded (бесплатный, лицензия OFL). Он ставится вместе с остальными
-зависимостями и попадает в сборку сайта, с чужих серверов ничего не грузится. Заменить его можно
-в `src/main.jsx` (подключение) и в `--display` в начале `src/styles.css`.
+**Completion** appears below the last problem once all have answers. All correct gives a large green congratulation, with special praise for no errors or hints. The lesson header turns green with a check. The final correct answer triggers `src/components/Confetti.jsx` unless motion is disabled. The lesson row and fully solved course header also turn green (`--poster-done`). Partial success gets a cheerful light blue panel and less confetti. Zero credited problems gets a plain completion message without confetti.
 
-**Превью ссылки и значок сайта.** Когда ссылку на сайт кидают в Telegram, WhatsApp или VK, под ней
-появляется карточка: картинка `public/og-image.png` (1200×630, синяя, как шапка сайта), заголовок
-«ddphys — курсы по физике» и описание. Тексты — в метатегах `og:*` в `index.html`. Превью одно на весь
-сайт: часть адреса после `#` мессенджеры не видят, поэтому ссылка на урок показывает ту же карточку.
-Значок на вкладке браузера — `public/favicon.png`, на экране «Домой» у айфона — `public/apple-touch-icon.png`.
-Адреса в `og:url` и `og:image` полные (`https://ddphys.vercel.app/…`): когда сайт переедет на свой
-домен (ddphys.ru), их нужно поменять. Мессенджеры запоминают превью надолго; в Telegram обновить его можно,
-отправив ссылку боту @WebpageBot.
+**XP** opens a scoring overlay from the header total. Problem value and penalties for errors and hints come from course settings. Toggle again, press Esc or click outside to close.
 
-**Тёмная тема.** По умолчанию сайт выглядит так же, как устройство ученика: тёмный режим
-на телефоне — тёмный сайт. Кнопка с солнцем или луной в шапке сайта и редактора меняет тему вручную,
-выбор запоминается в браузере; бланк ЕГЭ следует тому же выбору. Тёмная палитра лежит сразу
-под светлой, в блоке `:root[data-theme='dark']`. Чертежи в тёмной теме показываются на белой
-подложке: у картинок с прозрачным фоном тёмные линии иначе не видны.
+**Headings** use free OFL-licensed Unbounded, installed with dependencies and bundled locally. Change its import in `src/main.jsx` and `--display` in `src/styles.css`.
+
+**Link previews and icons** use `og:*` metadata in `index.html` for a ddphys physics courses title, description and blue 1200×630 `public/og-image.png`. Telegram, WhatsApp and VK ignore URL fragments after `#`, so lessons share the site preview. Replace absolute `og:url` and `og:image` addresses (`https://ddphys.vercel.app/…`) when moving to ddphys.ru. Messaging apps cache previews for a long time. Send the link to @WebpageBot to refresh Telegram. Browser tabs use `public/favicon.png` and iPhone Home uses `public/apple-touch-icon.png`.
+
+**Theme** follows the device by default. The sun or moon in the site and editor headers saves a manual choice in the browser, shared with the EGE form. Find `:root[data-theme='dark']` below the light palette. Diagrams keep a white background so dark lines on transparent images remain visible.

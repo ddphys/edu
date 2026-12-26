@@ -1,148 +1,148 @@
-# Конструктор формулы-ответа: план
+# Formula answer builder plan
 
-Цель: ученик вводит итоговую формулу в задачах с ответом в общем виде (№ 26 ЕГЭ и другие задачи второй части, позже тренажёры), а сайт проверяет её **по смыслу**, а не по написанию. Выбор из четырёх формул не подходит, потому что ответ угадывается. Нужен удобный ввод и с компьютера, и с телефона.
+Students enter a general formula in EGE problem 26 and other Part 2 problems, later in trainers. Grade mathematical equivalence across different forms. Students could guess among four options, so let them build the answer on desktop or phone.
 
-Пример: задача 26 из демоверсии ЕГЭ 2027. Пластилиновый шарик бросают под углом α, второй шарик падает из состояния покоя. Шарики слипаются, скорость после удара горизонтальна, до земли они летят время τ. Найти v₀.
+In problem 26 of the 2027 EGE demo, one modeling clay ball is thrown at angle α and a second falls from rest. They stick together, moving horizontally immediately after impact, and reach the ground after time τ. Find v₀.
 
-Ответ: v₀ = 2gτ / (√3 · sin α). Верными считаются и все равносильные записи: 2√3·gτ / (3 sin α), (2/√3)·gτ/sin α, 2τg/(sin α·√3) и т. д.
+The answer is v₀ = 2gτ / (√3 · sin α). Accept any equivalent form, including 2√3·gτ / (3 sin α), (2/√3)·gτ/sin α and 2τg/(sin α·√3).
 
-## Что видит ученик
+## Student experience
 
-Черновик. Уточняется после ресёрча.
+Draft for refinement after research. See the [pilot specification](formula-input-tz.md) for implementation decisions.
 
-### Поле ответа
+### Answer field
 
-- Слева неизменяемая часть «v₀ =». Это искомая величина из условия, а не подсказка.
-- Справа сразу стоит пустая дробь из двух клеток, курсор в числителе. Пустой знаменатель считается за 1, поэтому ответ без дроби (v = √(2gh)) вводится без удаления дроби.
-- Формула выглядит как в тетради: дробь двухэтажная, корень с чертой, степень сверху. Строка вида `2*g*t/(sqrt(3)*sin(a))` ученику не показывается.
-- Знак умножения писать не обязательно: 2gτ.
-- Пустая клетка или незакрытая скобка подсвечиваются, попытка при этом не тратится.
-- Русская запись: tg, ctg, десятичная запятая.
+- Fix “v₀ =” on the left. It identifies the requested quantity without giving a hint.
+- Start with an empty two-cell fraction on the right and the cursor in the numerator. An empty denominator means 1, so students can enter v = √(2gh) without deleting the fraction.
+- Show stacked fractions, radical bars and superscripts as in a notebook. Hide linear input such as `2*g*t/(sqrt(3)*sin(a))`.
+- Allow implicit multiplication (2gτ). Highlight missing entries or unmatched parentheses without spending an attempt.
+- Support Russian notation (tg, ctg and decimal comma).
 
-### Телефон
+### Phone
 
-- Нажатие на поле **не вызывает системную клавиатуру**. Снизу выезжает своя панель, как у калькулятора. Поле остаётся видно над панелью.
-- Вкладки панели:
-  - **«Буквы»** — величины раздела: g, τ, α, β, m, M, h, H, l, R, t, v, v₀, a, μ, F, k и т. п. Набор общий для темы, а не только буквы этой задачи. Иначе набор сам подсказывает ответ. Плюс полный латинский и греческий алфавит отдельной кнопкой.
-  - **«Функции»** — дробь, √, x², xⁿ, индекс, скобки, sin, cos, tg, ctg, π. Набор всегда полный, независимо от задачи.
-  - **«123»** — цифры, запятая, +, −, ·.
-- Всегда видны: ← и → (курсор), ⌫, «Очистить», ↶ (отмена), «Проверить».
-- Кнопки не меньше 44 × 44 px. Формулы — шрифтом STIX, как на сайте.
-- Работает и в горизонтальной ориентации.
+Tapping the field must suppress the system keyboard. Slide a calculator-style panel up from the bottom with the field visible above it.
 
-### Компьютер
+- **Letters** includes topic quantities such as g, τ, α, β, m, M, h, H, l, R, t, v, v₀, a, μ, F and k. Use the same set across the topic so the palette cannot reveal the answer. Offer full Latin and Greek alphabets separately.
+- **Functions** always includes fractions, √, x², xⁿ, subscripts, parentheses, sin, cos, tg, ctg and π.
+- **123** offers digits, comma, +, − and ·.
 
-- Набор с клавиатуры: буквы и цифры как есть; `/` делает дробь (предыдущий множитель уходит в числитель); `^` — степень; `_` — индекс; `sqrt` — корень; `sin`, `cos`, `tg` распознаются при наборе; греческие буквы — по названию (`tau`, `alpha`) с автозаменой. Tab и стрелки переводят курсор между клетками. Ctrl+Z — отмена.
-- Та же панель видна рядом с полем, по ней можно кликать мышью.
+Keep ← and → for cursor movement, ⌫, Clear, ↶ (undo) and Check visible. Use buttons at least 44 × 44 px and STIX for formulas as on the site. Support landscape too.
 
-## Проверка ответа
+### Desktop
 
-1. Формула разбирается в дерево выражения.
-2. **Сравнение по значениям.** В эталон и в ответ ученика подставляются несколько наборов случайных значений из допустимых областей (g ≈ 9,8; τ > 0; 0° < α < 90°). Если значения совпали на всех наборах с заданной точностью, ответ верный. Так принимается любая равносильная запись, в том числе через тригонометрические тождества. Точки, где выражение не определено, пропускаются.
-3. **Типичные ошибки.** В ключе задачи хранится список неверных формул с пояснениями: «потеряна двойка — проверьте время до столкновения», «sin вместо cos». Если ответ совпал с одной из них, ученик получает точную подсказку. Ключ и список меняются только с согласия преподавателя.
-4. **Размерность** (решить после ресёрча): «у ответа размерность не скорости» — сильная и честная подсказка.
-5. Области переменных задавайте порядка единиц: вычислитель считает делитель по модулю меньше 1e-12 нулём. Константы вроде G или e в ответе — тоже буквы со своей областью, а не числа.
-6. Логика проверки — без React, в `src/types/formula/index.js`. Тогда её можно без переделки перенести на сервер, когда он появится. Пока сервера нет, ключ `answers.json` доступен браузеру, как и у числовых задач.
+Type letters and numbers directly. `/` creates a fraction with the preceding factor in the numerator. Use `^` for powers, `_` for subscripts and `sqrt` for roots. Recognize `sin`, `cos` and `tg` as typed and replace Greek letter names such as `tau` and `alpha` automatically. Tab and arrows move between cells. Ctrl+Z undoes changes. Offer the same panel beside the field for mouse use.
 
-## Где встраивается
+## Grading
 
-- Новый тип задачи `formula` в `src/types/formula/` (`index.js`, `View.jsx`, `Editor.jsx`) по схеме из `src/types/index.js`.
-- Редактор курса: преподаватель вводит эталон тем же конструктором и указывает искомую величину, переменные с областями значений, набор букв и типичные ошибки.
-- Лист для печати: пустая рамка «v₀ = ______».
-- Позже: уровень 7 [тренажёра трения](trainer-friction.md) и задачи второй части в курсах.
+1. Parse the formula into an expression tree.
+2. **Initial numerical proposal.** Evaluate both expressions at several random points in the allowed domains (g ≈ 9.8, τ > 0, 0° < α < 90°). Accept matches within tolerance at every point, including trig identities. The draft skips undefined points. See [research findings](#research-findings) for the risk and the pilot specification for the revised rule.
+3. Keep common wrong formulas and explanations in the answer key. Give targeted feedback for matches, e.g. a missing factor of two means checking time to collision, or sin was used instead of cos. Only change the key and list with teacher consent.
+4. Decide on dimensional checks after research. A hint that the result lacks the dimensions of speed would help without giving the answer.
+5. Choose variable ranges of order unity. The evaluator treats divisors below 1e-12 in absolute value as zero. Represent constants such as G and e as symbols with their own domains.
+6. Keep checking independent of React in `src/types/formula/index.js` to allow unchanged server migration. Until then, the browser can read `answers.json` as for numeric problems.
 
-## Этапы
+## Integration
 
-| № | Что | Кто | Статус |
+- Add `formula` under `src/types/formula/` (`index.js`, `View.jsx`, `Editor.jsx`) following `src/types/index.js`.
+- In the course editor, let teachers use the same builder for the reference answer and specify the unknown, variables, domains, palette and common mistakes.
+- Print an empty “v₀ = ______” box.
+- Later extend to [friction trainer](trainer-friction.md) level 7 and course Part 2 problems.
+
+## Stages
+
+| Stage | Scope | Responsible | Status |
 | --- | --- | --- | --- |
-| 1 | Ресёрч: где это уже сделано, какие библиотеки, как проверяют равносильность, как устроен ввод на телефоне. [Промпт](#промпт-для-ресёрча), [итоги](#итоги-ресёрча) | ChatGPT, владелец приносит отчёт | сделано |
-| 2 | Выбор подхода (готовая библиотека или своё поле), согласование решений с владельцем, ТЗ и промпт реализации. [ТЗ пилота](formula-input-tz.md) | Opus | сделано |
-| 3 | Первая реализация: тип `formula`, панель, проверка, демо-задача № 26, тесты (vitest и автопроход на телефонном и десктопном экране) | ChatGPT (Astra) | сделано |
-| 4 | Проверка, исправления и доводка | Opus | сделано |
-| 5 | Проба преподавателем с телефона и компьютера, затем редактор, типичные ошибки, подключение к курсам и тренажёру | владелец, Opus | отложено |
+| 1 | Existing products, libraries, equivalence and mobile input. [Prompt](#research-prompt), [findings](#research-findings) | ChatGPT, owner supplies report | Complete |
+| 2 | Choose a library or custom field, agree decisions with owner, write [pilot specification](formula-input-tz.md) and implementation prompt | Opus | Complete |
+| 3 | First `formula` implementation, panel, grading, demo problem 26, Vitest and phone and desktop walkthroughs | ChatGPT (Astra) | Complete |
+| 4 | Review, fixes and refinement | Opus | Complete |
+| 5 | Teacher trial on phone and desktop, then editor, common mistakes, courses and trainer | Owner and Opus | Deferred |
 
-## Где остановились
+## Stopping point
 
-Работа отложена 2026-12-07 по решению владельца: направление пока не приоритетное.
+The owner deferred this work on 2026-12-07 as a lower priority. The pilot passed checks but remains outside `main`.
 
-Пилот готов и проверен, но в `main` не слит:
-- [PR #30](https://github.com/ddphys/edu/pull/30), ветка `work/formula-input` — реализация ChatGPT по [ТЗ](formula-input-tz.md);
-- [PR #32](https://github.com/ddphys/edu/pull/32), ветка `claude/nifty-cerf-mxhxrn`, черновик — PR #30 плюс правки Opus после проверки. Продолжать с него; после его слияния GitHub отметит #30 как слитый.
+- [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — ChatGPT implementation of the [specification](formula-input-tz.md).
+- [Draft PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — PR #30 plus fixes from Opus review. Resume here. Merging it will also mark #30 merged on GitHub.
 
-На 2026-12-07 в PR #32 все проверки зелёные: 308 юнит-тестов, сборка, 383 проверки автопрохода (эмуляция iPhone 13 и компьютер). Основной JS 177,3 КиБ gzip (было 173,9), MathLive — отдельный кусок 223 КиБ, грузится только на формульной задаче.
+On 2026-12-07 PR #32 passed 308 unit tests, the build and 383 walkthrough checks (emulated iPhone 13 and desktop). Main JS grew from 173.9 to 177.3 KiB gzip. The separate 223 KiB MathLive chunk loads only for formula problems.
 
-Чтобы продолжить:
-1. Влить свежий `main` в `claude/nifty-cerf-mxhxrn`. В `STATE.md` и этом плане брать версию `main`, затем обновить строку направления.
-2. Выполнить `npm ci`, `npm test`, `npm run build`, `npm run e2e`.
-3. Владельцу открыть предпросмотр Vercel на настоящих iPhone и Android: не появляется ли системная клавиатура, видно ли поле над панелью, удобно ли попадать по кнопкам.
-4. Утвердить пояснения к типичным ошибкам демозадачи № 26 (ключ меняется с согласия преподавателя):
+When work resumes,
+
+1. Merge current `main` into `claude/nifty-cerf-mxhxrn`. Keep the `main` versions of `STATE.md` and this plan, then update the workstream row.
+2. Run `npm ci`, `npm test`, `npm run build` and `npm run e2e`.
+3. The owner should open the Vercel preview on physical iPhone and Android devices. Check for unwanted system keyboard activation, field visibility above the panel and ease of tapping buttons.
+4. Obtain approval for the following proposed student feedback for demo problem 26. Changing the key requires teacher consent. Original wording for review follows.
    - gτ/sin α — «Горизонтальна общая скорость шариков после удара. Первый шарик перед ударом не обязательно в верхней точке: запишите закон сохранения импульса по вертикали для обоих шариков.»
    - 2gτ/(√3 cos α) — «Вертикальная составляющая начальной скорости равна v₀ sin α.»
    - 2gτ/(3 sin α) — «Проверьте, как из высоты столкновения найдено время до удара: τ² = 3t².»
-5. Снять с PR #32 пометку черновика; слить его может только владелец, потому что PR меняет сайт.
-6. Дальше — этап 5: удобный редактор эталона, наборы букв для других тем, подключение к курсам и тренажёру.
+5. Mark PR #32 ready for review. Only the owner may merge it because it changes the site.
+6. Continue stage 5 with a convenient reference answer editor, palettes for other topics and integration with courses and the trainer.
 
-Известные ограничения пилота:
-- Ключ ответа доступен браузеру, как у всех задач, пока нет сервера.
-- При наборе с клавиатуры `mu` превращается в μ, `tau` — в τ и т. п. Другие стандартные сокращения MathLive (`gt` → «>», `sh` → sinh, `kg` → единицы) отключены.
-- Рукописный ввод рассмотрен и отложен: готовые распознаватели платные, бесплатные модели требуют своего сервера.
+### Known limitations
 
-## Итоги ресёрча
+- The browser can access answer keys until a server exists.
+- Typing `mu`, `tau` and similar names produces μ, τ and other Greek letters. Other MathLive defaults (`gt` → >, `sh` → sinh, `kg` → units) are disabled.
+- Handwriting input was considered and deferred. Ready-made recognition services cost money and free models need a server.
 
-Краткая выжимка отчёта ChatGPT (2026-12-07). Полный отчёт — [formula-input-research.md](formula-input-research.md).
+## Research findings
 
-- Рекомендация для пилота: поле [MathLive](https://mathlive.io/mathlive/guides/react/) для ввода и отдельный модуль проверки. MathLive умеет двухэтажные дроби и корни, его экранная клавиатура настраивается. В пробной сборке React 19 + Vite он добавил 217 КиБ с gzip. Поэтому поле нужно подгружать только на страницах с задачами этого типа.
-- Разбор и сравнение — Compute Engine 0.173.0. На Node 22 он принял обе записи ответа № 26, в том числе 2√3gτ/(3 sin α).
-- Область определения проверять до сокращений. Пример: верный ответ, умноженный на cos 2α / cos 2α, совпадёт на случайных точках, но при допустимом α = 45° он не определён. Если такую точку пропускать, ошибка останется незамеченной.
-- Русскую запись настраивать явно. По умолчанию `1,73` читается как `173`, после настройки десятичного разделителя — как 1,73. Для `tg` и `ctg` нужно явное соответствие функциям.
-- Не проверено: экранная клавиатура на настоящих iPhone и Android.
+Summary of the [ChatGPT report](formula-input-research.md) dated 2026-12-07.
 
-## Открытые вопросы
+- Use a [MathLive field](https://mathlive.io/mathlive/guides/react/) and separate checker. MathLive supports stacked fractions, roots and a customizable virtual keyboard. It added 217 KiB gzip in a React 19 + Vite trial. Load it only on pages with formula problems.
+- Research recommended Compute Engine 0.173.0 for parsing and comparison. On Node 22 it accepted both forms for problem 26, including 2√3gτ/(3 sin α).
+- Check domains before cancellation. Multiplying the correct answer by cos 2α / cos 2α can pass random tests yet be undefined at the allowed α = 45°. Skipping this point hides the error.
+- Configure Russian notation explicitly. The default parser reads `1,73` as `173`. Setting the decimal separator restores 1.73. Map `tg` and `ctg` explicitly.
+- The virtual keyboard remains untested on physical iPhones and Android phones.
 
-| Вопрос | Как работать до решения |
+## Open questions
+
+| Question | Until decided |
 | --- | --- |
-| Набор букв: общий на тему или на весь курс? | Общий на тему с лишними буквами. |
-| Принимать ли приближения (1,73 вместо √3)? | Не принимать, но отвечать «запишите точно». |
-| Подсказывать ли «ответ не должен зависеть от m»? | Не подсказывать до решения преподавателя. |
-| Сколько попыток и чем грозит неверная? | Как у числовых задач. |
-| Где первое применение: курсы, страница ЕГЭ или тренажёр? | Демо-задача в курсе. |
+| Palette per topic or course? | Use one per topic with extra letters. |
+| Accept approximations such as 1,73 for √3? | Decline and request exact notation. |
+| Say that the answer should be independent of m? | Withhold this hint pending a teacher decision. |
+| How many attempts and what penalty? | Follow numeric problems. |
+| Start in courses, the EGE page or a trainer? | Start with a course demo problem. |
 
-## Промпт для ресёрча
+## Research prompt
 
-**Запускать на: Astra, усилие: высокое**, с поиском в интернете (лучше в режиме глубокого исследования). Нужно сравнить много продуктов и библиотек и дать оценку, а не просто список. Новый чат, доступ к репозиторию не нужен.
+Run **Astra with high effort** and web search, preferably deep research. Use a new chat without repository access. Compare and assess the products and libraries.
 
 ```text
-Ты — исследователь. Задача: собрать факты для проектного решения. Код не пиши, в репозитории ничего не меняй. Отвечай по-русски.
+Gather evidence for a design decision. Write no code and make no repository changes. Reply in English.
 
-КОНТЕКСТ
-Владелец — преподаватель физики. Он делает образовательный сайт для подготовки к ЕГЭ по физике: https://ddphys.vercel.app/ (репозиторий ddphys/edu). Стек: React 19 и Vite, KaTeX уже подключён, шрифт формул STIX Two. Сайт статический на Vercel, сервера пока нет: ключи ответов сейчас доступны браузеру, позже проверка уйдёт на сервер. Ученики заходят и с компьютера, и с телефона (iOS Safari, Android Chrome).
-Работа идёт в связке: ты — исследователь и исполнитель, Claude Opus — проверяющий и постановщик. Opus напрямую тебе недоступен. Если что-то спорно или неясно, не решай сам: запиши в блок «Вопросы к Opus» в конце отчёта.
+CONTEXT
+The owner teaches physics and is building https://ddphys.vercel.app/ (ddphys/edu) for physics EGE preparation. The site uses React 19, Vite, KaTeX and STIX Two for formulas. It is static on Vercel. The browser currently sees keys. Grading will move to a server later. Students use desktop, iOS Safari and Android Chrome.
 
-ЧТО ХОТИМ ПОСТРОИТЬ
-«Конструктор формулы-ответа» для задач с ответом в общем виде. Пример — задача 26 из демоверсии ЕГЭ 2027 по физике: шарик бросают под углом α, второй падает с высоты из состояния покоя, они абсолютно неупруго слипаются, скорость после удара горизонтальна, до земли летят время τ. Найти v₀. Ответ: v₀ = 2gτ / (√3 · sin α).
-Требования:
-- Выбор из нескольких формул не подходит: угадывается. Ученик собирает формулу сам.
-- Вид как в тетради: двухэтажная дробь, корень, степени, индексы (v₀, m₁), греческие буквы, sin, cos, tg, ctg (российская запись), десятичная запятая.
-- Поле изначально содержит пустую дробь (числитель и знаменатель). Слева фиксированно «v₀ =».
-- Телефон: системная клавиатура не появляется, снизу своя панель с вкладками (буквы, функции, цифры), кнопки курсора, удаления, отмены; поле видно над панелью.
-- Компьютер: удобный набор с клавиатуры (/ — дробь, ^ — степень, sqrt, sin, tau → τ) плюс та же панель мышью.
-- Набор букв на панели не должен подсказывать ответ (общий набор на тему с лишними буквами).
-- Проверка равносильности: любая верная запись засчитывается (2√3gτ/(3 sin α) тоже верно). Желательно распознавать типичные ошибки и давать по ним подсказку.
+You research and implement. Claude Opus defines tasks and reviews them. You cannot contact Opus directly. Leave disputed or unclear decisions open and list them under “Questions for Opus” at the end.
 
-ЧТО ВЫЯСНИТЬ
-A. Где это уже сделано. Проверь как минимум: STACK (Moodle), WeBWorK, Möbius (Maple TA), Wiris Quizzes и MathType, Khan Academy (тип «expression» и библиотека KAS), Mathspace, Brilliant, Desmos, GeoGebra, Stepik (тип задачи «математическая формула»), Сириус.Курсы, ЯКласс, Фоксфорд, Учи.ру, Яндекс Учебник, Skysmart, «Решу ЕГЭ», Photomath и Microsoft Math Solver (их клавиатуры). Добавь то, что найдёшь сам. По каждому: есть ли ввод формулы-ответа; как он выглядит на телефоне (ссылки на скриншоты или видео); как проверяется равносильность; что можно позаимствовать; чего избегать.
-B. Библиотеки для поля ввода и разбора: MathLive (и Compute Engine от CortexJS), MathQuill, Wiris MathType, math.js, nerdamer, Algebrite, KAS, а также вариант «своё поле с нуля». По каждой: лицензия; размер в gzip; поддерживается ли (последний выпуск, активность в 2025–2026); совместимость с React 19 и Vite; своя экранная клавиатура и насколько её можно перестроить (свои вкладки и кнопки, подавление системной клавиатуры, известные проблемы iOS Safari и Android Chrome); поддержка tg, ctg, десятичной запятой; что выдаёт на выходе (LaTeX, MathJSON, дерево); доступность (экранные дикторы).
-C. Проверка равносильности. Сравни подходы: подстановка случайных значений и символьные системы (CAS). Подводные камни: области определения, корни, периодичность тригонометрии, точность чисел с плавающей запятой, градусы и радианы, приближения вроде 1,73 вместо √3. Как устроены «potential response trees» в STACK и как они распознают типичные ошибки. Проверка размерности: делают ли её где-нибудь, есть ли готовые инструменты.
-D. Удобство. Рекомендации и исследования по экранным математическим клавиатурам: размер кнопок, вкладки, навигация курсора по дроби, шаблоны, отмена. Частые ошибки учеников при вводе формул. Как поступать с пустыми клетками и незакрытыми скобками.
-E. Защита от угадывания и честность: лишние буквы на панели, число попыток, как скрыть ключ на статическом сайте без сервера (и стоит ли).
+GOAL
+Build a general formula answer field. In problem 26 of the 2027 physics EGE demo, one ball is thrown at angle α, another drops from rest at height, and they stick together in a perfectly inelastic collision. They move horizontally immediately after impact and reach the ground after time τ. Find v₀. The answer is v₀ = 2gτ / (√3 · sin α).
 
-ФОРМАТ ОТЧЁТА
-1. Краткий вывод, до 10 строк: какой подход ты рекомендуешь (готовая библиотека или своё поле) и почему.
-2. Таблица продуктов из пункта A.
-3. Таблица библиотек из пункта B.
-4. Рекомендуемый алгоритм проверки равносильности с перечнем подводных камней и мер против них.
-5. Рекомендации по интерфейсу для телефона и для компьютера, со ссылками на удачные примеры.
-6. Риски и открытые вопросы.
-7. Вопросы к Opus.
-Каждый факт — со ссылкой и датой проверки. Что не удалось проверить, помечай «не проверено». Ничего не выдумывай: если не нашёл, так и напиши. Объём — 4–6 страниц.
+- Students must compose answers. Multiple choice allows guessing.
+- Support notebook-style stacked fractions, roots, powers, subscripts (v₀, m₁), Greek letters, sin, cos, Russian tg and ctg and decimal commas.
+- Start with a blank numerator and denominator beside fixed “v₀ =”.
+- On phones suppress the system keyboard. Keep the field above a bottom panel with letters, functions, digits, cursor arrows, delete and undo.
+- On desktop support / for fractions, ^ for powers, sqrt, sin, tau → τ and mouse use of the same panel.
+- Use a shared topic palette with extra letters to avoid giving away answers.
+- Accept equivalent forms such as 2√3gτ/(3 sin α). Ideally recognize common mistakes and give specific hints.
+
+RESEARCH
+A. Check at least STACK (Moodle), WeBWorK, Möbius (Maple TA), Wiris Quizzes and MathType, Khan Academy (expression problems and KAS), Mathspace, Brilliant, Desmos, GeoGebra, Stepik (mathematical formula problems), Sirius.Courses, YaKlass, Foxford, Uchi.ru, Yandex Textbook, Skysmart, Reshu EGE, Photomath and Microsoft Math Solver (keyboards). Add other discoveries. For each, cover formula answer entry, mobile appearance with screenshot or video links, equivalence checks, useful patterns and pitfalls.
+B. Compare MathLive and CortexJS Compute Engine, MathQuill, Wiris MathType, math.js, nerdamer, Algebrite, KAS and a custom field. Cover license, gzip size, maintenance (latest release and 2025–2026 activity), React 19 and Vite compatibility, keyboard customization (tabs, buttons, suppressing system keyboard, known iOS Safari and Android Chrome issues), tg, ctg, decimal comma, output (LaTeX, MathJSON, tree) and screen readers.
+C. Compare random substitution with symbolic systems (CAS). Cover domains, roots, trig periodicity, floating-point precision, degrees and radians, and approximations such as 1,73 for √3. Explain STACK potential response trees and their use in recognizing errors. Identify dimensional checks in use and available tools.
+D. Find research and guidance on mathematical keyboards, target sizes, tabs, fraction navigation, templates, undo and common entry errors. Address empty cells and unclosed parentheses.
+E. Assess guessing and fairness, extra letters, attempts and whether and how to hide a static site's key without a server.
+
+REPORT
+1. Recommend an existing library or custom field and explain why in at most 10 lines.
+2. Product table for A.
+3. Library table for B.
+4. Equivalence algorithm with pitfalls and mitigations.
+5. Phone and desktop recommendations linked to successful examples.
+6. Risks and open issues.
+7. Questions for Opus.
+
+Give a link and verification date for each fact. Mark unverified claims “unverified”. Report missing evidence honestly. Never invent findings. Keep to 4–6 pages.
 ```

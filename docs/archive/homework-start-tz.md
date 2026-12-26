@@ -1,90 +1,56 @@
-# ТЗ: старт домашнего задания, список задач, возврат к урокам
+# Specification for starting homework, navigating problems and returning to lessons
 
-Репозиторий `ddphys/edu`. Страница урока: `src/components/Lesson.jsx`, задача — `src/components/Task.jsx`,
-шапка — `src/components/Poster.jsx`, стили — `src/styles.css`. Посмотреть вживую: `npm ci && npm run dev`,
-урок `#/course/demo` → первый урок (6 задач, есть группа задач).
+In `ddphys/edu` see `src/components/Lesson.jsx`, `src/components/Task.jsx`, `src/components/Poster.jsx` and `src/styles.css`. Run `npm ci && npm run dev` and open the first lesson at `#/course/demo` (6 problems including a group).
 
-## Что не так сейчас
+## Original issues
 
-1. Домашка начинается без перехода: под видео сразу идёт первая задача с полем ответа. Нет ощущения
-   «вот сейчас я сажусь за ДЗ».
-2. Страница выглядит пустынно, и не видно, сколько всего задач и где конец: чтобы это понять,
-   надо долистать до низа. Хочется, как на Фоксфорде, видеть список задач и прыгать по нему.
-3. Вернуться к списку уроков можно только мелкой ссылкой «← Все уроки» в синей шапке. Внизу такой кнопки нет.
+1. The first input immediately follows the video. Students need a distinct moment to start homework.
+2. The page feels empty. Students have to scroll to the bottom to see the workload. Provide a clickable problem list like Foxford's.
+3. A small link in the blue header is the only way back to lessons. Add a bottom control too.
 
-## 1. Обложка ДЗ и кнопка «Приступить к ДЗ»
+## 1. Homework cover and start button
 
-На месте раздела «Домашнее задание» (`#homework`), пока ученик не начал, — обложка вместо задач:
+Before starting, replace problems at `#homework` with a cover showing the homework heading, workload and maximum XP (e.g. 6 problems · up to 75 XP), each number and title in continuous order including groups, a large start button and the existing print link.
 
-- заголовок «Домашнее задание»;
-- сводка: сколько задач, сколько XP можно заработать (например, «6 задач · до 75 XP»);
-- **список задач** — номер и название каждой (задачи из групп — тоже, со сквозной нумерацией, как сейчас);
-  по нему сразу видно весь объём и конец;
-- крупная главная кнопка **«Приступить к ДЗ»**;
-- ссылка «Версия для печати» остаётся здесь же.
+Starting removes the cover, reveals the problems and scrolls smoothly to the first.
 
-Нажатие кнопки убирает обложку, показывает задачи и плавно прокручивает к первой задаче.
+- On return, show the cover even if any problem is no longer `pending` or the student previously pressed Start for this lesson. Show ✓, ✗ or pending. Continue from problem N opens the list and scrolls to the first unsolved problem N.
+- Once all have answers, offer View solutions and keep the existing result banner.
 
-Повторные заходы:
+Remember Start in `localStorage` by course and lesson. Wrap every access in try/catch. If unavailable, keep the page working and count homework as started only once answers exist.
 
-- ДЗ уже начато (есть хоть одна задача не в статусе `pending`, или ученик уже нажимал «Приступить»
-  в этом уроке) — обложка всё равно показывается, но в списке видны статусы (✓ / ✗ / ждёт), а кнопка
-  называется **«Продолжить с задачи N»** (N — первая нерешённая). Нажатие открывает задачи и прокручивает к N.
-- Все задачи отвечены — кнопка **«Посмотреть решения»**, плашка итога («Молодец!» и т. п.) остаётся как есть.
+Make the button prominent, clearly worded and full width on phones. Use the site's poster headers and Unbounded headings. Avoid a gray card. Support light and dark themes.
 
-Факт «нажимал Приступить» храним в `localStorage` по ключу курс+урок, все обращения в try/catch:
-если хранилище недоступно, страница работает, просто считает ДЗ не начатым, пока нет ответов.
+In editor preview (`links = false`), show the cover and allow starting without writing to `localStorage`. Restart must restore the cover.
 
-Нужно, чтобы кнопка ощущалась как событие: заметная, во всю ширину на телефоне, с понятным
-текстом. Обложку оформить в стиле сайта (плакатные шапки, шрифт заголовков Unbounded), не как
-серую карточку. Обязательно светлая и тёмная тема.
+## 2. Navigation during homework
 
-Предпросмотр в редакторе (`links = false`): обложка тоже показывается, кнопка работает,
-в `localStorage` ничего не пишем (кнопка «Начать заново» в предпросмотре должна возвращать обложку).
+### Desktop
 
-## 2. Список задач во время решения
+Keep a vertical feed. Put sticky contents in the left margin while homework is visible.
 
-### Компьютер (широкий экран)
+- Show number, short title and status by color/icon (correct, incorrect, uncredited or pending).
+- Highlight the onscreen problem via IntersectionObserver.
+- Click to scroll smoothly. Select its group tab if needed and expand any previously solved collapsed row.
+- Replace `hw-head__stat` with a summary at the foot of the contents (X of N solved · Y XP).
 
-Задачи остаются **лентой** одна под другой, как сейчас. Слева от ленты — **закреплённое оглавление**
-(sticky, прокручивается вместе со страницей и остаётся на виду, пока виден раздел ДЗ):
+Keep the centered feed close to its current ~870px. Choose a breakpoint that avoids crowding. Use the phone layout below it.
 
-- номер, короткое название, статус цветом/значком (решена верно / неверно / не засчитана / ждёт);
-- текущая задача (та, что сейчас на экране) подсвечена — через IntersectionObserver;
-- щелчок по пункту плавно прокручивает к задаче; если задача в группе — ещё и переключает вкладку
-  группы на неё; если задача свёрнута в строку (решена раньше) — раскрывает её;
-- внизу оглавления — сводка «Решено X из N · Y XP» (вместо текущей строки `hw-head__stat`).
+### Phone
 
-Сейчас контент шириной ~870px по центру, слева много пустого места — оглавление встаёт туда,
-ширина ленты задач не должна заметно уменьшиться. С какой ширины экрана включать колонку —
-подобрать так, чтобы задачам было не тесно; на меньших ширинах — вариант для телефона.
+Replace the column with a slim sticky strip below the header while homework is visible. Show numbered circles 1 2 3 … N using group tab statuses (`.step--green/red/gray`). Highlight the current problem. Tap to navigate with the same group and expansion rules. For long sets scroll horizontally and keep the current circle visible. Account for both header and strip in `scroll-margin-top` so problem starts remain visible.
 
-### Телефон
+## 3. Return to lessons
 
-Колонки нет. Под шапкой сайта — **закреплённая узкая полоса с кружками номеров** 1 2 3 … N,
-раскрашенными по статусу (как уже сделаны вкладки в группе задач — `.step--green/red/gray`),
-текущая выделена. Нажатие — прокрутка к задаче (с теми же правилами для групп и свёрнутых).
-Полоса появляется, только пока виден раздел ДЗ; при многих задачах прокручивается вбок,
-текущий кружок держится в поле зрения. Полоса не должна перекрывать начало задачи при прокрутке
-к ней (учесть высоту шапки и полосы, `scroll-margin-top`).
+- Make the all-lessons link a prominent button or badge on desktop and in the compressed phone header. Check tap size.
+- Add a clear lessons button linking to `href.course(course.id)` below previous/next navigation or between the two in `.lesson-nav`. Avoid horizontal scrolling on phones.
+- Keep both links out of editor preview (`links = false`).
 
-## 3. Возврат к списку уроков
+## Acceptance
 
-- **Вверху**: «← Все уроки» в шапке урока сделать заметнее — кнопкой/плашкой, которую видно и
-  на компьютере, и на телефоне (проверить, что на телефоне, где шапка ужата в полосу, она есть
-  и в неё легко попасть пальцем).
-- **Внизу**: под навигацией «Предыдущий / Следующий урок» добавить явную кнопку
-  **«К списку уроков»** (ведёт на `href.course(course.id)`). Если удобнее — встроить в `.lesson-nav`
-  между предыдущим и следующим; на телефоне всё должно помещаться без горизонтальной прокрутки.
-- В предпросмотре редактора (`links = false`) этих ссылок нет, как и сейчас.
+- Pass `npm test` and `npm run e2e` where available. Update any walkthrough assuming immediate problem visibility.
+- Capture `demo` at widths 1440 and 390 in both themes. Show the initial and resume covers, problems with contents or strip, and bottom lessons button.
+- Preserve lessons without problems. Show neither cover nor list.
+- Briefly describe the behavior in the README lesson section.
 
-## Проверка
-
-- `npm test` проходит; если есть e2e (`npm run e2e`), он тоже не ломается — поправить сценарий,
-  если он рассчитывал, что задачи видны сразу.
-- Скриншоты урока `demo` на ширине 1440 и 390, светлая и тёмная тема: обложка до старта,
-  обложка «Продолжить», задачи с оглавлением/полосой, низ страницы с кнопкой «К списку уроков».
-- Урок без задач выглядит как раньше (ни обложки, ни списка).
-- README: коротко описать новое поведение в разделе про урок.
-
-Работать в своей ветке, в конце — PR в `main`.
+Work on your own branch and open a PR into `main`.

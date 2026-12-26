@@ -12,8 +12,8 @@ import { arrowsOf, frictionOf, makeFrame } from '../src/trainers/draw/geometry.j
 import Scene from '../src/trainers/draw/Scene.jsx'
 import { sampleContent, sourceOf } from './helpers.js'
 
-// ---------- ключ ответов: берём прямо из docs/trainer-friction-tasks.md ----------
-// Строки таблиц уровней 1 и 2: | № | Ситуация | На рисунке | Тип | Напр. | Почему | Ловушка |
+// Read the answer key directly from docs/trainer-friction-tasks.md.
+// Level 1 and 2 rows use | No. | Situation | Diagram | Type | Direction | Reason | Trap |
 const TYPE = { покоя: 'rest', скольжения: 'slide', нет: 'none', '?': 'unknown' }
 const DIR = { влево: 'left', вправо: 'right', вверх: 'up', вниз: 'down' }
 
@@ -31,11 +31,11 @@ function readKey() {
 }
 const KEY = readKey()
 
-// «mg sin α» в ключе — формула в коде
+// The code renders the key's “mg sin α” as a formula.
 const plain = (s) => s.replaceAll('$mg\\sin\\alpha$', 'mg sin α')
 
-describe('ключ ответов уровней 1–2', () => {
-  it('в ключе есть все ситуации, и в коде нет лишних', () => {
+describe('Level 1 and 2 answer key', () => {
+  it('matches the full set of situations with no extras', () => {
     const expected = [...Array(10).keys()].map((i) => `1.${i + 1}`).concat([...Array(12).keys()].map((i) => `2.${i + 1}`))
     expect(Object.keys(KEY).sort()).toEqual([...expected].sort())
     expect(SITUATIONS.map((s) => s.id).sort()).toEqual([...expected].sort())
@@ -44,10 +44,10 @@ describe('ключ ответов уровней 1–2', () => {
   })
 
   for (const sit of SITUATIONS) {
-    describe(`ситуация ${sit.id}`, () => {
+    describe(`Situation ${sit.id}`, () => {
       const key = KEY[sit.id]
 
-      it('прямой вид: тип, направление и «Почему» — как в ключе', () => {
+      it('matches type, direction and reason in the original view', () => {
         const inst = describeSit(sit)
         expect(inst.type).toBe(key.type)
         expect(inst.dir).toBe(key.dir)
@@ -56,14 +56,14 @@ describe('ключ ответов уровней 1–2', () => {
       })
 
       for (const variant of Array.from({ length: variantsOf(sit) }, (_, i) => i)) {
-        it(`зеркало (вариант ${variant}): «влево/вправо» отражаются, «вверх/вниз» — нет`, () => {
+        it(`mirrors left and right but preserves up and down in variant ${variant}`, () => {
           const straight = describeSit(sit, { variant })
           const mirrored = describeSit(sit, { mirror: true, variant })
           expect(mirrored.type).toBe(straight.type)
           const flip = { left: 'right', right: 'left' }
           const expected = sit.surface === 'table' ? (flip[key.dir] ?? key.dir) : key.dir
           expect(mirrored.dir).toBe(expected)
-          // движок проверки принимает именно верный ответ и отвергает остальные
+          // Accept only the correct answer.
           for (const inst of [straight, mirrored]) {
             expect(checkType(inst, inst.type)).toBe(true)
             for (const wrong of ['rest', 'slide', 'none', 'unknown'].filter((t) => t !== inst.type)) expect(checkType(inst, wrong)).toBe(false)
@@ -73,7 +73,7 @@ describe('ключ ответов уровней 1–2', () => {
               expect(options.filter((d) => checkDir(inst, d))).toEqual([inst.dir])
             } else expect(needsDirection(inst.type)).toBe(false)
           }
-          // тексты: в зеркале «вправо» и «влево» поменялись местами, остальное — то же
+          // Swap only the words for left and right in the mirrored text.
           if (sit.surface === 'table') {
             const swap = (s) => s.replaceAll('вправо', '\u0000').replaceAll('влево', 'вправо').replaceAll('\u0000', 'влево')
             expect(mirrored.text).toBe(swap(straight.text))
@@ -87,7 +87,7 @@ describe('ключ ответов уровней 1–2', () => {
     })
   }
 
-  it('на «вправо/влево» ответ в зеркале ровно противоположный, на «вверх/вниз» — прежний', () => {
+  it('reverses horizontal answers and preserves vertical answers when mirrored', () => {
     for (const sit of SITUATIONS.filter((s) => s.dir)) {
       const a = describeSit(sit).dir
       const b = describeSit(sit, { mirror: true }).dir
@@ -96,7 +96,7 @@ describe('ключ ответов уровней 1–2', () => {
     }
   })
 
-  it('кнопки шага 2: у стола влево/вправо, у склона и стены вверх/вниз; порядок кнопок не зависит от зеркала', () => {
+  it('keeps step 2 buttons in order across mirrors, left/right for tables and up/down for slopes and walls', () => {
     const table = describeSit(situationById('1.2'))
     const slope = describeSit(situationById('2.1'))
     const slopeMirror = describeSit(situationById('2.1'), { mirror: true })
@@ -108,13 +108,13 @@ describe('ключ ответов уровней 1–2', () => {
     expect(dirOptions(wall).map((o) => o.label)).toEqual(['Вверх', 'Вниз'])
   })
 
-  it('вопрос называет тело и опору', () => {
+  it('names the body and support in the question', () => {
     expect(describeSit(situationById('1.2')).ask).toBe('Сила трения на брусок со стороны стола')
     expect(describeSit(situationById('2.1')).ask).toBe('Сила трения на брусок со стороны наклонной плоскости')
     expect(describeSit(situationById('2.10')).ask).toBe('Сила трения на брусок со стороны стены')
   })
 
-  it('разбор: четыре шага, последний называет ответ', () => {
+  it('explains in four steps and gives the answer in the last', () => {
     for (const sit of SITUATIONS) {
       const inst = describeSit(sit)
       const steps = explainSteps(inst)
@@ -123,14 +123,14 @@ describe('ключ ответов уровней 1–2', () => {
     }
   })
 
-  it('число вариантов угла: у склона несколько, у стола и стены один', () => {
+  it('offers several angles for slopes and one for tables and walls', () => {
     expect(variantsOf(situationById('2.1'))).toBe(ANGLES.length)
     expect(variantsOf(situationById('1.2'))).toBe(1)
     expect(variantsOf(situationById('2.10'))).toBe(1)
   })
 })
 
-// ---------- серия ----------
+// Series
 const seeded = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
@@ -138,7 +138,7 @@ const seeded = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 
-// Проходит серию до конца; wrongAt — номера заданий, на которых ученик ошибается
+// Finish the series with mistakes at the problem numbers in wrongAt.
 function play(level, seed, wrongAt = []) {
   const rng = seeded(seed)
   let series = newSeries(level, rng)
@@ -151,9 +151,9 @@ function play(level, seed, wrongAt = []) {
   return { series, shown }
 }
 
-describe('серия', () => {
+describe('Practice series', () => {
   for (const level of [1, 2]) {
-    it(`уровень ${level}: ровно ${SERIES_LENGTH} заданий из ситуаций этого уровня`, () => {
+    it(`level ${level} draws exactly ${SERIES_LENGTH} problems from its own situations`, () => {
       for (let seed = 1; seed <= 30; seed++) {
         const { shown, series } = play(level, seed)
         const ids = new Set(situationsOf(level).map((s) => s.id))
@@ -161,34 +161,34 @@ describe('серия', () => {
         expect(series.results).toHaveLength(SERIES_LENGTH)
         expect(shown.every((s) => ids.has(s.id))).toBe(true)
         expect(shown.every((s) => !s.repeat)).toBe(true)
-        // без повторов ситуации в серии не повторяются
+        // Each situation appears once at most, excluding retries.
         expect(new Set(shown.map((s) => s.id)).size).toBe(SERIES_LENGTH)
         expect(stats(series)).toEqual({ total: SERIES_LENGTH, answered: SERIES_LENGTH, correct: SERIES_LENGTH, finished: true })
       }
     })
   }
 
-  it('порядок случайный: у разных зёрен серии разные', () => {
+  it('varies problem order with the seed', () => {
     const orders = new Set()
     for (let seed = 1; seed <= 10; seed++) orders.add(play(2, seed).shown.map((s) => s.id).join())
     expect(orders.size).toBeGreaterThan(5)
   })
 
-  it('зеркало случайное: в сериях бывают и прямые, и зеркальные задания', () => {
+  it('randomly mixes original and mirrored problems', () => {
     const all = []
     for (let seed = 1; seed <= 10; seed++) all.push(...play(1, seed).shown)
     expect(all.some((s) => s.mirror)).toBe(true)
     expect(all.some((s) => !s.mirror)).toBe(true)
   })
 
-  it('угол склона случайный, у стола и стены вариант один', () => {
+  it('randomizes slope angles but fixes table and wall angles', () => {
     const slopes = []
     for (let seed = 1; seed <= 20; seed++) slopes.push(...play(2, seed).shown)
     expect(new Set(slopes.filter((s) => situationById(s.id).surface === 'incline').map((s) => s.variant)).size).toBeGreaterThan(1)
     expect(slopes.filter((s) => situationById(s.id).surface !== 'incline').every((s) => s.variant === 0)).toBe(true)
   })
 
-  it('ошибка возвращает ситуацию в серию: через несколько заданий, в зеркальном виде', () => {
+  it('retries a missed situation in mirrored form several problems later', () => {
     for (const level of [1, 2]) {
       for (let seed = 1; seed <= 30; seed++) {
         const { shown, series } = play(level, seed, [0])
@@ -201,14 +201,14 @@ describe('серия', () => {
         expect(shown[at].mirror).toBe(!first.mirror)
         expect(at).toBeGreaterThanOrEqual(2)
         expect(at).toBeLessThanOrEqual(4)
-        // повтор занял место другого задания: ситуаций в серии без него — девять
+        // The retry replaced another problem, leaving nine distinct situations.
         expect(new Set(shown.map((s) => s.id)).size).toBe(SERIES_LENGTH - 1)
         expect(stats(series)).toMatchObject({ total: SERIES_LENGTH, answered: SERIES_LENGTH, correct: SERIES_LENGTH - 1 })
       }
     }
   })
 
-  it('у повтора склона другой угол', () => {
+  it('changes the slope angle on retry', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const rng = seeded(seed)
       let series = startSeries([{ id: '2.1', mirrorable: true, variants: 3 }, { id: '2.2', mirrorable: true, variants: 3 }], { rng, length: 10 })
@@ -219,7 +219,7 @@ describe('серия', () => {
     }
   })
 
-  it('ошибка в повторе нового повтора не создаёт', () => {
+  it('never schedules another retry after a failed retry', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const rng = seeded(seed)
       let series = newSeries(1, rng)
@@ -232,44 +232,44 @@ describe('серия', () => {
     }
   })
 
-  it('ошибка в последнем задании повтора не получает, серия остаётся из 10', () => {
+  it('skips retries for a final mistake and keeps the series at 10', () => {
     const { shown, series } = play(1, 5, [SERIES_LENGTH - 1])
     expect(shown).toHaveLength(SERIES_LENGTH)
     expect(shown.some((s) => s.repeat)).toBe(false)
     expect(stats(series)).toMatchObject({ total: SERIES_LENGTH, correct: SERIES_LENGTH - 1, finished: true })
   })
 
-  it('ошибка на предпоследнем задании: повтор встаёт на последнее место', () => {
+  it('retries a mistake on the penultimate problem in the last slot', () => {
     const { shown } = play(1, 7, [SERIES_LENGTH - 2])
     expect(shown).toHaveLength(SERIES_LENGTH)
     expect(shown[SERIES_LENGTH - 1].repeat).toBe(true)
     expect(shown[SERIES_LENGTH - 1].id).toBe(shown[SERIES_LENGTH - 2].id)
   })
 
-  it('все ответы неверные: повторов не больше, чем есть мест, серия всё равно из 10', () => {
+  it('fits retries into 10 slots even when every answer is wrong', () => {
     const { shown, series } = play(2, 3, [...Array(SERIES_LENGTH).keys()])
     expect(shown).toHaveLength(SERIES_LENGTH)
     expect(stats(series).correct).toBe(0)
   })
 
-  it('перемешивание не теряет элементов', () => {
+  it('preserves every element when shuffling', () => {
     expect(shuffle([1, 2, 3, 4, 5], seeded(1)).sort()).toEqual([1, 2, 3, 4, 5])
   })
 
-  it('пул уровня — все его ситуации', () => {
+  it('includes all level situations in the pool', () => {
     expect(poolOf(1).map((s) => s.id)).toEqual(situationsOf(1).map((s) => s.id))
     expect(poolOf(2)).toHaveLength(12)
   })
 
-  it('слот превращается в задание', () => {
+  it('turns a slot into a problem', () => {
     const slot = { id: '1.2', mirror: true, variant: 0, repeat: false }
     expect(instanceOf(slot)).toMatchObject({ id: '1.2', mirror: true, dir: 'right' })
   })
 })
 
-// ---------- рисунок ----------
-describe('рисовалка схем', () => {
-  it('зеркало отражает стол, склон и стену слева направо', () => {
+// Diagrams
+describe('Diagram renderer', () => {
+  it('mirrors the table, slope and wall horizontally', () => {
     for (const surface of ['table', 'incline', 'wall']) {
       const straight = makeFrame({ surface })
       const mirrored = makeFrame({ surface, mirror: true })
@@ -277,13 +277,13 @@ describe('рисовалка схем', () => {
       const [mx, my] = mirrored.P(0, 0)
       expect(mx).toBeCloseTo(400 - sx, 5)
       expect(my).toBeCloseTo(sy, 5)
-      // «вдоль опоры» по экрану: x отражается, y — нет
+      // Along the support, screen x reverses and y stays unchanged.
       expect(mirrored.along[0]).toBeCloseTo(-straight.along[0], 5)
       expect(mirrored.along[1]).toBeCloseTo(straight.along[1], 5)
     }
   })
 
-  it('«вверх по склону» всегда вверх на экране, зеркало лишь разворачивает склон', () => {
+  it('keeps uphill pointing up on screen when mirroring the slope', () => {
     for (const mirror of [false, true]) {
       const { P } = makeFrame({ surface: 'incline', angle: 30, mirror })
       const [x0, y0] = P(0, 0)
@@ -293,7 +293,7 @@ describe('рисовалка схем', () => {
     }
   })
 
-  it('«вверх» у стены — вверх на экране, тело стоит со стороны, противоположной стене', () => {
+  it('points up along the wall on screen and places the body opposite the wall', () => {
     for (const mirror of [false, true]) {
       const { P } = makeFrame({ surface: 'wall', mirror })
       const [x0, y0] = P(0, 0)
@@ -303,12 +303,12 @@ describe('рисовалка схем', () => {
     }
   })
 
-  it('стол: вправо в прямом виде — вправо на экране, в зеркале — влево', () => {
+  it('maps right on the table to screen right normally and left when mirrored', () => {
     expect(makeFrame({ surface: 'table' }).P(10, 0)[0]).toBeGreaterThan(200)
     expect(makeFrame({ surface: 'table', mirror: true }).P(10, 0)[0]).toBeLessThan(200)
   })
 
-  it('стрелки скорости и силы не заходят на тело', () => {
+  it('keeps velocity and force arrows clear of the body', () => {
     for (const sit of SITUATIONS) {
       const { h } = { h: sit.surface === 'wall' ? 54 : 42 }
       for (const a of arrowsOf(sit.figure, sit.surface))
@@ -316,14 +316,14 @@ describe('рисовалка схем', () => {
     }
   })
 
-  it('стрелка трения идёт в сторону ответа', () => {
+  it('points the friction arrow in the answer direction', () => {
     expect(frictionOf('right', 'table').segs[0].x2).toBeGreaterThan(0)
     expect(frictionOf('left', 'table').segs[0].x2).toBeLessThan(0)
     expect(frictionOf('up', 'incline').segs[0].x2).toBeGreaterThan(0)
     expect(frictionOf('down', 'wall').segs[0].x2).toBeLessThan(0)
   })
 
-  it('каждая ситуация рисуется в обоих видах, с разбором и без; стрелка трения — только в разборе', () => {
+  it('draws all situations in both orientations with and without review, showing friction only during review', () => {
     for (const sit of SITUATIONS) {
       for (const mirror of [false, true]) {
         const inst = describeSit(sit, { mirror })
@@ -342,9 +342,9 @@ describe('рисовалка схем', () => {
   })
 })
 
-// ---------- журнал попыток ----------
-describe('журнал попыток тренажёра', () => {
-  it('ответы тренажёра пишутся в общий журнал и не смешиваются с курсами', async () => {
+// Attempt log
+describe('Trainer attempt log', () => {
+  it('records trainer responses in the shared log separately from courses', async () => {
     const kv = memoryKv()
     const api = createLocalApi({ source: sourceOf(sampleContent()), kv, now: () => 5 })
     await api.submitAnswer('demo', 't1', ['-8'])
@@ -357,8 +357,8 @@ describe('журнал попыток тренажёра', () => {
   })
 })
 
-describe('заголовок разбора', () => {
-  it('называет то, что ученик должен был ответить', () => {
+describe('Review heading', () => {
+  it('states the expected answer', () => {
     const slide = describeSit(situationById('1.4'))
     expect(reviewHeading(slide, { ok: false, stage: 'dir' })).toBe('Не совсем: трение — влево')
     expect(reviewHeading(slide, { ok: false, stage: 'type' })).toBe('Не совсем: это трение скольжения, влево')

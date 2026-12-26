@@ -7,7 +7,7 @@ import { contentToFiles, toJson } from '../src/content/format.js'
 import { errorsOnly, validateContent, warningsOnly } from '../src/content/validate.js'
 import { sampleContent } from './helpers.js'
 
-// Меняет образцовый контент и возвращает замечания
+// Modify sample content and return validation issues.
 function issuesAfter(change) {
   const content = sampleContent()
   change(content.courses[0], content)
@@ -16,28 +16,28 @@ function issuesAfter(change) {
 const messages = (issues) => issues.map((i) => i.message).join('\n')
 const task = (course, n = 0) => (n === 0 ? course.lessons[0].tasks[0] : course.lessons[0].tasks[1].tasks[0])
 
-describe('проверка корректности контента', () => {
-  it('образцовый контент без замечаний', () => {
+describe('Content validation', () => {
+  it('accepts sample content without issues', () => {
     expect(validateContent(sampleContent())).toEqual([])
   })
 
-  it('повторяющийся id задачи', () => {
+  it('flags duplicate problem IDs', () => {
     const issues = issuesAfter((c) => (task(c, 1).id = 't1'))
     expect(messages(errorsOnly(issues))).toMatch(/id задачи «t1» повторяется/)
     expect(errorsOnly(issues)[0].path).toBe('courses/0/lessons/0/tasks/1/tasks/0/id')
   })
 
-  it('повторяющиеся id урока и курса', () => {
-    expect(messages(issuesAfter((c) => c.lessons.push({ id: 'l1', title: 'Ещё урок' })))).toMatch(/id урока «l1» повторяется/)
+  it('flags duplicate lesson and course IDs', () => {
+    expect(messages(issuesAfter((c) => c.lessons.push({ id: 'l1', title: 'Another lesson' })))).toMatch(/id урока «l1» повторяется/)
     expect(messages(issuesAfter((c, content) => content.courses.push({ ...structuredClone(c) })))).toMatch(/id курса «demo» повторяется/)
   })
 
-  it('id с пробелами или кириллицей', () => {
+  it('rejects IDs with spaces or Cyrillic characters', () => {
     expect(messages(issuesAfter((c) => (task(c).id = 'задача 1')))).toMatch(/только латинские буквы/)
     expect(messages(issuesAfter((c) => (c.lessons[0].id = 'урок')))).toMatch(/id урока/)
   })
 
-  it('задача без ответа', () => {
+  it('flags missing answers', () => {
     const issues = issuesAfter((c) => delete task(c).answer)
     expect(messages(issues)).toMatch(/У задачи нет ответа/)
     expect(issues[0].path).toBe('courses/0/lessons/0/tasks/0/answer')
@@ -45,25 +45,25 @@ describe('проверка корректности контента', () => {
     expect(messages(issuesAfter((c) => (task(c, 1).parts[1].answer = null)))).toMatch(/У поля нет ответа/)
   })
 
-  it('задача без условия, отрицательный допуск, уровень вне 1–5, неизвестный тип', () => {
+  it('flags missing statements, negative tolerance, levels outside 1–5 and unknown types', () => {
     expect(messages(issuesAfter((c) => (task(c).text = ' ')))).toMatch(/нет условия/)
     expect(messages(issuesAfter((c) => (task(c).tolerance = -1)))).toMatch(/Допуск/)
     expect(messages(issuesAfter((c) => (task(c).level = 7)))).toMatch(/от 1 до 5/)
     expect(messages(issuesAfter((c) => (task(c).type = 'essay')))).toMatch(/Неизвестный тип задачи «essay»/)
   })
 
-  it('ссылка на несуществующую картинку — в условии, подсказке, разборе и вопросе к видео', () => {
-    expect(messages(issuesAfter((c) => (task(c).text += '\n\n![Чертёж](net.png)')))).toMatch(/Картинки «net.png» нет в курсе/)
+  it('detects missing images in statements, hints, solutions and video questions', () => {
+    expect(messages(issuesAfter((c) => (task(c).text += '\n\n![Diagram](net.png)')))).toMatch(/Картинки «net.png» нет в курсе/)
     expect(messages(issuesAfter((c) => (task(c).hints[0] = '![](h.png)')))).toMatch(/«h.png»/)
     expect(messages(issuesAfter((c) => (task(c).solution = '![](s.png)')))).toMatch(/«s.png»/)
     expect(messages(issuesAfter((c) => (c.lessons[0].quiz[0].options[0] = '![](q.png)')))).toMatch(/«q.png»/)
     expect(messages(issuesAfter((c) => (c.cover = 'cover.png')))).toMatch(/«cover.png»/)
   })
 
-  it('картинка из списка курса: ссылка проходит, без размеров — ошибка, неиспользуемая — предупреждение', () => {
+  it('accepts listed images, rejects missing dimensions and warns about unused files', () => {
     const ok = issuesAfter((c) => {
       c.images = { 'a.png': { w: 100, h: 50 } }
-      task(c).text += ' ![Чертёж](a.png|200)'
+      task(c).text += ' ![Diagram](a.png|200)'
     })
     expect(ok).toEqual([])
     expect(messages(issuesAfter((c) => {
@@ -75,47 +75,47 @@ describe('проверка корректности контента', () => {
     expect(messages(warningsOnly(unused))).toMatch(/нигде не используется/)
   })
 
-  it('вопрос к видео: верный вариант вне списка, мало вариантов, нет времени', () => {
+  it('flags out-of-range video answers, too few choices and missing question times', () => {
     const issues = issuesAfter((c) => (c.lessons[0].quiz[0].correct = 3))
     expect(messages(issues)).toMatch(/Номер верного варианта \(4\) вне списка: вариантов всего 3/)
     expect(issues[0].path).toBe('courses/0/lessons/0/quiz/0/correct')
     expect(messages(issuesAfter((c) => delete c.lessons[0].quiz[0].correct))).toMatch(/Не отмечен верный вариант/)
-    expect(messages(issuesAfter((c) => (c.lessons[0].quiz[0].options = ['Один'])))).toMatch(/хотя бы два варианта/)
+    expect(messages(issuesAfter((c) => (c.lessons[0].quiz[0].options = ['One'])))).toMatch(/хотя бы два варианта/)
     expect(messages(issuesAfter((c) => (c.lessons[0].quiz[0].time = -5)))).toMatch(/Время вопроса/)
     expect(messages(issuesAfter((c) => (c.lessons[0].quiz[0].options[2] = '')))).toMatch(/Вариант 3 пустой/)
   })
 
-  it('видео: нераспознанная ссылка — ошибка, вопросы без видео — предупреждение', () => {
+  it('rejects unknown video URLs and warns about questions without video', () => {
     expect(messages(errorsOnly(issuesAfter((c) => (c.lessons[0].videoUrl = 'https://example.com/page'))))).toMatch(/не распознана/)
     const noVideo = issuesAfter((c) => (c.lessons[0].videoUrl = ''))
     expect(errorsOnly(noVideo)).toEqual([])
     expect(messages(warningsOnly(noVideo))).toMatch(/вопросы не появятся/)
   })
 
-  it('ошибка в формуле и непарный знак $', () => {
-    expect(messages(errorsOnly(issuesAfter((c) => (task(c).text = 'Найдите $\\frac{1}{2$'))))).toMatch(/ошибка в формуле/)
-    expect(messages(warningsOnly(issuesAfter((c) => (task(c).text = 'Цена 5$ за штуку'))))).toMatch(/знак \$ без пары/)
+  it('detects malformed formulas and unmatched dollar signs', () => {
+    expect(messages(errorsOnly(issuesAfter((c) => (task(c).text = 'Find $\\frac{1}{2$'))))).toMatch(/ошибка в формуле/)
+    expect(messages(warningsOnly(issuesAfter((c) => (task(c).text = 'Price 5$ each'))))).toMatch(/знак \$ без пары/)
   })
 
-  it('настройки XP: цены по уровням и штрафы', () => {
+  it('validates XP by level and penalty settings', () => {
     expect(messages(issuesAfter((c) => (c.levelXp[3] = 0)))).toMatch(/Цена задачи уровня 3/)
     expect(messages(issuesAfter((c) => (c.errorPenalty = 1.5)))).toMatch(/Штраф за ошибку/)
     expect(messages(issuesAfter((c) => delete c.cooldownSeconds))).toMatch(/Длина паузы/)
   })
 
-  it('пустая подсказка, пустая группа, критерии без возможности приложить решение', () => {
+  it('flags empty hints, empty groups and grading criteria without attachment support', () => {
     expect(messages(issuesAfter((c) => task(c).hints.push('')))).toMatch(/Подсказка 3 пустая/)
     expect(messages(warningsOnly(issuesAfter((c) => (c.lessons[0].tasks[1].tasks = []))))).toMatch(/В группе нет задач/)
-    expect(messages(warningsOnly(issuesAfter((c) => (task(c).rubric = ['Записан второй закон Ньютона']))))).toMatch(/Критерии проверки/)
+    expect(messages(warningsOnly(issuesAfter((c) => (task(c).rubric = ['States Newton’s second law']))))).toMatch(/Критерии проверки/)
   })
 
-  it('старый прогресс должен переноситься в существующий курс', () => {
+  it('requires an existing target course for legacy progress', () => {
     expect(messages(issuesAfter((c, content) => (content.site.legacyCourse = 'net')))).toMatch(/старый прогресс/)
   })
 })
 
-describe('проверка папки с контентом при сборке', () => {
-  // Записывает контент во временную папку так же, как он лежит в public/content
+describe('Build-time content directory checks', () => {
+  // Reproduce the public/content layout in a temporary directory.
   function writeDir(content, patch = () => {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edu-content-'))
     const files = contentToFiles(content)
@@ -127,27 +127,27 @@ describe('проверка папки с контентом при сборке'
     return dir
   }
 
-  it('хороший контент проходит', () => {
+  it('accepts valid content', () => {
     expect(() => assertContentOk(writeDir(sampleContent()), () => {})).not.toThrow()
   })
 
-  it('битый контент останавливает сборку с понятным сообщением', () => {
+  it('stops the build with a clear error for invalid content', () => {
     const content = sampleContent()
     delete content.courses[0].lessons[0].tasks[0].answer
     expect(() => assertContentOk(writeDir(content), () => {})).toThrow(/сайт не собран[\s\S]*задача 1 «t1»: У задачи нет ответа/)
   })
 
-  it('файл, который не читается как JSON', () => {
+  it('reports unreadable JSON', () => {
     const dir = writeDir(sampleContent(), (files) => (files['courses/demo/course.json'] = '{ "id": "demo", '))
     expect(() => assertContentOk(dir, () => {})).toThrow(/courses\/demo\/course.json: не читается как JSON/)
   })
 
-  it('курс из site.json без своей папки', () => {
+  it('reports a course listed in site.json without a directory', () => {
     const dir = writeDir(sampleContent(), (files) => delete files['courses/demo/course.json'])
     expect(() => assertContentOk(dir, () => {})).toThrow(/Курс «demo» указан в site.json, но файла/)
   })
 
-  it('картинка записана в курсе, но файла нет', () => {
+  it('reports a listed image with no file', () => {
     const content = sampleContent()
     content.courses[0].images = { 'a.png': { w: 10, h: 10 } }
     content.courses[0].lessons[0].tasks[0].text += ' ![](a.png)'
@@ -155,8 +155,8 @@ describe('проверка папки с контентом при сборке'
     expect(messages(errorsOnly(issues))).toMatch(/самого файла нет/)
   })
 
-  it('число подсказок в открытой части расходится с закрытой', () => {
-    const dir = writeDir(sampleContent(), (files) => (files['courses/demo/answers.json'].tasks.t1.hints = ['Одна']))
+  it('detects inconsistent public and private hint counts', () => {
+    const dir = writeDir(sampleContent(), (files) => (files['courses/demo/answers.json'].tasks.t1.hints = ['One']))
     expect(messages(errorsOnly(checkContentDir(dir).issues))).toMatch(/записано подсказок: 2, а в answers.json их 1/)
   })
 })
