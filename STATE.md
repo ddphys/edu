@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-26, `main` at `2607df7`. Workflow rules were checked on 2026-12-13 against `e905e6d`. [PR #36](https://github.com/ddphys/edu/pull/36) had already merged. PR #37 proposes a status update.
+Current as of 2026-12-26, `main` at `9ad33eb`. Workflow rules were checked on 2026-12-13 against `e905e6d`. [PR #36](https://github.com/ddphys/edu/pull/36) had already merged. PR #37 proposes a status update.
 
 ## Workstreams
 
@@ -16,6 +16,7 @@ Current as of 2026-12-26, `main` at `2607df7`. Workflow rules were checked on 20
 
 ## Open Git work
 
+- `english-26-08-build` — awaiting decision. Only the owner may merge the build diagnostics translation.
 - [PR #37](https://github.com/ddphys/edu/pull/37), `work/general-review-20261211` — project audit, readiness and first pilot plan.
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot with Opus fixes.
 - [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — deferred ChatGPT implementation, included in full in PR #32.

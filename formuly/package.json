@@ -1,7 +1,7 @@
 {
   "name": "ddphys-formuly",
   "version": "0.1.0",
-  "description": "Интерактивный справочник формул по физике",
+  "description": "Interactive physics formula reference",
   "type": "module",
   "scripts": {
     "dev": "vite",
