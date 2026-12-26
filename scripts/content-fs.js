@@ -1,5 +1,5 @@
-// Чтение контента с диска (public/content) и его полная проверка.
-// Используется при сборке сайта (vite.config.js), в тестах и в команде npm run check.
+// Read and validate public/content on disk.
+// Used by Vite, tests and npm run check.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,12 +9,12 @@ import { courseTasks } from '../src/lib.js'
 
 export const CONTENT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/content')
 
-// Читает контент из папки и возвращает { content, issues }.
-// issues — замечания к самим файлам (битый JSON, нет картинки на диске и т. п.)
-// плюс всё, что нашла общая проверка корректности.
+// Return { content, issues } for the directory.
+// Include file errors such as invalid JSON and missing images
+// alongside shared validation results.
 export function checkContentDir(dir = CONTENT_DIR) {
   const issues = []
-  const fileIssue = (level, file, message) => issues.push({ level, path: '', where: `Файл ${file}`, message })
+  const fileIssue = (level, file, message) => issues.push({ level, path: '', where: `File ${file}`, message })
   const raw = {}
 
   const read = (rel) => {
@@ -24,7 +24,7 @@ export function checkContentDir(dir = CONTENT_DIR) {
     try {
       return (raw[rel] = JSON.parse(fs.readFileSync(file, 'utf8')))
     } catch (e) {
-      fileIssue('error', rel, `не читается как JSON — ${e.message}`)
+      fileIssue('error', rel, `cannot read JSON — ${e.message}`)
       return (raw[rel] = undefined)
     }
   }
@@ -42,56 +42,56 @@ export function checkContentDir(dir = CONTENT_DIR) {
     const pub = read(paths.course(course.id))
     const priv = read(paths.answers(course.id))
     if (pub.id !== course.id || !fs.existsSync(path.join(dir, paths.course(course.id))))
-      fileIssue('error', paths.course(course.id), `id курса внутри файла («${pub.id}») не совпадает с именем папки`)
-    if (!priv) fileIssue('error', paths.answers(course.id), 'файла с ответами нет')
+      fileIssue('error', paths.course(course.id), `course ID “${pub.id}” does not match the folder name`)
+    if (!priv) fileIssue('error', paths.answers(course.id), 'answers file missing')
 
-    // Открытая и закрытая части должны описывать одни и те же задачи
+    // Both parts must describe the same problems.
     const ids = new Set(courseTasks(course).map((t) => t.id))
     for (const id of Object.keys(priv?.tasks ?? {}))
-      if (!ids.has(id)) fileIssue('warn', paths.answers(course.id), `есть ответ для задачи «${id}», которой нет в курсе`)
+      if (!ids.has(id)) fileIssue('warn', paths.answers(course.id), `answer refers to unknown problem “${id}”`)
     for (const t of courseTasks(pub))
       if ((t.hintCount ?? 0) !== (priv?.tasks?.[t.id]?.hints?.length ?? 0))
-        fileIssue('error', paths.course(course.id), `у задачи «${t.id}» записано подсказок: ${t.hintCount ?? 0}, а в answers.json их ${priv?.tasks?.[t.id]?.hints?.length ?? 0}`)
+        fileIssue('error', paths.course(course.id), `problem “${t.id}” hint count is ${t.hintCount ?? 0} in course.json and ${priv?.tasks?.[t.id]?.hints?.length ?? 0} in answers.json`)
     for (const lesson of pub.lessons ?? [])
       if ((lesson.quiz?.length ?? 0) !== (priv?.quiz?.[lesson.id]?.length ?? 0))
-        fileIssue('error', paths.answers(course.id), `у урока «${lesson.id}» вопросов к видео: ${lesson.quiz?.length ?? 0}, а ответов на них: ${priv?.quiz?.[lesson.id]?.length ?? 0}`)
+        fileIssue('error', paths.answers(course.id), `lesson “${lesson.id}” has ${lesson.quiz?.length ?? 0} video questions and ${priv?.quiz?.[lesson.id]?.length ?? 0} answers`)
 
-    // Картинки: всё из списка должно лежать на диске
+    // Check listed images against the directory.
     const imagesDir = path.join(dir, paths.images(course.id))
     const onDisk = fs.existsSync(imagesDir) ? fs.readdirSync(imagesDir) : []
     for (const name of Object.keys(course.images ?? {})) {
       const rel = paths.image(course.id, name)
-      if (!onDisk.includes(name)) fileIssue('error', rel, 'картинка есть в списке курса, но самого файла нет')
+      if (!onDisk.includes(name)) fileIssue('error', rel, 'listed image file missing')
       else if (fs.statSync(path.join(imagesDir, name)).size > HEAVY_IMAGE_BYTES)
-        fileIssue('warn', rel, `картинка тяжёлая (${Math.round(fs.statSync(path.join(imagesDir, name)).size / 1024)} КБ) — сожмите её в редакторе`)
+        fileIssue('warn', rel, `large image (${Math.round(fs.statSync(path.join(imagesDir, name)).size / 1024)} KB) — compress it in the editor`)
     }
     for (const name of onDisk)
-      if (!course.images?.[name]) fileIssue('warn', paths.image(course.id, name), 'файл лежит в папке картинок, но в курсе не записан')
+      if (!course.images?.[name]) fileIssue('warn', paths.image(course.id, name), 'image file exists but the course does not list it')
   }
 
   issues.push(...validateContent(content))
   return { content, issues }
 }
 
-// Проверка для сборки: печатает предупреждения, при ошибках бросает исключение с понятным списком
+// Log warnings and report all errors before stopping the build.
 export function assertContentOk(dir = CONTENT_DIR, log = console.warn) {
   const { issues } = checkContentDir(dir)
   const errors = errorsOnly(issues)
   const warnings = warningsOnly(issues)
-  if (warnings.length) log(`\nКонтент: предупреждения (${warnings.length})\n${formatIssues(warnings)}\n`)
+  if (warnings.length) log(`\nContent warnings (${warnings.length})\n${formatIssues(warnings)}\n`)
   if (errors.length)
     throw new Error(
-      `В контенте (public/content) есть ошибки (${errors.length}) — сайт не собран:\n${formatIssues(errors)}\n\n` +
-        'Исправьте их в редакторе курса (#/admin) и выгрузите архив заново.',
+      `Errors in public/content (${errors.length}) — build stopped:\n${formatIssues(errors)}\n\n` +
+        'Fix the errors in the course editor (#/admin) and export the archive again.',
     )
   return { warnings }
 }
 
-// Запуск из командной строки: npm run check
+// CLI entry point for npm run check.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     assertContentOk(CONTENT_DIR, console.log)
-    console.log('Контент в порядке.')
+    console.log('Content checks passed.')
   } catch (e) {
     console.error(e.message)
     process.exit(1)

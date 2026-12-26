@@ -134,12 +134,12 @@ describe('Build-time content directory checks', () => {
   it('stops the build with a clear error for invalid content', () => {
     const content = sampleContent()
     delete content.courses[0].lessons[0].tasks[0].answer
-    expect(() => assertContentOk(writeDir(content), () => {})).toThrow(/сайт не собран[\s\S]*задача 1 «t1»: У задачи нет ответа/)
+    expect(() => assertContentOk(writeDir(content), () => {})).toThrow(/build stopped[\s\S]*задача 1 «t1»: У задачи нет ответа/)
   })
 
   it('reports unreadable JSON', () => {
     const dir = writeDir(sampleContent(), (files) => (files['courses/demo/course.json'] = '{ "id": "demo", '))
-    expect(() => assertContentOk(dir, () => {})).toThrow(/courses\/demo\/course.json: не читается как JSON/)
+    expect(() => assertContentOk(dir, () => {})).toThrow(/courses\/demo\/course.json: cannot read JSON/)
   })
 
   it('reports a course listed in site.json without a directory', () => {
@@ -152,11 +152,11 @@ describe('Build-time content directory checks', () => {
     content.courses[0].images = { 'a.png': { w: 10, h: 10 } }
     content.courses[0].lessons[0].tasks[0].text += ' ![](a.png)'
     const { issues } = checkContentDir(writeDir(content))
-    expect(messages(errorsOnly(issues))).toMatch(/самого файла нет/)
+    expect(messages(errorsOnly(issues))).toMatch(/listed image file missing/)
   })
 
   it('detects inconsistent public and private hint counts', () => {
     const dir = writeDir(sampleContent(), (files) => (files['courses/demo/answers.json'].tasks.t1.hints = ['One']))
-    expect(messages(errorsOnly(checkContentDir(dir).issues))).toMatch(/записано подсказок: 2, а в answers.json их 1/)
+    expect(messages(errorsOnly(checkContentDir(dir).issues))).toMatch(/hint count is 2 in course.json and 1 in answers.json/)
   })
 })

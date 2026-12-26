@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { assertContentOk } from './scripts/content-fs.js'
 
-// Проверка контента перед сборкой: с ошибками в public/content сайт не собирается.
-// При разработке (npm run dev) ошибки только печатаются, чтобы можно было чинить на ходу.
+// Block builds on errors in public/content.
+// In development, log errors so edits can continue.
 function contentCheck() {
   let isBuild = false
   return {
@@ -22,10 +22,10 @@ function contentCheck() {
   }
 }
 
-// base './' — чтобы сайт работал и на GitHub Pages (в подпапке /edu/), и локально
+// Resolve assets locally and under /edu/ on GitHub Pages.
 export default defineConfig({
   base: './',
   plugins: [contentCheck(), react()],
-  // Метка сборки: с ней запрашиваются файлы контента, чтобы браузер не показал старые из кэша
+  // Include the build ID in content requests to avoid stale browser caches.
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
 })
