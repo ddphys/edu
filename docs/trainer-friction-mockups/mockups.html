@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sym{font-family:"STIX Two Text",serif;font-style:italic}
 .sym sub{font-style:normal;font-size:.62em}
 
-/* ================= A. Строгая схема ================= */
+/* ================= A. Formal diagram ================= */
 .A{--bg:#f6f7fb;--card:#fff;--text:#2a2c35;--text-2:#5f6373;--muted:#8e93a6;--border:#e1e3ec;--line:#eceef3;--accent:#4a6cd4;--accent-soft:#eef2fd;
   --green:#2e7d4f;--green-bg:#eef8f1;--red:#b9483c;--red-bg:#fdf1ef;--ink:#2a2c35;--fric:#d9612c;--vel:#4a6cd4;--body:#fff;--body2:#f3f4f8;--hl:#4a6cd4;
   background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .A .exsteps li{margin:3px 0}
 .A .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:14px}
 
-/* ================= B. Игровые карточки ================= */
+/* ================= B. Game cards ================= */
 .B{--bg:#f2efe9;--card:#fff;--text:#16161d;--text-2:#55545e;--muted:#9a98a3;--accent:#5b4bff;--accent-soft:#ecebff;--green:#14a05a;--green-bg:#e3f7ec;--red:#e5484d;--red-bg:#ffe9e9;
   --ink:#16161d;--bodyink:#16161d;--fric:#ff6a3d;--fric-text:#e0461c;--accent-deep:#3f31d6;--shadow:#e2ddd3;--soft:#f6f4ef;--seg:#ebe7df;--track:#e2ddd3;--key:#f2efe9;--vel:#5b4bff;--body:#ffd66b;--body2:#c9e7ff;--hl:#16161d;
   background:var(--bg);color:var(--text);font:16px/1.45 Manrope,system-ui,sans-serif;min-height:100vh}
@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   --shadow:#0a0a0e;--soft:#26252e;--seg:#14131a;--track:#2a2932;--key:#2a2932}
 .B.dark .opt{box-shadow:0 3px 0 var(--shadow)}
 .B.dark .opt.ok{box-shadow:0 3px 0 #1f5a3b}.B.dark .opt.bad{box-shadow:0 3px 0 #6b2a2e}
-/* ================= C. Чертёж ================= */
+/* ================= C. Blueprint ================= */
 .C{--bg:#0d1117;--card:#121821;--text:#e6edf3;--text-2:#9fb0c3;--muted:#62748a;--line:#1f2a37;--accent:#57d0ff;--green:#3ee08f;--red:#ff6b6b;
   --ink:#cfe3f5;--fric:#ffb020;--vel:#57d0ff;--body:#152131;--body2:#101a27;--hl:#57d0ff;
   background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .C .seg span.on{background:#1b2a3c;color:var(--accent)}
 .C .exsteps{margin:8px 0 0;padding-left:20px;color:var(--text-2);font-size:14.5px}
 
-/* сцена */
+/* Scene */
 .fig svg{width:100%;height:auto;display:block}
 .lab{font-family:"STIX Two Text",serif;font-style:italic;font-size:17px}
 .lsub{font-family:"STIX Two Text",serif;font-size:11px}
@@ -142,24 +142,24 @@ function vlab(x,y,v,sub,col,anchor){
   return `<text x="${x}" y="${y}" fill="${col}" text-anchor="${anchor||'middle'}"><tspan class="lab">${v}</tspan>${sub?`<tspan class="lsub" dy="4">${sub}</tspan>`:''}</text>`+
     `<line x1="${x-(anchor==='start'?-1:6)}" y1="${y-15}" x2="${x+(anchor==='start'?11:5)}" y2="${y-15}" stroke="${col}" stroke-width="1"/>`;
 }
-// Сцена: доска на полу, брусок на доске; доску тянут вправо, брусок отстаёт
+// The board rests on the floor. Pull it right and the block on top lags behind.
 function scene(opt){
   opt=opt||{};
   const ink='var(--ink)',vel='var(--vel)',fr='var(--fric)';
   const frame=opt.frame==='board';
   let s=`<svg viewBox="0 0 400 210" role="img" aria-label="Брусок на доске">`;
   s+=`<defs><pattern id="h${V}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${ink}" stroke-opacity=".45" stroke-width="1"/></pattern></defs>`;
-  // пол
+  // Floor
   s+=`<rect x="10" y="176" width="380" height="10" fill="url(#h${V})"/><line x1="10" y1="176" x2="390" y2="176" stroke="${ink}" stroke-width="1.4"/>`;
   if(V==='C'){ s+=`<text x="16" y="200" class="cap mono" fill="var(--muted)">ПОЛ · μ₂ = 0</text>`; }
-  // доска
+  // Board
   const B=V==='B';
   s+=`<rect x="40" y="146" width="250" height="30" rx="${B?7:1}" fill="var(--body2)" stroke="${ink}" stroke-width="${B?2.2:1.4}"/>`;
-  // брусок
+  // Block
   const hl=opt.hl!==false;
   s+=`<rect x="100" y="104" width="78" height="42" rx="${B?8:1}" fill="var(--body)" stroke="${hl?'var(--hl)':ink}" stroke-width="${hl?(B?3:2.2):1.4}"/>`;
   s+=`<text x="139" y="131" text-anchor="middle" class="lab" fill="var(--bodyink,var(--ink))">m</text><text x="268" y="166" text-anchor="middle" class="lab" fill="${ink}">M</text>`;
-  // трос и F
+  // Cable and force F
   s+=`<line x1="290" y1="161" x2="320" y2="161" stroke="${ink}" stroke-width="1.6"/>`+arrow(320,161,372,161,ink,2)+vlab(352,150,'F','',ink);
   if(!frame){
     s+=arrow(116,90,150,90,vel,2)+vlab(132,80,'v','1',vel);
