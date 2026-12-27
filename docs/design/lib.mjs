@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const modules = [join(here, 'node_modules'), join(here, '../../node_modules')]
 const find = (p) => {
   const hit = modules.map((m) => join(m, p)).find(existsSync)
-  if (!hit) throw new Error(`Не найден ${p}: выполните npm install в ${here}`)
+  if (!hit) throw new Error(`Missing ${p}. Run npm install in ${here}.`)
   return hit
 }
 const b64 = (p) => readFileSync(p).toString('base64')

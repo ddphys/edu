@@ -60,9 +60,9 @@ private folder and set `COURSES_DIR=/path/to/it` in `server/.env`.
 ## Before inviting real students
 
 1. **Answer keys.** See above: a public repository defeats the server's secrecy.
-2. **Guests.** With `GUESTS=true` (default) anyone can solve without an account, as today. A student
-   can then open a private window, press «Я не знаю», read the answer and enter it under their own
-   name. Set `GUESTS=false` once XP matters.
+2. **Guests.** An installed server accepts answers from invited students only (`GUESTS=false`).
+   With `GUESTS=true` anyone can solve without an account, as on Vercel, but a student can then open
+   a private window, press «Я не знаю», read the answer and enter it under their own name.
 3. **Reset.** «Сбросить прогресс» restores full XP after the solutions were seen, on the server as in
    the browser. Decide before any ranking appears. The journal keeps every reset.
 4. **Address.** Browser progress belongs to one address. Progress made on `ddphys.vercel.app` will not

@@ -23,7 +23,7 @@ services:
       dockerfile: server/Dockerfile
     environment:
       DATABASE_URL: postgres://edu:${POSTGRES_PASSWORD}@db:5432/edu
-      GUESTS: ${GUESTS:-true}
+      GUESTS: ${GUESTS:-false}
       CONTENT_DIR: /courses
     volumes:
       - ${COURSES_DIR:-../public/content}:/courses:ro
