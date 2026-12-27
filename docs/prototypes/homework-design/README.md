@@ -1,42 +1,61 @@
-# Homework comparison
+# Homework design comparison
 
-Open [index.html](index.html) directly in a browser. Everything needed to run it is inline. The toolbar changes the design while preserving the selected problem and progress. **Your work** uses this browser. Other menu entries are disposable examples. Use problem 6 for attachments. Printing uses the browser print dialog.
+Double-click [index.html](index.html) to open the self-contained offline prototype.
 
-**Recommendation — 3, Studio.** The problem gets a clear reading area and one action. The familiar blue cover, lesson context and persistent index keep the student oriented. Compare 0 with 1 to isolate type, and 0 with 2 to isolate layout. This is a visual assessment. No student trial has been run.
+**Start with variant 3, «Студия».** The problem and diagram are easy to scan, and the answer has one primary button. The blue cover, lesson title, and task list keep the connection to the course. This is a design assessment. Students have yet to compare the variants.
 
-| Option | Change |
+Layout is the main issue. The abrupt font change reinforces the impression that the lesson has ended. On the same task, switch from 0 to 1 to compare typography and from 0 to 2 to compare layout. The selected task and progress carry over.
+
+| Variant | Changes |
 | --- | --- |
-| 0 Current | Reconstructed blue cover, continuous feed, left index or mobile progress strip. |
-| 1 Type | Same structure. Choose Manrope with Golos Text, Source Serif 4 with Golos Text, or Golos Text with Source Serif 4. |
-| 2 Layout | Unbounded and system text. A flat index, single problem and right-hand progress. |
-| 3 Studio | Manrope and Golos Text. Blue physics illustration, indexed problems and a focused workspace. |
-| 4 Journal | Source Serif 4 and Golos Text. A wide reading spread with the figure beside the text and numbered navigation above. |
-| 5 Console | Golos Text and Manrope. A dark navigation rail, compact diagram and separate answer area. |
+| 0 · Исходный | Blue cover and continuous task feed. Task navigator on the left, progress strip on mobile. |
+| 1 · Шрифты | Same page with a choice of Manrope and Golos Text, Source Serif 4 and Golos Text, or Golos Text and Source Serif 4. |
+| 2 · Компоновка | Original Unbounded and system font. Plain list, one task per screen, progress on the right. |
+| 3 · Студия | Manrope and Golos Text. Blue cover with a diagram and a task list beside the work area. |
+| 4 · Журнал | Source Serif 4 and Golos Text. On wide screens, the diagram sits beside the text, with task numbers above. |
+| 5 · Панель | Golos Text and Manrope. Dark navigation panel, compact diagram, and separate answer field. |
 
-## What makes the current section feel secondary
+**«Твоя работа»** saves answers in this browser. Items marked **«Пример»** show hints, errors, review, and results without changing your work. Try attaching a photo to task 6. **«Печать»** opens the browser print dialog.
 
-1. At 1440 × 900, a 444 px lesson poster is followed by a 442 px blue cover. Start begins around y=893. Students have already seen most of that information.
-2. A 54 px lesson title and 40 px cover in Unbounded give way to a 21 px system heading. At 390 px, heading and body are 18 and 17 px. The change of scale and face weakens continuity.
-3. The 224 px navigation column starts at x=32 while the lesson and header start at x=284. The narrow detached index repeats the solved count.
-4. Nearly identical pale, rounded panels give the next problem the same visual priority as the one being solved.
-5. The white 480 × 220 diagram has generous blank space and creates a bright patch in dark mode. The redesigned workspaces adapt its contrast while keeping the drawing.
-6. Hints and giving up share the same quiet 14 px treatment. The muted gray on the pale panel makes help look incidental.
-7. On a 390 × 844 viewport the first card starts near y=221, help appears around y=772 and the original strip offers only 22 px of vertical tap area.
+## Six additional workflows
 
-## Source and screenshots
+The workflow selector appears above the start screen, in addition to the six comparison variants. Each workflow uses the same assignment and grading.
 
-The [requested demo URL](https://ddphys.vercel.app/#/course/demo) returned [Course not found](evidence/live/demo-unlisted-1440.png). The deployed catalog lists one other course. For the demo preview, the browser added only the demo ID to the catalog response. All UI, diagrams and lesson data came from the deployed site. No site changes were made.
+| Workflow | Interaction |
+| --- | --- |
+| «Монтажная» | Scrub a schematic, use «Начало» and «Конец» to loop a segment, and revisit a marked error with «К ошибке». |
+| «Эфир» | Use «Сводка» and the error log to revisit a task or explanation while preserving typed input. |
+| «Бюро» | Link a given to the unknown and compare an optional hypothesis with the worked solution. |
+| «Скалодром» | Tap holds to order tasks or choose a preset route. |
+| «Диспетчерская» | Choose available time and energy, then edit the suggested task route. |
+| «Верстак» | Fill «Дано» and «Найти», sketch, and reorder calculations before opening «Ввести ответ». |
 
-| Source | 1440 px | 390 px |
+## Why homework feels secondary
+
+1. At 1440 × 900, a 444 px lesson poster precedes a 442 px blue cover that repeats familiar information. The start button begins at y = 893 px.
+2. The lesson and cover headings use Unbounded at 54 and 40 px. The task heading switches to a 21 px system font. On mobile, heading and body text are nearly the same size at 18 and 17 px.
+3. The header and lesson start 284 px from the left edge. The 224 px task navigator starts 32 px from that edge, visually detached, and repeats the solved count.
+4. The open task and the next task use identical light rounded panels, making it hard to see where to continue.
+5. The white 480 × 220 diagram contains substantial empty space and stands out sharply in dark mode. The new variants adapt diagram contrast to the theme.
+6. Hint and skip controls look alike. Their 14 px gray text is hard to read on the pale background.
+7. At 390 × 844, the first task starts near y = 221 px and the hint appears at y = 772 px. The progress strip has a 22 px tap target.
+
+## Original lesson and screenshots
+
+During review, the [demo course URL](https://ddphys.vercel.app/#/course/demo) opened [«Курс не найден»](evidence/live/demo-unlisted-1440.png). The published catalog listed one other course. To open the demo lesson, the browser's catalog response was amended only with the demo course ID. The site served the interface, diagrams, and lesson material. This was a browser-only override.
+
+| Screen | 1440 px | 390 px |
 | --- | --- | --- |
-| Published first lesson | [Solving](evidence/live/published-solve-1440-light.png) | [Solving](evidence/live/published-solve-390-light.png) |
-| Demo preview | [Lesson](evidence/live/demo-preview-lesson-1440.png) · [Cover](evidence/live/demo-preview-cover-1440-light.png) · [Solving](evidence/live/demo-preview-solve-1440-light.png) | [Lesson](evidence/live/demo-preview-lesson-390.png) · [Cover](evidence/live/demo-preview-cover-390-light.png) · [Solving](evidence/live/demo-preview-solve-390-light.png) |
-| Demo preview, dark | [Cover](evidence/live/demo-preview-cover-1440-dark.png) · [Solving](evidence/live/demo-preview-solve-1440-dark.png) | [Cover](evidence/live/demo-preview-cover-390-dark.png) · [Solving](evidence/live/demo-preview-solve-390-dark.png) |
+| First lesson of the published course | [Solve](evidence/live/published-solve-1440-light.png) | [Solve](evidence/live/published-solve-390-light.png) |
+| Demo lesson, light theme | [Lesson](evidence/live/demo-preview-lesson-1440.png) · [Cover](evidence/live/demo-preview-cover-1440-light.png) · [Solve](evidence/live/demo-preview-solve-1440-light.png) | [Lesson](evidence/live/demo-preview-lesson-390.png) · [Cover](evidence/live/demo-preview-cover-390-light.png) · [Solve](evidence/live/demo-preview-solve-390-light.png) |
+| Demo lesson, dark theme | [Cover](evidence/live/demo-preview-cover-1440-dark.png) · [Solve](evidence/live/demo-preview-solve-1440-dark.png) | [Cover](evidence/live/demo-preview-cover-390-dark.png) · [Solve](evidence/live/demo-preview-solve-390-dark.png) |
 
-## Scope and verification
+## Verification
 
-All six designs use the same six original problems, figures, answers, hints, solutions and 75 XP maximum from the demo’s first lesson. Author-written controls are English. Source exercises retain the published wording. Variant 0 reproduces the main interaction and styling inside the comparison shell. Its English controls, examples and review simulation differ from the live lesson. The screenshots above are the visual reference.
+All six variants share the first demo lesson's six tasks, diagrams, answers, hints, solutions, and XP rules. The maximum is **75 XP**. Variant 0 reproduces the main flow and styling. The comparison controls, examples, and simulated grading are prototype features.
 
-Offline Chrome covered all 24 combinations of six designs, 1440 × 900 and 390 × 844, light and dark. Checks included invalid input, error, two hints, the XP minimum, locked numeric parts, single and multiple choice, graphs, solution, attachment, pending review, marked feedback, correction and results. The test earned 3 + 16 + 4 + 10 + 10 + 20 = 63 XP. No horizontal overflow, failed images, external requests or console errors were observed. Browser widths simulate viewport sizes. A physical phone has not been tested.
+- **24 offline Chrome combinations passed** across six variants, 1440 × 900 and 390 × 844, and both themes. Checks covered invalid format, wrong answers, two hints, minimum XP, locking a correct field, single and multiple selections, graphs, and worked solutions. Photo checks covered upload, pending status, sample teacher markup, and corrected resubmission. The recorded score was **3 + 16 + 4 + 10 + 10 + 20 = 63 XP**.
+- **84 additional offline scenario inspections passed** at 1440 and 390 px in both themes.
+- All images loaded. No horizontal scrolling, external requests, or console errors were observed. Mobile testing used browser emulation. Physical phone and student testing remain open.
 
-No real uploads, class ranking or teacher accounts. Use fictional data only. Reset affects only this prototype. The standalone file contains answer keys and embedded font and KaTeX license notices.
+Photos stay in the browser. Rankings and teacher reviews use sample data, and teacher accounts are unavailable. Use fictional data. **«Сбросить данные»** clears this prototype's data. The file includes answers and license information for the fonts and KaTeX.
