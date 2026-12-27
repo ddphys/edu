@@ -31,12 +31,16 @@ async function admin(sql) {
   }
 }
 
-export async function startServer({ env = {}, distDir } = {}) {
-  // Reject invalid test ports before creating a disposable database.
+export function fixturePort() {
   const base = Number(process.env.TEST_HTTP_BASE || 0)
   if (process.env.TEST_HTTP_BASE && (!Number.isInteger(base) || base < 1024 || base > 64000)) {
     throw new Error('Invalid TEST_HTTP_BASE')
   }
+  return base ? base + portOffset++ : 0
+}
+
+export async function startServer({ env = {}, distDir } = {}) {
+  const port = fixturePort()
   const name = `edu_check_${process.pid}_${Math.random().toString(36).slice(2, 8)}`
   await admin(`CREATE DATABASE ${name}`)
   const url = new URL(ADMIN_URL)
@@ -54,7 +58,7 @@ export async function startServer({ env = {}, distDir } = {}) {
   const config = readConfig({ DATABASE_URL: url.href, DIST_DIR: distDir ?? tmp, ...env })
 
   const server = { config, url: url.href }
-  if (base) server.port = base + portOffset++
+  if (port) server.port = port
   server.start = async () => {
     server.pool = createDb(config.databaseUrl)
     await migrate(server.pool, () => {})
@@ -71,7 +75,8 @@ export async function startServer({ env = {}, distDir } = {}) {
   }
   server.destroy = async () => {
     await server.stop()
-    await admin(`DROP DATABASE ${name} WITH (FORCE)`)
+    // The pool is drained. Avoid signalling other roles during connection teardown.
+    await admin(`DROP DATABASE ${name}`)
     if (tmp) fs.rmSync(tmp, { recursive: true, force: true })
   }
   await server.start()

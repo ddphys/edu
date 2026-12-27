@@ -29,8 +29,9 @@ database on a local PostgreSQL instance. The regular server entry point stays un
    `npm run classroom:test --prefix server`. The [browser test](test/classroom.check.mjs)
    creates temporary databases for 1440 and 390 CSS pixels in light and dark themes.
    Set `CLASSROOM_EVIDENCE` outside the repository for synthetic screenshots only.
-6. Run `npm run classroom:recovery --prefix server` on a separate test cluster to verify
-   a logical restore. See [verification and cold restart](VERIFICATION.md) for the full drill.
+6. Run `npm run classroom:access --prefix server`, `npm run classroom:recovery --prefix server`
+   and `npm run classroom:loss --prefix server` serially on a separate test cluster.
+   See [verification](VERIFICATION.md) and the [Windows recovery procedure](windows/README.md).
 
 The connected client supports the two demo lessons. Assignment selection, hints, marking,
 corrections, progress, XP and ranking use server data. Design and theme are local preferences.
@@ -38,8 +39,9 @@ The [classroom launcher](src/classroom.js) includes first-run setup, a rank with
 names and read-only practice. The schedule, video hosting, calls and new problem authoring are
 outside this local classroom. There is no production deployment or remote phone access.
 
-On the student home and each assignment cover, six workflows use the same graded tasks.
-The sketch pad, motion timeline, custom route, evidence notes, time planner and radio log
+On the student home and each assignment cover, nine workflows use the same graded tasks.
+The expedition route, booklet, optical dial, sketch pad, motion timeline, climbing route,
+evidence notes, time planner and radio log
 are session tools. Reloading clears these drafts. Saved answers, hints, errors, review
 history and XP stay in PostgreSQL. The teacher can generate a **disabled example** for
 a fictional family. Only a group label, preset activity and amount appear in the URL
@@ -121,6 +123,20 @@ writes. Use camelCase JSON, string or numeric IDs, attachment UUIDs and non-2xx 
   from the attachment and current `xp` from `task_state` by student, course and task.
   Missing progress, including after a reset, displays as zero. Reviews never change XP.
 
+## Ownership in the connected classroom
+
+[Migration 006](migrations/006_classroom_groups.sql) maps a named group to one owner.
+The first student invitation claims a new name in the same transaction. A second teacher
+cannot reuse it. Invitations, rosters, reports, student records and assignment creation
+respect that ownership. Existing assignments keep their author. A student alone can
+read an unsubmitted upload in this mode. Only an administrator may reset a student
+password or delete an account. There is no administrative transfer interface.
+
+The local launcher maps unowned named groups during an upgrade with exactly one teacher.
+It refuses ambiguous ownership. Resolve it offline before retrying. Regular server
+startup keeps the existing #55 staff permissions. The access boundary must be
+reviewed separately before enabling either mode on a network.
+
 ## Privacy and deletion
 
 Keep credentials, student data, photos and private answer keys out of Git and logs.
@@ -137,7 +153,7 @@ returns 409. Decide who will retain those records before adding transfer or dele
 2. From the repository root, run `node server/src/cli.js migrate` on an empty database and
    separately on a populated synthetic PR #55 database. The [runner](src/db.js) applies pending
    files in one transaction, ordered by filename. Verify one `schema_migrations` row per file
-   from `001_init.sql` through `005_submission_requests.sql`, all three new tables and unchanged prior rows and
+   from `001_init.sql` through `006_classroom_groups.sql`, all added tables and unchanged prior rows and
    photo bytes. Rerun and verify no changes. Stop on failure and inspect the disposable copy.
 3. Run `npm test --prefix server` to exercise the existing API and the new homework tests.
    Check group and owner isolation on both photo paths, deletion, duplicate writes,

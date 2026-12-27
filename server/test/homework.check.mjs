@@ -161,7 +161,7 @@ test('upgrading a populated schema preserves progress and photo bytes across rep
         VALUES (1, 'fixture', 'one', 'fixture.jpg', 'image/jpeg', decode('ffd8ffe0', 'hex'))`)
     const single = { connect: async () => ({ query: client.query.bind(client), release() {} }) }
     const applied = []
-    const migrations = ['001_init.sql', '002_homework.sql', '003_assigned.sql', '004_materials.sql', '005_submission_requests.sql']
+    const migrations = ['001_init.sql', '002_homework.sql', '003_assigned.sql', '004_materials.sql', '005_submission_requests.sql', '006_classroom_groups.sql']
     for (let pass = 0; pass < 2; pass++) {
       await migrate(single, line => applied.push(line))
       const ledger = await client.query('SELECT name FROM schema_migrations ORDER BY name')

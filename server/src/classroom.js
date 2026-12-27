@@ -10,6 +10,7 @@ import { createDb, migrate, tx } from './db.js'
 import { createSession, hashPassword } from './auth.js'
 import { checkLogin, checkPassword, publicUser } from './routes/account.js'
 import { str, fail } from './http.js'
+import { bootstrapGroups } from './classroom-groups.js'
 import { studentAssignment } from './assigned.js'
 import { applySubmit, normalize } from '../../src/api/engine.js'
 
@@ -74,7 +75,7 @@ async function classroomRoutes(app) {
   })
 }
 
-export async function startClassroom({ databaseUrl, port = 4317 } = {}) {
+export async function startClassroom({ databaseUrl, port = 4317, afterRestore = false } = {}) {
   if (!databaseUrl) throw new Error('Use a dedicated local classroom database')
   const url = new URL(databaseUrl)
   if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== '127.0.0.1' ||
@@ -85,6 +86,7 @@ export async function startClassroom({ databaseUrl, port = 4317 } = {}) {
     DIST_DIR: 'server/classroom/dist', CONTENT_DIR: 'public/content'
   })
   config.trustProxy = false
+  config.localClassroom = true
   await fs.access(path.join(ROOT, 'server/classroom/dist/index.html'))
   const pool = createDb(databaseUrl)
   let app
@@ -95,9 +97,21 @@ export async function startClassroom({ databaseUrl, port = 4317 } = {}) {
       const { rows: [r] } = await db.query(`SELECT to_regclass('ddphys_local_classroom') IS NOT NULL AS known,
         EXISTS (SELECT FROM pg_tables WHERE schemaname = current_schema()) AS populated`)
       if (r.populated && !r.known) throw new Error('Use a new empty database for this classroom')
+      if (afterRestore && !r.known) throw new Error('Recovery requires an existing classroom')
       if (!r.known) await db.query('CREATE TABLE ddphys_local_classroom (created_at timestamptz DEFAULT now())')
     })
     await migrate(pool, () => {})
+    if (afterRestore) {
+      // Restoring old session cookies or unused invitations would undo later revocations.
+      await tx(pool, async db => {
+        const owners = await db.query("SELECT 1 FROM users WHERE role IN ('teacher','admin') LIMIT 1")
+        const anyone = await db.query('SELECT 1 FROM users LIMIT 1')
+        if (anyone.rowCount && !owners.rowCount) throw new Error('No teacher in the restored class')
+        await db.query('DELETE FROM sessions')
+        await db.query('UPDATE invites SET disabled = true WHERE NOT disabled AND uses < max_uses')
+      })
+    }
+    await bootstrapGroups(pool)
     await loadDemo(pool, config.contentDir)
     app = await buildApp({ config, pool })
     await app.register(classroomRoutes)

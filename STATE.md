@@ -14,7 +14,7 @@ Current as of 2026-12-27, `main` at `fda805b`, local classroom based on #55 at `
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
 | Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
-| Server and database | awaiting decision | Review the local two-account flow and choose pilot access and retention rules. Keep deployment and merges on hold. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
+| Server and database | awaiting decision | Local loss drills and group access checks passed. Decide off-device recovery, retention and transfer rules. Keep deployment and merges on hold. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
 
 ## Open Git work
 

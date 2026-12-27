@@ -1,0 +1,91 @@
+.rm-optic {
+  --paper:#f6f4eb; --ink:#141512; --muted:#56574f; --rule:#aaa99f;
+  background:var(--paper); color:var(--ink); font:16px/1.4 Arial, sans-serif;
+  min-height:calc(100vh - 52px); min-height:calc(100svh - 52px);
+  box-sizing:border-box; width:100%; padding:clamp(16px,2vw,38px) clamp(16px,4vw,76px);
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+html[data-theme=dark] .rm-optic {--paper:#141512;--ink:#f6f4eb;--muted:#bdbdb2;--rule:#66675f}
+.rm-optic :is(.ot-link,.ot-key,.ot-arrow,.ot-go) {
+  appearance:none; color:inherit; font:inherit; background:none; border:0; box-shadow:none;
+  padding:0; border-radius:0; cursor:pointer; min-height:44px; display:grid;place-content:center;
+  margin:0;box-sizing:border-box;letter-spacing:normal;
+}
+.rm-optic :focus-visible {outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
+.rm-optic.ot-field {display:flex; flex-direction:column; gap:12px}
+.rm-optic :is(.ot-meta,.ot-foot,.ot-tools,.ot-guide) {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.rm-optic .ot-meta strong {display:block;font-size:clamp(19px,1.8vw,32px);line-height:1.12;letter-spacing:-.04em}
+.rm-optic :is(.ot-meta span,.ot-foot,.ot-state,.ot-guide) {color:var(--muted);font-size:14px}
+.rm-optic .ot-link {white-space:nowrap;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.rm-optic .ot-link:hover {text-decoration-thickness:3px}
+.rm-optic .ot-axis {flex:1;display:flex;align-items:center;justify-content:center;gap:6vw;position:relative}
+.rm-optic .ot-dial {
+  width:min(61vw,calc(100svh - 292px),920px);min-width:min(100%,340px);position:relative;
+  aspect-ratio:1;user-select:none;touch-action:none;cursor:grab;
+}
+.rm-optic .ot-moving {cursor:grabbing}
+.rm-optic .ot-dial svg,.rm-optic .ot-arrow svg {width:100%;height:100%;stroke:currentColor;fill:none;display:block;pointer-events:none}
+.rm-optic .ot-scale {position:absolute;inset:0;stroke-width:.95}
+.rm-optic .ot-lens {
+  position:absolute;inset:13%;overflow:hidden;border-radius:50%;background:var(--paper);
+  transform:rotate(var(--angle));transition:transform .36s cubic-bezier(.2,.8,.2,1);
+}
+.rm-optic .ot-lens svg {stroke-width:1.27}
+.rm-optic .ot-float {transform:translate(19px,3px);animation:optic-breathe 8s ease-in-out infinite alternate}
+@keyframes optic-breathe {from {transform:translate(11px,-8px)} to {transform:translate(24px,12px)}}
+.rm-optic .ot-index {
+  position:absolute;inset:0;pointer-events:none;transform:rotate(var(--angle));transition:transform .36s cubic-bezier(.2,.8,.2,1)
+}
+.rm-optic .ot-index:before {content:"";position:absolute;left:49.6%;top:9%;width:.8%;height:4%;background:var(--ink)}
+.rm-optic .ot-moving :is(.ot-index,.ot-lens) {transition:none}
+.rm-optic .ot-key {width:44px;height:44px;font-weight:600;border-radius:50%;position:relative}
+.rm-optic .ot-dial .ot-key {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:var(--paper)}
+.rm-optic .ot-key sup {position:absolute;top:0;right:2px;font-size:12px}
+.rm-optic .ot-key:hover {outline:1px solid currentColor}
+.rm-optic .ot-key[aria-current=true],.rm-optic .ot-dial .ot-go:hover,.rm-optic .ot-arrow:hover {background:var(--ink);color:var(--paper)}
+.rm-optic .ot-go {
+  position:absolute;inset:34%;width:32%;height:32%;background:var(--paper);border-radius:50%;
+  box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--paper);font-size:clamp(14px,1.2vw,20px);font-weight:bold;
+}
+.rm-optic .ot-go b {font-size:clamp(42px,min(7vw,10svh),110px);letter-spacing:-.075em;line-height:1;font-weight:400;padding-right:.07em}
+.rm-optic .ot-arrow {width:clamp(74px,9vw,152px);aspect-ratio:1;border:1px solid var(--rule);border-radius:50%;display:block;padding:2vw}
+.rm-optic .ot-arrow svg {stroke-width:2}
+.rm-optic .ot-caption {text-align:center}
+.rm-optic .ot-name {margin:3px auto 0;color:inherit;font-size:clamp(26px,3vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.05em}
+.rm-optic .ot-foot {border-top:1px solid var(--rule);padding-top:12px}
+.rm-optic .ot-foot span:last-child {text-align:right}
+.rm-optic .ot-tools {border-bottom:1px solid var(--rule);padding-bottom:12px}
+.rm-optic .ot-tools nav {display:flex;justify-content:center;flex-wrap:wrap;background:transparent;position:static;padding:0}
+.rm-optic .ot-sheet {max-width:760px;margin:clamp(24px,6vh,80px) auto}
+.rm-optic .ot-guide {position:sticky;top:0;z-index:3;background:var(--paper);min-height:48px;gap:12px}
+.rm-optic .ot-guide input {flex:1;min-width:0;width:auto;accent-color:var(--ink);height:44px;cursor:pointer}
+.rm-optic .ot-page {position:relative;padding-top:24px}
+.rm-optic .ot-line:not([hidden]) {position:absolute;top:var(--line);transform:translateY(-100%);width:100%;height:2em;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--ink) 9%,transparent);border-bottom:2px solid var(--ink)}
+.rm-optic.ot-work .problem {display:block;background:transparent;color:inherit;box-shadow:none;border:none;padding:0;margin:0;width:100%;max-width:none}
+.rm-optic .problem .problemhead {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rm-optic .problem .problemhead h2 {font-size:clamp(30px,4.3vw,64px);letter-spacing:-.055em;line-height:1.04;color:inherit;font-weight:500;margin:0}
+.rm-optic .problemhead span {white-space:nowrap;color:var(--muted)}
+.rm-optic .problem .prompt {font:400 clamp(18px,1.6vw,23px)/1.7 Arial,sans-serif;color:inherit;margin:32px 0;overflow-x:auto}
+.rm-optic .problem .response {border-top:1px solid var(--ink);padding-top:22px;gap:14px;background:transparent;border-radius:0}
+.rm-optic .problem :is(input:not([type=radio],[type=checkbox],[type=file]),textarea,select) {border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);min-width:0;max-width:100%}
+.rm-optic .problem button {border-radius:0;box-shadow:none}
+.rm-optic .problem button.primary {background:var(--ink);color:var(--paper);border:none;min-height:48px}
+.rm-optic .problem button.primary:hover {text-decoration:underline}
+.rm-optic .problem :is(.feedback,.help,.worked,.verdict,.photo-panel) {border-radius:0;box-shadow:none;margin-top:22px}
+@media(max-width:760px) {
+  .rm-optic.ot-field {gap:20px}
+  .rm-optic .ot-axis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-content:center;gap:16px}
+  .rm-optic .ot-dial {grid-area:1/1/2/3;width:min(100%,54svh);min-width:0;justify-self:center}
+  .rm-optic .ot-arrow {width:100%;height:56px;padding:10px;aspect-ratio:auto;border-radius:0;border-width:1px 0}
+  .rm-optic .ot-foot {font-size:13px}
+  .rm-optic .ot-foot span:first-child {white-space:nowrap}
+  .rm-optic .ot-tools {flex-wrap:wrap;gap:8px}
+  .rm-optic .ot-tools nav {order:3;width:100%}
+  .rm-optic .ot-guide {font-size:13px}
+  .rm-optic .problem .response {flex-wrap:wrap}
+  .rm-optic .problem .submit {width:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .rm-optic .ot-float {animation:none}
+  .rm-optic :is(.ot-lens,.ot-index) {transition:none}
+}

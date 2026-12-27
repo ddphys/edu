@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { migrate, tx } from '../src/db.js'
 
 const tables = [
-  'ddphys_local_classroom', 'schema_migrations', 'users', 'sessions', 'invites',
+  'ddphys_local_classroom', 'schema_migrations', 'users', 'classroom_groups', 'sessions', 'invites',
   'content_revisions', 'courses', 'site', 'task_state', 'quiz_state', 'events',
   'requests', 'attachments', 'ege_documents', 'homework_assignments',
   'homework_submissions', 'homework_reviews',
@@ -25,9 +25,10 @@ export async function snapshot(pool) {
   assert.deepEqual(rows.map(r => r.tablename).sort(), [...tables].sort(), 'Update fixture table coverage')
   const data = {}, counters = {}
   for (const table of tables) {
-    const result = await pool.query(
-      'SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t))::text AS data FROM public.' + table + ' t')
-    data[table] = result.rows[0].data ?? '[]'
+    // Keep each PostgreSQL representation intact. Sorting full bytea JSON in the
+    // database spills past the classroom temp-file cap with one 3 MiB upload.
+    const { rows } = await pool.query('SELECT to_jsonb(t)::text AS data FROM public.' + quote(table) + ' t')
+    data[table] = '[' + rows.map(row => row.data).sort().join(',') + ']'
   }
   for (const name of await sequences(pool)) {
     const result = await pool.query('SELECT last_value, is_called FROM public.' + quote(name))

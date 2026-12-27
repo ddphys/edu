@@ -1,0 +1,6 @@
+**/local-state/
+**/backups/
+**/backup-test/
+**/.initialized
+**/*.dpapi
+**/*.log

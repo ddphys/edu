@@ -1,7 +1,9 @@
 # Local classroom verification
 
 Verified on Windows on 2026-12-27 against PostgreSQL 17.12. All accounts, images, replies,
-groups and schedules were synthetic. The browser ran desktop Chrome in separate contexts.
+groups and schedules were synthetic. The earlier walkthrough used desktop Chrome.
+The expanded workflow passed in Microsoft Edge and Firefox with separate teacher
+and student contexts.
 The narrow viewport simulates a phone. No participant, physical phone, paid provider,
 public deployment, external video service or production database was involved.
 
@@ -9,14 +11,20 @@ public deployment, external video service or production database was involved.
 
 From the repository root, install both dependency sets and build the classroom as described
 in [HOMEWORK.md](HOMEWORK.md). Install Playwright using the version from the repository CI
-and a Chromium browser, or set `CHROME_BIN` to Chrome. Set `TEST_DATABASE_URL` to a dedicated
-test instance on 127.0.0.1 with CREATEDB permission. Keep it separate from the classroom.
+and a Chromium browser, or set `CHROME_BIN` to the local Chrome or Edge executable.
+For a second engine, install Playwright Firefox and set `CLASSROOM_BROWSER=firefox`.
+Set `TEST_DATABASE_URL` to a dedicated test instance on 127.0.0.1 with CREATEDB permission.
+Keep it separate from the classroom.
 The tests create and remove their own databases. Avoid printing connection strings.
+Use a separate screenshot directory per run. The browser suite waits for the invited
+registration form after the sign-in page reloads on a fragment change.
 
 ```sh
 npm test --prefix server
 npm run classroom:test --prefix server
+npm run classroom:access --prefix server
 npm run classroom:recovery --prefix server
+npm run classroom:loss --prefix server
 ```
 
 The API checks use the local CI database settings when no URL is provided. Recovery
@@ -27,14 +35,14 @@ The suite runs serially. This option never changes the classroom listener or ret
 
 | Area | Observed result |
 | --- | --- |
-| [Account, grading and data API](test/api.check.mjs) | 56 checks passed on both Node 22 and 24 across five test files. This includes the existing API suite. |
-| [Setup and upgrade](test/homework.check.mjs) | Applied migrations 002–005 to a populated synthetic #55 schema. Repeated migrations preserved photo bytes and progress. Foreign teachers, students and groups were rejected on submitted work. |
+| [Account, grading and data API](test/api.check.mjs) | 56 checks passed on Node 22 and 24 across five test files. This includes the existing API suite. |
+| [Setup and upgrade](test/homework.check.mjs) | Applied migrations 002–006 to a populated synthetic #55 schema. Repeated migrations preserved photo bytes and progress. Foreign teachers, students and groups were rejected on submitted work. |
 | [Assigned tasks](test/assigned.check.mjs) | The public lesson, grading and answers use the pinned revision and selected task IDs. Retrying publication preserves later material edits. |
 | [Concurrency](test/concurrent.check.mjs) | Five applicants competed for two seats. Two sessions shared one charged hint, one award and one student history. |
 | [Isolation and rollback](test/resilience.check.mjs) | Tested group moves, overlapping teachers, constraint failure, duplicate delivery, changed payloads and two competing photos. A forced submission failure left no orphan photo or consumed retry ID. |
 | [Browser](test/classroom.check.mjs) | 1440 × 900 and 390 × 844 in light and dark. Separate teacher and student accounts. No page errors, console errors, unexpected network requests or horizontal page overflow recorded on the successful runs. |
 | [Lesson](test/classroom-extra.mjs) | Published six original tasks. Checked pinned answers, incremental hint costs, partial locks, choices, graphs, skipped answers, practice, rank and the stored result. The scripted path ended at 49/75 XP. |
-| [Alternative workflows](test/rooms.check.mjs) | Operated the drawing pad, motion editor, climbing route, evidence notes, time planner and radio channels. Checked task switching and the photo panel in each. The example payment link rejected invalid amounts and malformed data. Its family view made no API requests. |
+| [Alternative workflows](test/rooms.check.mjs) | Operated the expedition, illustrated booklet, optical dial, drawing pad, motion editor, climbing route, evidence notes, time planner and radio channels. Checked task switching and the photo panel in each. The example payment link rejected invalid amounts and malformed data. Its family view made no API requests. |
 | [Recovery](test/recovery.check.mjs) | Logged in again after restoring both a cold cluster copy and a logical snapshot. Compared every table and sequence, attempts, XP, photo bytes, feedback, marks, upload replay and the next inserts. |
 
 The main browser exercise creates a teacher, invites a student, publishes a task, edits notes
@@ -42,6 +50,16 @@ and a recording link, and checks a wrong answer, hint and correction across two 
 The exercise leaves **11 XP** from 20 after a 4 XP error and 5 XP hint. It submits an image,
 records a marked review, sends a correction and verifies both reviews after logout,
 application restart and fresh login. Written scores never add XP.
+
+## Total loss and restored access
+
+- [Eight access checks](test/access.check.mjs) passed, covering two teachers, students in the same and different groups, a racing claim, two upgrades, teacher-only queues, failed cross-group publication and protected support operations.
+- [Logical loss](test/loss.check.mjs) rejected 14 damaged snapshot variants before import. The source database disappeared from `pg_database`. A new empty database with a different OID accepted the intact snapshot.
+- The [physical Windows drill](windows/verify-total-loss.ps1) created two cold copies. The inspector checked 1,369 files in the retained copy. The script removed the marked disposable cluster and local credential. Overwrite, silent empty startup and restore from the damaged copy all failed as required. The menu restored the intact copy. The launcher found the existing accounts.
+- Before invalidating access, both drills matched the complete digest of 18 tables and six sequence states. The [fixture](test/loss-fixture.mjs) had one teacher, four learners in two groups, four assignments, five distinct PNGs including one at the 3 MiB upload limit, three grades including zero, two pending submissions, six annotations, 17 attempt events and four synthetic quiz answers. The separate quiz fixture leaves the demo course unchanged.
+- A 3 MiB upload exposed an 8 MiB PostgreSQL temporary-file limit while sorting serialized rows. The test now sorts intact PostgreSQL row strings outside the database. The classroom resource limit stayed unchanged. Both drills passed with the maximum-size image.
+- Fresh sessions matched photos byte for byte, comments, attempts, scores, group ranks and individual XP of 41, 20, 5 and 40 (106 total). Old sessions and unused invitation capacity were revoked. Another restart, a new review and three additional submissions passed.
+- The [recovery procedure](windows/README.md) covers the fixed local installation, snapshot boundary and loss of access after restore.
 
 ## Cold restart drill
 
@@ -65,9 +83,9 @@ a damaged control checksum and a hard link. The incomplete copy stayed separate.
 
 ## Limits before a pilot
 
-- The local setup assumes one trusted teacher and a trusted Windows account. #55 has
-  shared staff functions and group labels. Per-teacher isolation of submitted work does
-  not establish isolation of rosters, support operations or unsubmitted legacy uploads.
+- The connected classroom uses one group owner and a trusted Windows account. The regular
+  #55 server still has shared staff functions. A backup retains the passwords and group
+  memberships valid when it was taken. Review later revocations before reopening.
 - The manual copy remains on the same disk. Its saved credential depends on the Windows
   profile. A disk or profile loss still needs an independent recovery plan.
 - The owner must choose retention, deletion across backups, late-work behavior, review

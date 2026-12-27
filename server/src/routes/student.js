@@ -395,13 +395,13 @@ export default async function studentRoutes(app) {
   const photoId = (req) => (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(req.params.id) ? req.params.id : fail(404, 'Не найдено'))
 
   app.get('/attachments/:id', async (req, reply) => {
-    // Once submitted, only the assignment owner keeps staff access to this URL.
+    // The local classroom keeps unpublished drafts private even from staff.
     const { rows } = await pool.query(
       `SELECT p.mime, p.data FROM attachments p
        LEFT JOIN homework_submissions s ON s.attachment_id = p.id
        LEFT JOIN homework_assignments a ON a.id = s.assignment_id
-       WHERE p.id = $1 AND (p.user_id = $2 OR ($3 AND (s.id IS NULL OR a.teacher_id = $2)))`,
-      [photoId(req), userId(req), isStaff(req.user)],
+       WHERE p.id = $1 AND (p.user_id = $2 OR ($3 AND ((s.id IS NULL AND $4) OR a.teacher_id = $2)))`,
+      [photoId(req), userId(req), isStaff(req.user), !app.config.localClassroom],
     )
     const photo = rows[0]
     if (!photo) fail(404, 'Photo not found')

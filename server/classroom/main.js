@@ -16,7 +16,7 @@ import './oscilloscope.css'
 import './oscilloscope.js'
 import './payment.css'
 import { paymentPreview, paymentSample } from './payment.js'
-import { finishRoom } from './rooms/room-hub.js'
+import { finishRoom, editions } from './rooms/room-hub.js'
 import { $, esc, api, popup, toast, dateLabel } from './utils.js'
 import { ico, artFlight } from './art.js'
 import { allTasks } from '../../src/lib.js'
@@ -24,7 +24,7 @@ import { teacherPage, teacherClick, teacherChange, teacherSubmit } from './teach
 import { studentPage, studentClick, studentSubmit, studentChange, loadStudent } from './student.js'
 
 const ui = { user:null, view:'', id:'', assignments:[], history:[], queue:[], course:null, loading:false,
-  render, go, refresh, esc, dateLabel, toast, popup, api, ico, allTasks }
+  render, go, refresh, themeButton, esc, dateLabel, toast, popup, api, ico, allTasks }
 const teacher = () => ['teacher','admin'].includes(ui.user?.role)
 const landing = () => teacher() ? 'groups' : 'home'
 const invite = () => location.hash.match(/^#invite\/([\w-]+)$/)?.[1]
@@ -59,6 +59,14 @@ function gate() {
 
 function shell() {
   const staff = teacher()
+  if (!staff && ui.view === 'hw' && ui.task !== 'summary' && editions.includes(ui.mode) &&
+      ui.assignments.some(a => a.id === ui.id)) {
+    return `<main id="main">${studentPage(ui)}</main>
+      <footer class="wrap foot">
+        <span><bdi>${esc(ui.user.name)}</bdi> · Группа ${esc(ui.user.group)} · Локальный класс</span>
+        <button data-logout class="link">Выйти</button>
+      </footer>`
+  }
   const links = staff ? [['groups','Группы'],['queue','Проверка'],['editor','Новое задание']] :
     [['home','Главная'],['course','Курс'],['classes','Занятия'],['progress','Прогресс'],['lab','Опыты']]
   const current = ['hw','atlas','map'].includes(ui.view)?'course':ui.view==='instrument'?'lab':ui.view

@@ -1,6 +1,6 @@
 import { startClassroom } from './src/classroom.js'
 
-const server = await startClassroom({ databaseUrl: process.env.DATABASE_URL, port: Number(process.env.PORT || 4317) })
+const server = await startClassroom({ databaseUrl: process.env.DATABASE_URL, port: Number(process.env.PORT || 4317), afterRestore: process.env.DDPHYS_AFTER_RESTORE === '1' })
 console.log('Локальный класс ddphys ·', server.base)
 for (const signal of ['SIGINT','SIGTERM']) process.once(signal, async () => {
   await server.close()

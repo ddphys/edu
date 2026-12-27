@@ -1,5 +1,6 @@
 // Run against the packaged classroom with local PostgreSQL and Playwright.
 // TEST_DATABASE_URL configures the admin connection; CHROME_BIN overrides Chromium.
+import { fixturePort } from './helpers.mjs'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
@@ -10,7 +11,7 @@ import { checkPayment } from './rooms.check.mjs'
 import { checkActivities } from './classroom-extra.mjs'
 import { startClassroom } from '../src/classroom.js'
 
-const { chromium } = createRequire(import.meta.url)('playwright')
+const { chromium, firefox } = createRequire(import.meta.url)('playwright')
 const adminUrl = new URL(process.env.TEST_DATABASE_URL || 'postgres://edu:edu@127.0.0.1:5432/edu')
 assert.ok(['postgres:', 'postgresql:'].includes(adminUrl.protocol) &&
   adminUrl.hostname === '127.0.0.1' && !adminUrl.search, 'Use a PostgreSQL URL on 127.0.0.1 with no query parameters')
@@ -174,7 +175,10 @@ async function runMode(browser, viewport, theme) {
 
   const open = async (page, url) => {
     await page.goto(url)
-    await page.locator('#access').waitFor()
+    // A hash invite reloads the sign-in page. Wait for the registration form
+    // before reading theme or geometry from the replacement document.
+    const gate = new URL(url).hash.startsWith('#invite/') ? '#access [name=name]' : '#access'
+    await page.locator(gate).waitFor()
     if (theme === 'dark' && await page.locator('html').getAttribute('data-theme') !== 'dark')
       await page.locator('[data-theme-toggle]').first().click()
     await layout(page, viewport.width, theme, 'access')
@@ -182,9 +186,9 @@ async function runMode(browser, viewport, theme) {
 
   await admin('CREATE DATABASE ' + database)
   try {
-    server = await startClassroom({ databaseUrl: databaseUrl.href, port: 0 })
+    server = await startClassroom({ databaseUrl: databaseUrl.href, port: fixturePort() })
     const options = { viewport, locale: 'ru-RU', timezoneId: 'UTC', colorScheme: 'light',
-      isMobile: viewport.width === 390, hasTouch: viewport.width === 390, serviceWorkers: 'block' }
+      isMobile: process.env.CLASSROOM_BROWSER !== 'firefox' && viewport.width === 390, hasTouch: viewport.width === 390, serviceWorkers: 'block' }
     const desk = await browser.newContext(options)
     contexts.push(desk)
     const learner = await browser.newContext(options)
@@ -295,7 +299,7 @@ async function runMode(browser, viewport, theme) {
       await page.goto('about:blank')
     }
     await server.close()
-    server = await startClassroom({ databaseUrl: databaseUrl.href, port: 0 })
+    server = await startClassroom({ databaseUrl: databaseUrl.href, port: fixturePort() })
     await open(teacher, server.base)
     await enter(teacher, teacherAccount, '#groups-assignment')
     assert.equal(await teacher.locator('#groups-assignment').inputValue(), String(assignment.id))
@@ -323,14 +327,15 @@ async function runMode(browser, viewport, theme) {
       try {
         await server?.close()
       } finally {
-        await admin('DROP DATABASE ' + database + ' WITH (FORCE)')
+        await admin('DROP DATABASE ' + database)
       }
     }
   }
   console.log('Passed classroom flow: ' + mode)
 }
 
-const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {})
+const browser = process.env.CLASSROOM_BROWSER === 'firefox' ? await firefox.launch() :
+  await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {})
 const failures = []
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {

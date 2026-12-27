@@ -2,6 +2,7 @@
 import { allTasks } from '../../../src/lib.js'
 import { validRecording } from '../../shared/recording.js'
 import { assignedTasks, id, queueSubmission } from '../assigned.js'
+import { requireGroup } from '../classroom-groups.js'
 import { isStaff } from '../auth.js'
 import { tx } from '../db.js'
 import { fail, int, isObject, str } from '../http.js'
@@ -73,6 +74,7 @@ export default async function homeworkRoutes(app) {
     const courseId = contentId(body.courseId, 'courseId')
     const lessonId = contentId(body.lessonId, 'lessonId')
     const group = text(body.groupName, 'groupName', 80)
+    if (app.config.localClassroom) await requireGroup(pool, req.user, group)
     const title = text(body.title, 'title').trim()
     const dueAt = deadline(body.dueAt)
     const taskIds = selection(body.taskIds)

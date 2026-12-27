@@ -6,7 +6,7 @@ import { labPage } from './lab.js'
 import './lab.css'
 import { atlasPage } from './atlas.js'
 import { instrumentPage } from './instrument.js'
-import { roomRegistry, roomHtml, roomShelf } from './rooms/room-hub.js'
+import { roomRegistry, roomHtml, roomShelf, editions } from './rooms/room-hub.js'
 
 const n2 = n => String(n).padStart(2,'0')
 const countLabel = n => n+' '+plural(n,'задача','задачи','задач')
@@ -186,6 +186,7 @@ function roomPage(ui,a,t,q) {
     }),
     solve:solved,open:i=>showTask(ui,a,a.tasks[i]?.id||null),
     update:()=>{if(t&&$('#answer'))ui.draftInput=inputOf(t);ui.render();tick()},
+    theme:editions.includes(ui.mode)?ui.themeButton():'',
     back:ui.roomOrigin==='home'?'На главную':'К заданию',
     switch:key=>enterRoom(ui,a,key),
     close:()=>ui.go(ui.roomOrigin,ui.roomOrigin==='hw'?a.id:''),

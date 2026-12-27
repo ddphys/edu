@@ -1,6 +1,7 @@
 // Build the classroom first. TEST_DATABASE_URL must allow CREATEDB on 127.0.0.1.
 // Optional RECOVERY_RESTART=1 and RECOVERY_SIGNAL_DIR=<empty directory>:
 // after ready appears, restart the disposable cluster, then create continue.
+import { fixturePort } from './helpers.mjs'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
@@ -43,7 +44,7 @@ async function createDatabase() {
 }
 
 async function classroom(databaseUrl, run) {
-  const server = await startClassroom({ databaseUrl, port: 0 })
+  const server = await startClassroom({ databaseUrl, port: fixturePort() })
   try { return await run(server, client(server), client(server)) } finally { await server.close() }
 }
 
@@ -157,5 +158,5 @@ try {
   console.log('Logical restore passed, all tables and sequences matched, fresh logins and next writes passed')
 } finally {
   await rm(folder, { recursive: true, force: true })
-  for (const name of created) await withPool(admin.href, pool => pool.query('DROP DATABASE ' + name + ' WITH (FORCE)'))
+  for (const name of created) await withPool(admin.href, pool => pool.query('DROP DATABASE ' + name))
 }

@@ -1,3 +1,35 @@
+
+.rm-shelf .editions-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 8px}
+.rm-shelf .editions-row button{display:block;padding:13px 16px;border-radius:0;color:#f8efd3;background:#164644}
+.rm-shelf .editions-row button:nth-child(2){background:#eb5336;color:#20120f}
+.rm-shelf .editions-row button:nth-child(3){background:#17182a;color:#cacf76}
+.rm-shelf .editions-row strong{font:700 19px/1.4 var(--display)}
+.editions-row button:first-child strong{font:italic 700 21px/1.27 Georgia,serif}
+.editions-row button:nth-child(2) strong{font:bold 22px/1.2 'Times New Roman',serif}
+.editions-row button:nth-child(3) strong{font:700 20px/1.3 Consolas,monospace}
+.editions-row small{color:inherit;opacity:.92}
+.editions-row strong span{float:right;transition:transform .2s}
+.editions-row button:hover span{transform:translate(2px,-3px)}
+main#main .room-live.rm-edition.hwpage{max-width:none;margin:0;width:100%;color:var(--ink);padding:0}
+.edition-bar,.edition-bar>div,.edition-bar>[data-room-close]{display:flex;align-items:center}
+.edition-bar{gap:12px;justify-content:space-between;padding:0 clamp(16px,4vw,72px);min-height:54px;font:500 14px/1.2 var(--body);color:var(--ink);background:var(--paper)}
+.edition-bar>div{margin:auto;gap:clamp(12px,2.3vw,46px)}
+.edition-bar>div button{padding:17px 0;color:var(--muted);min-height:50px;border-bottom:3px solid transparent}
+.edition-bar>div button:is(:hover,[aria-pressed=true]){color:var(--ink);border-color:currentColor}
+.edition-bar>[data-room-close]{gap:24px;min-height:43px}
+.edition-bar b{font:750 18px/1 var(--cap);letter-spacing:-.055em}
+.edition-bar>[data-room-close]:hover span{text-decoration:underline}
+@media(max-width:720px){
+  .edition-bar{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 16px 0;font-size:14px}
+  .edition-bar>div{grid-area:2 / 1 / 3 / -1;margin:0;justify-content:space-between;gap:4px}
+  .edition-bar>div button{padding:10px 0;min-height:41px}
+  .edition-bar b{font-size:16px}
+  .edition-bar>[data-room-close]{gap:17px;font-size:13px}
+  .rm-shelf .editions-row button{padding:14px 2px;text-align:center}
+  .rm-shelf .editions-row button strong{font-size:clamp(12px,3.88vw,18px);line-height:1.3}
+  .editions-row strong span{display:none}
+}
+
 .rm-shelf{margin:0 0 26px;padding-bottom:15px;border-bottom:1px solid var(--line);font-family:var(--body)}
 .rm-shelf h2{font:750 19px/1.35 var(--display);letter-spacing:-.025em;margin:0 0 12px}
 .rm-shelf nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
