@@ -1,0 +1,108 @@
+{
+  "seq": "16",
+  "slug": "customs",
+  "title": "Physics Customs",
+  "brief": "Design a lightweight passport game. Present scenario pairs, select what still holds and remove an assumption with a concrete new prediction. Include at least four distinct pairs such as sticking collisions, field vs absorbed power, oscillator families and heated gases. Explain system boundaries. Give a novel final challenge without rule labels.",
+  "role": "student",
+  "hook": "Decide which laws and assumptions survive a trip into another topic.",
+  "ideas": [
+    "25.4",
+    "12.3",
+    "12.5"
+  ],
+  "cards": [
+    {
+      "title": "Physics Customs Office",
+      "play": "Each solved problem grants a passport for one assumption. At the border between lessons, the pupil must declare which assumptions travel safely. Momentum conservation for an isolated collision travels from elastic to inelastic cases. Conservation of kinetic energy gets stopped.",
+      "delta": "Navigation depends on defending a law’s domain. A skip link always preserves access to lessons.",
+      "risk": "A border metaphor could suggest conservation laws turn off instead of requiring the correct system.",
+      "test": "Explain what happens to total energy and kinetic energy when two lumps of clay stick together in isolation.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "P3",
+        "R4"
+      ],
+      "id": "25.4",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "The Wrong Family Tree",
+      "play": "A week after spring oscillations, two new cousins ask to join the family. At small angles a simple pendulum’s period is independent of bob mass. A mass on an ideal spring takes twice as long when its mass quadruples. Sort by which parameter controls the period and explain the impostor.",
+      "delta": "The pupil must refuse a tempting analogy instead of collecting surface similarities.",
+      "risk": "Learners might remember the labels without connecting restoring force to inertia.",
+      "test": "Explain why a pendulum’s period changes on the Moon while a horizontal spring oscillator with the same mass and stiffness keeps its period.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G4",
+        "P3",
+        "R4"
+      ],
+      "id": "12.3",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Refuse the Job",
+      "play": "Days after finding where two gravitational pulls cancel, pupils must place a small black sphere between identical incoherent point lamps so it absorbs zero power. They can reject the job by naming what actually cancels. At the midpoint, radiation forces cancel while absorbed powers add.",
+      "delta": "Pupils can reject an impossible task only by supplying a valid replacement target.",
+      "risk": "Unfamiliar radiation pressure may obscure the distinction between vectors and scalars.",
+      "test": "Equal opposing water jets strike a plate normally and drain sideways. Explain how zero net normal force can coexist with continuous energy dissipation.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R4",
+        "R5",
+        "G4"
+      ],
+      "id": "12.5",
+      "m": 5,
+      "seq": "12"
+    }
+  ],
+  "research": [
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G4",
+      "name": "Khan Academy",
+      "topic": "Mastery challenges",
+      "ob": "The help page describes six mixed questions over three past skills. It limits this feature to maths at the time described.",
+      "use": "Try a short physics mix. Do not infer mastery from repeated versions of one template.",
+      "url": "https://support.khanacademy.org/hc/en-us/articles/360037494231-What-are-Mastery-Challenges"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

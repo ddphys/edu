@@ -1,0 +1,99 @@
+{
+  "seq": "04",
+  "slug": "boundaries",
+  "title": "Force Boundaries",
+  "brief": "Hand-draw scientific SVG diagrams for a pushed pair and a lift or stacked blocks. Choose the system, predict external arrows and numerical net force, reveal internal force pairs without erasing the explanation. Include support force versus third-law partner transfer. Distinguish gravitational and contact forces.",
+  "role": "student",
+  "hook": "Change which bodies count and see which forces belong in the equation.",
+  "ideas": [
+    "01.5",
+    "06.3",
+    "13.3"
+  ],
+  "cards": [
+    {
+      "title": "Redraw the Circle",
+      "play": "A horizontal 12 N push keeps two carts (1 kg behind 2 kg) together on a level frictionless track. The pupil circles both. Contact forces cancel in the sum, giving 4 m/s² acceleration. Narrow the circle to the front cart. Its contact force is 8 N.",
+      "delta": "Moving the boundary changes which arrows enter the force sum while every arrow stays visible.",
+      "risk": "Pupils may conclude that the contact forces also cancel on each cart separately.",
+      "test": "A vertical cable with 60 N tension lifts a 4 kg platform supporting a 1 kg box. Derive the 12 N normal force.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "G2",
+        "G1"
+      ],
+      "id": "01.5",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Right Answer, Wrong Pair",
+      "play": "A tutor balances Earth’s pull and the floor’s upward force on a book in a stationary lift, calling them a third-law pair. Keep the balance equation for rest. Accelerate the lift upward. The floor now pushes harder than Earth pulls. Match each force to its actual partner.",
+      "delta": "Pupils defend a valid calculation while disproving the reason given for it.",
+      "risk": "Pupils may conclude that acceleration suspends Newton’s third law.",
+      "test": "A car pulls a heavier trailer through a massless hitch. Compare the mutual pulls and explain why they cannot cancel on the trailer.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R5",
+        "G2"
+      ],
+      "id": "06.3",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Guess My System",
+      "play": "After replaying a clip of a hand pushing two touching blocks along frictionless ice, the pupil secretly chooses the trailing block or both blocks and draws only external horizontal forces. Next session the tutor guesses the choice. The pupil reveals a paper outline. The contact forces are internal to the pair.",
+      "delta": "The tutor must reconstruct the pupil’s chosen system from the arrows alone.",
+      "risk": "Missing arrows can mean either a deliberate boundary choice or a forgotten force.",
+      "test": "Draw external horizontal forces on two skaters pushing apart on frictionless ice, first separately, then together. The combined diagram should be empty.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "G1"
+      ],
+      "id": "13.3",
+      "m": 6,
+      "seq": "13"
+    }
+  ],
+  "research": [
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    }
+  ]
+}

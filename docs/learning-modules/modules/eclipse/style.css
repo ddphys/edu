@@ -1,0 +1,252 @@
+.eclipse {
+  container: eclipse / inline-size;
+  color: var(--text);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.eclipse h3, .eclipse h4, .eclipse p { margin: 0; }
+.eclipse h3 {
+  font-size: clamp(1.25rem, 3.4cqi, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  margin-block: 1.1rem .5rem;
+}
+.eclipse h4 {
+  font-size: 1.12rem;
+  line-height: 1.35;
+  margin-block: 1.2rem .55rem;
+}
+.eclipse p { max-width: 76ch; }
+.eclipse button, .eclipse select {
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: .5rem .85rem;
+  cursor: pointer;
+}
+.eclipse button { font-weight: 650; }
+.eclipse button:disabled { cursor: default; opacity: .58; }
+.eclipse button:enabled:hover { border-color: var(--accent); }
+.eclipse button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.eclipse button.primary:enabled:hover { background: var(--accent-hover); }
+.eclipse :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.eclipse [tabindex="-1"] { scroll-margin-block: 1rem; }
+.eclipse .modes, .eclipse .actions, .eclipse .choices, .eclipse .legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.eclipse .modes {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.eclipse .modes button {
+  background: transparent;
+  color: var(--text-2);
+  border-color: transparent;
+  padding-inline: clamp(.55rem, 2cqi, 1rem);
+  font-size: .95rem;
+  flex: 1 1 auto;
+}
+.eclipse .modes button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: inset 0 -3px var(--accent);
+  border-color: var(--border);
+}
+.eclipse .sky {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: clamp(12px, 3cqi, 24px);
+  margin-block: 1rem .65rem;
+  background: radial-gradient(ellipse at 2% 48%, #253667, transparent 70%), #0b1530;
+  color: #f5f8ff;
+  border-radius: 18px;
+}
+.eclipse .reference {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  align-items: center;
+  color: #fff2cb;
+  font-size: .9rem;
+  font-weight: 650;
+  text-align: center;
+}
+.eclipse .reference svg { width: 36%; max-width: 150px; }
+.eclipse .planner { min-width: 0; }
+.eclipse .skyline, .eclipse .legend { display: flex; justify-content: space-between; }
+.eclipse .skyline { align-items: baseline; gap: .5rem; }
+.eclipse .skyline span, .eclipse .selection { color: #c4dafd; font-size: .88rem; }
+.eclipse .selection { min-height: 1.5em; }
+.eclipse .slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 1.2cqi, 10px);
+  margin-block: .6rem;
+}
+.eclipse .slots button {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(46px, 8cqi, 60px);
+  font-size: 1.08rem;
+  color: #f5f9ff;
+  background: #20345a;
+  border: 1px solid #718aaf;
+  padding: 0;
+  box-shadow: none;
+  opacity: 1;
+}
+.eclipse .slots button span {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: .72rem;
+  line-height: 1;
+  font-weight: 900;
+}
+.eclipse .slots button[aria-pressed="true"] {
+  background: #88edec;
+  color: #062c3a;
+  border-color: #b6ffff;
+}
+.eclipse .slots button:enabled:hover { border-color: white; box-shadow: inset 0 0 0 1px white; }
+.eclipse .slots button:focus-visible { outline: 2px solid #ffdc84; outline-offset: 2px; }
+.eclipse .slots button:disabled[aria-pressed="false"] { color: #afbfde; border-color: #50628b; background: #142544; }
+.eclipse .slots button.occluded {
+  color: #ffdfb4;
+  border: 2px dashed #ffd899;
+  background: repeating-linear-gradient(130deg, #342c3c 0 6px, #4a3c48 6px 12px);
+}
+.eclipse .slots .occluded span { font-size: 1rem; top: -1px; }
+.eclipse .fine, .eclipse .empty, .eclipse .legend span {
+  color: var(--text-2);
+  font-size: .92rem;
+}
+.eclipse .empty {
+  border-block-start: 1px dashed var(--border);
+  padding-block: 1rem;
+  margin-top: 1rem;
+}
+.eclipse .actions { margin-block: 1rem .65rem; }
+.eclipse .matrix, .eclipse .proof, .eclipse .replay { margin-top: 1.1rem; }
+.eclipse .tables { display: grid; gap: .7rem; }
+.eclipse table {
+  width: 100%;
+  margin: .55rem 0 0;
+  border-collapse: collapse;
+  text-align: center;
+  color: var(--text);
+  background: var(--card);
+  font-size: .94rem;
+}
+.eclipse th, .eclipse td {
+  border-block-end: 1px solid var(--line);
+  padding: .45rem .25rem;
+  text-align: center;
+}
+.eclipse th:first-child { text-align: left; padding-left: .5rem; }
+.eclipse thead th { background: var(--bg); color: var(--text-2); }
+.eclipse .matrix table { table-layout: fixed; }
+.eclipse .matrix th:first-child { width: 5rem; }
+.eclipse .matrix td { font-size: 1.17rem; line-height: 1.25; }
+.eclipse .record { background: var(--accent-soft); color: var(--text); }
+.eclipse .matrix .lost {
+  background: var(--bg);
+  color: var(--text-2);
+  border-inline: 1px dashed var(--border);
+}
+.eclipse fieldset {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.eclipse legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
+.eclipse label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .6rem;
+  cursor: pointer;
+}
+.eclipse input[type="checkbox"], .eclipse input[type="radio"] {
+  appearance: auto;
+  accent-color: var(--accent);
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  padding: 0;
+}
+.eclipse .choices label, .eclipse .reasons label {
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.eclipse .choices label:has(:checked), .eclipse .reasons label:has(:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.eclipse .reasons label, .eclipse .beacon-answers label { margin-bottom: .45rem; }
+.eclipse .beacon-answers label, .eclipse .replay label { flex-wrap: wrap; }
+.eclipse .beacon-answers select { min-width: 0; flex: 1; max-width: 22rem; }
+.eclipse .reasons { max-width: 44rem; }
+.eclipse .feedback, .eclipse details {
+  margin-top: .9rem;
+  border-radius: 12px;
+  padding: .85rem 1rem;
+}
+.eclipse .warn { color: var(--red-text); background: var(--red-bg); }
+.eclipse .pass { color: var(--green-text); background: var(--green-bg); }
+.eclipse .proof th:first-child { width: 29%; }
+.eclipse .proof th:last-child { width: 23%; }
+.eclipse details { background: var(--bg); border: 1px solid var(--line); }
+.eclipse summary { font-weight: 650; cursor: pointer; }
+.eclipse details p { margin: .75rem 0; }
+.eclipse ul { margin: .45rem 0; padding-left: 1.35rem; }
+.eclipse .replay { border-top: 1px solid var(--line); }
+.eclipse .replay p { margin-top: .7rem; }
+.eclipse .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@container eclipse (min-width: 600px) {
+  .eclipse .sky { grid-template-columns: 30% minmax(0, 1fr); gap: 4%; }
+  .eclipse .reference { flex-direction: column; }
+  .eclipse .reference svg { width: 100%; max-width: 256px; }
+}
+@container eclipse (min-width: 700px) {
+  .eclipse .tables { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .eclipse details ul { columns: 2; }
+}
+@container eclipse (max-width: 365px) {
+  .eclipse .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .eclipse .choices { gap: .3rem; }
+  .eclipse .choices label { padding-inline: .5rem; gap: .35rem; font-size: .92rem; }
+  .eclipse .proof table { font-size: .87rem; }
+}

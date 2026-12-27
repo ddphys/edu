@@ -1,0 +1,9 @@
+.paperpath{line-height:1.55;overflow-wrap:anywhere}
+.paperpath button,.paperpath label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.paperpath input,.paperpath select{max-width:100%;margin:4px}
+.paperpath [role=status]{font-weight:600}
+.paperpath article{break-inside:avoid;border-top:1px solid var(--line);margin-top:10px}
+.paperpath svg{width:180px;background:#f4f8ff;border-radius:14px}
+.paperpath svg text{font-size:12px;text-anchor:middle;fill:#18345b;stroke:none}
+.paperpath .answerline{border-bottom:1px dotted currentColor;padding-bottom:24px}
+@media print{.paperpath .controls{display:none}.paperpath article{color:#111}.paperpath svg{float:right;width:130px}}

@@ -1,0 +1,99 @@
+{
+  "seq": "07",
+  "slug": "probe",
+  "title": "The Intrusive Meter",
+  "brief": "Implement two sharply different fault investigations in a synthetic DC circuit, with a clickable accessible SVG voltmeter and reasoning table. Locate an open using bounded voltage readings. In the expert case use finite meter resistance and two initially plausible circuits. Show the loaded reading, assumed circuit conditions, avoid real wiring advice and include a new case.",
+  "role": "student",
+  "hook": "Find a hidden circuit fault, then catch the meter changing its own reading.",
+  "ideas": [
+    "04.1",
+    "03.1",
+    "16.1"
+  ],
+  "cards": [
+    {
+      "title": "The Meter Changes the Circuit",
+      "play": "A 6 V ideal supply feeds series resistors A (1 kΩ) and B. The voltmeter across B reads 2 V. Either B is 500 Ω and the meter ideal, or both are 1 kΩ. Move the same meter to A. It reads 2 V, excluding the first model, which predicts 4 V.",
+      "delta": "Moving the probe changes the circuit, so two valid readings need not sum to the supply voltage.",
+      "risk": "Pupils unfamiliar with parallel resistance may guess where to probe.",
+      "test": "An ideal 9 V supply feeds two equal series resistors. Explain why a voltmeter matching either resistor reads 3 V across each separately.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "G5"
+      ],
+      "id": "04.1",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "Find the Break",
+      "play": "Four resistors form a series chain across an ideal 12 V battery. One has failed open. Place an ideal virtual voltmeter across two adjacent resistors. A 12 V reading puts the break inside that pair. Zero puts it outside. Probe one remaining suspect to identify the break.",
+      "delta": "The first reading determines where to spend the second probe.",
+      "risk": "Students may memorize halving without understanding why the intact resistors drop zero volts.",
+      "test": "In a six-resistor series loop with one open resistor, locate it within three voltage readings and explain why current vanishes.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "R2",
+        "G5"
+      ],
+      "id": "03.1",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "The Last Voltmeter Reading",
+      "play": "Find one shorted resistor in a 10, 20, 30 Ω series chain across 12 V. The pupil places ideal voltmeter probes once. The referee reveals which faults could produce the same reading. Across 20 Ω, the three shorts give 4.8, 0 and 8 V respectively.",
+      "delta": "A measurement wins only if it distinguishes every possible fault.",
+      "risk": "A lucky probe choice could hide failure to understand why the readings differ.",
+      "test": "Repeat with three equal resistors and an ideal voltage source. Prove every node pair leaves at least two shorts indistinguishable.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "R8",
+        "G5"
+      ],
+      "id": "16.1",
+      "m": 7,
+      "seq": "16"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R7",
+      "name": "Sirius Courses",
+      "topic": "Circuit measurement",
+      "ob": "A 2022 course announcement links electrical measurements to reasoning about complex DC circuits.",
+      "use": "Give pupils a reason to choose a meter and its location before calculating. This is a historical example.",
+      "url": "https://sochisirius.ru/news/5600"
+    },
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    }
+  ]
+}

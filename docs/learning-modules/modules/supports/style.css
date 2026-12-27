@@ -1,0 +1,194 @@
+.supports {
+  container: supports / inline-size;
+  color: var(--text);
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.supports [hidden] { display: none; }
+.supports h3 {
+  margin: 1.1rem 0 .35rem;
+  font: 730 clamp(1.25rem, 3.2cqi, 1.65rem)/1.2 var(--display, system-ui);
+  letter-spacing: -.025em;
+}
+.supports p { margin: 0; }
+.supports .sp-model {
+  margin: .55rem 0 1.1rem;
+  color: var(--text-2);
+  font-size: .89rem;
+}
+.supports .sp-toolbar,
+.supports .sp-row,
+.supports .sp-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.supports .sp-tabs,
+.supports .sp-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.supports button {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  font-weight: 650;
+  font-size: .94rem;
+  line-height: 1.3;
+  white-space: normal;
+  cursor: pointer;
+}
+.supports button:not(.primary) {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: .65rem;
+}
+.supports button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.supports button:not(.primary):hover { border-color: var(--accent); }
+.supports :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.supports .sp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(278px, 33%);
+  align-items: center;
+  gap: clamp(1rem, 3cqi, 2rem);
+}
+.supports .sp-figure {
+  min-width: 0;
+  background: var(--card);
+  border-radius: var(--radius, 16px);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.supports .sp-caption {
+  padding: .8rem 1rem .5rem;
+  font-size: .85rem;
+  color: var(--text-2);
+}
+.supports .sp-caption strong { color: var(--text); }
+.supports .sp-key {
+  margin: .5rem .65rem 0;
+  text-align: center;
+  color: var(--text-2);
+  font-size: .82rem;
+}
+.supports svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-image: radial-gradient(var(--line) .85px, transparent .95px);
+  background-size: 15px 15px;
+  user-select: none;
+}
+.supports svg text {
+  font: 650 20px system-ui, sans-serif;
+  text-anchor: middle;
+  fill: var(--text);
+}
+.supports .sp-beam { fill: #244366; stroke: #7699bb; stroke-width: 1.5; }
+.supports .sp-glint { stroke: #537499; stroke-width: 2; }
+.supports .sp-rail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+.supports .sp-zone { stroke: #ffe192; stroke-width: 4; stroke-dasharray: 8 5; }
+.supports .sp-diamond { fill: #ffcb4b; stroke: #45330d; stroke-width: 2.5; }
+.supports .sp-load path,
+.supports .sp-vector {
+  fill: none;
+  stroke: #df7927;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.supports .sp-shoe { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.8; }
+.supports .sp-ground,
+.supports .sp-scale path { stroke: var(--text-2); stroke-width: 1.6; }
+.supports .sp-movable .sp-foot { cursor: grab; touch-action: none; }
+.supports .sp-movable .sp-foot:active { cursor: grabbing; }
+.supports .sp-movable .sp-foot:hover .sp-shoe { stroke-width: 4.5; }
+.supports .sp-foot .sp-vector { stroke: var(--accent); stroke-width: 4.8; }
+.supports .sp-foot[data-state="lost"] .sp-vector { stroke: var(--red-text); }
+.supports .sp-foot[data-state="lost"] .sp-shoe { fill: var(--red-bg); stroke-dasharray: 5 4; stroke: var(--red-text); }
+.supports .sp-metrics {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: .8rem 0;
+  margin-top: .55rem;
+}
+.supports .sp-metrics div { padding: 0 .25rem; }
+.supports .sp-metrics div + div { border-left: 1px solid var(--line); }
+.supports .sp-metrics span { display: block; color: var(--text-2); font-size: .84rem; }
+.supports .sp-metrics strong { font-size: clamp(.94rem, 2.3cqi, 1.16rem); }
+.supports .sp-contact {
+  text-align: center;
+  font-size: .9rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  padding: .65rem .85rem;
+}
+.supports .sp-controls { min-width: 0; }
+.supports .sp-controls p { margin-top: .55rem; }
+.supports .sp-controls label { display: block; margin-top: .9rem; font-weight: 550; }
+.supports .sp-row strong { font-size: 1.1rem; }
+.supports .sp-row b { font-weight: 700; }
+.supports .sp-controls input,
+.supports .sp-controls select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: .25rem 0 0;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--field);
+}
+.supports .sp-controls input[type="range"] {
+  accent-color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.supports .sp-wide { width: 100%; margin-top: .85rem; }
+.supports .sp-options { margin-top: .55rem; }
+.supports .sp-options button { flex: 1; padding-inline: .5rem; }
+.supports .sp-note { color: var(--text-2); font-size: .89rem; }
+.supports .sp-feedback {
+  padding: .9rem 1rem;
+  margin-top: 1.1rem;
+  background: var(--accent-soft);
+  border-radius: .8rem;
+}
+.supports .sp-feedback p { margin-top: .25rem; }
+.supports .sp-feedback[data-state="lost"],
+.supports .sp-contact[data-state="lost"] { background: var(--red-bg); color: var(--red-text); }
+.supports .sp-feedback[data-state="held"],
+.supports .sp-contact[data-state="held"] { background: var(--green-bg); color: var(--green-text); }
+.supports details { margin-top: .8rem; }
+.supports summary { cursor: pointer; font-weight: 650; padding: .6rem 0; }
+.supports details p { margin: .4rem 0 .85rem; }
+@container supports (max-width: 760px) {
+  .supports .sp-stage { grid-template-columns: minmax(0, 1fr); }
+  .supports .sp-controls label { margin-top: .6rem; }
+}
+@container supports (max-width: 470px) {
+  .supports .sp-tabs { display: contents; }
+  .supports .sp-toolbar { display: grid; grid-template-columns: 1fr 1fr auto; }
+  .supports .sp-toolbar button { font-size: .84rem; padding: .48rem .35rem; height: 100%; }
+  .supports .sp-caption { padding: .65rem .6rem .45rem; font-size: .79rem; }
+  .supports svg text { font-size: 24px; }
+  .supports .sp-metrics span { font-size: .78rem; }
+}

@@ -1,0 +1,13 @@
+.spectra{line-height:1.55;overflow-wrap:anywhere}
+.spectra button,.spectra label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.spectra input,.spectra select{max-width:100%;margin:4px}
+.spectra [role=status]{font-weight:600}
+.spectra .sp-instrument{background:#15253c;color:white;padding:16px;border-radius:16px;margin:12px auto;max-width:520px}
+.spectra .sp-atoms,.spectra .sp-plot,.spectra .sp-strip{display:flex;justify-content:space-between;gap:10px}
+.spectra .sp-atoms>div{width:48%}
+.spectra .sp-a{color:#65e7dc}
+.spectra .sp-b{color:#ffd37c}
+.spectra .sp-plot b{display:block;line-height:34px}
+.spectra .sp-plot svg{min-width:0}
+.spectra .sp-kicker{margin:16px 0;color:var(--accent);font-weight:bold}
+.spectra [hidden]{display:none}

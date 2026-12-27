@@ -1,0 +1,89 @@
+{
+  "seq": "12",
+  "slug": "gaspaths",
+  "title": "Same Gas, Two Routes",
+  "brief": "Build a live pressure-volume diagram with selectable step order and accurate shaded signed areas. Investigate rectangular paths under one sign convention and compare with a reversed cycle. Include ΔU for fixed monatomic ideal gas, correct units and a new problem. Avoid implying work is a state variable.",
+  "role": "student",
+  "hook": "Trace two routes to the same state and compare their work.",
+  "ideas": [
+    "19.3",
+    "07.3"
+  ],
+  "cards": [
+    {
+      "title": "Two Routes Around a Rectangle",
+      "play": "Start a fixed amount of ideal gas at 100 kPa absolute and 1 L. Draw pressure against volume and choose a sign for work. Unfold two slips. Double pressure at fixed volume. Double volume at fixed pressure. Trace both orders through equilibrium states. The gas does 200 J in the written order and 100 J with slips swapped, reaching the same final state.",
+      "delta": "10.3 × 12.2 — Both routes must fit one set of axes and one sign convention. Shade the area that accounts for their difference in work.",
+      "risk": "A pupil may count the whole rectangle as the work along either route.",
+      "test": "On fresh paper, return from 200 kPa and 2 L to the start by both routes. With work by the gas positive, compression at 200 kPa gives −200 J and at 100 kPa gives −100 J.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G2",
+        "G1"
+      ],
+      "id": "19.3",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Two Paths Through a Gas",
+      "play": "A fixed sample of monatomic ideal gas expands from 1 L at 200 kPa absolute to 2 L, either isothermally or at constant pressure. Pupils choose a final volume or pressure reading. Only pressure distinguishes the plotted paths. At 100 kPa absolute, U = 3pV/2 remains 300 J.",
+      "delta": "Pupils choose which instrument can distinguish two candidate graphs before seeing its reading.",
+      "risk": "The repeated volume makes the instrument choice easy even without understanding energy.",
+      "test": "A sealed rigid tank of monatomic ideal gas warms from 300 K to 450 K. Justify why absolute pressure and internal energy both rise 50%.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "G5"
+      ],
+      "id": "07.3",
+      "m": 3,
+      "seq": "07"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R7",
+      "name": "Sirius Courses",
+      "topic": "Circuit measurement",
+      "ob": "A 2022 course announcement links electrical measurements to reasoning about complex DC circuits.",
+      "use": "Give pupils a reason to choose a meter and its location before calculating. This is a historical example.",
+      "url": "https://sochisirius.ru/news/5600"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "seq": "03",
+  "slug": "witness",
+  "title": "One More Frame",
+  "brief": "Visual mystery with marked wheel photographs, choose the next sample, try a misleading regular sequence and reveal explicit angle/time calculations. Second phase compare two periodic scenarios, e.g. oscillator crossings or fan. Make frame strips scrubbable and provide an equivalent labelled table. No flashing or strobing effects.",
+  "role": "student",
+  "hook": "Choose one observation that distinguishes two plausible motions.",
+  "ideas": [
+    "04.2",
+    "19.2"
+  ],
+  "cards": [
+    {
+      "title": "The Backward Wheel",
+      "play": "A wheel’s single mark steps back 36° per frame at 10 frames per second. It turns steadily at either −1 or +9 revolutions per second. Buy ten more frames or one snapshot halfway between the first two. The snapshot shows the mark 162° ahead, excluding −1.",
+      "delta": "A pupil can trade a longer recording for a single observation at a chosen instant.",
+      "risk": "The halfway option may give away the trick before pupils reason about full turns.",
+      "test": "A marked fan looks stationary at 20 flashes per second. Distinguish rest from 20 revolutions per second by predicting its orientation after 25 ms.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "P2",
+        "R2"
+      ],
+      "id": "04.2",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "What Happened Between Frames?",
+      "play": "After a missed lesson, a pupil finds three snapshots of a simple harmonic oscillator crossing its centre at 0 s, 1 s and 2 s, moving right, left and right. Cover the word “consecutive”. Move a pencil tip through one cycle, then three, in the same two seconds. Both fit. Uncover the word to fix the period at 2 s.",
+      "delta": "14.5 × 07.6 — The pupil acts out two possible histories for a missing clip and restores the one word that rules out the faster motion.",
+      "risk": "Hitting each pose may hide an uneven rhythm. Count the extra crossings between frames.",
+      "test": "Draw two uniform rotations that put a wheel mark at the top at both 0 s and 6 s. Periods of 6 s and 3 s work. Which survives if this is its first return?",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R6",
+        "G5",
+        "P2"
+      ],
+      "id": "19.2",
+      "m": 9,
+      "seq": "19"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R6",
+      "name": "InternetUrok",
+      "topic": "Study between meetings",
+      "ob": "The school FAQ describes recorded consultations, replayable lessons, practice, notes and a way to ask a teacher.",
+      "use": "Let a student bring one precise question to the next meeting. Plan for a teacher who cannot reply live.",
+      "url": "https://interneturok.ru/faq/"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P2",
+      "name": "Miller et al. · 2013",
+      "topic": "Seeing the wrong event",
+      "ob": "In two university settings roughly one in five reported observations disagreed with the demonstration. Prediction helped but left errors.",
+      "use": "Collect observation separately from prediction. Offer a labelled replay or data table if the observation is wrong.",
+      "url": "https://mazur.harvard.edu/publications/role-physics-lecture-demonstrations-conceptual-learning"
+    }
+  ]
+}

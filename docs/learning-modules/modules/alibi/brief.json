@@ -1,0 +1,82 @@
+{
+  "seq": "02",
+  "slug": "alibi",
+  "title": "Motion Alibis",
+  "brief": "Build a fresh time–speed graph editor with endpoint controls, signed conditions as appropriate, numerical alternative, live distance area and speed limit line, saved comparison of legal and speeding trips. Require two qualifying histories. Second investigation uses an extra checkpoint. Transfer from road speed to electrical power under an energy budget. Do not copy the earlier gallery.",
+  "role": "student",
+  "hook": "Make two journeys fit the same evidence and argue opposite verdicts.",
+  "ideas": [
+    "02.1",
+    "05.6"
+  ],
+  "cards": [
+    {
+      "title": "Give the Driver an Alibi",
+      "play": "A car passes cameras 60 m apart on a straight road in six seconds. Draw two speed graphs that fit. A steady 10 m/s obeys the 12 m/s limit. Uniform acceleration from 5 to 15 m/s breaks it. Replay both trips against the same time stamps.",
+      "delta": "The pupil must make identical evidence support opposite verdicts.",
+      "risk": "Drawing a speed graph may block pupils who already see the ambiguity.",
+      "test": "A heater draws 600 J in 10 s. Give two power histories that obey and violate a 100 W limit respectively.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G5",
+        "P2"
+      ],
+      "id": "02.1",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "Beat the Extra Reading",
+      "play": "A cart moves forward at 2 m/s at both 0 s and 4 s. You claim it covered 8 m. Mark any intermediate time. A hint gives 2 m/s there too. Add a triangular speed bump between readings. The extra area proves a longer trip is possible.",
+      "delta": "The pupil must defeat their own claim even after choosing one more observation.",
+      "risk": "Pupils may mistake a possible speed history for evidence of what actually happened.",
+      "test": "A heater draws 100 W at both ends of a minute. Unaided, disprove a guaranteed 6 kJ using two feasible power graphs.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "R8",
+        "R2"
+      ],
+      "id": "05.6",
+      "m": 2,
+      "seq": "05"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P2",
+      "name": "Miller et al. · 2013",
+      "topic": "Seeing the wrong event",
+      "ob": "In two university settings roughly one in five reported observations disagreed with the demonstration. Prediction helped but left errors.",
+      "use": "Collect observation separately from prediction. Offer a labelled replay or data table if the observation is wrong.",
+      "url": "https://mazur.harvard.edu/publications/role-physics-lecture-demonstrations-conceptual-learning"
+    }
+  ]
+}

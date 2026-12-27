@@ -1,0 +1,208 @@
+[
+  {
+    "seq": "01",
+    "slug": "beginnings",
+    "title": "Hide the Question",
+    "role": "student",
+    "hook": "Start from what you can work out before uncovering the question.",
+    "ideas": [
+      "01.1",
+      "01.3"
+    ]
+  },
+  {
+    "seq": "02",
+    "slug": "alibi",
+    "title": "Motion Alibis",
+    "role": "student",
+    "hook": "Make two journeys fit the same evidence and argue opposite verdicts.",
+    "ideas": [
+      "02.1",
+      "05.6"
+    ]
+  },
+  {
+    "seq": "03",
+    "slug": "witness",
+    "title": "One More Frame",
+    "role": "student",
+    "hook": "Choose one observation that distinguishes two plausible motions.",
+    "ideas": [
+      "04.2",
+      "19.2"
+    ]
+  },
+  {
+    "seq": "04",
+    "slug": "boundaries",
+    "title": "Force Boundaries",
+    "role": "student",
+    "hook": "Change which bodies count and see which forces belong in the equation.",
+    "ideas": [
+      "01.5",
+      "06.3",
+      "13.3"
+    ]
+  },
+  {
+    "seq": "05",
+    "slug": "challenge",
+    "title": "Defeat the Expert",
+    "role": "student",
+    "hook": "Find a counterexample that makes a confident tutor change their claim.",
+    "ideas": [
+      "06.1",
+      "06.3",
+      "14.2"
+    ]
+  },
+  {
+    "seq": "06",
+    "slug": "translate",
+    "title": "Diagram Translator",
+    "role": "student",
+    "hook": "Reconcile a moving object, a diagram and an equation when one disagrees.",
+    "ideas": [
+      "07.1",
+      "07.2",
+      "08.5"
+    ]
+  },
+  {
+    "seq": "07",
+    "slug": "probe",
+    "title": "The Intrusive Meter",
+    "role": "student",
+    "hook": "Find a hidden circuit fault, then catch the meter changing its own reading.",
+    "ideas": [
+      "04.1",
+      "03.1",
+      "16.1"
+    ]
+  },
+  {
+    "seq": "08",
+    "slug": "heat",
+    "title": "Beat the Tutor",
+    "role": "student",
+    "hook": "Choose a mixture that wins even when the tutor picks the worst reply.",
+    "ideas": [
+      "06.4",
+      "12.1"
+    ]
+  },
+  {
+    "seq": "09",
+    "slug": "optics",
+    "title": "The Impossible Lens",
+    "role": "student",
+    "hook": "Try to focus an image, then prove when no lens position works.",
+    "ideas": [
+      "15.5",
+      "04.6",
+      "18.1"
+    ]
+  },
+  {
+    "seq": "10",
+    "slug": "supports",
+    "title": "Worst-Case Bridge",
+    "role": "student",
+    "hook": "Design a beam that balances wherever a rival places the load.",
+    "ideas": [
+      "16.3",
+      "03.4"
+    ]
+  },
+  {
+    "seq": "11",
+    "slug": "interference",
+    "title": "The Silent Seat",
+    "role": "student",
+    "hook": "Move a listener into silence, then steer a wave by changing a delay.",
+    "ideas": [
+      "18.4",
+      "20.2"
+    ]
+  },
+  {
+    "seq": "12",
+    "slug": "gaspaths",
+    "title": "Same Gas, Two Routes",
+    "role": "student",
+    "hook": "Trace two routes to the same state and compare their work.",
+    "ideas": [
+      "19.3",
+      "07.3"
+    ]
+  },
+  {
+    "seq": "13",
+    "slug": "eclipse",
+    "title": "Cloudproof Observatory",
+    "role": "student",
+    "hook": "Build an observing calendar that survives a cloudy night.",
+    "ideas": [
+      "20.5",
+      "04.2"
+    ]
+  },
+  {
+    "seq": "14",
+    "slug": "spectra",
+    "title": "Twin Atoms",
+    "role": "student",
+    "hook": "Forge an identical emission pattern, then unmask it with absorption.",
+    "ideas": [
+      "20.1",
+      "07.6"
+    ]
+  },
+  {
+    "seq": "15",
+    "slug": "archive",
+    "title": "Bounce Archive",
+    "role": "student",
+    "hook": "Sort real and invented worlds using evidence from successive bounces.",
+    "ideas": [
+      "17.6",
+      "17.1"
+    ]
+  },
+  {
+    "seq": "16",
+    "slug": "customs",
+    "title": "Physics Customs",
+    "role": "student",
+    "hook": "Decide which laws and assumptions survive a trip into another topic.",
+    "ideas": [
+      "25.4",
+      "12.3",
+      "12.5"
+    ]
+  },
+  {
+    "seq": "17",
+    "slug": "tutor",
+    "title": "Stop My Pencil",
+    "role": "student",
+    "hook": "Interrupt the first bad inference, even when the answer is right.",
+    "ideas": [
+      "13.1",
+      "19.1",
+      "09.2"
+    ]
+  },
+  {
+    "seq": "18",
+    "slug": "paperpath",
+    "title": "Paper to Screen",
+    "role": "student",
+    "hook": "Turn a printable worksheet into a different second question online.",
+    "ideas": [
+      "21.2",
+      "22.2",
+      "24.5"
+    ]
+  }
+]

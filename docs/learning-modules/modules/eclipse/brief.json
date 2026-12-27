@@ -1,0 +1,80 @@
+{
+  "seq": "13",
+  "slug": "eclipse",
+  "title": "Cloudproof Observatory",
+  "brief": "Implement the planet transit coverage puzzle with a selectable night grid, chosen combinations, hypothesis table, adversarial occlusion and proof of minimum observations. Include an easier alternate period set and transfer to a periodic beacon. Show all assumptions and true ambiguity. Make all periods and results computable.",
+  "role": "student",
+  "hook": "Build an observing calendar that survives a cloudy night.",
+  "ideas": [
+    "20.5",
+    "04.2"
+  ],
+  "cards": [
+    {
+      "title": "Cloudproof the Observatory",
+      "play": "A planet transits on day zero and every 2, 3 or 6 days. Minimise scheduled snapshots on integer days 1–12 while identifying its period despite one clouded night. For brief, punctual transits, days 2 and 4 uniquely test the two-day orbit. Days 3 and 9 test the three-day orbit.",
+      "delta": "04.2 × 16.3 — A rival deletes the most informative night after the pupil locks the observing calendar.",
+      "risk": "Pupils may solve a calendar puzzle without connecting missing observations to orbital uncertainty.",
+      "test": "A beacon flashes every 4 or 6 seconds from zero. Give two snapshot times within 12 seconds, each independently decisive, and explain why.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "20.5",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "The Backward Wheel",
+      "play": "A wheel’s single mark steps back 36° per frame at 10 frames per second. It turns steadily at either −1 or +9 revolutions per second. Buy ten more frames or one snapshot halfway between the first two. The snapshot shows the mark 162° ahead, excluding −1.",
+      "delta": "A pupil can trade a longer recording for a single observation at a chosen instant.",
+      "risk": "The halfway option may give away the trick before pupils reason about full turns.",
+      "test": "A marked fan looks stationary at 20 flashes per second. Distinguish rest from 20 revolutions per second by predicting its orientation after 25 ms.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "P2",
+        "R2"
+      ],
+      "id": "04.2",
+      "m": 1,
+      "seq": "04"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P2",
+      "name": "Miller et al. · 2013",
+      "topic": "Seeing the wrong event",
+      "ob": "In two university settings roughly one in five reported observations disagreed with the demonstration. Prediction helped but left errors.",
+      "use": "Collect observation separately from prediction. Offer a labelled replay or data table if the observation is wrong.",
+      "url": "https://mazur.harvard.edu/publications/role-physics-lecture-demonstrations-conceptual-learning"
+    }
+  ]
+}

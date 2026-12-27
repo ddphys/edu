@@ -1,0 +1,2881 @@
+{
+  "mods": [
+    {
+      "name": "First moves",
+      "q": "How can a student start an unfamiliar problem without being handed a method?"
+    },
+    {
+      "name": "Evidence & experiments",
+      "q": "How can a student tell rival explanations apart with limited observations?"
+    },
+    {
+      "name": "Mistakes & hints",
+      "q": "How can a learner save a failing solution without being shown the method?"
+    },
+    {
+      "name": "Graphs & formulas",
+      "q": "How can a learner move between drawing, equation, graph and physical story?"
+    },
+    {
+      "name": "Exam reasoning",
+      "q": "How can a student protect marks on a new written physics task?"
+    },
+    {
+      "name": "Memory & transfer",
+      "q": "How can a technique survive a delay and a change of context?"
+    },
+    {
+      "name": "Lessons & tutor time",
+      "q": "How can a recording or short tutorial lead to a better next conversation?"
+    },
+    {
+      "name": "Olympiad puzzles",
+      "q": "How can a pupil investigate when no method is offered?"
+    },
+    {
+      "name": "Strange worlds",
+      "q": "What would make a pupil voluntarily return for another physics problem?"
+    },
+    {
+      "name": "New combinations",
+      "q": "Which new interactions work when promising ideas meet?"
+    },
+    {
+      "name": "Student routines",
+      "q": "How should DD Fiz help a pupil study on an ordinary busy day?"
+    },
+    {
+      "name": "Teacher tools",
+      "q": "What could save a tutor time or make a difficult conversation easier?"
+    },
+    {
+      "name": "Wild ideas",
+      "q": "What if an entire school week played by different rules?"
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Hide the Question",
+      "play": "A 200 W heater warms 1 kg of water by 10 K in 300 s. The pupil covers the efficiency question and pins any fact they can derive, say 60 kJ supplied. They uncover the question. With c = 4200 J/(kg·K), the water gains 42 kJ, giving 70%.",
+      "delta": "A pupil’s own intermediate result becomes a movable card beside the original givens.",
+      "risk": "A wrong calculation may look authoritative once pinned beside the givens.",
+      "test": "A 12 V heater draws 2 A for 5 minutes to melt ice at 0 °C without losses. Derive 21.6 g using 334 kJ/kg.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "P3"
+      ],
+      "id": "01.1",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Move One Probe",
+      "play": "A 6 Ω resistor and an unknown are in series across 12 V. When the pupil probes the supply, two different circuits fit the ideal voltmeter reading. Move one probe. A 4 V drop across 6 Ω leaves 8 V at the same current, implying 12 Ω.",
+      "delta": "An uninformative measurement reveals two possible circuits that the pupil can try to distinguish.",
+      "risk": "Random probing can uncover the useful reading without revealing why it suffices.",
+      "test": "A 10 cm cube floats upright in water (1000 kg/m³). Propose one measurement to infer density. Accept 800 kg/m³ from 2 cm exposed.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "R8",
+        "G5"
+      ],
+      "id": "01.2",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Invent the Distance",
+      "play": "For a round trip over one route at 12 km/h out and 24 km/h back without stops, the pupil invents a distance. Choosing 24 km each way gives 2 h out and 1 h back. Doubling the distance doubles both times, preserving the 16 km/h average.",
+      "delta": "The pupil can pencil in a missing value and compare two trips side by side.",
+      "risk": "Two matching examples may pass for proof that the missing value cancels.",
+      "test": "A uniform wire doubles in length at fixed volume and resistivity. Derive four times the original resistance and explain why the initial dimensions cancel.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P3",
+        "R2",
+        "G1"
+      ],
+      "id": "01.3",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Beat the Claim",
+      "play": "A pupil challenges “A 60 W lamp always uses more energy than a 40 W lamp” by setting two timers. If stuck, try making the energy bars tie. At constant power, 2 and 3 minutes give 7.2 kJ each. One extra second on the 40 W lamp wins.",
+      "delta": "The pupil chooses conditions that overturn a fictional classmate’s claim.",
+      "risk": "A pupil can chase the bars until they cross without distinguishing power from energy.",
+      "test": "Refute “The faster cart always has more kinetic energy” using two masses and speeds. Calculate both energies so the slower cart wins.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G2"
+      ],
+      "id": "01.4",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Redraw the Circle",
+      "play": "A horizontal 12 N push keeps two carts (1 kg behind 2 kg) together on a level frictionless track. The pupil circles both. Contact forces cancel in the sum, giving 4 m/s² acceleration. Narrow the circle to the front cart. Its contact force is 8 N.",
+      "delta": "Moving the boundary changes which arrows enter the force sum while every arrow stays visible.",
+      "risk": "Pupils may conclude that the contact forces also cancel on each cart separately.",
+      "test": "A vertical cable with 60 N tension lifts a 4 kg platform supporting a 1 kg box. Derive the 12 N normal force.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "G2",
+        "G1"
+      ],
+      "id": "01.5",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Borrow One Charge",
+      "play": "Five equal positive charges occupy five corners of a regular hexagon. Stuck on the field at the centre, the pupil duplicates one to fill the gap. Opposite fields cancel. Undo leaves the extra field arrow faintly visible. The actual field points opposite that arrow, toward the gap.",
+      "delta": "Undo keeps the removed charge’s contribution visible for comparison with the original problem.",
+      "risk": "A symmetric picture may invite cancellation even when the charges differ.",
+      "test": "Seven equal masses m occupy seven vertices of a regular octagon of radius r. Derive the central gravitational field Gm/r² directed away from the gap.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R4",
+        "G2",
+        "G1"
+      ],
+      "id": "01.6",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Give the Driver an Alibi",
+      "play": "A car passes cameras 60 m apart on a straight road in six seconds. Draw two speed graphs that fit. A steady 10 m/s obeys the 12 m/s limit. Uniform acceleration from 5 to 15 m/s breaks it. Replay both trips against the same time stamps.",
+      "delta": "The pupil must make identical evidence support opposite verdicts.",
+      "risk": "Drawing a speed graph may block pupils who already see the ambiguity.",
+      "test": "A heater draws 600 J in 10 s. Give two power histories that obey and violate a 100 W limit respectively.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G5",
+        "P2"
+      ],
+      "id": "02.1",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "Lose the Formula Sheet",
+      "play": "A gust scatters a formula sheet. Choose only units to reconstruct which combination of density, volume and g can be a buoyant force. In SI, kg/m³ × m³ × m/s² gives newtons. The page refuses to infer the numerical coefficient or which volume belongs in the law.",
+      "delta": "An incomplete reference rewards knowing what units cannot tell you.",
+      "risk": "A student might mistake dimensional consistency for proof.",
+      "test": "Build a time from pendulum length and g. Explain why dimensional analysis cannot recover the factor 2π.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G1",
+        "P3"
+      ],
+      "id": "02.2",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "The Problem Has No Numbers",
+      "play": "Every numeral in a balloon question has vanished. A sealed flexible balloon rises through water at constant gas temperature. Place an expanding, shrinking or unchanged outline at the surface. With negligible membrane tension, reduced external pressure means a larger volume. Reveal the numbers only to check the factor.",
+      "delta": "A number blackout forces a qualitative commitment before calculation.",
+      "risk": "Real balloons can violate the negligible-tension assumption.",
+      "test": "A fixed amount of ideal gas in a rigid tank cools. Predict falling absolute pressure before calculating the effect of halving absolute temperature.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "P3",
+        "G1"
+      ],
+      "id": "02.3",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "Keep the Misprint",
+      "play": "Mix 100 g of water at 20 °C with 300 g at 60 °C in an insulated cup of negligible heat capacity. Rewrite the question to save a printed answer of 10 °C. With constant specific heat, equilibrium is 50 °C. Asking how much the hotter water cooled works.",
+      "delta": "The printed answer stays fixed while the pupil rewrites the question.",
+      "risk": "Pupils could invent a trivial subtraction unrelated to the mixing process.",
+      "test": "A 2 kg cart speeds up from 3 to 5 m/s. Write a question answered by 16 J and justify it using net work.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "G3"
+      ],
+      "id": "02.4",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "Send One Object Back",
+      "play": "An astronaut floats in a coasting spacecraft. A suspended sample settles at zero extension on a spring scale. Keep the spring but exchange the calibrated dial for a clock. With one end fixed to a much more massive craft, the sample’s small oscillations give m = kT²/(4π²).",
+      "delta": "A tool substitution changes which physical quantity the learner can actually measure.",
+      "risk": "The reference end of the spring needs a rigid support in the idealised cabin.",
+      "test": "Use a known force and the measured acceleration of a free probe to infer its mass. Explain why weight is unnecessary.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "02.5",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "A Question for the Author",
+      "play": "A problem says a gas doubles its volume and asks for the final pressure. You can insert one question into the author’s draft. Asking about the process unlocks two endings for the same fixed amount of ideal gas. Isothermal expansion halves the pressure. Isobaric expansion leaves it unchanged.",
+      "delta": "The pupil writes the missing condition and must show how it changes the answer.",
+      "risk": "A rigid keyword checker could reject an equally useful clarification.",
+      "test": "For a satellite with a known orbital radius, name the missing central mass and derive circular speed from it.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R6",
+        "R5",
+        "P3"
+      ],
+      "id": "02.6",
+      "m": 0,
+      "seq": "02"
+    },
+    {
+      "title": "Find the Break",
+      "play": "Four resistors form a series chain across an ideal 12 V battery. One has failed open. Place an ideal virtual voltmeter across two adjacent resistors. A 12 V reading puts the break inside that pair. Zero puts it outside. Probe one remaining suspect to identify the break.",
+      "delta": "The first reading determines where to spend the second probe.",
+      "risk": "Students may memorize halving without understanding why the intact resistors drop zero volts.",
+      "test": "In a six-resistor series loop with one open resistor, locate it within three voltage readings and explain why current vanishes.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "R2",
+        "G5"
+      ],
+      "id": "03.1",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "Switch Off the Heater",
+      "play": "A 60 W heater warms a uniform block at 0.20 K/s. Is its heat capacity 300 J/K without losses or 200 J/K losing 20 W? Choose another reading with power on or off. With power off, immediate cooling at 0.10 K/s confirms the second model assuming losses initially stay constant.",
+      "delta": "Students isolate heat loss by switching off the input and reading the slope at that instant.",
+      "risk": "Reading an instantaneous slope may overwhelm pupils still learning heat capacity.",
+      "test": "A 100 W heater warms a sample at 0.3 K/s. Immediately after shutdown it cools at 0.2 K/s. Infer 200 J/K and 40 W lost.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "R2",
+        "G2"
+      ],
+      "id": "03.2",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "Make the Shadow Lie",
+      "play": "An opaque disk casts a 20 cm shadow on a screen one metre from a point lamp. Could the disk be 10 cm or 5 cm wide? Move it along the axis without tilting it. Both work at 50 and 25 cm from the lamp respectively. Move the screen alone. Both models still agree.",
+      "delta": "A failed follow-up experiment teaches which information the image cannot contain.",
+      "risk": "The absolute size stays hidden only while the source is effectively a point.",
+      "test": "A projected image doubles as the screen distance doubles. Explain why a single angular size still cannot identify the object’s diameter.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8",
+        "P2"
+      ],
+      "id": "03.3",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "Bet on Balance",
+      "play": "Does the heavier side always fall, or does torque decide? A 3 N weight hangs 20 cm left of a uniform beam’s central pivot. Place a 2 N weight on the right so only one model predicts balance. At 30 cm the level beam stays still on a frictionless pivot.",
+      "delta": "Students engineer a case where observing no motion rules out a rival.",
+      "risk": "A memorized lever rule can produce the right placement without testing either prediction.",
+      "test": "Two children weigh 300 N and 450 N. The lighter sits 1.8 m from a central pivot. Place the heavier and justify 1.2 m.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G5",
+        "R4",
+        "P1"
+      ],
+      "id": "03.4",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "Beat the Clock",
+      "play": "Two ideal springs carrying identical masses have periods of 1.00 s and 1.04 s. Which spring is hidden? Choose the shortest decisive run from one, five or twenty full cycles. A timer rounds totals to whole seconds. Only twenty cycles distinguish them. A 21 s reading reveals the softer spring.",
+      "delta": "The pupil selects the shortest run whose two predicted times remain distinct after rounding.",
+      "risk": "Pupils may pick the longest run by habit and never check how rounding affects shorter runs.",
+      "test": "Two wheels take 0.50 or 0.52 s per turn. With nearest-second timing, show why 30 turns distinguish them while 10 do not.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "R2"
+      ],
+      "id": "03.5",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "Reverse the Heat Flow",
+      "play": "Does copper draw heat from skin at any temperature, or does it transfer heat faster in either direction? Choose 20°C or 40°C for both virtual blocks against a 32°C fingertip. At 40°C, thick copper warms skin faster initially than thick dry wood under equal contact. Cold blocks let both stories survive.",
+      "delta": "Students reverse the temperature difference to force opposing predictions about heat flow.",
+      "risk": "Pupils may reject the sweeping claim about copper on wording alone.",
+      "test": "Identical ice cubes at 0°C rest on thick aluminium and plastic slabs at 22°C. Explain faster initial melting on aluminium using heat flow.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "P1",
+        "P2",
+        "G2"
+      ],
+      "id": "03.6",
+      "m": 1,
+      "seq": "03"
+    },
+    {
+      "title": "The Meter Changes the Circuit",
+      "play": "A 6 V ideal supply feeds series resistors A (1 kΩ) and B. The voltmeter across B reads 2 V. Either B is 500 Ω and the meter ideal, or both are 1 kΩ. Move the same meter to A. It reads 2 V, excluding the first model, which predicts 4 V.",
+      "delta": "Moving the probe changes the circuit, so two valid readings need not sum to the supply voltage.",
+      "risk": "Pupils unfamiliar with parallel resistance may guess where to probe.",
+      "test": "An ideal 9 V supply feeds two equal series resistors. Explain why a voltmeter matching either resistor reads 3 V across each separately.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "G5"
+      ],
+      "id": "04.1",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "The Backward Wheel",
+      "play": "A wheel’s single mark steps back 36° per frame at 10 frames per second. It turns steadily at either −1 or +9 revolutions per second. Buy ten more frames or one snapshot halfway between the first two. The snapshot shows the mark 162° ahead, excluding −1.",
+      "delta": "A pupil can trade a longer recording for a single observation at a chosen instant.",
+      "risk": "The halfway option may give away the trick before pupils reason about full turns.",
+      "test": "A marked fan looks stationary at 20 flashes per second. Distinguish rest from 20 revolutions per second by predicting its orientation after 25 ms.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "P2",
+        "R2"
+      ],
+      "id": "04.2",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "One Forged Weighing",
+      "play": "One of three otherwise identical coins is heavier. An opponent may falsify one balance result. Buy up to three pairwise weighings. A outweighs B, then B outweighs C. Either A or B could be heavy. Weigh A against C. A outweighs C, leaving only A possible.",
+      "delta": "An opponent can save the lie for later, so pupils must decide when the evidence is conclusive.",
+      "risk": "Solving a logic puzzle may overshadow how a balance measures mass.",
+      "test": "One of three identical-looking blocks is lighter. Given A balances B and B outweighs C, explain why one possible false result cannot change the verdict.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R5",
+        "R8"
+      ],
+      "id": "04.3",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "Swap the Thermometers",
+      "play": "Two probes read 20°C and 24°C at opposite ends of a steady rod. Is the difference real or entirely due to fixed probe offsets? Buy a repeat or swap the probes. After settling, the left end still reads 20°C and the right 24°C, excluding unequal offsets.",
+      "delta": "The pupil chooses whether to move the suspected source of error while keeping the system unchanged.",
+      "risk": "Pupils may conclude that both absolute temperatures are accurate despite a possible shared offset.",
+      "test": "After swapping ports, the same gauge still reads 6 kPa above its partner. Assuming fixed offsets, show the true pressure difference is zero.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "G2"
+      ],
+      "id": "04.4",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "Keep Every Coin",
+      "play": "A sealed cabin rests in uniform gravity or accelerates upward at the same rate in empty space. In Newtonian mechanics, buy a spring scale reading, a pendulum period or a ball drop. Reject all three and show why identical starting conditions give identical results inside.",
+      "delta": "Pupils can win without spending a coin by proving that every offered test is inconclusive.",
+      "risk": "Pupils may generalize the result to gravity that varies across the cabin.",
+      "test": "A sealed train might be stationary or moving straight at constant speed. Explain why timing a vertical toss fails and name a useful external reference.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G2"
+      ],
+      "id": "04.5",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "One Sheet of Film",
+      "play": "A parallel beam along the axis fills an ideal thin lens of focal length 10 or 15 cm. Place your only film 10, 12 or 15 cm behind it. At 12 cm either spot spans one fifth of the beam diameter. A point at 10 cm identifies the shorter lens.",
+      "delta": "Pupils must choose a screen position before a single exposure uses up the film.",
+      "risk": "The focal lengths make a lucky placement easy without understanding the ambiguous spot.",
+      "test": "Parallel rays strike a concave mirror along its axis. Show why a screen 16 cm away cannot distinguish paraxial focal lengths of 12 and 24 cm.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "04.6",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "Fold Back the Circuit",
+      "play": "Predict how 3 Ω and 6 Ω parallel branches share power across an ideal 6 V source. Fold the diagram to match the endpoints before lifting the current flaps. The voltages coincide. The currents are 2 A and 1 A, so the powers are 12 W and 6 W.",
+      "delta": "Matching the two endpoints makes the shared voltage visible before the learner compares currents.",
+      "risk": "Folding the diagram can look like rewiring the circuit. Preserve both node labels throughout.",
+      "test": "Unaided, compare parallel 4 Ω and 12 Ω heaters on a fixed voltage supply. Explain why the first delivers triple the power.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "P1",
+        "P2"
+      ],
+      "id": "05.1",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "Make Fifty Degrees True",
+      "play": "Mix 100 g of water at 80 °C with 300 g at 20 °C. Assume constant specific heat and no losses. You predict 50 °C. Change the hot mass or cold temperature to make that true. Optional flaps confirm 300 g or 40 °C respectively. Restore the givens and recalculate.",
+      "delta": "The pupil repairs the question before repairing the answer.",
+      "risk": "Pupils may copy the replacement value without understanding why it works.",
+      "test": "Unaided, mix 200 g of water at 10 °C with 100 g at 70 °C without losses. Justify 30 °C by heat balance.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P3",
+        "R5"
+      ],
+      "id": "05.2",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "Where Did the Ray Hit?",
+      "play": "You place a pin’s image on a plane mirror’s surface. Draw a sightline from either marked viewpoint to your image. Optionally uncover that viewpoint’s measured reflection point. Repeat from the other viewpoint. Adjust the image until both lines meet the mirror at the measured points.",
+      "delta": "A pupil tests a single sightline against a hidden observation on a scale drawing.",
+      "risk": "If the viewpoints are too close together, ruler errors can swamp the difference.",
+      "test": "Unaided, move a plane mirror 4 cm toward a fixed pin initially 15 cm away. Show why its image shifts 8 cm.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "P2",
+        "G1"
+      ],
+      "id": "05.3",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "Try to Break Your Rule",
+      "play": "Two trains approach head-on at 10 and 20 m/s. Your rule divides their 300 m gap by the speed difference. Stop one train or give both the same speed. The equal-speed case exposes division by zero even though they meet. Returning to the original speeds gives 300 ÷ 30 = 10 s.",
+      "delta": "The pupil chooses whether a simpler case can distinguish rival rules.",
+      "risk": "Stopping one train makes both rules agree and may reinforce the mistake.",
+      "test": "Unaided, find when a 7 m/s runner catches a 5 m/s runner 30 m ahead. Explain why the gap closes in 15 s.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G2",
+        "P3",
+        "R2"
+      ],
+      "id": "05.4",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "The Unit That Ate a Zero",
+      "play": "A draft gives 200 cm² as 2 m². The only hint is a tile of graph paper. Choose how many 1 cm tiles fit along each edge of a 1 m square, then unfold the whole grid. Its 10,000 cells make the original area 0.02 m².",
+      "delta": "The hint changes a conversion into a construction, leaving the final arithmetic to the pupil.",
+      "risk": "A decorative grid may obscure that both dimensions scale.",
+      "test": "Convert 8 cm³ to 0.000008 m³. Explain why the length conversion factor must appear three times.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "G1"
+      ],
+      "id": "05.5",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "Beat the Extra Reading",
+      "play": "A cart moves forward at 2 m/s at both 0 s and 4 s. You claim it covered 8 m. Mark any intermediate time. A hint gives 2 m/s there too. Add a triangular speed bump between readings. The extra area proves a longer trip is possible.",
+      "delta": "The pupil must defeat their own claim even after choosing one more observation.",
+      "risk": "Pupils may mistake a possible speed history for evidence of what actually happened.",
+      "test": "A heater draws 100 W at both ends of a minute. Unaided, disprove a guaranteed 6 kJ using two feasible power graphs.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "R8",
+        "R2"
+      ],
+      "id": "05.6",
+      "m": 2,
+      "seq": "05"
+    },
+    {
+      "title": "Cross-Examine the Robot",
+      "play": "A fictional tutor claims a heavier planet always makes a spaceship accelerate more at the surface. Unlock the tutor’s hidden assumption by proposing a planet with twice Earth’s mass and twice its radius. For spherical planets, GM/R² then gives half Earth’s surface acceleration. Repair the claim by fixing radius.",
+      "delta": "The tutor retracts only the part of a claim contradicted by the pupil’s evidence.",
+      "risk": "The original claim could be confused with a comparison at equal distance from the centre.",
+      "test": "Compare two spherical stars of the same density and different radii. Show that surface gravity grows linearly with radius.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "G1",
+        "P3"
+      ],
+      "id": "06.1",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Same Clues, Different Journeys",
+      "play": "A rival says moving from 0 m to 12 m in 6 s fixes average speed at 2 m/s. Draw two position graphs matching those clues. Travel directly or reverse once at 18 m. Replay shows 12 and 24 m travelled. Relabel 2 m/s as average velocity along the axis.",
+      "delta": "Two valid histories with identical givens overturn a claim of uniqueness.",
+      "risk": "The graph editor may reward accidental zigzags that pupils cannot explain.",
+      "test": "A runner finishes a 400 m lap in 80 s. Find average speed and average velocity, explaining why only velocity is zero.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G1",
+        "P3"
+      ],
+      "id": "06.2",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Right Answer, Wrong Pair",
+      "play": "A tutor balances Earth’s pull and the floor’s upward force on a book in a stationary lift, calling them a third-law pair. Keep the balance equation for rest. Accelerate the lift upward. The floor now pushes harder than Earth pulls. Match each force to its actual partner.",
+      "delta": "Pupils defend a valid calculation while disproving the reason given for it.",
+      "risk": "Pupils may conclude that acceleration suspends Newton’s third law.",
+      "test": "A car pulls a heavier trailer through a massless hitch. Compare the mutual pulls and explain why they cannot cancel on the trailer.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R5",
+        "G2"
+      ],
+      "id": "06.3",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "The Tutor Moves Last",
+      "play": "A tutor bets that 100 g of water at 80°C will keep the mixture at or above 50°C. Choose how much cold water to add before the tutor picks its temperature within 10–30°C. With 200 g, even 30°C yields only 46.7°C. Assume constant specific heat, perfect insulation and negligible vessel heat capacity.",
+      "delta": "The pupil must construct a counterexample that survives every allowed reply.",
+      "risk": "Finding the worst case may overwhelm pupils still learning heat balance.",
+      "test": "Two isolated copper blocks at 90°C and 30°C equilibrate below 50°C. Assuming constant specific heat, prove the cooler block exceeds twice the hotter block’s mass.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "06.4",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Find the Missing Light",
+      "play": "A rival predicts that covering half an ideal thin lens erases half of a real image. Pick a point that supposedly disappears. Trace a ray from its object point through the uncovered region. In ideal geometric optics without vignetting, the whole image survives at lower brightness.",
+      "delta": "One pupil-directed ray disproves a specific blank patch in a rival’s drawing.",
+      "risk": "A single surviving ray may tempt pupils to claim unchanged brightness.",
+      "test": "Narrow an ideal camera aperture in geometric optics. Explain why the focused image keeps its size and position but dims.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G1",
+        "P1"
+      ],
+      "id": "06.5",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Can the Ruler Prove It?",
+      "play": "A key claims a spring extends exactly 10 mm per newton. Challenge it with one reading at a known load. At 1 N, 11 ± 1 mm still fits. At 3 N, 34 ± 1 mm excludes 30 mm. Mark the full 33–35 mm interval to win. Bounds include both endpoints.",
+      "delta": "The pupil wins only if every value allowed by the measurement contradicts the key.",
+      "risk": "Pupils may mistake a stated hard bound for the meaning of every uncertainty interval.",
+      "test": "Which readings contradict a claimed 5 Ω at exactly 2 A? With ±0.2 V hard bounds, rule out 9.6 V alone, retaining 9.8 V.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "G5",
+        "R7"
+      ],
+      "id": "06.6",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Fix One Panel",
+      "play": "A 2 kg cart starts at 3 m/s rightward. The diagram shows a constant 2 N net force leftward. The graph shows v = 3 − t in SI units. The caption says “stays stopped after 3 s”. Fix one panel. Replay shows the cart moving left at 1 m/s at 4 s.",
+      "delta": "A pupil repairs a contradiction shared by a force diagram, a graph and a caption.",
+      "risk": "The wording may give away the error before pupils read the graph.",
+      "test": "A ball rises at 20 m/s without drag. For g = 10 m/s², identify zero velocity and 10 m/s² downward acceleration at 2 s.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G2",
+        "P2"
+      ],
+      "id": "07.1",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Move the Zero",
+      "play": "A cyclist starts 6 m east of a gate and rides west at 2 m/s. Keeping east positive, pupils slide the origin from the gate to the starting point and choose which graph moves. In SI units, x = 6 − 2t becomes x = −2t. Velocity stays unchanged.",
+      "delta": "Moving the ruler changes the equation and graph while the same ride plays twice.",
+      "risk": "Pupils may follow the moving line without understanding what its intercept means.",
+      "test": "A train starts 40 m west of a station, heading east at 5 m/s. Measuring westward from the station, derive x = 40 − 5t (SI).",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G1"
+      ],
+      "id": "07.2",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Two Paths Through a Gas",
+      "play": "A fixed sample of monatomic ideal gas expands from 1 L at 200 kPa absolute to 2 L, either isothermally or at constant pressure. Pupils choose a final volume or pressure reading. Only pressure distinguishes the plotted paths. At 100 kPa absolute, U = 3pV/2 remains 300 J.",
+      "delta": "Pupils choose which instrument can distinguish two candidate graphs before seeing its reading.",
+      "risk": "The repeated volume makes the instrument choice easy even without understanding energy.",
+      "test": "A sealed rigid tank of monatomic ideal gas warms from 300 K to 450 K. Justify why absolute pressure and internal energy both rise 50%.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "G5"
+      ],
+      "id": "07.3",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Two Carts, One Graph",
+      "play": "Pupils build two force diagrams that produce the same velocity graph from rest. They assign constant horizontal pulls to frictionless carts of 1 kg and 3 kg. Pulling right with 2 N and 6 N respectively makes both traces coincide because each acceleration is 2 m/s².",
+      "delta": "Pupils construct two distinct physical stories that a single graph cannot distinguish.",
+      "risk": "Matching traces by trial and error can hide weak reasoning about mass.",
+      "test": "Two sleds coast at constant velocity on level ice. Explain why their shared velocity graph fixes both net forces at zero but leaves masses unknown.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G2",
+        "P3"
+      ],
+      "id": "07.4",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Cut Up the Graph",
+      "play": "A block slides right (+x) with 5 J of kinetic energy. On a level track, net force is +4 N for 2 m, then −3 N for 2 m. Pupils cut the force–position graph into signed rectangles and cancel equal areas. The remaining 2 J raises kinetic energy to 7 J.",
+      "delta": "Pupils turn graph areas into movable pieces that fill or drain an energy bar.",
+      "risk": "Cancelling areas can conceal whether a cart has enough energy to reach the final position.",
+      "test": "A block slides along a level track with 6 J of kinetic energy. Show that constant 4 N friction stops it after 1.5 m.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G3"
+      ],
+      "id": "07.5",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Erase a Clue",
+      "play": "Pupils delete clues while a virtual partner reconstructs a Hookean spring’s length–load graph. Keep “10 cm unloaded” and “2 cm longer per newton” and erase “14 cm at 2 N.” Erase either remaining clue and the partner displays two different spring diagrams and equations that still fit.",
+      "delta": "The partner demonstrates missing information by producing two valid reconstructions.",
+      "risk": "Pupils may learn to count clues without checking whether they are independent.",
+      "test": "A robot moves uniformly from 4 m at 2 s to 10 m at 5 s. Recover initial position zero and velocity +2 m/s.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "P3"
+      ],
+      "id": "07.6",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "One Photo Left",
+      "play": "A cart leaves the origin rightward. Its speed strip reads 2, 1, 0, 1, 2 m/s at seconds 0–4, varying linearly between marks. Choose one photo time to distinguish reversal from continuing right. At four seconds the positions are 0 and 4 m respectively. Sketch both velocity graphs.",
+      "delta": "The pupil chooses when to recover information lost by recording speed alone.",
+      "risk": "Pupils may guess the last frame without understanding signed area.",
+      "test": "A lift’s speed falls linearly from 3 m/s to zero, then rises linearly to 3 m/s. Draw two velocity graphs with different displacements.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "P2",
+        "G1"
+      ],
+      "id": "08.1",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "The Wire Alphabet",
+      "play": "Give each continuous ideal wire a letter. An ideal 6 V source feeds two 3 Ω resistors in series. Close an ideal switch across the second. Two letters merge, so its voltage vanishes. Redraw the circuit and use I = V/R to explain why source current doubles to 2 A.",
+      "delta": "Merging letters forces the pupil to redraw which components still span a voltage.",
+      "risk": "Pupils may mistake equal voltage readings for proof of a wire connection.",
+      "test": "Two 6 Ω resistors share an ideal 12 V supply in parallel. Open one branch and explain why the other still carries 2 A.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "G1"
+      ],
+      "id": "08.2",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "Cut Up a Push",
+      "play": "Push a stationary 2 kg cart horizontally with 4 N for one second on a frictionless level track. Repack four 1 N·s tiles into a steady two-second push without reversing. Plot force against time. Both pushes yield 2 m/s, yet the cart travels 1 and 2 m respectively.",
+      "delta": "Pupils reshape a force graph while preserving its area, then compare the resulting journeys.",
+      "risk": "Equal final speeds can tempt pupils to assume equal distances during the pushes.",
+      "test": "A triangular net force pulse lasts four seconds and peaks at 6 N. Use its area to justify a 3 kg sled’s 4 m/s velocity change.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "G2",
+        "P3"
+      ],
+      "id": "08.3",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "Pass the Instructions",
+      "play": "Five markers a metre apart on a taut string move only vertically. Send a pulse rightward at 2 m/s without reflections. Choose how long each marker waits before copying its left neighbour. Stagger identical motion strips by 0.5 s. Read across them at one instant to sketch the five positions.",
+      "delta": "Reading the same strips in two directions converts motion over time into a snapshot in space.",
+      "risk": "Pupils may connect sparse samples into a wave shape the data cannot establish.",
+      "test": "A sinusoidal wave travels left at 6 m/s with wavelength 3 m. Sketch one point’s motion and mark its 0.5 s period.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R2",
+        "P2",
+        "G1"
+      ],
+      "id": "08.4",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "The Invisible Handle",
+      "play": "A horizontal rigid lever pivots at its left end. Pull 0.4 m from the pivot with 10 N at 30° above the rightward horizontal. Slide the arrow along its line until its tail is nearest the pivot. Draw the 0.2 m perpendicular and calculate 2 N·m counterclockwise.",
+      "delta": "Sliding the arrow exposes the lever arm even when it lies outside the object.",
+      "risk": "Moving an arrow can suggest that the actual point of contact never matters.",
+      "test": "A horizontal 8 N force acts rightward 0.3 m above a hinge. Draw the moment arm and justify a clockwise torque of 2.4 N·m.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G5"
+      ],
+      "id": "08.5",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "Where Heat Goes",
+      "play": "A heater supplies 334 J each second to 10 g of pure ice at 0 °C under normal pressure without losses. Assign each energy ticket to melting or warming. At 334 J/g for fusion, ten tickets melt one gram each. Plot temperature against time to reveal a ten-second plateau.",
+      "delta": "Each graph interval must account for energy even when the thermometer stays still.",
+      "risk": "Pupils may apply the plateau rule to mixtures that melt over a temperature range.",
+      "test": "Pure water freezes at normal pressure, losing 668 J/s. Success means explaining the plateau and using 334 J/g to find 2 g/s.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "G3",
+        "P3"
+      ],
+      "id": "08.6",
+      "m": 3,
+      "seq": "08"
+    },
+    {
+      "title": "The First Broken Line",
+      "play": "A script for a 2 kg ball reads “36 km/h = 36 m/s, so translational kinetic energy = ½mv² = 1296 J.” Award one practice point each for conversion, formula and arithmetic with that speed. Only the conversion fails. Correct it to 10 m/s and check for 100 J.",
+      "delta": "Pupils trace which results depend on one error and preserve valid reasoning.",
+      "risk": "Pupils may assume every marker gives credit for consistent follow-through.",
+      "test": "Later, unaided, find the pressure from 60 N acting uniformly and normally over 30 cm². Show 0.003 m² and 20,000 Pa.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R5"
+      ],
+      "id": "09.1",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "Hide the Verdict",
+      "play": "Cover both answers about acceleration at the top of a vertical throw near Earth. Mark the reasons “its instantaneous speed is zero” and “only gravity acts, ignoring air resistance.” Reveal that both predict downward acceleration g. Award the practice reasoning point only to the second and repair the first.",
+      "delta": "Hiding identical conclusions makes pupils judge each argument before seeing its result.",
+      "risk": "Pupils may reward familiar wording without checking which forces act.",
+      "test": "Later, unaided, explain why a car rounding a circle at constant speed accelerates inward. Identify the changing velocity direction.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R3",
+        "R5",
+        "G2"
+      ],
+      "id": "09.2",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "Draw Both Circuits",
+      "play": "A script says “An ideal 12 V battery supplies two 3 Ω resistors. Total current is 2 A.” Draw two circuits consistent with the first sentence. Check for 2 A in series and 8 A in parallel. Repair the first sentence by adding “in series.”",
+      "delta": "Pupils expose an omission by constructing two readings with different numerical answers.",
+      "risk": "A pupil may blame the writer for omitting information already clear in a supplied diagram.",
+      "test": "Later, unaided, find both possible resultant magnitudes for collinear 6 N and 4 N forces. Match 10 N and 2 N to directions.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "G1"
+      ],
+      "id": "09.3",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "One Sentence Left",
+      "play": "A 2 kg cart moving horizontally at 3 m/s sticks to a stationary 1 kg cart. Above “2 × 3 = 3v, so v = 2 m/s,” keep one sentence. Choose between “Kinetic energy decreases” and “Negligible external horizontal impulse conserves horizontal momentum.” Check that only the second justifies the equation.",
+      "delta": "A strict space limit forces a choice between two true statements.",
+      "risk": "Choosing a supplied sentence can mask difficulty writing one independently.",
+      "test": "Later, unaided, justify a 10 m/s impact speed by energy conservation for a 5 m fall from rest in vacuum (g = 10 m/s²).",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R5",
+        "P3"
+      ],
+      "id": "09.4",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "Appeal a Lost Mark",
+      "play": "A practice key requires stopping time. A script uses v² = u² + 2as to find a 25 m stopping distance from 10 m/s at constant acceleration −2 m/s² along a straight road. Choose whether to restore the mark. Verify 5 m/s × 5 s, then accept either justified method.",
+      "delta": "Pupils can challenge a flawed practice criterion by independently verifying another method.",
+      "risk": "Matching numbers may persuade pupils to accept an invalid derivation.",
+      "test": "Later, unaided, verify the power of a 6 Ω resistor across 12 V DC by two routes. Both must yield 24 W.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R3",
+        "R5",
+        "G1"
+      ],
+      "id": "09.5",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "Reverse the Finish",
+      "play": "A script claims “A was faster over the same distance because 9.9 s beats 10.1 s.” Each timing can independently err by up to 0.2 s. Choose possible true times that reverse the ranking. Compare with A taking 10.1 s and B 9.9 s. Mark the winner uncertain.",
+      "delta": "Pupils earn the practice point by finding a counterexample within measurement bounds.",
+      "risk": "Pupils may treat shared instrument bias as independent error on each reading.",
+      "test": "Later, unaided, compare masses measured as 42 g and 45 g with errors bounded by 1 g each. Show 43 g < 44 g.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "09.6",
+      "m": 4,
+      "seq": "09"
+    },
+    {
+      "title": "Buy the Missing Step",
+      "play": "On a level frictionless track, a 1 kg cart at 8 m/s sticks to a stationary 3 kg cart before compressing an ideal 400 N/m spring. Surrender the momentum mark for their shared speed of 2 m/s. Equate kinetic and spring energies to earn the compression mark at 0.20 m.",
+      "delta": "A pupil can trade credit for one named intermediate result and keep solving independently.",
+      "risk": "Pupils may routinely buy the very step they need to practise.",
+      "test": "A ball launched horizontally from 20 m lands 30 m away. Without drag, use g = 10 m/s² to derive 2 s and 15 m/s.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R3",
+        "R5",
+        "P3"
+      ],
+      "id": "10.1",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "One Edit, Two Marks",
+      "play": "A car accelerates uniformly from rest to 12 m/s in 4 s. Correct one line and recalculate dependent answers. Replacing a rectangle under the speed graph with a triangle rescues two marks for distance (24 m) and mean speed (6 m/s). Changing acceleration from m/s to m/s² rescues one.",
+      "delta": "The pupil must trace which later answers depend on each possible correction.",
+      "risk": "A linked scoring rule can exaggerate how many marks one arithmetic error costs.",
+      "test": "A 6 Ω heater runs at 12 V for 30 s. Derive 2 A, 24 W and 720 J, showing how current enters both calculations.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R5",
+        "G1"
+      ],
+      "id": "10.2",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "The Weaker Answer Counts",
+      "play": "Commit to one force diagram and axis for a 60 kg rider in a rising lift. Unfold two endings. Only the lower score counts. Take upward as positive and g = 10 m/s². The floor exerts 720 N at +2 m/s² and 480 N at −2 m/s².",
+      "delta": "Two possible endings share one irreversible choice of diagram and axes.",
+      "risk": "One sign error can wipe out the reward for solving the other case correctly.",
+      "test": "A 2 kg bucket descends on a taut rope, slowing at 3 m/s². Derive 26 N tension using g = 10 m/s² and explain the sign.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G2",
+        "G5"
+      ],
+      "id": "10.3",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "Rent the Missing Diagram",
+      "play": "A ray passes from air into glass of index 1.5 at 30° to the surface. Spend a practice token on a labelled normal, or draw it and keep the token. The correct incidence angle is 60°. With air index 1, the refracted angle is about 35.3° to the normal.",
+      "delta": "Learners decide which drawing is worth requesting before they see the marking notes.",
+      "risk": "A spare token could reward avoiding genuinely needed help.",
+      "test": "Light exits glass of index 1.5 into air at 50° to the normal. Justify total internal reflection using the critical angle.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R3",
+        "R5",
+        "G3"
+      ],
+      "id": "10.4",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "Keep the Estimate or Gamble",
+      "play": "Keep one practice mark for a justified range or risk it for two by calculating exactly. Mix 100 g of water at 80 °C with 300 g at 20 °C. Only the samples exchange heat. With constant specific heat, equilibrium lies between 20 and 50 °C and works out to 35 °C.",
+      "delta": "A justified estimate becomes a scoring decision before the pupil attempts exact arithmetic.",
+      "risk": "Risk aversion may reward stopping even when the pupil could finish.",
+      "test": "Series resistors of 4 Ω and 8 Ω share 12 V. Bound the larger drop between 6 V and 12 V, then derive 8 V.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "P3"
+      ],
+      "id": "10.5",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "One Appeal",
+      "play": "A fictional marker rejects two claims about a satellite in uniform circular orbit under gravity alone. Appeal one rejection. Showing that gravity acts perpendicular to motion restores the mark for zero work. Defending zero acceleration fails because velocity changes direction.",
+      "delta": "A fallible marker forces the pupil to decide which claim merits a written defence.",
+      "risk": "Seeing a correct statement crossed out may reinforce the misconception even after correction.",
+      "test": "A crate slides down a fixed smooth ramp. Explain why the normal force does no work despite its upward component.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "R3",
+        "R4"
+      ],
+      "id": "10.6",
+      "m": 4,
+      "seq": "10"
+    },
+    {
+      "title": "Keep Two Echoes",
+      "play": "After weighing by subtraction, pupils start acoustics by selecting two echoes. Timers have different fixed delays. A reads 120 ms at 17 m and 220 ms at 34 m. B reads 110 ms at 17 m. A’s pair gives 34 m extra round-trip travel in 100 ms, hence 340 m/s.",
+      "delta": "Discarding one measurement forces pupils to identify which readings share an offset.",
+      "risk": "Matching device labels may replace reasoning about the delay.",
+      "test": "A spring measures 14 cm at 2 N and 20 cm at 5 N. Derive its stiffness of 50 N/m assuming Hooke’s law.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "G5",
+        "P3"
+      ],
+      "id": "11.1",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Four Seconds of Heat",
+      "play": "After using velocity graphs for displacement, pupils open heat transfer by choosing a heater to supply at least 150 J in four seconds without losses. They rearrange power graph pieces to check. A linear rise from 0 to 70 W delivers 140 J. A steady 40 W delivers 160 J.",
+      "delta": "Pupils reuse graph area to select equipment before the heat calculation begins.",
+      "risk": "Pupils might pick the right heater by guessing and leave the graph unexplained.",
+      "test": "A forward force falls linearly from 12 N to zero over 5 m. Explain why it does 30 J of work.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "G1",
+        "P3"
+      ],
+      "id": "11.2",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Beat Steady Current",
+      "play": "After averaging speeds, pupils open circuits by trying to heat a 1 Ω resistor of constant resistance more than a steady 2 A does in two seconds. They set two one-second currents while delivering exactly 4 C. Choosing 0 then 4 A releases 16 J versus 8 J.",
+      "delta": "Pupils construct a counterexample while a charge meter enforces the constraint.",
+      "risk": "Pupils may maximize the difference by trial and error without explaining why it works.",
+      "test": "Two identical carts travel at 1 and 5 m/s. Both then travel at 3 m/s. Show total kinetic energy falls despite unchanged mean speed.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G2",
+        "G4",
+        "P3"
+      ],
+      "id": "11.3",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Which Energy Crossed the Line?",
+      "play": "After tracking a household budget, the pupil returns to a partially completed energy diagram. A motor takes 500 J, raises a load’s gravitational potential energy by 300 J and stores no energy itself. Mark the missing 200 J leaving as heat and sound, then move the boundary to include the room.",
+      "delta": "A familiar accounting method returns as a boundary choice in a different subject.",
+      "risk": "The lesson can imply that every unseen joule must already be heat.",
+      "test": "A battery releases 90 J into an insulated box containing a motor and flywheel. Account for 60 J of spin and 30 J of warming.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G4",
+        "R4"
+      ],
+      "id": "11.4",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Buy One Reading",
+      "play": "After comparing drag laws, pupils open circuits with a device drawing 1 A at 2 V. They choose one test voltage and write both models’ predictions before measuring. Repeating 2 V settles nothing. At 4 V an ideal 2 Ω resistor draws 2 A. A constant-current load holds 1 A.",
+      "delta": "A single measurement must separate rival explanations before the device is revealed.",
+      "risk": "Requiring two predictions may slow pupils who have never seen a constant-current load.",
+      "test": "A small-angle pendulum has a 1 s period. Choose a length change that distinguishes linear from square-root scaling. Quadrupling predicts 4 versus 2 s.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "G5",
+        "P1"
+      ],
+      "id": "11.5",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Fold the Field",
+      "play": "After mirror optics, pupils open electrostatics by choosing a fold that swaps two identical positive point charges side by side while keeping a probe fixed directly above their midpoint. Folding tracing paper across the perpendicular bisector overlays the field arrows. Unfolding shows opposite horizontal components and equal upward components.",
+      "delta": "Pupils turn a reflection construction into a way to add vectors without trigonometry.",
+      "risk": "A pupil might treat overlapping arrows as cancellation of the entire field.",
+      "test": "Two equally inclined ropes support a stationary 60 N lamp symmetrically. Explain why each supplies 30 N vertically and their horizontal pulls cancel.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G3",
+        "R4",
+        "G1"
+      ],
+      "id": "11.6",
+      "m": 5,
+      "seq": "11"
+    },
+    {
+      "title": "Balance the Thermometer",
+      "play": "A week after balancing levers, pupils mark the equilibrium temperature when 100 g of water at 80°C and 300 g at 20°C mix in a massless insulated cup. The scale becomes a lever balanced at 35°C. Substitute 300 g of copper at 20°C. Pupils must replace masses with heat capacities.",
+      "delta": "Pupils repair a diagram by changing what its weights represent.",
+      "risk": "The lever reveal may teach a visual trick that pupils cannot reconstruct alone.",
+      "test": "A 2 kg cart moving at 6 m/s sticks to a stationary 4 kg cart on a frictionless track. Derive 2 m/s.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "G1",
+        "P3"
+      ],
+      "id": "12.1",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Shuffle the Flood",
+      "play": "Days after shuffling velocity intervals without changing displacement, pupils reorder two one-second pump commands for a 5 L tank holding 4 L. Adding 3 L then removing 3 L leaves 2 L. Reversing them leaves 4 L. Pupils must mark when overflow invalidates the signed sum of commanded transfers.",
+      "delta": "Pupils reorder identical inputs to expose a hidden limit.",
+      "risk": "A visible tank may make the best order obvious without any reasoning about lost water.",
+      "test": "A stationary cart has a brake preventing reverse motion. Apply equal opposite pushes successively for equal times. Explain why only pushing backwards first leaves forward motion.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G2",
+        "P2"
+      ],
+      "id": "12.2",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "The Wrong Family Tree",
+      "play": "A week after spring oscillations, two new cousins ask to join the family. At small angles a simple pendulum’s period is independent of bob mass. A mass on an ideal spring takes twice as long when its mass quadruples. Sort by which parameter controls the period and explain the impostor.",
+      "delta": "The pupil must refuse a tempting analogy instead of collecting surface similarities.",
+      "risk": "Learners might remember the labels without connecting restoring force to inertia.",
+      "test": "Explain why a pendulum’s period changes on the Moon while a horizontal spring oscillator with the same mass and stiffness keeps its period.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G4",
+        "P3",
+        "R4"
+      ],
+      "id": "12.3",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Beat the Straight Line",
+      "play": "After unfolding billiard shots, route a virtual rescuer and swimmer 3 m either side of a straight shoreline and 8 m apart along it. Running at 4 m/s and swimming at 2 m/s, the direct route takes 3.75 s. Entering the water 6 m along the shore takes about 3.48 s.",
+      "delta": "A stopwatch lets pupils disprove their shortest route by moving one crossing point.",
+      "risk": "Pupils can beat the timer by trial and error and guess the explanation afterwards.",
+      "test": "On a new two-surface route, calculate a broken path faster than the straight line. Explain why extra distance on the faster surface helps.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G2",
+        "P3"
+      ],
+      "id": "12.4",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Refuse the Job",
+      "play": "Days after finding where two gravitational pulls cancel, pupils must place a small black sphere between identical incoherent point lamps so it absorbs zero power. They can reject the job by naming what actually cancels. At the midpoint, radiation forces cancel while absorbed powers add.",
+      "delta": "Pupils can reject an impossible task only by supplying a valid replacement target.",
+      "risk": "Unfamiliar radiation pressure may obscure the distinction between vectors and scalars.",
+      "test": "Equal opposing water jets strike a plate normally and drain sideways. Explain how zero net normal force can coexist with continuous energy dissipation.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R4",
+        "R5",
+        "G4"
+      ],
+      "id": "12.5",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Cut Out the Sphere",
+      "play": "A week after studying a point lamp, pupils flag the first error in a derivation claiming sound intensity falls fourfold when distance from an infinite line source doubles. For uniform radial emission without losses, pupils replace the sphere with a fixed-length coaxial cylinder. Its curved area doubles, so intensity halves.",
+      "delta": "Pupils replace one geometric assumption and recalculate everything that depends on it.",
+      "risk": "The ideal infinite source may demand more spatial reasoning than pupils can spare.",
+      "test": "In steady, spherically symmetric incompressible flow toward a point drain, derive how speed changes when radius halves. It quadruples.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G1",
+        "P3"
+      ],
+      "id": "12.6",
+      "m": 5,
+      "seq": "12"
+    },
+    {
+      "title": "Stop My Pencil",
+      "play": "After replaying a cart’s outward and return trips, the pupil picks position or total distance. Next session the tutor sketches it against time on paper, continuing upward after the turn. The pupil taps only for an error. With outward positive, position falls while distance keeps growing.",
+      "delta": "The pupil can stop the tutor’s pencil and redraw just the disputed segment.",
+      "risk": "A pupil may hesitate to challenge the tutor even with a tap.",
+      "test": "Sketch height and total distance against time for a tossed ball. Only height should fall after the peak.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R6",
+        "G1"
+      ],
+      "id": "13.1",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "The Ten-Second Bookmark",
+      "play": "Leave a silent paper bookmark just before a video explanation would use conservation of mechanical energy. In the lesson the tutor swaps a smooth slide for a rough one. The pupil moves the bookmark to the first invalid step and explains where the missing mechanical energy went.",
+      "delta": "One bookmark anchors the next conversation to a decision in the reasoning.",
+      "risk": "A video edit can shift the intended moment. Include the equation beside the timestamp.",
+      "test": "Locate the first invalid step when a frictionless solution is reused for a sled slowing on a level rough track. Account for warming.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G3",
+        "P3"
+      ],
+      "id": "13.2",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "Guess My System",
+      "play": "After replaying a clip of a hand pushing two touching blocks along frictionless ice, the pupil secretly chooses the trailing block or both blocks and draws only external horizontal forces. Next session the tutor guesses the choice. The pupil reveals a paper outline. The contact forces are internal to the pair.",
+      "delta": "The tutor must reconstruct the pupil’s chosen system from the arrows alone.",
+      "risk": "Missing arrows can mean either a deliberate boundary choice or a forgotten force.",
+      "test": "Draw external horizontal forces on two skaters pushing apart on frictionless ice, first separately, then together. The combined diagram should be empty.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "G1"
+      ],
+      "id": "13.3",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "Break the Tie",
+      "play": "A weightless beam balances two washers three divisions left against three washers two divisions right. Both the sums and products match. Preserve the sum on the right but change the product. Next session, the tutor tests one washer four divisions right. The left wins, six torque units to four.",
+      "delta": "The pupil designs a trial that separates two rules fitting the same demonstration.",
+      "risk": "Adding counts to distances may reinforce a rule that depends on the units.",
+      "test": "A weightless horizontal beam carries downward loads of 6 N 10 cm left and 4 N 12 cm right. Left wins, 60 versus 48 N·cm.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "13.4",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "Point to the Evidence",
+      "play": "A clip shows pure ice melting at normal pressure. On paper the pupil crosses out one caption, ‘Temperature stayed at 0 °C’ or ‘No heat entered’. Next session the tutor points to the steady thermometer. The pupil points to growing puddles as evidence of melting, which absorbs heat.",
+      "delta": "Each person must point to the evidence for a different part of the same event.",
+      "risk": "The tutor may have to supply the link between visible melting and invisible energy transfer.",
+      "test": "Explain boiling at constant temperature in an open kettle. With negligible losses, the supplied heat vaporizes water at constant pressure.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "P2",
+        "R6"
+      ],
+      "id": "13.5",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "Call the Start and Stop",
+      "play": "The pupil chooses one or ten cycles of a pendulum in a clip. Next session they signal when the tutor should start and stop timing, using the same midpoint crossing direction both times. For a steady period and fixed timing uncertainty, timing ten cycles reduces period uncertainty tenfold.",
+      "delta": "The pupil directs a live measurement or marks both endpoints on a paper sequence of timed frames.",
+      "risk": "Counting half swings as full swings can produce a precise answer off by a factor of two.",
+      "test": "A wheel makes 20 uniform turns in 40.0 ± 0.2 seconds. Find its period with uncertainty. Expect 2.00 ± 0.01 seconds.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "P2"
+      ],
+      "id": "13.6",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "The Tutor Has No Picture",
+      "play": "Only the pupil sees a ray striking a plane mirror at 25° to the normal. The tutor follows two spoken instructions to draw the normal and the reflected ray. Overlay both drawings. A ray at 25° to the surface reveals which reference line the speaker omitted.",
+      "delta": "The pupil must communicate the reference line before the tutor can reconstruct the diagram.",
+      "risk": "An imprecise sketch might look like a wrong explanation.",
+      "test": "Describe a 10 N force at 30° above a horizontal axis. A partner should recover a 5 N vertical component.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "R4"
+      ],
+      "id": "14.1",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Save the Wrong Answer",
+      "play": "A fictional driver claims doubling initial speed doubles braking distance. Alone, the pupil edits one tutorial condition to rescue the claim. Under uniform braking to rest, fixed deceleration gives four times the distance. Fixed stopping time gives twice the distance. The tutor must uncover the edit.",
+      "delta": "The pupil rewrites a premise to defend a fictional answer under questioning.",
+      "risk": "Pupils may remember the rescued claim and forget its new condition.",
+      "test": "An ideal spring’s stiffness doubles. Explain why stored energy doubles at fixed extension but halves at fixed force.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G2",
+        "P3"
+      ],
+      "id": "14.2",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Read My Silent Film",
+      "play": "One pupil orders three silent frames of a ball moving upward after release, at the top, then downward. A partner supplies equal acceleration arrows pointing down in a vacuum. Swap roles. Now include drag. Which arrow gets longer on the way up, and which shortens on the way down?",
+      "delta": "A pupil directs a model by choosing visual continuity rules for another learner.",
+      "risk": "A frozen image cannot establish drag. State the model before each take.",
+      "test": "On a ballistic arc without drag, draw equal downward acceleration arrows before and after the apex while the velocity turns.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R6",
+        "G2",
+        "P2"
+      ],
+      "id": "14.3",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Teach the Balance",
+      "play": "Alone, the pupil chooses examples for a fictional novice who assumes balance requires equal masses. On a weightless horizontal beam with a frictionless pivot, 2 kg at 10 cm balances 1 kg opposite at 20 cm. This switches the novice to comparing torques. The tutor challenges that rule.",
+      "delta": "The pupil chooses demonstrations that change which rule a scripted novice uses.",
+      "risk": "The novice’s fixed rule order may reward finding a shortcut through the tutorial.",
+      "test": "Where should 50 g hang on a uniform 100 g, 60 cm ruler pivoted at 20 cm? Justify the zero mark using moments.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "P1",
+        "R8"
+      ],
+      "id": "14.4",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Conduct the Wave",
+      "play": "After a tutorial, one pupil chooses a leftward or rightward transverse pulse on an ideal taut string. A partner moves a paper dot vertically as the crest passes. They mirror the pulse about the dot and reverse its travel. Can the partner tell from the dot alone? Its motion is identical.",
+      "delta": "One pupil directs a wave while another can represent only one piece of the medium.",
+      "risk": "The director’s gestures may give away the direction before the pair notices the ambiguity.",
+      "test": "A pulse travelling along line AB reaches A three seconds before B, 6 m away. Infer 2 m/s toward B.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "P2",
+        "G3"
+      ],
+      "id": "14.5",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Teach It Without That Word",
+      "play": "A pupil explains an orbit without saying gravity, falling or centrifugal. The tutor draws what they heard. An inward acceleration perpetually bends the velocity of a satellite in a circular orbit. If the tutor draws a shrinking spiral, the pupil must explain why the speed stays fixed.",
+      "delta": "Deliberately banned vocabulary makes an incomplete mental picture audible.",
+      "risk": "A word game can overshadow the need for a force diagram.",
+      "test": "Explain the direction of acceleration in a level circular turn with a diagram and show why constant speed does not imply zero acceleration.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R6",
+        "R4",
+        "G2"
+      ],
+      "id": "14.6",
+      "m": 6,
+      "seq": "14"
+    },
+    {
+      "title": "Beat the Best Possible Throw",
+      "play": "Choose a launch angle that beats a rival’s range at fixed speed on level ground in uniform gravity without drag. The rival sets 45°. Prove the challenge is impossible by maximising sin(2θ) in the range formula, then change the landing height to challenge the proof.",
+      "delta": "The pupil must find the assumption that protects an upper bound.",
+      "risk": "Quoting the memorised angle can hide missing reasoning about the landing height.",
+      "test": "At a fixed launch speed, prove that two distinct positive angles giving the same nonzero range on level ground are complementary.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G1"
+      ],
+      "id": "15.1",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "Inside the Sealed Box",
+      "play": "Can you tell one ideal 6 Ω resistor from two ideal 3 Ω resistors in series using only terminal DC readings? A pupil tries 6 V and 12 V. Both boxes draw 1 A then 2 A. Equal resistance explains why every applied voltage gives matching currents.",
+      "delta": "The pupil must decide when to stop measuring and defend that decision for every possible reading.",
+      "risk": "Several matching readings can feel like proof even when the pupil cannot generalise.",
+      "test": "Can static loading distinguish one 100 N/m spring from two parallel 50 N/m springs? Justify identical extensions throughout their common linear range.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "R8",
+        "G5"
+      ],
+      "id": "15.2",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "Split the Pour",
+      "play": "Does mixing water always give the midpoint temperature? A pupil adds two cups at 20°C to one at 80°C, in either one or two equal pours. The rule gives 50°C versus 35°C. Equal water masses per cup, constant specific heat, negligible container heat capacity and no heat loss give 40°C either way.",
+      "delta": "The pupil challenges a rule by changing how the same operation is grouped.",
+      "risk": "The contradiction may discredit the rule without helping pupils derive a replacement.",
+      "test": "A runner covers equal distances at 3 and 6 m/s. Split one leg to expose faulty averaging and justify 4 m/s.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "P3"
+      ],
+      "id": "15.3",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "Tilt Until It Breaks",
+      "play": "A solution claims a block at rest on a frictionless slope needs a parallel uphill pull of mg tan θ, with θ measured from horizontal. Where could it fail? A pupil tilts the slope towards vertical. The formula diverges, yet the downslope weight component cannot exceed mg.",
+      "delta": "The pupil chooses a limiting case and must say exactly what it rules out.",
+      "risk": "Rejecting one formula can tempt pupils to accept any alternative with the right endpoints.",
+      "test": "Challenge the claim that two positive parallel resistances add. Let one resistance grow without bound and explain the surviving current path.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R5",
+        "G2"
+      ],
+      "id": "15.4",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "The Lens That Cannot Fit",
+      "play": "A lamp and screen are 60 cm apart. Slide an ideal converging lens of focal length 20 cm between them. A sharp real image never appears. Prove why by minimising u + v for positive distances under 1/u + 1/v = 1/f. The minimum is 4f, or 80 cm.",
+      "delta": "An unsuccessful search earns a proof challenge with an exact physical bound.",
+      "risk": "Pupils may blame limited slider precision for the failure.",
+      "test": "For a fixed object and screen 1 m apart, justify why 25 cm is the greatest usable focal length for a single thin lens.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "15.5",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "Defend the Waterline",
+      "play": "Does melting floating ice always leave the waterline unchanged? A pupil defends pure ice in fresh water. A card adds an embedded stone that sinks when released. The pupil explains the drop. At constant water density, the stone displaces its own mass of water while carried, only its volume once sunk.",
+      "delta": "A surprise objection forces the pupil to narrow a spoken claim while keeping its valid core.",
+      "risk": "A pupil working alone may accept a fluent defence that never accounts for the stone’s initial displacement.",
+      "test": "A boat sets a floating wooden crate overboard. Defend an unchanged lake level by comparing displaced water masses before and after.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "R8",
+        "G3"
+      ],
+      "id": "15.6",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "The Last Voltmeter Reading",
+      "play": "Find one shorted resistor in a 10, 20, 30 Ω series chain across 12 V. The pupil places ideal voltmeter probes once. The referee reveals which faults could produce the same reading. Across 20 Ω, the three shorts give 4.8, 0 and 8 V respectively.",
+      "delta": "A measurement wins only if it distinguishes every possible fault.",
+      "risk": "A lucky probe choice could hide failure to understand why the readings differ.",
+      "test": "Repeat with three equal resistors and an ideal voltage source. Prove every node pair leaves at least two shorts indistinguishable.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R7",
+        "R8",
+        "G5"
+      ],
+      "id": "16.1",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "Trade Gravity for a Map",
+      "play": "A map of a planet shows surface gravity but hides the radius. Rebuild two spherical planets that fool the map. Doubling radius and quadrupling mass preserves GM/R². Challenge the counterfeit with a low circular orbit. At the surface limit, orbital speed √(gR) rises by a factor of √2.",
+      "delta": "Design two indistinguishable objects, then choose a second observable that defeats the counterfeit.",
+      "risk": "The model assumes no atmosphere, negligible rotation and an ideal orbit just above the surface.",
+      "test": "Show that two spherical planets with the same surface gravity but different radii have different escape speeds. Compare them using √(2gR).",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5",
+        "P3"
+      ],
+      "id": "16.2",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "The Closest Supports",
+      "play": "Place two supports as close together as possible beneath a uniform 4 m, 20 kg plank. A referee then gently places a 60 kg point load anywhere. With supports that only push upward, the combined centre of mass spans 0.5–3.5 m. Those endpoints just prevent tipping.",
+      "delta": "An opponent chooses the worst load position after the pupil commits to a design.",
+      "risk": "The limiting placement has zero safety margin and could be mistaken for practical advice.",
+      "test": "A uniform 30 kg, 2 m bench has legs 0.4 m from each end. Derive the tipping threshold of 45 kg at either end.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G5",
+        "R4"
+      ],
+      "id": "16.3",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "Race Without a Clock",
+      "play": "Two balls launch horizontally in vacuum under uniform gravity. From heights of 1 m and 4 m they cover 3 m and 5 m horizontally. Clocks are banned. The pupil marks where the second must land to tie launch speeds. Its doubled flight time requires 6 m, so ball one wins.",
+      "delta": "The pupil invents a finish line that compensates for unequal flight times.",
+      "risk": "A lucky doubling could conceal confusion between height and fall time.",
+      "test": "A horizontal jet travels 2 m while falling 0.8 m. At unchanged exit speed, justify a 3 m range for a 1.8 m drop.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "G1"
+      ],
+      "id": "16.4",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "Rescue the Thermometer",
+      "play": "An ideal calorimeter settles at 10 °C after mixing 100 g of water at 60 °C with 100 g of water at 0 °C. Pupils redraw the cold sample, preserving every number. Half ice by mass works with latent heat 336 J/g and water’s specific heat 4.2 J/(g·K).",
+      "delta": "A seemingly false reading must be rescued while every printed number stays fixed.",
+      "risk": "Success may hinge on spotting an ambiguity in the word “water”.",
+      "test": "Mix 80 g of ice at 0 °C with 100 g of water at 40 °C in isolation. Explain why 30 g stays frozen.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "P3"
+      ],
+      "id": "16.5",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "Cut the Mirror",
+      "play": "A 180 cm pupil must see both crown and toes using 20 cm of plane mirror. Eye height is 160 cm. They cut a virtual mirror and place both pieces on a vertical wall. With all three points equally distant from it, reflections occur at 170 and 80 cm.",
+      "delta": "The pupil can cut the mirror on screen and leave a gap between the required rays.",
+      "risk": "Pupils may reasonably interpret the request as requiring a continuous full-body image.",
+      "test": "With eyes at 150 cm, find the shortest continuous mirror showing body heights 40–180 cm. Justify edges at 95 and 165 cm.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R8",
+        "G3"
+      ],
+      "id": "16.6",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "The Second Drop",
+      "play": "On a fictional moon, a stone falls 5 m in 2 s in vacuum. Choose more mass or four times the height. Mass changes neither prediction. Real free fall from rest under uniform gravity predicts 4 s over 20 m. The observed 8 s reveals the fictional constant speed rule.",
+      "delta": "Pupils choose which experiment breaks a tie between two rules.",
+      "risk": "The surprise may make constant speed stick as the real rule.",
+      "test": "Later, unaided, explain why doubling a horizontal throw’s speed doubles its range from a fixed balcony without changing fall time. Ignore drag.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "P1",
+        "G2"
+      ],
+      "id": "17.1",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "The Lighthouse That Lied",
+      "play": "A fictional lighthouse claims its battery always delivers its open-circuit voltage. A 3 Ω lamp draws 1 A. Disconnect it and the battery reads 6 V. Restore real circuit theory by adding 3 Ω internal resistance. Now predict the voltage with a 6 Ω lamp. It rises to 4 V.",
+      "delta": "Pupils can disconnect parts to uncover which textbook assumption failed before choosing a replacement lamp.",
+      "risk": "Pupils may disconnect the meter along with the lamp and misread a blank display.",
+      "test": "Later, unaided, calculate terminal voltage for a 12 V battery with 2 Ω internal resistance delivering 2 A. Explain why it falls to 8 V.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R7",
+        "R8"
+      ],
+      "id": "17.2",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "Fool the Weighbridge",
+      "play": "One weight two marks left balances four one mark right on a fictional scale. Test linear versus squared distance. Fool both using identical weights on massless horizontal beams with equal spacing. Place three at 1 and one at 3 opposite three at 2. Each side totals 6 linearly, 12 squared.",
+      "delta": "Pupils exploit a coincidence between real torque and fictional squared leverage to sneak an asymmetric load past both scales.",
+      "risk": "Finding matching sums and sums of squares may bury the physics under arithmetic.",
+      "test": "Later, unaided, balance a 300 N child 2 m from a central pivot with a 400 N child 1.5 m opposite, explaining torque.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "R4"
+      ],
+      "id": "17.3",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "The Stolen Plateau",
+      "play": "An invented kitchen gives ice zero latent heat of fusion. Choose the missing segment when restoring Earth’s temperature graph. At normal pressure, a 100 W heater takes about 334 s to melt 100 g of pure ice initially at 0 °C without losses. During melting the graph is flat.",
+      "delta": "Pupils splice the real interval back in and discover which kitchen timers now ring too early.",
+      "risk": "The graph may suggest that a flat temperature means the heater switched off.",
+      "test": "Later, unaided, explain why freezing 50 g of water at 0 °C releases about 16.7 kJ without cooling during freezing.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "P2"
+      ],
+      "id": "17.4",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "The Mirror Maze",
+      "play": "One mirror in a fictional maze returns every ray along its path. Choose which mirror to probe at 30° to its normal. A real plane mirror reflects at 30° on the opposite side of the normal. Find the impostor, then route a beam back to its source.",
+      "delta": "The strange mirror becomes a tool for solving the next room.",
+      "risk": "Trial and error could clear the maze without pupils ever measuring an angle.",
+      "test": "Later, unaided, sketch a ray striking a plane mirror 20° above its surface and label both angles as 70° from the normal.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "P2",
+        "G1"
+      ],
+      "id": "17.5",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "The Bounce Archive",
+      "play": "Sort clips by world. On stationary floors, identical balls dropped from 4 m rebound to 3 m in both. Match the next peaks to each reel. With uniform gravity, negligible drag and constant restitution, real mechanics gives 2.25 m. The fictional floor subtracts a metre per bounce, giving 2 m.",
+      "delta": "Pupils reconstruct two interleaved films by discovering whether each bounce loses a fixed fraction or a fixed amount of height.",
+      "risk": "Real balls can change restitution with speed, so the footage needs explicit model assumptions.",
+      "test": "Later, unaided, show that a ball rebounding at half its impact speed reaches one quarter of its release height without drag.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "P3",
+        "G5"
+      ],
+      "id": "17.6",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "Shrink the Giant",
+      "play": "Keep a flat 0.5 m puppet parallel to a screen 6 m from a point lamp. Slide it from 1.5 to 3 m from the lamp, halving its 2 m shadow. For equal steps, place it 2 m from the lamp midway for a 1.5 m shadow.",
+      "delta": "The director asks for equal steps in shadow height on the second take.",
+      "risk": "Pupils could copy the silhouette by eye without relating height to distance.",
+      "test": "A pinhole camera doubles its screen depth. Predict twice the image height for a fixed object and justify it with similar triangles.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P1",
+        "G1"
+      ],
+      "id": "18.1",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "The Missing Offering",
+      "play": "Dispute a museum label by reconstructing a ceremonial scale twice. A 6 kg stone hangs 20 cm left of the pivot. On a weightless horizontal beam, 2 kg at 60 cm or 3 kg at 40 cm balances it on the right. Reveal the missing hook’s imprint to decide.",
+      "delta": "Pupils must build a rival explanation before examining the next piece of evidence.",
+      "risk": "Pupils may think a matching hook position proves what the lost object was.",
+      "test": "On a uniform seesaw pivoted centrally, balance a 30 kg child sitting 2 m out. Give two alternatives and show equal opposing moments.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "18.2",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "Night Shift at the Aquarium",
+      "play": "A virtual aquarium curator can raise the water or widen the glass. The pane is 1 m tall and 2 m wide with its top at the surface. At g = 10 m/s² and freshwater density 1,000 kg/m³, the gauge force is 10 kN. Double depth by extending the pane downwards and it quadruples. Double width and it doubles.",
+      "delta": "A design brief makes the pupil compare changing a pressure gradient with adding identical strips.",
+      "risk": "A pupil may apply bottom pressure to the whole pane.",
+      "test": "For a vertical rectangular hatch from 1 m to 3 m below the water surface, justify using the pressure at 2 m for total gauge force.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R8",
+        "G5",
+        "G1"
+      ],
+      "id": "18.3",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "The Silent Seat",
+      "play": "Seat a detective where a 340 Hz hum vanishes. Two in-phase speakers deliver equal amplitudes at the seat, with no reflections. At 340 m/s a 0.5 m path difference gives cancellation. Double the frequency and the waves reinforce. Find a new equal-amplitude point with 0.25 m path difference.",
+      "delta": "Pupils exploit destructive interference, then chase the silence as the pitch changes.",
+      "risk": "A pupil may mistake a perfect simulated null for something guaranteed in a real theatre.",
+      "test": "Two equal in-phase water waves travel paths differing by 9 cm. Explain why a 6 cm wavelength gives cancellation and 9 cm reinforcement.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "P2",
+        "G1"
+      ],
+      "id": "18.4",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "Green Both Ways",
+      "play": "Time two lights 300 m apart for cyclists riding steadily at 10 m/s. Both lights repeat every 60 s. Offset them by 30 s and riders leaving either light at green onset reach the next as it turns green. Move one junction and try again.",
+      "delta": "A reverse trip tests whether a timetable designed for one direction also works backwards.",
+      "risk": "A lucky half-cycle guess may hide the need to check both journeys.",
+      "test": "On a single uninterrupted route, trains take 40 s each way. Explain why an 80 s return cannot align both departures with 90 s cycles.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "P3"
+      ],
+      "id": "18.5",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "The Melting Marquee",
+      "play": "Turn an ice digit from eight to zero. Assign 2 g to the middle bar and 3 g to each other bar. At 0 °C each absorbs 334 J/s solely for melting at 334 J/g. Meltwater drains. After two seconds only the middle bar is gone. Script another change.",
+      "delta": "Pupils write a second message by choosing which segments survive a timed heat pulse.",
+      "risk": "The seven-segment puzzle may absorb more attention than the heat calculation.",
+      "test": "A 4 g wax seal at its melting point gains heat at 10 W. With latent heat 150 J/g, justify a 60 s melting time.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R2",
+        "P1"
+      ],
+      "id": "18.6",
+      "m": 8,
+      "seq": "18"
+    },
+    {
+      "title": "Tap When the Reason Breaks",
+      "play": "A nervous pupil can tap without speaking. For a sealed 2 L box of mass 1 kg floating freely in water (1 kg/L), the tutor writes “1 L displaced because all floating boxes submerge half their volume.” Tap at “because”, keep 1 L and sketch the box loaded to 1.5 kg. It now displaces 1.5 L.",
+      "delta": "13.1 × 06.3 — A silent tap separates a correct result from its faulty explanation. The pupil can answer with a new waterline.",
+      "risk": "A pupil might associate floating with a fixed number of litres per kilogram in every liquid.",
+      "test": "On a blank sketch, float the original 1 kg box in oil of density 0.8 kg/L. Explain why the displaced mass stays 1 kg while the volume rises to 1.25 L.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R6",
+        "G2"
+      ],
+      "id": "19.1",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "What Happened Between Frames?",
+      "play": "After a missed lesson, a pupil finds three snapshots of a simple harmonic oscillator crossing its centre at 0 s, 1 s and 2 s, moving right, left and right. Cover the word “consecutive”. Move a pencil tip through one cycle, then three, in the same two seconds. Both fit. Uncover the word to fix the period at 2 s.",
+      "delta": "14.5 × 07.6 — The pupil acts out two possible histories for a missing clip and restores the one word that rules out the faster motion.",
+      "risk": "Hitting each pose may hide an uneven rhythm. Count the extra crossings between frames.",
+      "test": "Draw two uniform rotations that put a wheel mark at the top at both 0 s and 6 s. Periods of 6 s and 3 s work. Which survives if this is its first return?",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R6",
+        "G5",
+        "P2"
+      ],
+      "id": "19.2",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Two Routes Around a Rectangle",
+      "play": "Start a fixed amount of ideal gas at 100 kPa absolute and 1 L. Draw pressure against volume and choose a sign for work. Unfold two slips. Double pressure at fixed volume. Double volume at fixed pressure. Trace both orders through equilibrium states. The gas does 200 J in the written order and 100 J with slips swapped, reaching the same final state.",
+      "delta": "10.3 × 12.2 — Both routes must fit one set of axes and one sign convention. Shade the area that accounts for their difference in work.",
+      "risk": "A pupil may count the whole rectangle as the work along either route.",
+      "test": "On fresh paper, return from 200 kPa and 2 L to the start by both routes. With work by the gas positive, compression at 200 kPa gives −200 J and at 100 kPa gives −100 J.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G2",
+        "G1"
+      ],
+      "id": "19.3",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Which Answer Should I Leave Alone?",
+      "play": "A rushed solution gives 80 kPa absolute inside a cylinder and 160 N net outward pressure force on a 20 cm² piston. Its gauge reads +80 kPa relative to 100 kPa outside. Before correcting anything, underline the answer to keep. Slide the scale’s zero to vacuum. Inside pressure becomes 180 kPa absolute. The difference stays 80 kPa.",
+      "delta": "07.2 × 10.2 — The pupil must protect a correct downstream answer before changing the pressure reference and checking both forces.",
+      "risk": "The right net force may survive by luck. Ask for the opposing 360 N and 200 N arrows.",
+      "test": "A 10 cm² hatch has −30 kPa gauge pressure inside and 100 kPa absolute outside. Find 70 kPa absolute inside and a net pressure force of 30 N inward.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R5",
+        "G1"
+      ],
+      "id": "19.4",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Draw the Planet They Forgot",
+      "play": "Two satellites orbit a spherically symmetric planet at altitudes h and 2h. A sketch predicts one quarter as much gravity at the higher orbit. Draw the missing planet twice, first with radius h, then 2h. Measure from its centre. Inverse-square gravity gives upper-to-lower acceleration ratios of 4/9 and 9/16.",
+      "delta": "12.6 × 01.3 — Inventing two planet sizes reveals which missing length survives in the ratio. The pupil redraws both radii before revising the claim.",
+      "risk": "A pupil may conclude that the planet’s mass must also be known to compare the two accelerations.",
+      "test": "For circular orbits under gravity alone at heights R and 2R above a planet of radius R, derive the outer-to-inner speed ratio √(2/3). Show where the planet’s mass cancels.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "P3",
+        "G1"
+      ],
+      "id": "19.5",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Can Units Settle the Bet?",
+      "play": "Cover the proposed formulas. Given only mass and speed, build a quantity in joules and keep it on paper. For exactly 2 kg and 3 m/s, mv² gives 18 J. Uncover three bets for translational kinetic energy, c·mv² with c equal to ½, 0.55 or 1. A lab card guarantees 9–10 J inclusive. The first two fit the bounds.",
+      "delta": "01.1 × 06.6 — The pupil’s own expression becomes the scale for testing coefficients. Mark every survivor, then explain why the bounds alone cannot prove ½.",
+      "risk": "Leaving two bets standing may suggest both are physical laws. Reveal the classical result c = ½ after the evidence check.",
+      "test": "An ideal spring stretched from natural length has final force 2 N and extension 0.10 m, both exact. Stored energy lies within 0.09–0.11 J. Derive 0.45 ≤ c ≤ 0.55 for E = cFx.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R8",
+        "R2",
+        "G5"
+      ],
+      "id": "19.6",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Forge a Twin Atom",
+      "play": "Erase transition labels from a toy atom’s emission spectrum. Its levels are 0, 1 and 4 eV. Drag the middle level to counterfeit the same lines. If all downward transitions occur, moving it to 3 eV preserves photon energies of 1, 3 and 4 eV. Ground-state absorption distinguishes the twins.",
+      "delta": "02.1 × 07.6 — Pupils build the rival explanation themselves after stripping photon labels from a spectrum.",
+      "risk": "Pupils may mistake matching line positions for matching intensities in real spectra.",
+      "test": "For levels 0, 2 and 7 eV, construct the emission twin and name one distinguishing absorption energy from the ground state.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "20.1",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Whisper in One Direction",
+      "play": "Delay the right speaker so only the right end of a reflectionless tube hears a tone. Two identical sources 0.34 m apart send equal, lossless 250 Hz waves both ways. At 340 m/s, a 1 ms lag aligns crests on the right and cancels steady sound on the left.",
+      "delta": "08.4 × 10.3 — Pupils lock one delay before revealing the wave sums at both listeners.",
+      "risk": "Repeated guesses could hide confusion about which wave travels farther.",
+      "test": "With 500 Hz sources 0.17 m apart at 340 m/s, explain which source to delay and by how much to silence the right.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "P1",
+        "P2"
+      ],
+      "id": "20.2",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Fool the Autopilot",
+      "play": "A satellite turns +90° about X, then +90° about Y, then undoes Y and X. A pilot credits the zero sum. Swap only the last two commands. With fixed right-handed axes and right-hand positive rotations, the nose now points along −X from an initial +Z. Replay each turn.",
+      "delta": "12.2 × 06.3 — Pupils sabotage a successful manoeuvre while preserving the pilot’s entire arithmetic check.",
+      "risk": "Misreading the axes could look exactly like believing rotations commute.",
+      "test": "From +X, compare positive quarter-turns about fixed X then Y with the reverse order. Correct final directions are −Z and +Y.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "P2"
+      ],
+      "id": "20.3",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Conduct a Generator",
+      "play": "Turn a coil from 0° to 180° in four equal beats. Place three stops to equalise average induced emf across beats. In a uniform steady field, flux varies as the cosine of the angle between field and coil normal. Stops at 60°, 90° and 120° give equal flux changes.",
+      "delta": "14.5 × 18.1 — Pupils choreograph unequal turns by hand to produce four equal changes in magnetic flux.",
+      "risk": "Equal averages could be mistaken for constant instantaneous emf.",
+      "test": "Split a 0° to 90° coil turn into two equal times with equal average emf. Justify the 60° stop using flux.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G1",
+        "G2",
+        "P3"
+      ],
+      "id": "20.4",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Cloudproof the Observatory",
+      "play": "A planet transits on day zero and every 2, 3 or 6 days. Minimise scheduled snapshots on integer days 1–12 while identifying its period despite one clouded night. For brief, punctual transits, days 2 and 4 uniquely test the two-day orbit. Days 3 and 9 test the three-day orbit.",
+      "delta": "04.2 × 16.3 — A rival deletes the most informative night after the pupil locks the observing calendar.",
+      "risk": "Pupils may solve a calendar puzzle without connecting missing observations to orbital uncertainty.",
+      "test": "A beacon flashes every 4 or 6 seconds from zero. Give two snapshot times within 12 seconds, each independently decisive, and explain why.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "20.5",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Pardon the Unlikely",
+      "play": "Two films start with eight nuclei each. Every half-life, one fictional world halves the count exactly. In the other, nuclei survive independently with probability ½. Freeze both films the instant you can label them. Four survivors apiece leaves both possibilities open. Three versus two identifies the first film as random.",
+      "delta": "13.1 × 17.6 — Pupils interrupt an anonymous double screening only when one model becomes impossible.",
+      "risk": "A lucky stop could conceal the belief that random decay cannot produce exact halves.",
+      "test": "Sixteen nuclei fall to eight then four. Explain why both rules still fit and calculate the probability all four survive another half-life.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "P1",
+        "P3"
+      ],
+      "id": "20.6",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "The Five-Minute Door",
+      "play": "Before opening a course, choose five minutes, fifteen minutes or a full lesson. The shortest route offers one decision, such as whether the return trip changes displacement. It ends at a natural stopping point and links back to the full problem.",
+      "delta": "The timetable changes the size of a complete task, without lowering the goal.",
+      "risk": "Short visits could permanently crowd out extended reasoning.",
+      "test": "After two short visits, complete a full out-and-back problem on paper. Correctly separate distance and displacement.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G1"
+      ],
+      "id": "21.1",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "Finish on Paper",
+      "play": "A pupil prints an assignment with tiny checkpoint codes beside the diagrams. Typing a code starts exactly at the matching follow-up. Paper might ask for the forces. The screen asks which one vanishes when the supporting table is removed.",
+      "delta": "A short code carries context across media without carrying student answers.",
+      "risk": "A stale worksheet could link to the wrong task if codes are reused.",
+      "test": "Open a new pulley problem from paper, identify the two tensions and return to the right screen without searching.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G3",
+        "R4"
+      ],
+      "id": "21.2",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "The Catch-Up Cut",
+      "play": "After missing a lesson, choose what is unfamiliar in its opening diagram. Selecting the symbol Δx builds a short path through one clip, one labelled example and a new drawing. A direct link still opens the whole recording.",
+      "delta": "A learner enters a missed lesson through a concept instead of a timestamp.",
+      "risk": "The learner may skip an essential step that looked familiar.",
+      "test": "Find displacement from a position table after catching up from a diagram. Check both sign and value.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G1"
+      ],
+      "id": "21.3",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "Leave a Bookmark",
+      "play": "Before closing homework, pin one unfinished action such as “choose the body” or “check the axis”. Reopening on the same device first asks the pupil to reconstruct that action on blank paper. Only then does it offer the old page.",
+      "delta": "The bookmark preserves a question rather than an answer or a diagnosis.",
+      "risk": "A shared device could mix bookmarks. Allow an immediate clear action.",
+      "test": "After a break choose a system for a different collision and explain what counts as external impulse.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G4"
+      ],
+      "id": "21.4",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "A Week With No Debt",
+      "play": "On a return after an absence, the course offers a clean starting point. Three cards separate a prerequisite, an optional recap and today’s challenge. Old work remains accessible. No missed-day counter or public ranking appears.",
+      "delta": "The pupil can resume without first clearing a backlog.",
+      "risk": "Self-selecting the challenge may hide a real gap in prerequisites.",
+      "test": "After a simulated week away, start an unfamiliar graph question and recover a needed definition without replaying the lesson.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G4",
+        "R6"
+      ],
+      "id": "21.5",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "The Detour Map",
+      "play": "On a locally stored skill map, draw a route from “can read slopes” to “can explain acceleration”. Each bridge offers two unlike examples. A failed bridge opens an optional detour through a table of values. The pupil can ignore the route and browse freely.",
+      "delta": "The learner chooses the route and can test whether a detour was necessary.",
+      "risk": "The map may imply every learner needs the same prerequisites.",
+      "test": "Given a new speed table, identify a segment of constant acceleration without consulting the map.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G1",
+        "R2"
+      ],
+      "id": "21.6",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "The Silent Explanation",
+      "play": "Pick silent mode for a lesson on wave motion. A text strip and numbered snapshots replace spoken timing cues. A movable vertical marker shows one point’s displacement as the pulse travels. The pupil can step through without sound or autoplay.",
+      "delta": "The same underlying event can be examined without relying on playback or hearing.",
+      "risk": "Poorly chosen snapshots can suggest that the medium travels along with the wave.",
+      "test": "Follow one dot in a fresh transverse-wave sequence. Separate its vertical motion from the pulse direction.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G2",
+        "P2"
+      ],
+      "id": "22.1",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "Low-Data Backpack",
+      "play": "A download button builds a small lesson pack with teacher-written text, vector sketches and two self-checks. When offline, the learner can work from it without video. A printed version carries the same stable exercise IDs. No account or syncing is needed.",
+      "delta": "The pupil can take an entire learning sequence outside the site.",
+      "risk": "Old copies cannot silently inherit corrections. Put the version on every pack.",
+      "test": "Open a pack without network access, solve a second diagram and identify the version before checking the reasoning.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G3"
+      ],
+      "id": "22.2",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "Build My Formula Page",
+      "play": "Pin up to four formula cards for a printable reference. Each pin requires a condition and a case where the formula fails. Pinning x = vt prompts a student to decide whether x means position from zero or displacement at constant velocity.",
+      "delta": "The pupil curates a useful reference with limits beside the equations.",
+      "risk": "A wrong condition could become a persistent misconception. Compare it with a teacher note before printing.",
+      "test": "For nonzero initial position, construct the correct position equation with the page closed.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G3",
+        "G1",
+        "R2"
+      ],
+      "id": "22.3",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "The No-Symbol Route",
+      "play": "A learner who dislikes algebra switches to stories and diagrams for one example. A slider changes the same sentence into a labelled model and then symbolic form. The exit challenge always returns to ordinary notation without the slider.",
+      "delta": "One lesson has reversible levels of abstraction instead of separate tracks for different pupils.",
+      "risk": "A learner could treat the story as a substitute for symbolic reasoning.",
+      "test": "Translate a proportionality in a new circuit story into a correct equation and state what stays fixed.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "G1",
+        "P3"
+      ],
+      "id": "22.4",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "A Letter From Next Week",
+      "play": "At the end of a lesson the pupil picks one message to their future self from teacher-written questions. Next week the site reveals an example chosen to make the earlier question useful. Choosing “Which body?” opens a problem where a force pair acts on different bodies.",
+      "delta": "The learner chooses the purpose of a later visit. Only a local prompt ID needs storing.",
+      "risk": "A hint shown immediately can contaminate the delayed check. Keep it folded until the first attempt.",
+      "test": "With the message hidden, explain two forces in a book-on-table diagram and identify their separate partners.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G4",
+        "R6",
+        "P3"
+      ],
+      "id": "22.5",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "Course in Reverse",
+      "play": "Start from the final challenge of a chapter. Tap any unfamiliar detail to rewind to a smaller puzzle and keep a stack of open questions. Solving one removes that layer. The last screen restores the original challenge without the earlier labels.",
+      "delta": "The whole course becomes an explorable chain of prerequisites.",
+      "risk": "Nested detours may lose beginners. Keep a visible path back and an ordinary lesson option.",
+      "test": "Return to an original multi-step energy problem after a detour and justify the missing conservation step unaided.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "R2",
+        "R6"
+      ],
+      "id": "22.6",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "Variant With a Purpose",
+      "play": "While editing a task, the teacher marks one assumption to vary and one feature that must stay fixed. Swap a smooth incline for a rough one. The editor asks which conservation argument survives before saving a paired prompt for review.",
+      "delta": "The editor records the intended contrast, helping to prevent cosmetic variants.",
+      "risk": "A small change can invalidate a solution. Require a fresh teacher check before use.",
+      "test": "A pupil later sees a rough horizontal surface and correctly revises the energy balance without the paired example.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "P3",
+        "R4"
+      ],
+      "id": "23.1",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "Homework Rehearsal",
+      "play": "Preview the exact pupil path as a beginner, a fast guesser and a pupil who skips a hint. The teacher selects a fictional response at each branch. A rehearsal catches a hint that gives away the next answer before publication.",
+      "delta": "A course author can inspect the sequence of reveals without touching pupil progress.",
+      "risk": "Authored examples cannot cover every valid approach.",
+      "test": "Rehearse a new question with an unexpected correct method. Confirm the hint does not block it or disclose the final answer.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "G1"
+      ],
+      "id": "23.2",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "First Minute of Class",
+      "play": "Before a meeting, the tutor picks one topic and a time budget. The page prints one opening question, one plausible wrong answer and one follow-up. For constant velocity the prompt asks if forces must be absent. The follow-up introduces opposing forces.",
+      "delta": "The course helps run the next conversation without reading student logs.",
+      "risk": "An opener may become a scripted quiz that misses what the pupil wants to ask.",
+      "test": "In a different example with balanced forces, explain why nonzero velocity is possible. Check preparation time too.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G2"
+      ],
+      "id": "23.3",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "Make the Mark Visible",
+      "play": "A teacher highlights exactly which words in a fictional solution support each criterion. Learners try to cover the same evidence before revealing the annotated version. Equivalent reasoning can be discussed rather than graded by exact text matching.",
+      "delta": "A marking guide becomes an exercise in finding evidence.",
+      "risk": "A highlighted phrase could be memorised mechanically. Include two valid phrasings.",
+      "test": "Identify the evidence for momentum conservation in a new written solution with different wording.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R1",
+        "R5",
+        "R3"
+      ],
+      "id": "23.4",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "Give Me Three Minutes",
+      "play": "A lesson planner shows how much time is available after the core exercise. Switch between a one-minute limiting case, a three-minute drawing or a five-minute explanation. Every extension uses the current problem’s givens. The teacher chooses manually.",
+      "delta": "Optional extensions keep a lesson coherent when a pupil finishes unexpectedly early.",
+      "risk": "Time estimates may pressure slower pupils. Show them only to the tutor.",
+      "test": "Try a fresh three-minute extension without extra preparation. Check whether the learner can explain the altered condition.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "R4"
+      ],
+      "id": "23.5",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "Draw Once, Ask Four Ways",
+      "play": "The editor stores one labelled diagram and four removable layers. A force diagram can become a prediction, a missing-label task, a direction challenge or a defence. Each layer carries its own teacher note and review status.",
+      "delta": "One verified drawing supports several kinds of reasoning without copying the image four times.",
+      "risk": "A diagram edit may silently invalidate an old layer. Mark dependent layers for review.",
+      "test": "After using two layers, ask the learner to construct a force diagram from a new written description.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G2"
+      ],
+      "id": "23.6",
+      "m": 11,
+      "seq": "23"
+    },
+    {
+      "title": "Bring One Question",
+      "play": "A pupil taps the exact symbol, diagram part or moment in a video where the explanation stopped making sense. A private printable ticket combines the reference with a sentence starter. The pupil decides whether to show it at the next session.",
+      "delta": "A learner can request precise help without uploading work or starting a chat.",
+      "risk": "A timestamp can drift after video edits. Print a short description alongside it.",
+      "test": "Use a ticket about normal force to ask about a different inclined surface and explain why N may differ from mg.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G3"
+      ],
+      "id": "24.1",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "The Tutor’s Spare Voice",
+      "play": "A teacher records nothing. Instead, choose one of three authored responses for a common sticking point, such as “show the body”, “change the axis” or “try a simpler case”. The pupil chooses by need. If none fit, the page prepares a question for class.",
+      "delta": "Help is local, teacher-approved and available with no AI connection.",
+      "risk": "A preset response may miss an unconventional method. Always include a way out.",
+      "test": "On a differently oriented track, draw an axis and keep signs consistent without opening the helper.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G1"
+      ],
+      "id": "24.2",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "An AI That Must Abstain",
+      "play": "In a future private authoring tool, a teacher asks an assistant to propose a counterexample using only approved material. Each proposal names its assumptions and points to a source card. Missing support means abstain. A manual checklist works offline. Nothing reaches students before review.",
+      "delta": "AI proposes a challenge for the author. It never grades a pupil or changes a key.",
+      "risk": "Plausible false counterexamples cost teacher time. Pilot with fictional prompts and no student data.",
+      "test": "Seed a false claim about constant speed. Check the approved example on a new circular path and reject any unsupported answer.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "G1"
+      ],
+      "id": "24.3",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "The Class Without a Leaderboard",
+      "play": "In a room with paper cards, students choose different predictions. The tutor manually selects which arguments to show, leaving names and vote totals out. After a comparison everyone reasons privately again. A solo pupil can use prewritten rival arguments.",
+      "delta": "The class sees a disagreement about evidence without seeing who is winning.",
+      "risk": "A memorable false argument can persist. Close with an observable test and explanation.",
+      "test": "After the group discussion, privately solve a different case and justify the answer without seeing the other options.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P1",
+        "P2",
+        "R6"
+      ],
+      "id": "24.4",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "Lose the Solution on Purpose",
+      "play": "The teacher creates a fully worked example, then masks exactly one inferential step per copy. A learner asks for a different missing step on the next copy. The final page removes the entire scaffold. Each version can be printed or used offline.",
+      "delta": "Scaffolding fades at the level of reasoning, not only at the final number.",
+      "risk": "Removing connective steps too early may make the solution incomprehensible.",
+      "test": "Rebuild the same argument in a new problem with all steps hidden. Check the transition between laws, not just arithmetic.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G3",
+        "P3"
+      ],
+      "id": "24.5",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "The Lesson Recycling Bin",
+      "play": "After class, a tutor drops a retired fictional explanation into a private collection. The editor asks what made it fail and offers to turn it into a “repair this explanation” exercise. The old text is clearly marked as a claim to test. A corrected version closes the loop.",
+      "delta": "The archive becomes a source of carefully labelled challenges.",
+      "risk": "Incorrect material could resurface as instruction. Keep exercise and approved explanation in separate fields.",
+      "test": "Ask a pupil to repair an unrelated faulty explanation and support the edit with a prediction that can be checked.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R5",
+        "G1",
+        "P2"
+      ],
+      "id": "24.6",
+      "m": 11,
+      "seq": "24"
+    },
+    {
+      "title": "A Week of Bad Physics",
+      "play": "On Monday the school homepage announces that normal force always equals weight. Every day a new fictional exhibit appears. A tilted shelf, an accelerating lift and a free-falling cabin gradually put the claim on trial. The final exhibit asks the learner to write the narrow conditions where it is true.",
+      "delta": "A whole week is organised around defeating one plausible rule. Every exhibit labels the rule as a claim under investigation.",
+      "risk": "The false slogan might outlive the correction. Keep the verified rule visible on exit.",
+      "test": "On a new incline, justify N = mg cos θ under the stated absence of other normal forces or normal acceleration.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R6",
+        "G1",
+        "P2"
+      ],
+      "id": "25.1",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "The School Has Lost Time",
+      "play": "The course clock breaks. Every lesson hides time in a different record, such as a shadow, repeated pulses or a sequence of positions. Restore one clock by recognising that 16 identical cycles lasting eight seconds give a 0.5 s period. Use the recovered scale in a later chapter.",
+      "delta": "A shared quantity, rather than a subject menu, links unrelated topics.",
+      "risk": "A single arithmetic trick can crowd out the meaning of calibration.",
+      "test": "Calibrate an unfamiliar recording from a known 50 Hz reference and justify the duration of 15 full periods as 0.30 s.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R2",
+        "R8",
+        "G5"
+      ],
+      "id": "25.2",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "An Exam Written by Objects",
+      "play": "A mock exam offers a menu of witnesses. A spring’s motion record shows decaying amplitude. A thermometer reports warming. Choose which witness can answer each question, including which cannot establish the cause of warming. The final page strips the witnesses away and keeps only the measurements.",
+      "delta": "The pupil chooses who can provide relevant information before seeing conventional exam notation.",
+      "risk": "Giving objects a voice can imply that a sensor knows the cause of its reading.",
+      "test": "A warm brake pad and a slowing wheel are shown. Separate what each directly indicates from the energy interpretation.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R1",
+        "R5",
+        "P2"
+      ],
+      "id": "25.3",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "Physics Customs Office",
+      "play": "Each solved problem grants a passport for one assumption. At the border between lessons, the pupil must declare which assumptions travel safely. Momentum conservation for an isolated collision travels from elastic to inelastic cases. Conservation of kinetic energy gets stopped.",
+      "delta": "Navigation depends on defending a law’s domain. A skip link always preserves access to lessons.",
+      "risk": "A border metaphor could suggest conservation laws turn off instead of requiring the correct system.",
+      "test": "Explain what happens to total energy and kinetic energy when two lumps of clay stick together in isolation.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "P3",
+        "R4"
+      ],
+      "id": "25.4",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "The Museum of Failed Futures",
+      "play": "Pick a retired fictional invention and follow its notebook. A gravity-powered lift promises to return every mass to its starting height and still supply work. The pupil traces missing energy, repairs the sign and rewrites the museum label with a claim the device could actually meet.",
+      "delta": "The course becomes a curated collection of wrong but tempting inventions with explicitly corrected endings.",
+      "risk": "Perpetual-motion claims may be remembered if the repair is optional. Include the correction in the initial label too.",
+      "test": "Audit a fresh closed cycle that claims a net energy gain. Account for all external energy inputs and changes in storage.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R8",
+        "R5",
+        "G5"
+      ],
+      "id": "25.5",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "Teach a Visitor From Space",
+      "play": "The visitor knows mathematics but has never felt weight. The pupil builds a three-example lesson using an orbiting cabin, a supported book and a spring scale. A scripted visitor then predicts that weightlessness means no gravity. Choose the example that forces the visitor to revise its claim.",
+      "delta": "Students teach a deliberately literal character whose next question depends on the examples they selected.",
+      "risk": "A scripted response may reject a valid original explanation. Allow a paper alternative.",
+      "test": "Explain an astronaut’s apparent weightlessness on a circular orbit without claiming gravitational acceleration vanishes.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "R6",
+        "G2",
+        "P3"
+      ],
+      "id": "25.6",
+      "m": 12,
+      "seq": "25"
+    },
+    {
+      "title": "An Entire Course in One Room",
+      "play": "Open a cutaway of a single fictional room. Select a window to study optics, a radiator for heat or a hanging lamp for equilibrium. The last question in each area changes the same room. Closing a curtain reduces direct light but can also change radiative heating.",
+      "delta": "One persistent setting replaces a topic menu for pupils who want to explore causal connections. The ordinary list remains available.",
+      "risk": "An attractive room can hide where to start. Mark a first experiment and provide a simple text index.",
+      "test": "Explain why a shaded parked car might warm more slowly, separating absorbed radiation from air temperature.",
+      "effort": "Large",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "G2",
+        "R6"
+      ],
+      "id": "26.1",
+      "m": 12,
+      "seq": "26"
+    },
+    {
+      "title": "The Site Has No Answers",
+      "play": "For one optional day, the answer button first reveals a way to test a result. Challenge a proposed pendulum formula by quadrupling the length. At small amplitudes under fixed gravity the period doubles. An exit always opens the verified solution.",
+      "delta": "The site temporarily acts as an experiment designer while retaining an accessible solution.",
+      "risk": "A numerical check can support several models. Explicitly ask what it rules out.",
+      "test": "Given a proposed linear speed–height relation for free fall from rest, use a fourfold drop height to falsify it.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "P1",
+        "G5",
+        "R8"
+      ],
+      "id": "26.2",
+      "m": 12,
+      "seq": "26"
+    },
+    {
+      "title": "Build a Rival Universe",
+      "play": "A switch creates a parallel version of a lesson where springs obey F = −kx³ with k in N/m³. Learners plant one clue that exposes the switch. Doubling extension multiplies the restoring force magnitude by eight in the invented model and by two under Hooke’s law.",
+      "delta": "A fictional law affects the lesson, graph and closing problem consistently. Real physics stays visibly labelled in a parallel column.",
+      "risk": "A fictional rule may be confused with a general property of real springs. End on the real model and its range.",
+      "test": "For a spring in its linear regime, predict how its stored energy changes when extension doubles. Justify the factor of four.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G2",
+        "R8",
+        "P3"
+      ],
+      "id": "26.3",
+      "m": 12,
+      "seq": "26"
+    },
+    {
+      "title": "The Homework Time Capsule",
+      "play": "Before opening the next unit, a pupil chooses a prediction to seal as a local card. The card returns in a distant topic without displaying the earlier answer. A statement about force doubling acceleration reappears beside a fixed-resistance heater. Doubling voltage quadruples power.",
+      "delta": "The pupil deliberately sends an idea across chapters to see where it breaks. The capsule stores a prompt ID only.",
+      "risk": "A browser reset can lose the capsule. Offer a printable copy with the same ID.",
+      "test": "For a fixed mass compare doubling momentum with doubling kinetic energy. Explain the different speed factors.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G4",
+        "P3",
+        "R6"
+      ],
+      "id": "26.4",
+      "m": 12,
+      "seq": "26"
+    },
+    {
+      "title": "A School With One Currency",
+      "play": "A fictional station has one energy account for lighting, moving cargo and warming water. Each chapter spends or recovers joules. Raising 10 kg by 2 m at g = 10 m/s² costs at least 200 J. If the drive is 80% efficient, the station must supply 250 J.",
+      "delta": "An entire course shares one conserved quantity. A missing entry creates the next task instead of a points penalty.",
+      "risk": "A fictional budget can blur energy with money. Show all destinations including heat, and allow unlimited retries.",
+      "test": "Trace input energy for two successive stages each 80% efficient. Explain why 100 J leaves 64 J useful.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G1",
+        "G5",
+        "R2"
+      ],
+      "id": "26.5",
+      "m": 12,
+      "seq": "26"
+    },
+    {
+      "title": "The Final Question Is Missing",
+      "play": "A mock ends with evidence and no question. A body falls 30 m in 2.5 s. The pupil must ask one solvable question, one underdetermined question and repair the second. Average speed is 12 m/s for downward motion. Inferring g requires the initial speed, uniform gravity and negligible drag.",
+      "delta": "The final task asks the student to design the question and act as its examiner.",
+      "risk": "A vague prompt can produce trivial questions. Require an equation and a counterexample for the ambiguous version.",
+      "test": "Given a fixed quantity of ideal gas and a final volume, ask two different questions and identify the additional state information each needs.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "R1",
+        "R5",
+        "R8"
+      ],
+      "id": "26.6",
+      "m": 12,
+      "seq": "26"
+    }
+  ],
+  "refs": [
+    {
+      "id": "R1",
+      "name": "Foxford",
+      "topic": "Physics mock exams",
+      "ob": "The public catalogue offers exam variants and immediate checking of the test section.",
+      "use": "Give a short test a useful exit. Let a learner take one related problem away. Keep written reasoning separate from automatic scores.",
+      "url": "https://foxford.ru/catalog/trial-exams/fizika/ege"
+    },
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R3",
+      "name": "Skysmart",
+      "topic": "Exam controls",
+      "ob": "Its exam guide describes topic practice, pausing behind a hidden screen, skipping, returning and self-marking with criteria. The subjects listed there are language and maths.",
+      "use": "Adapt navigation to physics. Compare self-marking against a worked sample before trusting it.",
+      "url": "https://skysmart.ru/training/ege"
+    },
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "R6",
+      "name": "InternetUrok",
+      "topic": "Study between meetings",
+      "ob": "The school FAQ describes recorded consultations, replayable lessons, practice, notes and a way to ask a teacher.",
+      "use": "Let a student bring one precise question to the next meeting. Plan for a teacher who cannot reply live.",
+      "url": "https://interneturok.ru/faq/"
+    },
+    {
+      "id": "R7",
+      "name": "Sirius Courses",
+      "topic": "Circuit measurement",
+      "ob": "A 2022 course announcement links electrical measurements to reasoning about complex DC circuits.",
+      "use": "Give pupils a reason to choose a meter and its location before calculating. This is a historical example.",
+      "url": "https://sochisirius.ru/news/5600"
+    },
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    },
+    {
+      "id": "G3",
+      "name": "Isaac Science",
+      "topic": "Paper and online practice",
+      "ob": "The books page connects paper practice to online questions with hints and immediate feedback.",
+      "use": "Give print and screen different jobs. Make a digital follow-up useful even if a pupil worked the entire first problem on paper.",
+      "url": "https://isaacscience.org/books"
+    },
+    {
+      "id": "G4",
+      "name": "Khan Academy",
+      "topic": "Mastery challenges",
+      "ob": "The help page describes six mixed questions over three past skills. It limits this feature to maths at the time described.",
+      "use": "Try a short physics mix. Do not infer mastery from repeated versions of one template.",
+      "url": "https://support.khanacademy.org/hc/en-us/articles/360037494231-What-are-Mastery-Challenges"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P1",
+      "name": "Crouch et al. · 2004",
+      "topic": "Prediction before a demonstration",
+      "ob": "In this classroom study students who predicted before viewing showed better understanding than passive viewers.",
+      "use": "Compare prediction with ordinary viewing. School pupils on a phone may respond differently.",
+      "url": "https://mazur.harvard.edu/publications/classroom-demonstrations-learning-tools-or-entertainment"
+    },
+    {
+      "id": "P2",
+      "name": "Miller et al. · 2013",
+      "topic": "Seeing the wrong event",
+      "ob": "In two university settings roughly one in five reported observations disagreed with the demonstration. Prediction helped but left errors.",
+      "use": "Collect observation separately from prediction. Offer a labelled replay or data table if the observation is wrong.",
+      "url": "https://mazur.harvard.edu/publications/role-physics-lecture-demonstrations-conceptual-learning"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ],
+  "chats": [
+    {
+      "seq": "01",
+      "title": "Routes into a problem"
+    },
+    {
+      "seq": "02",
+      "title": "Break the usual start"
+    },
+    {
+      "seq": "03",
+      "title": "A lab in one screen"
+    },
+    {
+      "seq": "04",
+      "title": "Unreliable instruments"
+    },
+    {
+      "seq": "05",
+      "title": "Less help, more thought"
+    },
+    {
+      "seq": "06",
+      "title": "Defeat the expert"
+    },
+    {
+      "seq": "07",
+      "title": "Translate the physics"
+    },
+    {
+      "seq": "08",
+      "title": "Invent a language"
+    },
+    {
+      "seq": "09",
+      "title": "A marker’s desk"
+    },
+    {
+      "seq": "10",
+      "title": "Exam under strange rules"
+    },
+    {
+      "seq": "11",
+      "title": "Come back cold"
+    },
+    {
+      "seq": "12",
+      "title": "Hide the resemblance"
+    },
+    {
+      "seq": "13",
+      "title": "One teacher, little time"
+    },
+    {
+      "seq": "14",
+      "title": "Change who teaches"
+    },
+    {
+      "seq": "15",
+      "title": "Find a proof"
+    },
+    {
+      "seq": "16",
+      "title": "Impossible requests"
+    },
+    {
+      "seq": "17",
+      "title": "Rules of another world"
+    },
+    {
+      "seq": "18",
+      "title": "Unlikely jobs"
+    },
+    {
+      "seq": "19",
+      "title": "Small experiments"
+    },
+    {
+      "seq": "20",
+      "title": "Wild combinations"
+    },
+    {
+      "seq": "21",
+      "title": "The day between lessons"
+    },
+    {
+      "seq": "22",
+      "title": "Multiple ways into one lesson"
+    },
+    {
+      "seq": "23",
+      "title": "Teacher tools"
+    },
+    {
+      "seq": "24",
+      "title": "Feedback without a live service"
+    },
+    {
+      "seq": "25",
+      "title": "A different kind of school"
+    },
+    {
+      "seq": "26",
+      "title": "One website, different rules"
+    }
+  ]
+}

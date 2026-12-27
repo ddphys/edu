@@ -1,0 +1,73 @@
+{
+  "seq": "01",
+  "slug": "beginnings",
+  "title": "Hide the Question",
+  "brief": "Let pupils calculate and pin useful intermediate results to a workbench before revealing the goal. Include one energy case and a genuinely different scaling or speed case. Prevent a false pinned value from looking authoritative. Include optional reveal, worked replay and an unseen final task.",
+  "role": "student",
+  "hook": "Start from what you can work out before uncovering the question.",
+  "ideas": [
+    "01.1",
+    "01.3"
+  ],
+  "cards": [
+    {
+      "title": "Hide the Question",
+      "play": "A 200 W heater warms 1 kg of water by 10 K in 300 s. The pupil covers the efficiency question and pins any fact they can derive, say 60 kJ supplied. They uncover the question. With c = 4200 J/(kg·K), the water gains 42 kJ, giving 70%.",
+      "delta": "A pupil’s own intermediate result becomes a movable card beside the original givens.",
+      "risk": "A wrong calculation may look authoritative once pinned beside the givens.",
+      "test": "A 12 V heater draws 2 A for 5 minutes to melt ice at 0 °C without losses. Derive 21.6 g using 334 kJ/kg.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "P3"
+      ],
+      "id": "01.1",
+      "m": 0,
+      "seq": "01"
+    },
+    {
+      "title": "Invent the Distance",
+      "play": "For a round trip over one route at 12 km/h out and 24 km/h back without stops, the pupil invents a distance. Choosing 24 km each way gives 2 h out and 1 h back. Doubling the distance doubles both times, preserving the 16 km/h average.",
+      "delta": "The pupil can pencil in a missing value and compare two trips side by side.",
+      "risk": "Two matching examples may pass for proof that the missing value cancels.",
+      "test": "A uniform wire doubles in length at fixed volume and resistivity. Derive four times the original resistance and explain why the initial dimensions cancel.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P3",
+        "R2",
+        "G1"
+      ],
+      "id": "01.3",
+      "m": 0,
+      "seq": "01"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

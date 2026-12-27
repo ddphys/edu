@@ -1,0 +1,216 @@
+.heat {
+  container: heat / inline-size;
+  color: var(--text);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.heat [hidden] { display: none !important; }
+.heat h3, .heat h4, .heat p, .heat figure { margin: 0; }
+.heat h3 {
+  font: 700 1.32rem/1.26 var(--display, system-ui);
+  margin: 1.15rem 0 .45rem;
+  text-wrap: balance;
+}
+.heat h4 { font-size: 1.08rem; line-height: 1.35; }
+.heat p { max-width: 76ch; text-wrap: pretty; }
+.heat button, .heat input, .heat select { font: inherit; }
+.heat button, .heat select { min-height: 44px; cursor: pointer; }
+.heat button {
+  padding: .55rem .85rem;
+  font-weight: 650;
+  white-space: normal;
+  line-height: 1.25;
+}
+.heat :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.heat .ht-switch, .heat .ht-blind, .heat .ht-options, .heat .ht-actions {
+  display: flex;
+  align-items: stretch;
+  gap: .45rem;
+}
+.heat .ht-switch {
+  width: fit-content;
+  max-width: 100%;
+  border-bottom: 1px solid var(--border);
+}
+.heat .ht-switch button {
+  flex: 1 1 auto;
+  border: 0;
+  box-shadow: none;
+  border-radius: .6rem .6rem 0 0;
+  background: transparent;
+  color: var(--text-2);
+}
+.heat .ht-switch button[aria-pressed="true"], .heat .ht-switch button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.heat .ht-switch button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--accent); }
+.heat .ht-blind { margin-top: 1rem; flex-wrap: wrap; }
+.heat .ht-blind button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.heat .ht-data {
+  color: var(--text-2);
+  margin-top: .5rem;
+  font-size: .94rem;
+  font-weight: 600;
+}
+.heat .ht-work {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.2rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.heat figure {
+  border-radius: var(--radius, 16px);
+  overflow: hidden;
+  color: #eef5ff;
+  background: linear-gradient(135deg, #102641, #101c30);
+}
+.heat svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  text-anchor: middle;
+  font-size: 21px;
+  font-weight: 550;
+  fill: currentColor;
+}
+.heat .ht-grid { fill: none; stroke: #2b4360; stroke-width: 1; }
+.heat .ht-cold { color: #6ae1ef; fill: currentColor; }
+.heat .ht-hot { color: #ffaf7a; fill: currentColor; }
+.heat .ht-rim { stroke: #14283b; stroke-opacity: .38; stroke-width: 3; }
+.heat .ht-bold { font-weight: 750; font-size: 24px; }
+.heat .ht-rail { fill: #d6e5f7; }
+.heat .ht-scale { color: #d6e5f7; fill: currentColor; font-size: 20px; }
+.heat .ht-pivot { fill: #ffdf71; }
+.heat figcaption {
+  border-top: 1px solid #38516b;
+  color: #e0ecfc;
+  padding: .75rem 1rem;
+  font-size: .9rem;
+}
+.heat form, .heat .ht-review {
+  min-width: 0;
+  display: grid;
+  gap: .9rem;
+  max-width: 42rem;
+}
+.heat form {
+  padding: 0;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.heat fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.heat legend, .heat .ht-line { font-weight: 650; }
+.heat legend { padding: 0 0 .5rem; }
+.heat .ht-line, .heat .ht-ends, .heat .ht-bound {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.heat [data-ui="question"] { flex: 1 1 8rem; }
+.heat .ht-entry, .heat .ht-bound label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.heat input[type="text"], .heat select {
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  min-height: 44px;
+  padding: .45rem .6rem;
+  border-radius: .55rem;
+  font-weight: 600;
+}
+.heat input[type="text"] { text-align: right; width: 6.5rem; }
+.heat select { width: 5rem; }
+.heat input[type="range"], .heat input[type="radio"] {
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.heat input[type="range"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.heat input[type="radio"] { width: 1rem; height: 1rem; flex-shrink: 0; }
+.heat .ht-ends, .heat small, .heat .ht-note {
+  font-size: .87rem;
+  color: var(--text-2);
+}
+.heat small { margin-top: -.5rem; }
+.heat .ht-options { flex-wrap: wrap; }
+.heat .ht-options label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  flex: 1 1 auto;
+  padding: .5rem .35rem;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  border-radius: .65rem;
+  font-size: .94rem;
+  font-weight: 600;
+}
+.heat .ht-options label:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+.heat .ht-options label:hover { border-color: var(--accent); }
+.heat .ht-error, .heat .ht-review h4 {
+  padding: .55rem .75rem;
+  border-radius: .55rem;
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+.heat .ht-review [data-pass="true"] { background: var(--green-bg); color: var(--green-text); }
+.heat .ht-review [data-pass="partial"] { background: var(--accent-soft); color: var(--text); }
+.heat [data-ui="live"] { font-weight: 650; margin-top: .5rem; }
+.heat .ht-why {
+  margin-top: 1.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: .65rem;
+}
+.heat .ht-math {
+  padding: .7rem .85rem;
+  font-weight: 650;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: .25rem;
+}
+.heat .ht-actions { flex-wrap: wrap; margin-top: .35rem; }
+.heat .ht-note { margin-top: 1.1rem; }
+.heat .ht-work:has(figure[hidden]) { max-width: 31rem; }
+@container heat (min-width: 760px) {
+  .heat .ht-work:has(figure:not([hidden])) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(310px, 1fr);
+    gap: 1.6rem;
+  }
+}
+@container heat (max-width: 435px) {
+  .heat .ht-switch { gap: .15rem; width: 100%; }
+  .heat .ht-switch button { font-size: .9rem; flex: 1 1 0; padding: .55rem .25rem; }
+  .heat .ht-actions button { flex-grow: 1; }
+  .heat .ht-options { gap: .35rem; }
+  .heat .ht-options label { font-size: .9rem; }
+  .heat figcaption { padding: .65rem .8rem; }
+}

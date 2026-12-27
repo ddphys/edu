@@ -1,0 +1,11 @@
+.gaspaths{line-height:1.55;overflow-wrap:anywhere}
+.gaspaths button,.gaspaths label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.gaspaths input,.gaspaths select{max-width:100%;margin:4px}
+.gaspaths [role=status]{font-weight:600}
+.gaspaths figure{background:#102337;color:white;max-width:490px;padding:14px;margin:16px auto;border-radius:16px}
+.gaspaths svg text{fill:currentColor;font-size:15px}
+.gaspaths svg path{stroke:currentColor;fill:none}
+.gaspaths .gp-grid{opacity:.13}
+.gaspaths .gp-guide{opacity:.35;stroke-dasharray:5 4}
+.gaspaths .gp-main,.gaspaths .gp-plus{color:#57e7d2}
+.gaspaths .gp-other,.gaspaths .gp-minus{color:#ffbd66}

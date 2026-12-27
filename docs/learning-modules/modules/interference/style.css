@@ -1,0 +1,15 @@
+.interference{line-height:1.55;overflow-wrap:anywhere}
+.interference button,.interference label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.interference input,.interference select{max-width:100%;margin:4px}
+.interference [role=status]{font-weight:600}
+.interference svg{background:#13263b;color:white;border-radius:14px;margin:10px 0;width:100%;max-width:520px}
+.interference svg text{fill:white;text-anchor:middle;font-size:15px}
+.interference .scope{display:inline-block;width:min(100%,308px);margin:8px;vertical-align:top}
+.interference svg path{fill:none;stroke:currentColor}
+.interference .axis,.interference .grid{color:#60748b}
+.interference .trace{stroke-width:2.6;color:white}
+.interference .a,.interference .mint{color:#6ff1cd}
+.interference .b,.interference .gold{color:#ffcf73;stroke-dasharray:5 3}
+.interference .legend span{margin-right:14px}
+.interference input[type=range]{width:100%}
+.interference fieldset{min-width:0}

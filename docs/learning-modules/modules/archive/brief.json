@@ -1,0 +1,90 @@
+{
+  "seq": "15",
+  "slug": "archive",
+  "title": "Bounce Archive",
+  "brief": "Build a silent evidence archive, not just two multiple-choice buttons. Reveal one frame at a time, compare fixed restitution with fixed height loss, let learners reconstruct mixed reels and test a different initial height. Add a free-fall rule mystery, including how to disprove the wrong model. Clearly label all fiction.",
+  "role": "student",
+  "hook": "Sort real and invented worlds using evidence from successive bounces.",
+  "ideas": [
+    "17.6",
+    "17.1"
+  ],
+  "cards": [
+    {
+      "title": "The Bounce Archive",
+      "play": "Sort clips by world. On stationary floors, identical balls dropped from 4 m rebound to 3 m in both. Match the next peaks to each reel. With uniform gravity, negligible drag and constant restitution, real mechanics gives 2.25 m. The fictional floor subtracts a metre per bounce, giving 2 m.",
+      "delta": "Pupils reconstruct two interleaved films by discovering whether each bounce loses a fixed fraction or a fixed amount of height.",
+      "risk": "Real balls can change restitution with speed, so the footage needs explicit model assumptions.",
+      "test": "Later, unaided, show that a ball rebounding at half its impact speed reaches one quarter of its release height without drag.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "P3",
+        "G5"
+      ],
+      "id": "17.6",
+      "m": 8,
+      "seq": "17"
+    },
+    {
+      "title": "The Second Drop",
+      "play": "On a fictional moon, a stone falls 5 m in 2 s in vacuum. Choose more mass or four times the height. Mass changes neither prediction. Real free fall from rest under uniform gravity predicts 4 s over 20 m. The observed 8 s reveals the fictional constant speed rule.",
+      "delta": "Pupils choose which experiment breaks a tie between two rules.",
+      "risk": "The surprise may make constant speed stick as the real rule.",
+      "test": "Later, unaided, explain why doubling a horizontal throw’s speed doubles its range from a fixed balcony without changing fall time. Ignore drag.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "P1",
+        "G2"
+      ],
+      "id": "17.1",
+      "m": 8,
+      "seq": "17"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P1",
+      "name": "Crouch et al. · 2004",
+      "topic": "Prediction before a demonstration",
+      "ob": "In this classroom study students who predicted before viewing showed better understanding than passive viewers.",
+      "use": "Compare prediction with ordinary viewing. School pupils on a phone may respond differently.",
+      "url": "https://mazur.harvard.edu/publications/classroom-demonstrations-learning-tools-or-entertainment"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

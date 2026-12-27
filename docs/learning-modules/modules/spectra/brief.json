@@ -1,0 +1,72 @@
+{
+  "seq": "14",
+  "slug": "spectra",
+  "title": "Twin Atoms",
+  "brief": "Build an energy-level and spectral line workbench with adjustable levels, locked rival and emission line matching using exact energy differences. Require a discriminating absorption experiment. Use ≥2 atom configurations and transfer. Label the ideal toy model, line energies in eV, no claims about equal intensity or real selection rules.",
+  "role": "student",
+  "hook": "Forge an identical emission pattern, then unmask it with absorption.",
+  "ideas": [
+    "20.1",
+    "07.6"
+  ],
+  "cards": [
+    {
+      "title": "Forge a Twin Atom",
+      "play": "Erase transition labels from a toy atom’s emission spectrum. Its levels are 0, 1 and 4 eV. Drag the middle level to counterfeit the same lines. If all downward transitions occur, moving it to 3 eV preserves photon energies of 1, 3 and 4 eV. Ground-state absorption distinguishes the twins.",
+      "delta": "02.1 × 07.6 — Pupils build the rival explanation themselves after stripping photon labels from a spectrum.",
+      "risk": "Pupils may mistake matching line positions for matching intensities in real spectra.",
+      "test": "For levels 0, 2 and 7 eV, construct the emission twin and name one distinguishing absorption energy from the ground state.",
+      "effort": "Small",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "20.1",
+      "m": 9,
+      "seq": "20"
+    },
+    {
+      "title": "Erase a Clue",
+      "play": "Pupils delete clues while a virtual partner reconstructs a Hookean spring’s length–load graph. Keep “10 cm unloaded” and “2 cm longer per newton” and erase “14 cm at 2 N.” Erase either remaining clue and the partner displays two different spring diagrams and equations that still fit.",
+      "delta": "The partner demonstrates missing information by producing two valid reconstructions.",
+      "risk": "Pupils may learn to count clues without checking whether they are independent.",
+      "test": "A robot moves uniformly from 4 m at 2 s to 10 m at 5 s. Recover initial position zero and velocity +2 m/s.",
+      "effort": "Medium",
+      "kind": "Wild",
+      "refs": [
+        "G5",
+        "P3"
+      ],
+      "id": "07.6",
+      "m": 3,
+      "seq": "07"
+    }
+  ],
+  "research": [
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

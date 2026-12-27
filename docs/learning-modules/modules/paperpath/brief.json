@@ -1,0 +1,106 @@
+{
+  "seq": "18",
+  "slug": "paperpath",
+  "title": "Paper to Screen",
+  "brief": "Build a real printable small worksheet generator with at least three original exercises, compact stable codes and optional worked steps. The code entry route opens a complementary follow-up, validates unknown codes and supports a paper-only path. Never expose answers in the student sheet by default. Include print via explicit user click and scoped styles. No external QR service.",
+  "role": "student",
+  "hook": "Turn a printable worksheet into a different second question online.",
+  "ideas": [
+    "21.2",
+    "22.2",
+    "24.5"
+  ],
+  "cards": [
+    {
+      "title": "Finish on Paper",
+      "play": "A pupil prints an assignment with tiny checkpoint codes beside the diagrams. Typing a code starts exactly at the matching follow-up. Paper might ask for the forces. The screen asks which one vanishes when the supporting table is removed.",
+      "delta": "A short code carries context across media without carrying student answers.",
+      "risk": "A stale worksheet could link to the wrong task if codes are reused.",
+      "test": "Open a new pulley problem from paper, identify the two tensions and return to the right screen without searching.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G3",
+        "R4"
+      ],
+      "id": "21.2",
+      "m": 10,
+      "seq": "21"
+    },
+    {
+      "title": "Low-Data Backpack",
+      "play": "A download button builds a small lesson pack with teacher-written text, vector sketches and two self-checks. When offline, the learner can work from it without video. A printed version carries the same stable exercise IDs. No account or syncing is needed.",
+      "delta": "The pupil can take an entire learning sequence outside the site.",
+      "risk": "Old copies cannot silently inherit corrections. Put the version on every pack.",
+      "test": "Open a pack without network access, solve a second diagram and identify the version before checking the reasoning.",
+      "effort": "Medium",
+      "kind": "Practical",
+      "refs": [
+        "R6",
+        "G3"
+      ],
+      "id": "22.2",
+      "m": 10,
+      "seq": "22"
+    },
+    {
+      "title": "Lose the Solution on Purpose",
+      "play": "The teacher creates a fully worked example, then masks exactly one inferential step per copy. A learner asks for a different missing step on the next copy. The final page removes the entire scaffold. Each version can be printed or used offline.",
+      "delta": "Scaffolding fades at the level of reasoning, not only at the final number.",
+      "risk": "Removing connective steps too early may make the solution incomprehensible.",
+      "test": "Rebuild the same argument in a new problem with all steps hidden. Check the transition between laws, not just arithmetic.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G3",
+        "P3"
+      ],
+      "id": "24.5",
+      "m": 11,
+      "seq": "24"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R6",
+      "name": "InternetUrok",
+      "topic": "Study between meetings",
+      "ob": "The school FAQ describes recorded consultations, replayable lessons, practice, notes and a way to ask a teacher.",
+      "use": "Let a student bring one precise question to the next meeting. Plan for a teacher who cannot reply live.",
+      "url": "https://interneturok.ru/faq/"
+    },
+    {
+      "id": "G3",
+      "name": "Isaac Science",
+      "topic": "Paper and online practice",
+      "ob": "The books page connects paper practice to online questions with hints and immediate feedback.",
+      "use": "Give print and screen different jobs. Make a digital follow-up useful even if a pupil worked the entire first problem on paper.",
+      "url": "https://isaacscience.org/books"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

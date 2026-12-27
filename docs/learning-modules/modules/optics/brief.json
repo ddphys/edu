@@ -1,0 +1,97 @@
+{
+  "seq": "09",
+  "slug": "optics",
+  "title": "The Impossible Lens",
+  "brief": "Design a responsive optical bench with computed ray diagrams, focal length/object distance/screen controls, both reachable and impossible setups, and a proof challenge about the 4f limit. Handle the focal and virtual cases explicitly. Add a one-exposure mystery or projection challenge testing transfer.",
+  "role": "student",
+  "hook": "Try to focus an image, then prove when no lens position works.",
+  "ideas": [
+    "15.5",
+    "04.6",
+    "18.1"
+  ],
+  "cards": [
+    {
+      "title": "The Lens That Cannot Fit",
+      "play": "A lamp and screen are 60 cm apart. Slide an ideal converging lens of focal length 20 cm between them. A sharp real image never appears. Prove why by minimising u + v for positive distances under 1/u + 1/v = 1/f. The minimum is 4f, or 80 cm.",
+      "delta": "An unsuccessful search earns a proof challenge with an exact physical bound.",
+      "risk": "Pupils may blame limited slider precision for the failure.",
+      "test": "For a fixed object and screen 1 m apart, justify why 25 cm is the greatest usable focal length for a single thin lens.",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R8",
+        "G5"
+      ],
+      "id": "15.5",
+      "m": 7,
+      "seq": "15"
+    },
+    {
+      "title": "One Sheet of Film",
+      "play": "A parallel beam along the axis fills an ideal thin lens of focal length 10 or 15 cm. Place your only film 10, 12 or 15 cm behind it. At 12 cm either spot spans one fifth of the beam diameter. A point at 10 cm identifies the shorter lens.",
+      "delta": "Pupils must choose a screen position before a single exposure uses up the film.",
+      "risk": "The focal lengths make a lucky placement easy without understanding the ambiguous spot.",
+      "test": "Parallel rays strike a concave mirror along its axis. Show why a screen 16 cm away cannot distinguish paraxial focal lengths of 12 and 24 cm.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "04.6",
+      "m": 1,
+      "seq": "04"
+    },
+    {
+      "title": "Shrink the Giant",
+      "play": "Keep a flat 0.5 m puppet parallel to a screen 6 m from a point lamp. Slide it from 1.5 to 3 m from the lamp, halving its 2 m shadow. For equal steps, place it 2 m from the lamp midway for a 1.5 m shadow.",
+      "delta": "The director asks for equal steps in shadow height on the second take.",
+      "risk": "Pupils could copy the silhouette by eye without relating height to distance.",
+      "test": "A pinhole camera doubles its screen depth. Predict twice the image height for a fixed object and justify it with similar triangles.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "P1",
+        "G1"
+      ],
+      "id": "18.1",
+      "m": 8,
+      "seq": "18"
+    }
+  ],
+  "research": [
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P1",
+      "name": "Crouch et al. · 2004",
+      "topic": "Prediction before a demonstration",
+      "ob": "In this classroom study students who predicted before viewing showed better understanding than passive viewers.",
+      "use": "Compare prediction with ordinary viewing. School pupils on a phone may respond differently.",
+      "url": "https://mazur.harvard.edu/publications/classroom-demonstrations-learning-tools-or-entertainment"
+    }
+  ]
+}

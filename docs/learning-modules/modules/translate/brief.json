@@ -1,0 +1,122 @@
+{
+  "seq": "06",
+  "slug": "translate",
+  "title": "Diagram Translator",
+  "brief": "Build a repair studio. Diagnose a deliberately inconsistent physical situation across linked graph, diagram and caption. The second mode moves the origin or reverses the axis while preserving the physical ride. Make changing one panel actually update the others. Include a new transfer task.",
+  "role": "student",
+  "hook": "Reconcile a moving object, a diagram and an equation when one disagrees.",
+  "ideas": [
+    "07.1",
+    "07.2",
+    "08.5"
+  ],
+  "cards": [
+    {
+      "title": "Fix One Panel",
+      "play": "A 2 kg cart starts at 3 m/s rightward. The diagram shows a constant 2 N net force leftward. The graph shows v = 3 − t in SI units. The caption says “stays stopped after 3 s”. Fix one panel. Replay shows the cart moving left at 1 m/s at 4 s.",
+      "delta": "A pupil repairs a contradiction shared by a force diagram, a graph and a caption.",
+      "risk": "The wording may give away the error before pupils read the graph.",
+      "test": "A ball rises at 20 m/s without drag. For g = 10 m/s², identify zero velocity and 10 m/s² downward acceleration at 2 s.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G2",
+        "P2"
+      ],
+      "id": "07.1",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "Move the Zero",
+      "play": "A cyclist starts 6 m east of a gate and rides west at 2 m/s. Keeping east positive, pupils slide the origin from the gate to the starting point and choose which graph moves. In SI units, x = 6 − 2t becomes x = −2t. Velocity stays unchanged.",
+      "delta": "Moving the ruler changes the equation and graph while the same ride plays twice.",
+      "risk": "Pupils may follow the moving line without understanding what its intercept means.",
+      "test": "A train starts 40 m west of a station, heading east at 5 m/s. Measuring westward from the station, derive x = 40 − 5t (SI).",
+      "effort": "Medium",
+      "kind": "Bold",
+      "refs": [
+        "R2",
+        "G1"
+      ],
+      "id": "07.2",
+      "m": 3,
+      "seq": "07"
+    },
+    {
+      "title": "The Invisible Handle",
+      "play": "A horizontal rigid lever pivots at its left end. Pull 0.4 m from the pivot with 10 N at 30° above the rightward horizontal. Slide the arrow along its line until its tail is nearest the pivot. Draw the 0.2 m perpendicular and calculate 2 N·m counterclockwise.",
+      "delta": "Sliding the arrow exposes the lever arm even when it lies outside the object.",
+      "risk": "Moving an arrow can suggest that the actual point of contact never matters.",
+      "test": "A horizontal 8 N force acts rightward 0.3 m above a hinge. Draw the moment arm and justify a clockwise torque of 2.4 N·m.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R4",
+        "G5"
+      ],
+      "id": "08.5",
+      "m": 3,
+      "seq": "08"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P2",
+      "name": "Miller et al. · 2013",
+      "topic": "Seeing the wrong event",
+      "ob": "In two university settings roughly one in five reported observations disagreed with the demonstration. Prediction helped but left errors.",
+      "use": "Collect observation separately from prediction. Offer a labelled replay or data table if the observation is wrong.",
+      "url": "https://mazur.harvard.edu/publications/role-physics-lecture-demonstrations-conceptual-learning"
+    }
+  ]
+}

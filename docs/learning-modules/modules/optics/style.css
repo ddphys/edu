@@ -1,0 +1,223 @@
+.optics .instrument {
+  container: optical / inline-size;
+  color: var(--text);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.optics [hidden] { display: none !important; }
+.optics .modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+.optics .instrument button {
+  min-height: 42px;
+  border-radius: 10px;
+  padding: .55rem .95rem;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.optics .instrument button:disabled { opacity: .68; cursor: default; }
+.optics .modes button {
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.optics .modes button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.optics .instrument :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.optics .instrument h3 {
+  font-family: var(--display, inherit);
+  font-size: clamp(1.16rem, 3cqi, 1.46rem);
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -.02em;
+}
+.optics .instrument p { margin: 0; color: var(--text-2); max-width: 82ch; }
+.optics .instrument section,
+.optics .instrument [data-unlock] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.optics .instrument section { margin-top: 20px; }
+.optics .instrument section > button,
+.optics .instrument [data-unlock] > button { justify-self: start; }
+.optics .lead,
+.optics .actions,
+.optics .presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.optics .lead { justify-content: space-between; }
+.optics .lead button,
+.optics .presets button { font-size: .9rem; }
+.optics .presets > span { font-size: .91rem; font-weight: 650; margin-right: 4px; }
+.optics .presets button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.optics .view {
+  background: #0c1930;
+  border: 1px solid #2d4362;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #ecf5ff;
+}
+.optics .plot { display: block; width: 100%; height: auto; overflow: hidden; }
+.optics .plot text {
+  font: 600 13px system-ui, sans-serif;
+  fill: #e4eefb;
+  paint-order: stroke;
+  stroke: #0c1930;
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+.optics .plot .warm { fill: #ffce75; }
+.optics .plot .cool,
+.optics .plot .focus-text { fill: #87e9fc; }
+.optics .plot .ticktext { font-size: 11px; fill: #bbccdf; }
+.optics .plot .outside { font-size: 12px; }
+.optics .grid { stroke: #192b44; stroke-width: 1; }
+.optics .axis { stroke: #7d93ae; stroke-dasharray: 6 6; }
+.optics .tick { stroke: #65809f; }
+.optics .cursor { fill: #89ecff; }
+.optics .ray { stroke: #ffc469; stroke-width: 1.9; }
+.optics .central { stroke: #fff1bc; stroke-width: 1.45; }
+.optics .extension { stroke: #c1ccdf; stroke-dasharray: 3 5; stroke-width: 1.5; }
+.optics .glass { fill: #46daf74d; stroke: #80e6ff; stroke-width: 2; }
+.optics .screen { stroke: #c2d0e5; stroke-width: 4; stroke-linecap: round; }
+.optics .screen.focused { stroke: #577497; stroke-width: 8; }
+.optics .spot { stroke: #ffb34e; stroke-width: 7; stroke-linecap: round; }
+.optics .image-arrow,
+.optics .ghost,
+.optics .lamp { stroke: #f2fcff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.optics .lamp { stroke: #ffc15d; }
+.optics .ghost { stroke-dasharray: 4 5; }
+.optics .focus-mark { fill: #0c1930; stroke: #87e9fc; stroke-width: 1.8; }
+.optics .film-ring { stroke: #9fb8d5; fill: #142946; stroke-dasharray: 3 3; }
+.optics .disk { fill: #ffcf77; }
+.optics .meters {
+  display: grid;
+  grid-template-columns: 1.2fr 1.1fr 1fr;
+  text-align: center;
+  border-top: 1px solid #304464;
+  background: #122541;
+  font-size: .84rem;
+  color: #becfe6;
+}
+.optics .meters div { padding: .65rem .15rem; }
+.optics .meters div + div { border-left: 1px solid #304464; }
+.optics .meters b { display: block; color: #f1f7ff; font-size: 1.05rem; }
+.optics .instrument .caption { font-size: .91rem; max-width: none; }
+.optics .controls {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-block: 1px solid var(--line, var(--border));
+  padding: 14px 0 8px;
+}
+.optics .instrument label {
+  display: grid;
+  gap: 6px;
+  font-size: .93rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.optics .adjust > span,
+.optics .comparison div:not(.track) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.optics .adjust b { background: var(--accent-soft); color: var(--text); padding: 1px 7px; border-radius: 6px; }
+.optics .adjust input[type="range"] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.optics .instrument .notice {
+  width: 100%;
+  max-width: none;
+  padding: .8rem 1rem;
+  border-radius: 10px;
+  color: var(--red-text);
+  background: var(--red-bg);
+  font-weight: 550;
+}
+.optics .instrument .notice:empty { display: none; }
+.optics .instrument .notice[data-ok="true"] { color: var(--green-text); background: var(--green-bg); }
+.optics details { color: var(--text-2); font-size: .91rem; }
+.optics summary { font-weight: 650; cursor: pointer; color: var(--text); padding: 6px 0; }
+.optics details p { padding: .35rem 0; }
+.optics .equation {
+  display: grid;
+  gap: 9px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 16px;
+  border-radius: 0 10px 10px 0;
+}
+.optics .equation strong { font-size: clamp(1.05rem,3cqi,1.32rem); }
+.optics .questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px;
+  align-items: end;
+}
+.optics .instrument select,
+.optics .instrument input[type="text"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--text);
+  background-color: var(--field);
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 1rem;
+  padding: .55rem;
+}
+.optics .instrument select { white-space: normal; font-weight: 450; }
+.optics .number-field span { display: flex; align-items: center; gap: 8px; }
+.optics .comparison { display: grid; gap: 7px; margin: 4px 0 14px; }
+.optics .track { height: 10px; background: var(--border); border-radius: 6px; }
+.optics .track span { display: block; width: 75%; height: 100%; background: var(--accent); border-radius: inherit; }
+.optics .full span { width: 100%; }
+.optics .comparison small { color: var(--text-2); }
+@container optical (max-width: 760px) {
+  .optics .controls { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .optics .instrument .adjust { grid-template-columns: minmax(230px, .9fr) 1fr; align-items: center; gap: 16px; }
+  .optics .questions { grid-template-columns: minmax(0,1fr); }
+}
+@container optical (max-width: 520px) {
+  .optics .instrument .adjust { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .optics .modes { grid-template-columns: 1fr 1fr 1.55fr; padding: 2px; gap: 2px; }
+  .optics .modes button { font-size: .8rem; padding: 6px 1px; }
+  .optics .instrument section { gap: 11px; margin-top: 14px; }
+  .optics .lead { align-items: start; }
+  .optics .lead h3 { flex: 1 1 135px; }
+  .optics .presets > span { width: 100%; }
+  .optics .presets button { flex: 1; padding-inline: 5px; }
+  .optics .actions button { flex: 1 1 132px; padding-inline: 7px; }
+  .optics .meters { font-size: .76rem; }
+  .optics .meters b { font-size: .9rem; }
+  .optics .instrument .equation { padding: 12px; }
+}

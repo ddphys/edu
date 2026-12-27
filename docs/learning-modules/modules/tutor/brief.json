@@ -1,0 +1,124 @@
+{
+  "seq": "17",
+  "slug": "tutor",
+  "title": "Stop My Pencil",
+  "brief": "Present a staged, learner-controlled fictional tutor writing lines on a board. Let the learner stop at a claim, repair only the bad reasoning and compare another explanation. Include correct scripts where no interruption is warranted, buoyancy and acceleration examples, no autoplay. Add a co-present tutor mode with missed-step feedback.",
+  "role": "student",
+  "hook": "Interrupt the first bad inference, even when the answer is right.",
+  "ideas": [
+    "13.1",
+    "19.1",
+    "09.2"
+  ],
+  "cards": [
+    {
+      "title": "Stop My Pencil",
+      "play": "After replaying a cart’s outward and return trips, the pupil picks position or total distance. Next session the tutor sketches it against time on paper, continuing upward after the turn. The pupil taps only for an error. With outward positive, position falls while distance keeps growing.",
+      "delta": "The pupil can stop the tutor’s pencil and redraw just the disputed segment.",
+      "risk": "A pupil may hesitate to challenge the tutor even with a tap.",
+      "test": "Sketch height and total distance against time for a tossed ball. Only height should fall after the peak.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R2",
+        "R6",
+        "G1"
+      ],
+      "id": "13.1",
+      "m": 6,
+      "seq": "13"
+    },
+    {
+      "title": "Tap When the Reason Breaks",
+      "play": "A nervous pupil can tap without speaking. For a sealed 2 L box of mass 1 kg floating freely in water (1 kg/L), the tutor writes “1 L displaced because all floating boxes submerge half their volume.” Tap at “because”, keep 1 L and sketch the box loaded to 1.5 kg. It now displaces 1.5 L.",
+      "delta": "13.1 × 06.3 — A silent tap separates a correct result from its faulty explanation. The pupil can answer with a new waterline.",
+      "risk": "A pupil might associate floating with a fixed number of litres per kilogram in every liquid.",
+      "test": "On a blank sketch, float the original 1 kg box in oil of density 0.8 kg/L. Explain why the displaced mass stays 1 kg while the volume rises to 1.25 L.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R6",
+        "G2"
+      ],
+      "id": "19.1",
+      "m": 9,
+      "seq": "19"
+    },
+    {
+      "title": "Hide the Verdict",
+      "play": "Cover both answers about acceleration at the top of a vertical throw near Earth. Mark the reasons “its instantaneous speed is zero” and “only gravity acts, ignoring air resistance.” Reveal that both predict downward acceleration g. Award the practice reasoning point only to the second and repair the first.",
+      "delta": "Hiding identical conclusions makes pupils judge each argument before seeing its result.",
+      "risk": "Pupils may reward familiar wording without checking which forces act.",
+      "test": "Later, unaided, explain why a car rounding a circle at constant speed accelerates inward. Identify the changing velocity direction.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R3",
+        "R5",
+        "G2"
+      ],
+      "id": "09.2",
+      "m": 4,
+      "seq": "09"
+    }
+  ],
+  "research": [
+    {
+      "id": "R2",
+      "name": "Umschool",
+      "topic": "Narrow physics trainers",
+      "ob": "The catalogue separates graph reading, conversion into SI units and ordering solution steps.",
+      "use": "Try one short decision at a time, then remove the scaffold in a different problem. Correct ordering alone can reward recognition.",
+      "url": "https://umschool.net/free/interaktivnye-trenazhery/predmet-physics/"
+    },
+    {
+      "id": "R3",
+      "name": "Skysmart",
+      "topic": "Exam controls",
+      "ob": "Its exam guide describes topic practice, pausing behind a hidden screen, skipping, returning and self-marking with criteria. The subjects listed there are language and maths.",
+      "use": "Adapt navigation to physics. Compare self-marking against a worked sample before trusting it.",
+      "url": "https://skysmart.ru/training/ege"
+    },
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "R6",
+      "name": "InternetUrok",
+      "topic": "Study between meetings",
+      "ob": "The school FAQ describes recorded consultations, replayable lessons, practice, notes and a way to ask a teacher.",
+      "use": "Let a student bring one precise question to the next meeting. Plan for a teacher who cannot reply live.",
+      "url": "https://interneturok.ru/faq/"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    }
+  ]
+}

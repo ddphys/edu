@@ -1,0 +1,73 @@
+{
+  "seq": "10",
+  "slug": "supports",
+  "title": "Worst-Case Bridge",
+  "brief": "Build a statics challenge on a movable-support SVG beam with centre of mass and reactions. Let the user commit before an adversary chooses its worst load. Include limiting equality, negative reactions interpreted as loss of contact and separate inverse setup with new givens. Clearly label the ideal model, no real structural guidance.",
+  "role": "student",
+  "hook": "Design a beam that balances wherever a rival places the load.",
+  "ideas": [
+    "16.3",
+    "03.4"
+  ],
+  "cards": [
+    {
+      "title": "The Closest Supports",
+      "play": "Place two supports as close together as possible beneath a uniform 4 m, 20 kg plank. A referee then gently places a 60 kg point load anywhere. With supports that only push upward, the combined centre of mass spans 0.5–3.5 m. Those endpoints just prevent tipping.",
+      "delta": "An opponent chooses the worst load position after the pupil commits to a design.",
+      "risk": "The limiting placement has zero safety margin and could be mistaken for practical advice.",
+      "test": "A uniform 30 kg, 2 m bench has legs 0.4 m from each end. Derive the tipping threshold of 45 kg at either end.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G5",
+        "R4"
+      ],
+      "id": "16.3",
+      "m": 7,
+      "seq": "16"
+    },
+    {
+      "title": "Bet on Balance",
+      "play": "Does the heavier side always fall, or does torque decide? A 3 N weight hangs 20 cm left of a uniform beam’s central pivot. Place a 2 N weight on the right so only one model predicts balance. At 30 cm the level beam stays still on a frictionless pivot.",
+      "delta": "Students engineer a case where observing no motion rules out a rival.",
+      "risk": "A memorized lever rule can produce the right placement without testing either prediction.",
+      "test": "Two children weigh 300 N and 450 N. The lighter sits 1.8 m from a central pivot. Place the heavier and justify 1.2 m.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "G5",
+        "R4",
+        "P1"
+      ],
+      "id": "03.4",
+      "m": 1,
+      "seq": "03"
+    }
+  ],
+  "research": [
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P1",
+      "name": "Crouch et al. · 2004",
+      "topic": "Prediction before a demonstration",
+      "ob": "In this classroom study students who predicted before viewing showed better understanding than passive viewers.",
+      "use": "Compare prediction with ordinary viewing. School pupils on a phone may respond differently.",
+      "url": "https://mazur.harvard.edu/publications/classroom-demonstrations-learning-tools-or-entertainment"
+    }
+  ]
+}

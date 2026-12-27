@@ -1,0 +1,193 @@
+.boundaries .bd-lab {
+  container: boundaries / inline-size;
+  color: var(--text);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.boundaries .bd-lab * { box-sizing: border-box; min-width: 0; }
+.boundaries .bd-lab [hidden] { display: none; }
+.boundaries .bd-lab button {
+  min-height: 42px;
+  padding: .55rem .85rem;
+  font: inherit;
+  font-weight: 650;
+  white-space: normal;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.boundaries .bd-lab button:focus-visible,
+.boundaries .bd-lab input:focus-visible,
+.boundaries .bd-lab select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.boundaries .bd-tabs,
+.boundaries .bd-systems,
+.boundaries .bd-actions,
+.boundaries .bd-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+.boundaries .bd-tabs {
+  border-bottom: 1px solid var(--border);
+  gap: .25rem;
+  align-items: stretch;
+}
+.boundaries .bd-tabs button {
+  flex: 1;
+  background: transparent;
+  color: var(--text-2);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.boundaries .bd-tabs button span {
+  font-size: .79em;
+  letter-spacing: .04em;
+  margin-right: .25rem;
+  font-weight: 500;
+}
+.boundaries .bd-tabs button:hover,
+.boundaries .bd-systems button:hover { color: var(--accent); }
+.boundaries .bd-tabs button[aria-pressed=true],
+.boundaries .bd-systems button[aria-pressed=true],
+.boundaries .bd-solution button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.boundaries .bd-given { max-width: 86ch; margin: 1rem 0; }
+.boundaries .bd-systems { margin: 0 0 1rem; }
+.boundaries .bd-systems strong { margin-right: .25rem; }
+.boundaries .bd-systems button { font-size: .94rem; border-radius: 2rem; }
+.boundaries .bd-main {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: start;
+}
+.boundaries .bd-main figure {
+  background: #10233c;
+  border-radius: var(--radius, 16px);
+  margin: 0;
+  overflow: hidden;
+  color: #e2efff;
+}
+.boundaries .bd-art svg { width: 100%; height: auto; display: block; }
+.boundaries .bd-caption {
+  font-size: .875rem;
+  color: #deebfd;
+  background: #0a192d;
+  padding: .7rem 1rem;
+}
+.boundaries .bd-review { color: var(--text-2); margin: 1rem 0 0; font-size: .93rem; }
+.boundaries .bd-review p { margin: .45rem 0 0; }
+.boundaries .bd-review b { color: var(--text); }
+.boundaries .bd-response fieldset { border: 0; padding: 0; margin: 0; }
+.boundaries .bd-response legend {
+  margin-bottom: .6rem;
+  font-weight: 700;
+  font-size: 1.08rem;
+  padding: 0;
+}
+.boundaries .bd-force {
+  display: grid;
+  grid-template-columns: auto 1.6rem 1fr auto;
+  align-items: center;
+  gap: .55rem;
+  border-bottom: 1px solid var(--border);
+  padding: .58rem .4rem;
+  cursor: pointer;
+  font-weight: 550;
+}
+.boundaries .bd-force:hover { background: var(--bg); }
+.boundaries .bd-force:has(:checked) { background: var(--accent-soft); }
+.boundaries .bd-force b {
+  display: grid;
+  place-items: center;
+  background: #10233c;
+  color: #f5faff;
+  border-radius: 50%;
+  height: 1.6rem;
+  font-size: .9rem;
+}
+.boundaries .bd-force:has(:checked) b { color: #ffda69; }
+.boundaries .bd-force input {
+  width: 1.12rem;
+  height: 1.12rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.boundaries .bd-response small {
+  display: block;
+  color: var(--text-2);
+  font-weight: 400;
+  font-size: .85rem;
+}
+.boundaries .bd-match { display: block; font-size: .95rem; font-weight: 600; }
+.boundaries .bd-match select,
+.boundaries .bd-number input {
+  width: 100%;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: .6rem;
+  border-radius: .55rem;
+  font: inherit;
+  font-weight: 400;
+}
+.boundaries .bd-match select { margin: .35rem 0 .8rem; font-size: 1rem; white-space: normal; }
+.boundaries .bd-number {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem auto;
+  align-items: center;
+  gap: .6rem;
+  margin: .9rem 0;
+  font-weight: 600;
+}
+.boundaries .bd-number input { text-align: center; }
+.boundaries .bd-response form .primary { width: 100%; }
+.boundaries .bd-status:empty { display: none; }
+.boundaries .bd-status,
+.boundaries .bd-good,
+.boundaries .bd-example {
+  display: block;
+  padding: .65rem .8rem;
+  border-radius: .5rem;
+}
+.boundaries .bd-status { margin-top: .8rem; color: var(--red-text); background: var(--red-bg); }
+.boundaries .bd-good { color: var(--green-text); background: var(--green-bg); }
+.boundaries .bd-example { color: var(--text); background: var(--bg); }
+.boundaries .bd-actions,
+.boundaries .bd-end { margin-top: .75rem; }
+.boundaries .bd-end .primary { flex: 1 1 12rem; }
+.boundaries .bd-sum { margin: .8rem 0; font-size: 1.16rem; font-weight: 750; }
+.boundaries .bd-solution p { margin: .8rem 0; }
+.boundaries .bd-list { margin: .7rem 0 1rem; padding: 0; list-style: none; font-size: .9rem; }
+.boundaries .bd-list li {
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .38rem 0;
+}
+.boundaries .bd-list span { margin-left: auto; color: var(--text-2); }
+.boundaries .bd-pair { border-left: 3px solid var(--accent); padding-left: .8rem; }
+@container boundaries (max-width: 740px) {
+  .boundaries .bd-main { grid-template-columns: 1fr; gap: 1rem; }
+  .boundaries .bd-art svg { max-height: 340px; margin: auto; }
+  .boundaries .bd-tabs button { font-size: .93rem; padding-inline: .35rem; }
+  .boundaries .bd-tabs button span { display: block; margin: 0; }
+}
+@container boundaries (max-width: 430px) {
+  .boundaries .bd-systems { gap: .35rem; }
+  .boundaries .bd-systems strong { flex-basis: 100%; }
+  .boundaries .bd-systems button { flex: 1; padding-inline: .3rem; font-size: .86rem; }
+  .boundaries .bd-tabs button { font-size: .86rem; }
+  .boundaries .bd-force { font-size: .92rem; gap: .38rem; }
+  .boundaries .bd-match select { font-size: .9rem; padding-inline: .3rem; }
+  .boundaries .bd-number { grid-template-columns: 1fr 4.5rem auto; }
+}

@@ -1,0 +1,81 @@
+{
+  "seq": "08",
+  "slug": "heat",
+  "title": "Beat the Tutor",
+  "brief": "Build a minimax mixing game with a visible beam or calorimeter. Let the user set a mass, predict the worst-case temperature, then show why the tutor replies that way and the strict boundary. A second mode replaces mass weights by heat capacities for different materials. Add an unseen numerical case.",
+  "role": "student",
+  "hook": "Choose a mixture that wins even when the tutor picks the worst reply.",
+  "ideas": [
+    "06.4",
+    "12.1"
+  ],
+  "cards": [
+    {
+      "title": "The Tutor Moves Last",
+      "play": "A tutor bets that 100 g of water at 80°C will keep the mixture at or above 50°C. Choose how much cold water to add before the tutor picks its temperature within 10–30°C. With 200 g, even 30°C yields only 46.7°C. Assume constant specific heat, perfect insulation and negligible vessel heat capacity.",
+      "delta": "The pupil must construct a counterexample that survives every allowed reply.",
+      "risk": "Finding the worst case may overwhelm pupils still learning heat balance.",
+      "test": "Two isolated copper blocks at 90°C and 30°C equilibrate below 50°C. Assuming constant specific heat, prove the cooler block exceeds twice the hotter block’s mass.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "R8"
+      ],
+      "id": "06.4",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Balance the Thermometer",
+      "play": "A week after balancing levers, pupils mark the equilibrium temperature when 100 g of water at 80°C and 300 g at 20°C mix in a massless insulated cup. The scale becomes a lever balanced at 35°C. Substitute 300 g of copper at 20°C. Pupils must replace masses with heat capacities.",
+      "delta": "Pupils repair a diagram by changing what its weights represent.",
+      "risk": "The lever reveal may teach a visual trick that pupils cannot reconstruct alone.",
+      "test": "A 2 kg cart moving at 6 m/s sticks to a stationary 4 kg cart on a frictionless track. Derive 2 m/s.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "G5",
+        "G1",
+        "P3"
+      ],
+      "id": "12.1",
+      "m": 5,
+      "seq": "12"
+    }
+  ],
+  "research": [
+    {
+      "id": "R8",
+      "name": "Olimpiada.ru",
+      "topic": "Experimental round",
+      "ob": "An archive notice links theory and experimental tasks with solutions and experimental marking criteria.",
+      "use": "Turn the criteria into a challenge to justify the method, measurements and limits together. The archive is historical.",
+      "url": "https://olimpiada.ru/news/5299"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G5",
+      "name": "The Physics Aviary",
+      "topic": "Water bottle torque lab",
+      "ob": "Learners balance a system across trials, derive a relationship and predict an unmeasured case.",
+      "use": "Hold back one condition until a model is proposed. Another plausible model might fit the initial evidence.",
+      "url": "https://www.thephysicsaviary.com/Physics/Programs/Labs/TorqueWithWaterBottle/"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}

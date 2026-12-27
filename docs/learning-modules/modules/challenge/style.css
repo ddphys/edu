@@ -1,0 +1,194 @@
+.challenge {
+  container: challenge / inline-size;
+  color: var(--text);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.challenge p { margin: .7rem 0 0; }
+.challenge button {
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.35;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 12px;
+}
+.challenge button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.challenge .ch-top,
+.challenge .ch-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.challenge .ch-top {
+  margin-bottom: 1rem;
+  color: var(--text-2);
+  font-size: .9rem;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.challenge .ch-tabs {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 3px;
+  gap: 2px;
+  margin-right: auto;
+}
+.challenge .ch-tabs button,
+.challenge .ch-reset {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid transparent;
+  padding: .45rem .8rem;
+  font-weight: 650;
+}
+.challenge .ch-tabs button[aria-pressed="true"] {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 2px 6px #0001;
+}
+.challenge .ch-reset { text-decoration: underline; text-underline-offset: .2em; }
+.challenge .ch-tabs button:hover,
+.challenge .ch-reset:hover { border-color: var(--accent); }
+.challenge .ch-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.05rem 1.2rem;
+  margin-bottom: 1.35rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: var(--radius);
+}
+.challenge .ch-bot { flex: 0 0 auto; width: 52px; height: 52px; }
+.challenge .ch-tag {
+  display: block;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .095em;
+  font-weight: 750;
+  color: var(--text-2);
+}
+.challenge .ch-quote p { margin-top: .25rem; font-size: 1.09rem; max-width: 78ch; }
+.challenge .ch-drop,
+.challenge .ch-fix { display: block; margin-top: .28rem; }
+.challenge .ch-drop s { text-decoration-thickness: 1px; }
+.challenge .ch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 3cqi, 36px);
+}
+.challenge .ch-grid section { min-width: 0; }
+.challenge .ch-grid p { color: var(--text-2); }
+.challenge .ch-grid .ch-record { color: var(--text); font-weight: 650; }
+.challenge .ch-scope {
+  color: #81ecdf;
+  background-color: #12243a;
+  background-image: linear-gradient(#92d9ef0a 1px, transparent 1px),
+    linear-gradient(90deg, #92d9ef0a 1px, transparent 1px);
+  background-size: 21px 21px;
+  border-radius: 18px;
+  padding: 1rem .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.challenge .ch-scope text {
+  text-anchor: middle;
+  fill: #f1f8ff;
+  font: 600 17px system-ui, sans-serif;
+}
+.challenge .ch-scope svg { display: block; width: 100%; height: auto; margin: auto; }
+.challenge .ch-duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.challenge .ch-panel {
+  text-align: center;
+  color: #ffc370;
+  font-size: .93rem;
+}
+.challenge .ch-panel + .ch-panel { color: #81ecdf; border-left: 1px dashed #516580; }
+.challenge .ch-panel svg { max-width: 250px; margin: .3rem auto; }
+.challenge .ch-panel b { display: block; font-size: 1.45rem; line-height: 1.3; }
+.challenge .ch-panel span { display: block; color: #f1f8ff; font-size: .88rem; }
+.challenge .ch-scope p {
+  margin: .9rem .25rem 0;
+  border-top: 1px solid #43586f;
+  padding-top: .7rem;
+  color: #d3e2f2;
+  font-size: .89rem;
+}
+.challenge .ch-task h3 {
+  font-size: 1.2rem;
+  line-height: 1.32;
+  margin: .35rem 0 .8rem;
+  color: var(--text);
+}
+.challenge .ch-options { display: grid; gap: .55rem; margin-top: .9rem; }
+.challenge .ch-choice,
+.challenge .ch-answer {
+  padding: .78rem .9rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  text-align: left;
+}
+.challenge .ch-choice { justify-content: space-between; font-weight: 600; }
+.challenge .ch-choice b { flex-shrink: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.challenge .ch-answer { justify-content: flex-start; }
+.challenge .ch-answer b {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: .87rem;
+}
+.challenge .ch-choice:hover,
+.challenge .ch-answer:hover { border-color: var(--accent); }
+.challenge .ch-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 var(--accent);
+}
+.challenge .ch-feedback {
+  padding: .75rem .9rem;
+  margin-top: .9rem;
+  background: var(--bg);
+  color: var(--text-2);
+  border-radius: 12px;
+}
+.challenge .ch-feedback p { color: inherit; margin: .25rem 0 0; }
+.challenge .ch-good { color: var(--green-text); background: var(--green-bg); }
+.challenge .ch-wrong { color: var(--red-text); background: var(--red-bg); }
+.challenge .ch-go { margin-top: 1rem; width: 100%; font-weight: 700; padding: .75rem; }
+.challenge .ch-task > strong { display: block; margin-top: 1rem; }
+.challenge .ch-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container challenge (max-width: 720px) {
+  .challenge .ch-grid { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .challenge .ch-scope > svg { max-width: 440px; }
+  .challenge .ch-panel svg { max-width: 202px; }
+}
+@container challenge (max-width: 540px) {
+  .challenge .ch-tabs { flex: 1 0 100%; }
+  .challenge .ch-tabs button { flex: 1; padding: .35rem .15rem; }
+  .challenge .ch-top { gap: .1rem; margin-bottom: .45rem; }
+  .challenge .ch-reset { padding-inline: .25rem; }
+  .challenge .ch-quote { padding: .8rem; gap: .65rem; margin-bottom: .85rem; }
+  .challenge .ch-quote p { font-size: 1rem; }
+  .challenge .ch-bot { width: 34px; height: 34px; }
+  .challenge .ch-scope { padding: .7rem .35rem; }
+  .challenge .ch-panel b { font-size: 1.2rem; }
+  .challenge .ch-panel { font-size: .85rem; }
+  .challenge .ch-choice, .challenge .ch-answer { padding: .7rem; }
+}

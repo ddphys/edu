@@ -1,0 +1,6 @@
+.tutor{line-height:1.55;overflow-wrap:anywhere}
+.tutor button,.tutor label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.tutor input,.tutor select{max-width:100%;margin:4px}
+.tutor [role=status]{font-weight:600}
+.tutor ol{background:#113b3c;color:#fff;margin:15px 0;padding:20px 20px 20px 48px;border-radius:14px;line-height:2}
+.tutor li:last-child{color:#ffeaa5}

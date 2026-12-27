@@ -1,0 +1,331 @@
+.customs {
+  container: customs / inline-size;
+  color: var(--text);
+  --cu-ink: #102841;
+  --cu-mint: #78ebd4;
+}
+.customs .cu-desk {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.customs .cu-desk :is(h3, h4, p, dl, dd) {
+  margin: 0;
+}
+.customs .cu-desk button {
+  min-height: 44px;
+  padding: .6rem 1rem;
+  font: inherit;
+  font-weight: 650;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: .65rem;
+  cursor: pointer;
+}
+.customs .cu-desk button:hover {
+  border-color: var(--accent);
+}
+.customs .cu-desk :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.customs .cu-desk nav,
+.customs .cu-desk nav > div,
+.customs .cu-actions,
+.customs .cu-predict,
+.customs .cu-unit {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.customs .cu-desk nav {
+  flex-wrap: wrap;
+  padding-bottom: .85rem;
+  border-bottom: 1px dashed var(--border);
+}
+.customs .cu-desk nav strong {
+  margin-right: auto;
+}
+.customs .cu-desk nav strong span {
+  margin-left: .3rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.customs .cu-desk nav > div {
+  flex: 1 1 34rem;
+  gap: .35rem;
+}
+.customs .cu-desk nav button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding: .35rem .2rem;
+  font-size: .9rem;
+}
+.customs .cu-desk nav button span {
+  font: bold .8rem ui-monospace, monospace;
+  color: var(--text-2);
+}
+.customs .cu-desk nav button[aria-current] {
+  background: var(--cu-ink);
+  color: white;
+  border-color: #69b4c6;
+  box-shadow: inset 0 -3px var(--cu-mint);
+}
+.customs .cu-desk nav button[aria-current] span {
+  color: var(--cu-mint);
+}
+.customs .cu-desk h3 {
+  font-size: clamp(1.25rem, 3.2cqi, 1.6rem);
+  line-height: 1.2;
+  margin: 1rem 0 .45rem;
+  letter-spacing: -.025em;
+}
+.customs .cu-desk .cu-setup {
+  max-width: 85ch;
+  color: var(--text-2);
+  margin-bottom: 1rem;
+}
+.customs .cu-pair,
+.customs .cu-groups,
+.customs .cu-receipt dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.customs .cu-pair {
+  border-radius: 1rem;
+  overflow: hidden;
+  color: #fff;
+  background: var(--cu-ink);
+}
+.customs .cu-pair > div {
+  padding: .9rem 1.15rem 1rem;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  background: radial-gradient(ellipse at 50% 40%, #214467, transparent 76%);
+}
+.customs .cu-pair > div + div {
+  border-left: 1px dashed #829fbb;
+}
+.customs .cu-pair strong {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.customs .cu-pair strong span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  color: var(--cu-ink);
+  background: var(--cu-mint);
+  font: bold .95rem ui-monospace, monospace;
+}
+.customs .cu-pair > div + div strong span {
+  background: #ffcb79;
+}
+.customs .cu-pair svg {
+  display: block;
+  width: 100%;
+  max-width: 345px;
+  height: auto;
+  margin: .4rem auto;
+  font: 650 15px system-ui, sans-serif;
+  color: #f3f8ff;
+}
+.customs .cu-pair p {
+  color: #e2eefc;
+  font-size: .94rem;
+}
+.customs .cu-groups,
+.customs .cu-receipt dl {
+  gap: 1rem;
+}
+.customs .cu-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.customs .cu-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  border: none;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.customs .cu-form legend {
+  font-weight: 650;
+  margin-bottom: .55rem;
+  padding: 0;
+}
+.customs .cu-form legend span {
+  display: inline-block;
+  padding: .16rem .45rem;
+  margin-right: .25rem;
+  font-size: .77rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-radius: .35rem;
+  background: var(--green-bg);
+  color: var(--green-text);
+}
+.customs .cu-form [data-field="drop"] legend span {
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+.customs .cu-choice {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  gap: .65rem;
+  min-height: 46px;
+  padding: .68rem .8rem;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  cursor: pointer;
+  font-size: .95rem;
+  font-weight: 450;
+}
+.customs .cu-choice:hover,
+.customs .cu-choice:focus-within {
+  border-color: var(--accent);
+}
+.customs .cu-choice:has(:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.customs .cu-choice input {
+  flex: none;
+  margin: .1rem 0 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+}
+.customs .cu-predict {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: .9rem;
+  border-top: 1px dashed var(--border);
+}
+.customs .cu-predict input {
+  width: 7rem;
+  min-height: 44px;
+  padding: .55rem .65rem;
+  border-radius: .6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.customs .cu-issue:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+}
+.customs .cu-predict .cu-issue {
+  flex-basis: 100%;
+}
+.customs .cu-issue {
+  padding: .8rem 1rem;
+  color: var(--red-text);
+  background: var(--red-bg);
+  border-radius: .65rem;
+}
+.customs .cu-form .cu-invalid {
+  padding-left: .65rem;
+  border-left: 3px solid var(--red-text);
+}
+.customs .cu-actions {
+  flex-wrap: wrap;
+}
+.customs .cu-tool summary {
+  cursor: pointer;
+  padding: .5rem 0;
+  font-weight: 600;
+}
+.customs .cu-tool p {
+  color: var(--text-2);
+}
+.customs .cu-tool[hidden] {
+  display: none;
+}
+.customs .cu-desk .cu-action {
+  background: #1554b5;
+  color: white;
+  border-color: transparent;
+}
+.customs .cu-desk .cu-action:hover {
+  background: #103f8a;
+}
+.customs .cu-receipt {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .95rem;
+  background: var(--card);
+}
+.customs .cu-seal {
+  display: inline-block;
+  padding: .32rem .75rem;
+  border: 3px double currentColor;
+  border-radius: .55rem;
+  font: bold .85rem ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--green-text);
+  background: var(--green-bg);
+  transform: rotate(-2deg);
+}
+.customs .cu-receipt h4 {
+  margin: .7rem 0 .35rem;
+  font-size: 1.2rem;
+}
+.customs .cu-receipt dl {
+  border-top: 1px dashed var(--border);
+  padding-top: .75rem;
+  margin-top: .75rem;
+  font-size: .95rem;
+}
+.customs .cu-receipt dt {
+  font-weight: 700;
+}
+.customs .cu-receipt .cu-actions {
+  margin-top: 1rem;
+}
+@container customs (max-width: 590px) {
+  .customs .cu-pair,
+  .customs .cu-groups,
+  .customs .cu-receipt dl {
+    grid-template-columns: 1fr;
+  }
+  .customs .cu-pair > div + div {
+    border-left: 0;
+    border-top: 1px dashed #829fbb;
+  }
+  .customs .cu-pair > div {
+    padding: .75rem .9rem;
+  }
+  .customs .cu-pair svg {
+    max-width: 280px;
+  }
+  .customs .cu-desk nav button {
+    flex-direction: column;
+    font-size: .82rem;
+    min-width: 0;
+    gap: .12rem;
+  }
+  .customs .cu-actions button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,7 @@
+.archive{line-height:1.55;overflow-wrap:anywhere}
+.archive button,.archive label{display:inline-block;margin:5px 6px 5px 0;max-width:100%;white-space:normal;height:auto}
+.archive input,.archive select{max-width:100%;margin:4px}
+.archive [role=status]{font-weight:600}
+.archive section{display:flex;flex-wrap:wrap;gap:10px}
+.archive section div{padding:16px;border:1px solid var(--line);border-radius:14px}
+.archive meter{display:block;width:118px}

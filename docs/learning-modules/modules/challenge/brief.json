@@ -1,0 +1,108 @@
+{
+  "seq": "05",
+  "slug": "challenge",
+  "title": "Defeat the Expert",
+  "brief": "Create an offline fictional tutor with explicit finite choices. Test exaggerated claims by changing conditions, then identify the narrower true claim. Cover at least three topics such as gravity, braking and a contact-force pair. No API. Show which part of a correct-looking explanation failed.",
+  "role": "student",
+  "hook": "Find a counterexample that makes a confident tutor change their claim.",
+  "ideas": [
+    "06.1",
+    "06.3",
+    "14.2"
+  ],
+  "cards": [
+    {
+      "title": "Cross-Examine the Robot",
+      "play": "A fictional tutor claims a heavier planet always makes a spaceship accelerate more at the surface. Unlock the tutor’s hidden assumption by proposing a planet with twice Earth’s mass and twice its radius. For spherical planets, GM/R² then gives half Earth’s surface acceleration. Repair the claim by fixing radius.",
+      "delta": "The tutor retracts only the part of a claim contradicted by the pupil’s evidence.",
+      "risk": "The original claim could be confused with a comparison at equal distance from the centre.",
+      "test": "Compare two spherical stars of the same density and different radii. Show that surface gravity grows linearly with radius.",
+      "effort": "Small",
+      "kind": "Bold",
+      "refs": [
+        "R5",
+        "G1",
+        "P3"
+      ],
+      "id": "06.1",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Right Answer, Wrong Pair",
+      "play": "A tutor balances Earth’s pull and the floor’s upward force on a book in a stationary lift, calling them a third-law pair. Keep the balance equation for rest. Accelerate the lift upward. The floor now pushes harder than Earth pulls. Match each force to its actual partner.",
+      "delta": "Pupils defend a valid calculation while disproving the reason given for it.",
+      "risk": "Pupils may conclude that acceleration suspends Newton’s third law.",
+      "test": "A car pulls a heavier trailer through a massless hitch. Compare the mutual pulls and explain why they cannot cancel on the trailer.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R4",
+        "R5",
+        "G2"
+      ],
+      "id": "06.3",
+      "m": 2,
+      "seq": "06"
+    },
+    {
+      "title": "Save the Wrong Answer",
+      "play": "A fictional driver claims doubling initial speed doubles braking distance. Alone, the pupil edits one tutorial condition to rescue the claim. Under uniform braking to rest, fixed deceleration gives four times the distance. Fixed stopping time gives twice the distance. The tutor must uncover the edit.",
+      "delta": "The pupil rewrites a premise to defend a fictional answer under questioning.",
+      "risk": "Pupils may remember the rescued claim and forget its new condition.",
+      "test": "An ideal spring’s stiffness doubles. Explain why stored energy doubles at fixed extension but halves at fixed force.",
+      "effort": "Small",
+      "kind": "Practical",
+      "refs": [
+        "R5",
+        "G2",
+        "P3"
+      ],
+      "id": "14.2",
+      "m": 6,
+      "seq": "14"
+    }
+  ],
+  "research": [
+    {
+      "id": "R4",
+      "name": "YaKlass",
+      "topic": "Teacher view of resultant force",
+      "ob": "The teacher guide distinguishes types of reasoning and difficulty. An exercise in drawing force vectors to scale needs teacher review.",
+      "use": "Keep interpretation and drawing distinct. Reserve manual attention for the step a number cannot establish.",
+      "url": "https://www.yaklass.ru/p/fizika/7-klass/dvizhenie-i-vzaimodeistvie-tel-11864/ravnodeistvuiushchaia-sil-7590800/TeacherInfo"
+    },
+    {
+      "id": "R5",
+      "name": "Stepik",
+      "topic": "A physics exam course",
+      "ob": "This particular course teaches marking criteria and how to check a solution alongside exam variants.",
+      "use": "Use fictional solutions to practise finding the first unsupported claim. This course description sets no official marking policy.",
+      "url": "https://stepik.org/course/180867/promo"
+    },
+    {
+      "id": "G1",
+      "name": "Brilliant",
+      "topic": "Learning paths",
+      "ob": "Guided topics mix hands-on tasks with explanations. Unit checks revisit earlier skills alongside the current material.",
+      "use": "Change the representation at the check. A student should recognise the principle without relying on the lesson layout.",
+      "url": "https://brilliant.org/help/features/what-are-learning-paths/"
+    },
+    {
+      "id": "G2",
+      "name": "PhET",
+      "topic": "Forces and motion",
+      "ob": "The simulation covers net force, friction and motion. Its learning goals include predicting motion when net force is zero.",
+      "use": "Let the learner commit first and change one variable. Ask what was actually seen before giving an explanation.",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics"
+    },
+    {
+      "id": "P3",
+      "name": "Physics education research",
+      "topic": "Help from the adjacent problem",
+      "ob": "In an introductory physics study adjacent numerical problems sometimes helped students answer conceptual ones. Learners seldom invented the same strategy unaided.",
+      "use": "Repeat the check in a fresh setting later without the numerical cue. Separate assisted performance from independent reasoning.",
+      "url": "https://arxiv.org/abs/1602.07678"
+    }
+  ]
+}
