@@ -14,6 +14,7 @@ const png = (text = 'png') => new Blob([text], { type: 'image/png' })
 function draft() {
   const content = decorate(sampleContent())
   const course = content.courses[0]
+  course.title = 'Physics μ' // Exercise UTF-8 in the archived course JSON.
   course.images = { 'scheme.png': { w: 100, h: 50 }, 'photo.jpg': { w: 1600, h: 1200 } }
   course.cover = 'photo.jpg'
   course.lessons[0].tasks[0].text += '\n\n![Diagram](scheme.png|200)'

@@ -54,12 +54,12 @@ describe('D01 save status reflects actual writes', () => {
     const storage = memoryStorage()
     storage.broken = true
     const store = await open(storage)
-    store.put('students', { id: 's', name: 'Student' })
+    store.put('students', { id: 's', name: 'Student μ' })
     const snap = store.getSnapshot()
     expect(snap.status).toBe('err')
     expect(snap.notice.text).toMatch(/Скачай копию/)
     // The exported copy includes unsaved data.
-    expect(JSON.parse(store.file.exportText()).students.s.name).toBe('Student')
+    expect(JSON.parse(store.file.exportText()).students.s.name).toBe('Student μ')
   })
 
   it('retries after a successful write followed by a failure', async () => {
@@ -84,11 +84,11 @@ describe('D01 save status reflects actual writes', () => {
     expect(store.getSnapshot().file.state).toBe('ready')
 
     storage.broken = true
-    store.put('students', { id: 's', name: 'Student' })
+    store.put('students', { id: 's', name: 'Student μ' })
     expect(store.getSnapshot().status).toBe('saving')
     await store.flush()
     expect(store.getSnapshot().status).toBe('ok')
-    expect(JSON.parse(handle.text).students.s.name).toBe('Student')
+    expect(JSON.parse(handle.text).students.s.name).toBe('Student μ')
 
     handle.broken = true
     store.put('students', { id: 's', name: 'Student 2' })
@@ -149,10 +149,10 @@ describe('D02 concurrent forms preserve both copies of independent changes', () 
   it('ignores stale snapshots from another tab after deletion', async () => {
     const { storage, a, b } = await twoTabs()
     a.remove('exams', 'e')
-    b.put('students', { id: 's', name: 'Different name' })
+    b.put('students', { id: 's', name: 'Different name μ' })
     const fresh = await open(storage)
     expect(fresh.getSnapshot().exams).toEqual([])
-    expect(fresh.getSnapshot().students[0].name).toBe('Different name')
+    expect(fresh.getSnapshot().students[0].name).toBe('Different name μ')
   })
 
   it('saves scores from both computers to the same file', async () => {
