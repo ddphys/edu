@@ -13,6 +13,7 @@ Current as of 2026-12-27, `main` at `4e985ea`.
 | Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
+| Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
 | Backend and VPS deployment | deferred | Resume on owner decision. | Branches below. |
 
 ## Open Git work
