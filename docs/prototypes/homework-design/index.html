@@ -356,6 +356,38 @@ button.review-pin:is(:focus-visible, :hover) > span { background: var(--ink); co
 }
 
 
+
+.rm-shelf .editions-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 8px}
+.rm-shelf .editions-row button{display:block;padding:13px 16px;border-radius:0;color:#f8efd3;background:#164644}
+.rm-shelf .editions-row button:nth-child(2){background:#eb5336;color:#20120f}
+.rm-shelf .editions-row button:nth-child(3){background:#17182a;color:#cacf76}
+.rm-shelf .editions-row strong{font:700 19px/1.4 var(--display)}
+.editions-row button:first-child strong{font:italic 700 21px/1.27 Georgia,serif}
+.editions-row button:nth-child(2) strong{font:bold 22px/1.2 'Times New Roman',serif}
+.editions-row button:nth-child(3) strong{font:700 20px/1.3 Consolas,monospace}
+.editions-row small{color:inherit;opacity:.92}
+.editions-row strong span{float:right;transition:transform .2s}
+.editions-row button:hover span{transform:translate(2px,-3px)}
+main#main .room-live.rm-edition.hwpage{max-width:none;margin:0;width:100%;color:var(--ink);padding:0}
+.edition-bar,.edition-bar>div,.edition-bar>[data-room-close]{display:flex;align-items:center}
+.edition-bar{gap:12px;justify-content:space-between;padding:0 clamp(16px,4vw,72px);min-height:54px;font:500 14px/1.2 var(--body);color:var(--ink);background:var(--paper)}
+.edition-bar>div{margin:auto;gap:clamp(12px,2.3vw,46px)}
+.edition-bar>div button{padding:17px 0;color:var(--muted);min-height:50px;border-bottom:3px solid transparent}
+.edition-bar>div button:is(:hover,[aria-pressed=true]){color:var(--ink);border-color:currentColor}
+.edition-bar>[data-room-close]{gap:24px;min-height:43px}
+.edition-bar b{font:750 18px/1 var(--cap);letter-spacing:-.055em}
+.edition-bar>[data-room-close]:hover span{text-decoration:underline}
+@media(max-width:720px){
+  .edition-bar{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 16px 0;font-size:14px}
+  .edition-bar>div{grid-area:2 / 1 / 3 / -1;margin:0;justify-content:space-between;gap:4px}
+  .edition-bar>div button{padding:10px 0;min-height:41px}
+  .edition-bar b{font-size:16px}
+  .edition-bar>[data-room-close]{gap:17px;font-size:13px}
+  .rm-shelf .editions-row button{padding:14px 2px;text-align:center}
+  .rm-shelf .editions-row button strong{font-size:clamp(12px,3.88vw,18px);line-height:1.3}
+  .editions-row strong span{display:none}
+}
+
 .rm-shelf{margin:0 0 26px;padding-bottom:15px;border-bottom:1px solid var(--line);font-family:var(--body)}
 .rm-shelf h2{font:750 19px/1.35 var(--display);letter-spacing:-.025em;margin:0 0 12px}
 .rm-shelf nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
@@ -932,6 +964,327 @@ html[data-theme=dark] .rm-air{--a-teal:#73efcf;--a-surface:#172829}
   .rm-air .response{padding:14px 12px 18px}
   .rm-air .response .submit,.rm-air .air-send{width:100%}
   .rm-air .air-desk{padding:18px 0}
+}
+
+.rm-field{--forest:#132c2b;--stock:#efe6c8;--flare:#d73314;--pale:#fff5d6;--heading:Georgia,'Source Serif 4',serif;--para:var(--body);color:var(--forest);background:var(--stock);font-family:var(--body)}
+html[data-theme=dark] .rm-field{--forest:#f1ead0;--stock:#15273e;--flare:#ff9a73}
+.fd-land{position:relative;height:max(700px,calc(100svh - 56px));isolation:isolate;container-type:inline-size}
+.fd-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.fd-copy{position:absolute;left:6.4%;top:6%;width:54%}
+.fd-meta,.fd-log aside>div:first-child{font:600 12px/1.3 var(--body);letter-spacing:.15em;text-transform:uppercase}
+.fd-meta i{display:inline-block;background:var(--flare);width:8px;height:8px;border-radius:100%;margin-right:6px;vertical-align:1px}
+.fd-copy h1{font:italic 400 clamp(55px,min(8.7vw,14svh),154px)/.92 Georgia,'Source Serif 4',serif;text-wrap:balance;letter-spacing:-.063em;margin:3vh 0 2.5vh;max-width:6.35em;color:inherit}
+.fd-copy h1 em{color:var(--flare)}
+.fd-copy h1.fd-medium{font-size:clamp(44px,min(6.2vw,10.4svh),112px);max-width:8.2em}
+.fd-copy h1.fd-long{font-size:clamp(38px,min(5vw,8.8svh),100px);max-width:10.2em}
+.fd-deadline{font-size:15px;line-height:1.4}
+.fd-launch{display:flex;flex-wrap:wrap;gap:8px 25px;margin-top:2.5vh;align-items:center}
+.fd-launch button{min-height:48px;font-weight:550;font-size:16px}
+.fd-launch button:first-child{display:inline-flex;gap:28px;align-items:center;background:#132c2b;color:#fff6d6;padding:13px 24px;border-radius:100px}
+html[data-theme=dark] .fd-launch button:first-child{color:#14252e;background:#f3e8c6}
+.fd-launch button:first-child b{font:400 24px/1 Arial,sans-serif}
+.fd-launch button:first-child:hover{background:#ab331b;color:#fff6d6}
+.fd-launch button:nth-child(2):hover,.fd-result:hover,.fd-index:hover,.fd-solve header button:hover{text-decoration:underline;text-underline-offset:4px}
+.fd-path{position:absolute;inset:auto 6.4% 4.5%;color:var(--pale)}
+.fd-legend,.fd-controls,.fd-solve header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fd-legend{margin-bottom:10px}
+.fd-legend b{font:normal clamp(17px,1.6vw,26px)/1.25 Georgia,serif;letter-spacing:-.02em}
+.fd-result,.fd-index{font-size:15px;font-weight:500;min-height:42px;text-align:right;flex-shrink:0}
+.rm-field nav{display:flex;flex:1;gap:0;max-width:860px;align-items:stretch}
+.rm-field nav button{display:grid;grid-template-rows:auto 15px;justify-items:center;font:500 15px/1.5 var(--body);padding:3px 0;gap:9px;flex:1;position:relative;min-height:48px;isolation:isolate}
+.rm-field nav button:first-child,.rm-field nav button:last-child{flex:.5}
+.rm-field nav button:first-child{justify-items:start}
+.rm-field nav button:last-child{justify-items:end}
+.rm-field nav button:only-child{max-width:44px;justify-items:start}
+.rm-field nav button:after{content:'';position:absolute;bottom:10px;left:0;right:0;height:1px;background:currentColor;opacity:.5;z-index:-1}
+.rm-field nav button:only-child:after{display:none}
+.rm-field nav button i{box-sizing:border-box;display:block;margin:auto 6px;width:9px;height:9px;border-radius:100%;background:currentColor;outline:4px solid #132c2b}
+[data-theme=dark] .fd-path nav button i{outline-color:#101c2a}
+.rm-field nav button.later i{background:#9e9984}
+.rm-field nav button.correct i{background:#78d097}
+.rm-field nav button[aria-current] i{background:#ff7552;box-shadow:0 0 0 3px #ff7552}
+.rm-field nav button:is(:hover,[aria-current]){color:#ff9a74}
+.fd-controls{gap:8vw}
+.fd-manifest{position:absolute;bottom:0;right:0;z-index:2;display:grid;background:#152c2c;color:var(--pale);width:min(510px,100%);padding:6px 20px;max-height:60vh;overflow:auto}
+.fd-path .fd-manifest{bottom:calc(100% + 10px)}
+.fd-manifest button{display:flex;align-items:center;gap:17px;min-height:50px;line-height:1.3;text-align:left;border-bottom:1px solid #edeace34;font-size:16px}
+.fd-manifest button:last-child{border:none}
+.fd-manifest small{margin-left:auto;flex-shrink:0;font-size:13px}
+.fd-manifest button:hover{color:#ffac89}
+.fd-solve{--blue:#11614d;--brand:#104c43;--paper:#faf5e2;--ink:#132c2b;--soft:#ece5cb;--muted:#46594e;--line:#132c2b33;min-height:90vh;padding:0 6.4% 8vh}
+[data-theme=dark] .fd-solve{--blue:#a6dfcd;--brand:#206b61;--paper:#142337;--ink:#f3eacf;--soft:#21374b;--muted:#b6c8cb;--line:#f3eacf38}
+.fd-solve header{min-height:74px;font-size:15px;border-bottom:1px solid currentColor}
+.fd-log{display:grid;grid-template-columns:minmax(180px,28%) minmax(0,760px);gap:8vw;padding:5vh 0}
+.fd-log aside>b{display:block;font:italic 400 clamp(104px,16vw,235px)/1.2 Georgia,serif;letter-spacing:-.09em;color:var(--flare)}
+.fd-log nav button i{outline-color:var(--stock)}
+.fd-log nav button:is(:hover,[aria-current]){color:var(--flare)}
+.fd-log .fd-manifest{position:static;padding:6px 12px}
+.fd-log .fd-manifest button{flex-wrap:wrap;gap:4px 8px;font-size:14px;padding:8px 0}
+.fd-answer{min-width:0}
+.fd-answer .problem{border:0;box-shadow:none;background:none;padding:0;margin:0}
+.fd-answer .problem .prompt{font:400 clamp(21px,1.75vw,28px)/1.48 var(--heading);letter-spacing:-.012em}
+.fd-answer .problem :is(h1,h2,h3){font-family:var(--heading)}
+.fd-answer .primary{border-radius:28px}
+@media(max-width:900px){
+ .fd-copy{width:62%}
+ .fd-log{grid-template-columns:minmax(0,1fr);gap:25px;padding:20px 0}
+ .fd-log aside{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px}
+ .fd-log aside>b{display:none}
+ .fd-log aside>div:first-child,.fd-log .fd-manifest{grid-column:1/-1}
+}
+@media(max-width:679px){
+ .fd-land{height:max(684px,calc(100svh - 88px))}
+ .fd-copy{width:90%;left:5%;top:4%}
+ .fd-meta{font-size:10px;letter-spacing:.12em}
+ .fd-copy h1,.fd-copy h1.fd-medium,.fd-copy h1.fd-long{margin:19px 0 17px;font-size:clamp(49px,min(15.5vw,8.8svh),74px);max-width:90%}
+ .fd-copy h1.fd-medium{font-size:clamp(37px,min(11.1vw,6svh),54px)}
+ .fd-copy h1.fd-long{font-size:clamp(32px,min(10.8vw,5.6svh),50px)}
+ .fd-deadline{font-size:13px}
+ .fd-launch{margin-top:18px;gap:18px}
+ .fd-launch button{font-size:14px;min-height:45px}
+ .fd-launch button:first-child{gap:14px;padding:10px 19px}
+ .fd-path{inset:auto 5% 3%}
+ .fd-legend{display:block;margin:0}
+ .fd-legend b{display:block;font-size:17px;max-width:90%;line-height:1.15}
+ .fd-legend .fd-result{min-height:35px}
+ .fd-result,.fd-index,.fd-solve header button,.fd-manifest small{font-size:13px}
+ .fd-controls{gap:6vw}
+ .fd-manifest{padding:6px 10px}
+ .fd-manifest button{font-size:14px;gap:10px}
+ .fd-solve{padding:0 5% 30px}
+ .fd-solve header{min-height:54px}
+ .fd-log aside>div:first-child{font-size:11px;margin-bottom:8px}
+ .fd-log aside{gap:2px 12px}
+ .rm-field nav button{font-size:13px}
+}
+@media(max-width:359px){.fd-legend b{font-size:15px}.fd-result,.fd-index,.fd-solve header button{font-size:12px}.fd-deadline{font-size:12px}.fd-controls{gap:13px}}
+
+
+.rm-optic {
+  --paper:#f6f4eb; --ink:#141512; --muted:#56574f; --rule:#aaa99f;
+  background:var(--paper); color:var(--ink); font:16px/1.4 Arial, sans-serif;
+  min-height:calc(100vh - 52px); min-height:calc(100svh - 52px);
+  box-sizing:border-box; width:100%; padding:clamp(16px,2vw,38px) clamp(16px,4vw,76px);
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+html[data-theme=dark] .rm-optic {--paper:#141512;--ink:#f6f4eb;--muted:#bdbdb2;--rule:#66675f}
+.rm-optic :is(.ot-link,.ot-key,.ot-arrow,.ot-go) {
+  appearance:none; color:inherit; font:inherit; background:none; border:0; box-shadow:none;
+  padding:0; border-radius:0; cursor:pointer; min-height:44px; display:grid;place-content:center;
+  margin:0;box-sizing:border-box;letter-spacing:normal;
+}
+.rm-optic :focus-visible {outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
+.rm-optic.ot-field {display:flex; flex-direction:column; gap:12px}
+.rm-optic :is(.ot-meta,.ot-foot,.ot-tools,.ot-guide) {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.rm-optic .ot-meta strong {display:block;font-size:clamp(19px,1.8vw,32px);line-height:1.12;letter-spacing:-.04em}
+.rm-optic :is(.ot-meta span,.ot-foot,.ot-state,.ot-guide) {color:var(--muted);font-size:14px}
+.rm-optic .ot-link {white-space:nowrap;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.rm-optic .ot-link:hover {text-decoration-thickness:3px}
+.rm-optic .ot-axis {flex:1;display:flex;align-items:center;justify-content:center;gap:6vw;position:relative}
+.rm-optic .ot-dial {
+  width:min(61vw,calc(100svh - 292px),920px);min-width:min(100%,340px);position:relative;
+  aspect-ratio:1;user-select:none;touch-action:none;cursor:grab;
+}
+.rm-optic .ot-moving {cursor:grabbing}
+.rm-optic .ot-dial svg,.rm-optic .ot-arrow svg {width:100%;height:100%;stroke:currentColor;fill:none;display:block;pointer-events:none}
+.rm-optic .ot-scale {position:absolute;inset:0;stroke-width:.95}
+.rm-optic .ot-lens {
+  position:absolute;inset:13%;overflow:hidden;border-radius:50%;background:var(--paper);
+  transform:rotate(var(--angle));transition:transform .36s cubic-bezier(.2,.8,.2,1);
+}
+.rm-optic .ot-lens svg {stroke-width:1.27}
+.rm-optic .ot-float {transform:translate(19px,3px);animation:optic-breathe 8s ease-in-out infinite alternate}
+@keyframes optic-breathe {from {transform:translate(11px,-8px)} to {transform:translate(24px,12px)}}
+.rm-optic .ot-index {
+  position:absolute;inset:0;pointer-events:none;transform:rotate(var(--angle));transition:transform .36s cubic-bezier(.2,.8,.2,1)
+}
+.rm-optic .ot-index:before {content:"";position:absolute;left:49.6%;top:9%;width:.8%;height:4%;background:var(--ink)}
+.rm-optic .ot-moving :is(.ot-index,.ot-lens) {transition:none}
+.rm-optic .ot-key {width:44px;height:44px;font-weight:600;border-radius:50%;position:relative}
+.rm-optic .ot-dial .ot-key {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:var(--paper)}
+.rm-optic .ot-key sup {position:absolute;top:0;right:2px;font-size:12px}
+.rm-optic .ot-key:hover {outline:1px solid currentColor}
+.rm-optic .ot-key[aria-current=true],.rm-optic .ot-dial .ot-go:hover,.rm-optic .ot-arrow:hover {background:var(--ink);color:var(--paper)}
+.rm-optic .ot-go {
+  position:absolute;inset:34%;width:32%;height:32%;background:var(--paper);border-radius:50%;
+  box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--paper);font-size:clamp(14px,1.2vw,20px);font-weight:bold;
+}
+.rm-optic .ot-go b {font-size:clamp(42px,min(7vw,10svh),110px);letter-spacing:-.075em;line-height:1;font-weight:400;padding-right:.07em}
+.rm-optic .ot-arrow {width:clamp(74px,9vw,152px);aspect-ratio:1;border:1px solid var(--rule);border-radius:50%;display:block;padding:2vw}
+.rm-optic .ot-arrow svg {stroke-width:2}
+.rm-optic .ot-caption {text-align:center}
+.rm-optic .ot-name {margin:3px auto 0;color:inherit;font-size:clamp(26px,3vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.05em}
+.rm-optic .ot-foot {border-top:1px solid var(--rule);padding-top:12px}
+.rm-optic .ot-foot span:last-child {text-align:right}
+.rm-optic .ot-tools {border-bottom:1px solid var(--rule);padding-bottom:12px}
+.rm-optic .ot-tools nav {display:flex;justify-content:center;flex-wrap:wrap;background:transparent;position:static;padding:0}
+.rm-optic .ot-sheet {max-width:760px;margin:clamp(24px,6vh,80px) auto}
+.rm-optic .ot-guide {position:sticky;top:0;z-index:3;background:var(--paper);min-height:48px;gap:12px}
+.rm-optic .ot-guide input {flex:1;min-width:0;width:auto;accent-color:var(--ink);height:44px;cursor:pointer}
+.rm-optic .ot-page {position:relative;padding-top:24px}
+.rm-optic .ot-line:not([hidden]) {position:absolute;top:var(--line);transform:translateY(-100%);width:100%;height:2em;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--ink) 9%,transparent);border-bottom:2px solid var(--ink)}
+.rm-optic.ot-work .problem {display:block;background:transparent;color:inherit;box-shadow:none;border:none;padding:0;margin:0;width:100%;max-width:none}
+.rm-optic .problem .problemhead {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rm-optic .problem .problemhead h2 {font-size:clamp(30px,4.3vw,64px);letter-spacing:-.055em;line-height:1.04;color:inherit;font-weight:500;margin:0}
+.rm-optic .problemhead span {white-space:nowrap;color:var(--muted)}
+.rm-optic .problem .prompt {font:400 clamp(18px,1.6vw,23px)/1.7 Arial,sans-serif;color:inherit;margin:32px 0;overflow-x:auto}
+.rm-optic .problem .response {border-top:1px solid var(--ink);padding-top:22px;gap:14px;background:transparent;border-radius:0}
+.rm-optic .problem :is(input:not([type=radio],[type=checkbox],[type=file]),textarea,select) {border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);min-width:0;max-width:100%}
+.rm-optic .problem button {border-radius:0;box-shadow:none}
+.rm-optic .problem button.primary {background:var(--ink);color:var(--paper);border:none;min-height:48px}
+.rm-optic .problem button.primary:hover {text-decoration:underline}
+.rm-optic .problem :is(.feedback,.help,.worked,.verdict,.photo-panel) {border-radius:0;box-shadow:none;margin-top:22px}
+@media(max-width:760px) {
+  .rm-optic.ot-field {gap:20px}
+  .rm-optic .ot-axis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-content:center;gap:16px}
+  .rm-optic .ot-dial {grid-area:1/1/2/3;width:min(100%,54svh);min-width:0;justify-self:center}
+  .rm-optic .ot-arrow {width:100%;height:56px;padding:10px;aspect-ratio:auto;border-radius:0;border-width:1px 0}
+  .rm-optic .ot-foot {font-size:13px}
+  .rm-optic .ot-foot span:first-child {white-space:nowrap}
+  .rm-optic .ot-tools {flex-wrap:wrap;gap:8px}
+  .rm-optic .ot-tools nav {order:3;width:100%}
+  .rm-optic .ot-guide {font-size:13px}
+  .rm-optic .problem .response {flex-wrap:wrap}
+  .rm-optic .problem .submit {width:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .rm-optic .ot-float {animation:none}
+  .rm-optic :is(.ot-lens,.ot-index) {transition:none}
+}
+.rm-press {
+  --stock:#f6efda; --ink:#191914; --red:#c22e14; --table:#aca798;
+  --paper:var(--stock); --blue:var(--red); --brand:var(--red);
+  --line:color-mix(in srgb,var(--ink) 42%,var(--stock));
+  --soft:color-mix(in srgb,var(--ink) 8%,var(--stock));
+  --tint:color-mix(in srgb,var(--red) 10%,var(--stock));
+  --type:'Courier New',monospace;
+  color:var(--ink); background:var(--table); padding:clamp(12px,2vw,38px);
+  min-height:calc(100svh - 52px); overflow:clip;
+}
+html[data-theme=dark] .rm-press {
+  --stock:#22221f; --ink:#f5efd9; --red:#ff6849; --table:#10100f;
+}
+.rm-press .pr-sheet {
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  background:var(--stock); padding:0 3vw;
+  min-height:calc(100svh - 52px - 2 * clamp(12px,2vw,38px));
+  box-shadow:3px 4px var(--line),6px 7px var(--stock),8px 9px var(--ink);
+  perspective:3600px;
+}
+.rm-press .pr-sheet::before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.09;
+  background-image:radial-gradient(var(--ink) .6px,transparent .8px);
+  background-size:4px 5px; pointer-events:none;
+}
+.rm-press :focus-visible {outline:3px solid var(--red);outline-offset:4px}
+.rm-press button {min-height:44px; font-weight:650; border-radius:0}
+.rm-press button:hover:not(:disabled) {text-decoration:underline;text-underline-offset:4px}
+.rm-press .pr-strip,.rm-press .pr-controls,.rm-press .pr-turns {
+  position:relative; z-index:4;
+  display:flex; align-items:center; gap:1.6em; flex-wrap:wrap; line-height:1.2;
+}
+.rm-press .pr-strip {
+  font:700 14px/1.25 var(--type); text-transform:uppercase; padding:15px 0 10px;
+  border-bottom:5px double; justify-content:space-between;
+}
+.rm-press .pr-strip strong {color:var(--red);letter-spacing:.12em}
+.rm-press .pr-controls {font-size:14px; margin-bottom:18px}
+.rm-press .pr-controls button:last-child {margin-left:auto}
+.rm-press [data-press=mark]::before {
+  content:"";display:inline-block;vertical-align:top; width:18px;height:27px;
+  margin:-6px 10px 0 0; background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+}
+.rm-press [data-press=mark][aria-pressed=true] {color:var(--red)}
+.rm-press [data-press=mark][aria-pressed=true]::before {background:var(--red)}
+.rm-press .pr-layout {
+  flex:1; display:grid; grid-template-columns:46% 54%; align-items:center;
+  padding:1vw 0 3vw;
+}
+.rm-press .pr-cover {position:relative; min-width:0;padding-right:4vw}
+.rm-press .pr-name {
+  font:900 7.35vw/.92 var(--display);letter-spacing:-.09em;transform:rotate(-4deg);
+  position:relative;z-index:1; width:max-content; padding:0 .08em .12em 0;
+}
+.rm-press .pr-art {display:block;width:100%; margin:-2% 0 0 6%}
+.rm-press .pr-folio {display:flex;align-items:flex-end;gap:1vw;margin-top:-20%;position:relative}
+.rm-press .pr-folio b {
+  font:900 10vw/.83 var(--display); letter-spacing:-.1em;
+  background:var(--red); color:var(--stock); padding:.02em .14em .12em .03em;
+  transform:rotate(5deg);
+}
+.rm-press .pr-folio span {font:700 15px/1.35 var(--type); text-transform:uppercase; background:var(--stock)}
+.rm-press .pr-story {min-width:0;padding:0 2vw 0 3vw;border-left:1px solid var(--line)}
+.rm-press h2.pr-heading,.rm-press .problemhead h2 {
+  font:700 clamp(38px,4.5vw,86px)/.99 Georgia,serif;letter-spacing:-.055em;
+  margin:0 0 24px;text-wrap:balance;
+}
+.rm-press .pr-source,.rm-press .problem .prompt {
+  font:clamp(19px,1.55vw,28px)/1.45 Georgia,serif;
+  overflow-x:auto;user-select:text;max-width:100%;
+}
+.rm-press .rich :is(img,svg):not(.katex *) {max-width:100%;height:auto}
+.rm-press .rich ::selection,.rm-press .rich::selection {background:var(--red);color:var(--stock)}
+.rm-press .pr-margin:not(:empty) {border-top:1px dashed var(--line);margin-top:25px;padding-top:9px}
+.rm-press .pr-margin button,.rm-press button.pr-heading {color:var(--red); margin-right:14px}
+.rm-press .pr-margin small {font:14px/1.3 var(--type)}
+.rm-press .pr-margin blockquote {font:italic 20px/1.35 Georgia,serif;margin:8px 0 12px;border-left:5px solid var(--red);padding-left:12px}
+.rm-press .pr-margin textarea {
+  resize:vertical;width:100%;background:var(--soft);color:var(--ink);
+  border:0;border-bottom:1px solid;padding:8px;font:16px/1.4 var(--type);
+}
+.rm-press .pr-start,.rm-press .problem .primary {
+  background:var(--red);color:var(--stock);border:0;box-shadow:3px 3px var(--ink);
+  padding:13px 22px;font-size:18px;
+}
+.rm-press .pr-start {margin:28px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:2em;font-size:22px;transform:rotate(-1deg)}
+.rm-press .pr-turns {justify-content:space-between;border-top:3px solid; padding:7px 0;font:700 16px var(--type)}
+.rm-press .pr-turns i {display:inline-block;width:4px;height:12px;margin:0 3px;background:var(--line);transform:skew(-18deg)}
+.rm-press .pr-turns .active {background:var(--red);height:24px}
+.rm-press.pr-solving .pr-layout {grid-template-columns:30% 70%; align-items:start}
+.rm-press.pr-solving .pr-name {font-size:4.3vw}
+.rm-press.pr-solving .pr-folio b {font-size:6vw}
+.rm-press.pr-solving .pr-margin:has(blockquote) {margin-top:36px}
+.rm-press.pr-solving .pr-margin:not(:has(blockquote)) {display:none}
+.rm-press .problem {background:none;padding:0;border:0;border-radius:0;box-shadow:none;min-width:0}
+.rm-press .problemhead {display:flex;align-items:start;gap:12px;justify-content:space-between;border-top:6px solid;padding-top:14px}
+.rm-press .problemhead h2 {font-size:clamp(32px,3.6vw,64px)}
+.rm-press .problemhead > span {font:700 16px var(--type);color:var(--red);flex:none}
+.rm-press .problem .response {margin:22px 0;padding:20px 0;border-block:2px solid;gap:14px;flex-wrap:wrap}
+.rm-press .response :is(input,select,textarea) {border-radius:0;background:var(--soft);color:var(--ink);border-color:var(--ink);font-family:var(--type);max-width:100%}
+.rm-press .problem :is(.help,.feedback,.worked,.verdict,.photo-panel,.hintitem,#photo) {border-radius:0;box-shadow:none}
+.rm-press .problem .worked {border-top:5px double;padding-top:18px}
+@media (prefers-reduced-motion:no-preference) {
+  .rm-press .forward .pr-layout,.rm-press .back .pr-layout {animation:press-turn .38s ease-out;transform-origin:left}
+  .rm-press .back .pr-layout {transform-origin:right;--angle:18deg}
+  @keyframes press-turn {from {opacity:.35;transform:rotateY(var(--angle,-18deg))}}
+}
+@media(max-width:760px) {
+  .rm-press .pr-sheet {padding:0 15px}
+  .rm-press .pr-strip {gap:5px 12px;font-size:11px;padding-top:10px}
+  .rm-press .pr-strip span:first-of-type {order:3;width:100%}
+  .rm-press .pr-controls {gap:0 10px;font-size:12px;margin-bottom:6px}
+  .rm-press .pr-layout,.rm-press.pr-solving .pr-layout {display:block;padding:0 0 18px}
+  .rm-press .pr-cover {padding:0;height:49vw;margin-bottom:16px}
+  .rm-press .pr-name {font-size:12vw}
+  .rm-press .pr-art {position:absolute;right:-3%;top:2%;width:64%;margin:0}
+  .rm-press .pr-folio {position:absolute;bottom:2%;margin:0;display:block}
+  .rm-press .pr-folio b {font-size:19vw;display:inline-block}
+  .rm-press .pr-folio span {display:block;width:max-content;font-size:12px;margin-top:8px}
+  .rm-press .pr-story {padding:0;border:0}
+  .rm-press .pr-heading {margin-bottom:12px}
+  .rm-press .pr-margin:not(:empty) {margin-top:16px;padding-top:4px}
+  .rm-press .pr-margin small {font-size:12px}
+  .rm-press .pr-start {width:100%;margin-top:14px;padding:10px 16px;font-size:19px}
+  .rm-press .pr-turns {font-size:14px;gap:4px}
+  .rm-press .pr-turns i {margin:0 2px}
+  .rm-press.pr-solving .pr-cover {height:auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:4px 0}
+  .rm-press.pr-solving .pr-art {display:none}
+  .rm-press.pr-solving .pr-name {font-size:8vw}
+  .rm-press.pr-solving .pr-folio {position:static;display:flex;gap:7px}
+  .rm-press.pr-solving .pr-folio b {font-size:10vw}
+  .rm-press.pr-solving .pr-margin:has(blockquote) {width:100%;margin-top:10px}
+  .rm-press .problem .response {display:flex;flex-direction:column;align-items:stretch}
+  .rm-press .problem .splitwork {display:block}
 }
 
 .comphead{border-bottom:1px solid var(--line);background:var(--paper)}.compare,.compare nav,.comparemeta,.compactions{display:flex;align-items:center}.compare{justify-content:space-between;gap:18px;padding-block:15px}.compare nav{gap:3px}.compare nav button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;color:var(--muted);font-size:14px;font-weight:530;min-height:43px;border-radius:8px}.compare nav b{font-weight:600;font-size:12px;opacity:.8}.compare nav [aria-pressed=true]{background:var(--ink);color:var(--paper)}.compare nav [aria-pressed=false]:hover{background:var(--soft)}.compactions{gap:4px}.compare select,.comparemeta select{font-size:14px;max-width:165px;background:var(--soft);border:none;padding:10px 8px}.comparemeta{margin:22px auto 26px;gap:14px;justify-content:space-between}.comparemeta select{max-width:280px;color:var(--blue)}.comparepage{min-height:calc(100vh - 300px)}.comparemeta .hwplain{text-align:left;font-family:var(--body)}.comparemeta .xpbtn{flex:none}.comparepage .hwpage{min-height:300px}
@@ -2013,7 +2366,11 @@ function inviteHash(){if(location.hash.startsWith('#invite/')){db.role='student'
 window.addEventListener('hashchange',inviteHash)
 
 
+const editions=['field','press','optic']
 const roomRegistry = {
+  field:['Экспедиция','Выбрать маршрут','M1 30l12-19 6 9L30 4l13 26z M26 10l5 4 3-4',room_field],
+  press:['Самиздат','Читать и делать пометки','M3 5h38v25H3z M22 6v24 M7 11h11 M7 16h11 M26 11h11 M26 16h11',room_press],
+  optic:['Оптика','Повернуть шкалу','M22 2a15 15 0 1 0 .1 0 M22 9a8 8 0 1 0 .1 0 M22 2v7',room_optic],
   bench:['Верстак','Собери решение по строкам','M4 5h30v24H4z M10 5v24 M16 12h11 M16 17h6 M16 22h9 M37 28l6-21-4-1-6 21 1 5z',room_bench],
   cut:['Монтажная','Поймай момент движения','M2 5h40v24H2z M2 10h40 M2 24h40 M10 5v5m8-5v5m8-5v5m8-5v5 M10 24v5m8-5v5m8-5v5m8-5v5 M19 13l6 4-6 4z',room_cut],
   wall:['Скалодром','Проложи путь по зацепам','M5 27l13-15 4 10L37 5 M3 28l4-5 3 5z M15 10l4-3 4 4-5 3z M20 23l4-5 4 5z M33 7l3-5 5 1-1 5z',room_wall],
@@ -2024,16 +2381,23 @@ const roomRegistry = {
 const roomMemory = new Map()
 let roomCurrent
 function roomShelf() {
-  return `<section class="rm-shelf"><h2>Как решать домашнюю работу?</h2><nav aria-label="Сценарии решения">${
-    Object.entries(roomRegistry).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
+  return `<section class="rm-shelf"><h2>Как решать домашнюю работу?</h2><div class="editions-row">${editions.map(id=>`<button data-scenario="${id}"><strong>${roomRegistry[id][0]} <span>↗</span></strong><small>${roomRegistry[id][1]}</small></button>`).join('')}</div><nav aria-label="Сценарии решения">${
+    Object.entries(roomRegistry).filter(([id])=>!editions.includes(id)).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
   }</nav></section>`
 }
 function roomHtml(key,c) {
   const storeKey=JSON.stringify([c.owner,c.assignment,key,c.tasks.map(t=>t.id)])
   if(!roomMemory.has(storeKey))roomMemory.set(storeKey,{})
   c.mem=roomMemory.get(storeKey)
+  roomCurrent?.release?.()
   roomCurrent=c
   const section=roomRegistry[key][3](c)
+  if(editions.includes(key))return `<div class="room-live hwpage rm-edition" data-room-host="${key}">
+    <nav class="edition-bar" aria-label="Способ решения">
+      <button data-room-close><b>ddphys</b><span>← ${c.back}</span></button>
+      <div>${editions.map(id=>`<button data-edition="${id}" aria-pressed="${key===id}">${roomRegistry[id][0]}</button>`).join('')}</div>
+      ${c.theme||''}
+    </nav><div class="rm-stage">${section}</div></div>`
   return `<div class="room-live hwpage" data-room-host="${key}">
     <nav class="rm-bar" aria-label="Переходы между сценариями">
       <button class="link" data-room-close>← ${c.back}</button>
@@ -2047,7 +2411,7 @@ function roomHtml(key,c) {
 }
 function finishRoom(root) {
   const stage=root.querySelector('.rm-stage')
-  if(!stage){roomCurrent=null;return}
+  if(!stage){roomCurrent?.release?.();roomCurrent=null;return}
   const primary=stage.querySelector('.verdict :is([data-h="next"],[data-next])')
   const route=stage.querySelector('.rm-wall .w-forward,.rm-dispatch .rd-work .rd-go')
   if(primary && route) {
@@ -2066,6 +2430,7 @@ function roomEvents(event) {
     if(!b || b.disabled)return
     const d=b.dataset
     if('roomClose' in d)c.close()
+    else if(editions.includes(d.edition))c.switch(d.edition)
     else if('roomResult' in d)c.summary()
     else if(!b.closest('.problem,.rm-bar') && c.click?.(b,event)){}
     else if('roomPick' in d)c.open(Number(d.roomPick))
@@ -2890,6 +3255,423 @@ function room_air(c) {
 }
 
 
+function room_field(c) {
+  const {tasks,mem:m,esc:e,index}=c, n=tasks.length
+  const nums=tasks.map((_,j)=>j)
+  const active=index>=0
+  m.shelved??=[]
+  if(!active&&m.look!=null&&!tasks[m.look])delete m.look
+  const pending=j=>tasks[j].status==='pending'
+  const later=j=>m.shelved.includes(j)
+  const todo=nums.filter(pending)
+  const upcoming=j=>nums.map(k=>(j+1+k)%n).filter(k=>pending(k)&&k!==j)
+  const first=todo.find(j=>!later(j))??todo[0]??0
+  const i=active?index:m.look??first
+  m.look=i
+  const next=upcoming(i).find(j=>!later(j))??upcoming(i)[0]
+  const t=tasks[i], two=j=>String(j+1).padStart(2,'0')
+  const label=j=>pending(j)?later(j)?'Отложено':'Без ответа':tasks[j].status==='correct'?'Решено':'Ответ открыт'
+  const route=nums.map(j=>`<button type="button" ${active?'data-room-pick':'data-field-pick'}="${j}" aria-label="${two(j)} · ${e(tasks[j].title)} · ${label(j)}" ${j===i?'aria-current="step"':''} class="${pending(j)?later(j)?'later':'':tasks[j].status}">${two(j)}<i></i></button>`).join('')
+  c.click=b=>{
+    if(b.hasAttribute('data-room-pick')) {
+      m.list=false
+      return false
+    }
+    if(b.dataset.fieldPick!==undefined)m.look=+b.dataset.fieldPick
+    else if(b.hasAttribute('data-field-shelf')){
+      if(later(i))m.shelved=m.shelved.filter(j=>j!==i)
+      else {
+        m.shelved.push(i)
+        m.look=next??i
+      }
+    }else if(b.hasAttribute('data-field-all'))m.list=!m.list
+    else return false
+    c.update()
+    return true
+  }
+  function paint(canvas) {
+    const ctx=canvas.getContext('2d')
+    const size=canvas.getBoundingClientRect()
+    if(!size.width||!size.height)return
+    const ratio=Math.min(window.devicePixelRatio||1,2)
+    canvas.width=Math.round(size.width*ratio)
+    canvas.height=Math.round(size.height*ratio)
+    const w=size.width,h=size.height, night=document.documentElement.dataset.theme==='dark'
+    ctx.scale(ratio,ratio)
+    let seed=217
+    const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+    const poly=(color,points)=>{
+      ctx.fillStyle=color;ctx.beginPath()
+      points.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y))
+      ctx.closePath();ctx.fill()
+    }
+    const disk=(x,y,r,color)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+    }
+    const small=w<680
+    const ground=night?'#101c2a':'#132c2b'
+    const sunx=(small ? .78 : .73)*w, suny=h*(small ? .475 : .325)
+    const sunr=Math.min(w*(small ? .18 : .125),h*.22)
+    ctx.fillStyle=night?'#15273e':'#efe6c8'
+    ctx.fillRect(0,0,w,h)
+    if(night)for(let k=0;k<170;k++)disk(rand()*w,rand()*h*.63,rand()*.95,'#ffecbf')
+    disk(sunx,suny,sunr,night?'#f0e5ca':'#ef502e')
+    if(night){
+      for(let j=0;j<120;j++){
+        const q=rand()*Math.PI*2,r=rand()*sunr*.95
+        disk(sunx+Math.sin(q)*r,suny+Math.cos(q)*r,rand()*sunr*.045,'#d5d2bb')
+      }
+    }
+    for(let j=0;j<21;j++){
+      let x=rand()*w,y=(rand()*.34+.1)*h,l=rand()*w*.14
+      poly(night?'#17334b69':'#fff4d984',[[x,y],[x+l*.34,y-h*.004],[x+l,y],[x+l*.65,y+h*.002]])
+    }
+    const ridge=(dots,base,facet,cap,depth)=>{
+      const points=dots.map(([x,y])=>[x*w,(small ? .25+.62*y : y)*h])
+      const line=(a,b,amplitude,out)=>{
+        const dx=b[0]-a[0]
+        if(dx<3){out.push(b);return}
+        const p=[(a[0]+b[0])/2,(a[1]+b[1])/2+amplitude*(rand()-.5)]
+        line(a,p,amplitude*.57,out);line(p,b,amplitude*.57,out)
+      }
+      const outline=[points[0]], spans=[]
+      for(let j=1;j<points.length;j++){
+        const mark=outline.length-1
+        line(points[j-1],points[j],h*depth,outline)
+        spans.push(outline.slice(mark))
+      }
+      poly(base,[[0,h],...outline,[w,h]])
+      for(const part of spans){
+        const a=part[0],b=part.at(-1)
+        if(a[1]<b[1])poly(facet,[...part,[a[0]+(b[0]-a[0])*.32,b[1]+.11*h],[a[0]+.009*w,a[1]+.08*h]])
+        if(cap){
+          for(let j=1;j<part.length;j++){
+            const l=part[j-1],q=part[j],r=rand()
+            const len=h*Math.max(.005,.62-l[1]/h)*(.03+r*.38)
+            if(r>.11)poly(cap,[l,q,[q[0]-len*.48,q[1]+len],[l[0]-len*.22,l[1]+len*.35]])
+          }
+        }
+      }
+      return outline
+    }
+    ridge([[0,.55],[.13,.48],[.19,.57],[.37,.44],[.42,.47],[.56,.34],[.59,.38],[.66,.28],[.74,.455],[.89,.29],[1,.41]],night?'#375672':'#b5b596',night?'#304761':'#959e88',night?'#8e9fb4':'#fff6da',.048)
+    ridge([[0,.53],[.18,.61],[.42,.51],[.50,.57],[.64,.415],[.692,.47],[.775,.33],[.815,.39],[.87,.305],[.91,.33],[.975,.207],[1,.24]],night?'#244461':'#587c73',night?'#1a3049':'#355e58',night?'#99b5c8':'#e5e7cc',.041)
+    ridge([[0,.51],[.18,.62],[.36,.59],[.52,.68],[.67,.64],[.83,.49],[.86,.52],[1,.405]],night?'#1d344c':'#2e605c',night?'#182942':'#1c4847',null,.032)
+    const trail=[[0,.62],[.13,.67],[.26,.725],[.44,.7],[.58,.77],[.67,.706],[.77,.69],[.84,.605],[.9,.63],[1,.55]]
+    const trees=ridge(trail,ground,ground,null,.018)
+    for(const [x,y] of trees){
+      const len=(.007+rand()**2*.05)*h
+      poly(ground,[[x-len/6,y+10],[x,y-len],[x+len/5,y+8]])
+    }
+    ctx.fillStyle=ground;ctx.fillRect(0,h*.76,w,h*.25)
+    // The camp follows the selected task. Revisit any point without spending XP.
+    const stop = j => {
+      const f=j/Math.max(1,n-1)
+      return [w*((small ? .63 : .7) + (small ? .225 : .242)*f),
+        h*((small ? .645 : .65) - (small ? .067 : .11)*f + .016*Math.sin(f*8))]
+    }
+    const [cx,cy]=stop(i)
+    if(n>1){
+      ctx.save()
+      ctx.lineWidth=1.3
+      ctx.setLineDash([3,4])
+      ctx.strokeStyle='#fff2be'
+      ctx.beginPath()
+      nums.forEach(j=>ctx.lineTo(...stop(j)))
+      ctx.stroke()
+      for(const j of nums)if(j!==i){
+        const [x,y]=stop(j)
+        disk(x,y,small?3.5:5,ground)
+        disk(x,y,small?2.25:3.5,later(j)?'#e99a65':pending(j)?'#ffedb8':'#94ecaf')
+      }
+      ctx.restore()
+    }
+    const s=Math.max(.46,Math.min(1,w/1040))
+    ctx.save();ctx.translate(cx,cy);ctx.scale(s,s)
+    poly(ground,[[-180,125],[-22,10],[45,0],[180,130]])
+    poly('#f7bf5c',[[-24,14],[-5,-21],[33,-16],[51,11],[16,15]])
+    poly('#ea542e',[[-5,-21],[33,-16],[51,11],[16,15]])
+    poly('#1a302d',[[-18,11],[-5,-16],[-1,12]])
+    ctx.fillStyle='#c6b18c';ctx.fillRect(48,-57,2,73)
+    poly('#fc5e37',[[50,-57],[80,-51],[50,-44]])
+    ctx.restore()
+    for(let k=0;k<Math.min(82000,w*h*.08);k++){
+      ctx.fillStyle=k%2?'#112b3020':'#fff5da26'
+      ctx.fillRect(rand()*w,rand()*h,rand()*1.5+.35,rand()*1.1+.5)
+    }
+    const birds=small?4:9
+    for(let k=0;k<birds;k++){
+      const x=w*(small ? .51 : .544)+k*12,y=h*(small ? .44 : .236)-12*Math.sin(k*.48)+rand()*5
+      ctx.strokeStyle=night?'#efe7c8':'#122f2d';ctx.lineWidth=1.4
+      ctx.beginPath();ctx.moveTo(x-4,y-2);ctx.lineTo(x,y);ctx.lineTo(x+5,y-3);ctx.stroke()
+    }
+  }
+  c.after=root=>{
+    const advance=root.querySelector('.fd-answer .verdict :is([data-h="next"],[data-next])')
+    if(advance){
+      if(next==null)advance.setAttribute('data-room-result','')
+      else advance.dataset.roomPick=next
+      advance.textContent=next==null?'Итоги работы ↗':(later(next)?'К отложенной · ':'Далее · ')+two(next)+' →'
+    }
+    const canvas=root.querySelector('.fd-scene')
+    if(!canvas)return
+    paint(canvas)
+    const observe=new ResizeObserver(()=>{
+      if(canvas.isConnected)paint(canvas)
+      else observe.disconnect()
+    })
+    observe.observe(canvas)
+    const follow=new MutationObserver(()=>{
+      if(canvas.isConnected)paint(canvas)
+      else follow.disconnect()
+    })
+    follow.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+    c.release=()=>{observe.disconnect();follow.disconnect()}
+  }
+  const alt=`<button class="fd-index" data-field-all>${m.list?'Закрыть список':'Все задачи'} ${m.list?'−':'+'}</button>`
+  const list=m.list?`<div class="fd-manifest">${tasks.map((p,j)=>`<button data-room-pick="${j}"><b>${two(j)}</b><span>${e(p.title)}</span><small>${label(j)}</small></button>`).join('')}</div>`:''
+  const progress=`<button data-room-result class="fd-result">${tasks.filter(x=>x.status==='correct').length} из ${n} решено · ${c.xp} XP ↗</button>`
+  if(active)return `<section class="rm-field fd-solve">
+    <header><button data-room-pick="-1">← К маршруту</button>${progress}</header>
+    <div class="fd-log"><aside><div>Полевой журнал</div><b>${two(i)}</b><nav>${route}</nav>${alt}${list}</aside>
+      <div class="fd-answer">${c.solve()}</div></div>
+  </section>`
+  return `<section class="rm-field fd-land"><canvas class="fd-scene" aria-hidden="true"></canvas>
+    <div class="fd-copy"><div class="fd-meta"><i></i> Физика &nbsp; / &nbsp; Полевой практикум</div>
+    <h1 class="${t.title.length>=19?'fd-long':t.title.length>13?'fd-medium':''}">${e(t.title)}<em>.</em></h1>
+    <div class="fd-deadline">${e(c.due)} &nbsp; · &nbsp; ${label(i)} &nbsp; · &nbsp; ${pending(i)?'до '+t.max:t.xp} XP</div>
+    <div class="fd-launch"><button data-room-pick="${i}">${pending(i)?'Решить задачу':'Открыть разбор'} <b>↗</b></button>
+    ${pending(i)&&todo.length>1?`<button data-field-shelf>${later(i)?'Вернуть в план':'Отложить'}</button>`:''}</div></div>
+    <div class="fd-path"><div class="fd-legend"><b>${e(c.title)}</b>${progress}</div>
+    <div class="fd-controls"><nav aria-label="Задачи маршрута">${route}</nav>${alt}</div>${list}</div>
+    </section>`
+}
+
+
+function room_optic(c) {
+  const {tasks, index, mem:m, esc:e} = c
+  const n = tasks.length, working = index >= 0, step = 360 / n
+  const wrap = i => (i % n + n) % n
+  const num = i => String(i + 1).padStart(2, '0')
+  const state = t => t.status === 'correct' ? 'Решено' : t.status === 'skipped' ? 'Ответ открыт' : 'Без ответа'
+  if (working) m.optic = index
+  if (!tasks[m.optic]) m.optic = Math.max(0, tasks.findIndex(t => t.status === 'pending'))
+  const i = m.optic
+  const keys = tasks.map((t,j) => {
+    const a = j * step * Math.PI / 180
+    return `<button type="button" class="ot-key" data-ot="${j}" ${working ? 'data-room-pick="'+j+'"' : ''}
+      style="--x:${50+44*Math.sin(a)}%;--y:${50-44*Math.cos(a)}%"
+      aria-label="${num(j)}. ${e(t.title)}. ${state(t)}" aria-current="${j === i}"
+      title="${e(t.title)}">${num(j)}${t.status === 'pending' ? '' : '<sup>'+(t.status === 'correct'?'✓':'–')+'</sup>'}</button>`
+  }).join('')
+  const result = '<button type="button" class="ot-link" data-room-result>Итоги ↗</button>'
+  if (working) {
+    const guide = m.guide ?? 0
+    c.input = input => {
+      if (!input.matches('[data-ot-guide]')) return
+      m.guide = Number(input.value)
+      const box = input.closest('.rm-optic')
+      box.style.setProperty('--line',m.guide+'%')
+      box.querySelector('.ot-line').hidden = !m.guide
+      input.setAttribute('aria-valuetext',m.guide ? m.guide+'%' : 'Выключена')
+    }
+    return `<section class="rm-optic ot-work" style="--line:${guide}%">
+      <div class="ot-tools"><button type="button" class="ot-link" data-room-pick="-1">← Шкала</button>
+      <nav aria-label="Задачи">${keys}</nav>${result}</div>
+      <div class="ot-sheet"><label class="ot-guide">Линейка
+      <input data-ot-guide type="range" min="0" max="100" value="${guide}" aria-valuetext="${guide ? guide+'%' : 'Выключена'}">
+      <span>0 — выкл.</span></label>
+      <div class="ot-page"><div class="ot-line" aria-hidden="true" ${guide?'':'hidden'}></div>${c.solve()}</div></div></section>`
+  }
+  const rings = Array.from({length:94},(_,k)=>`<circle r="${3+k*2.76}"/>`).join('')
+  const scale = Array.from({length:180},(_,k)=>`<path transform="rotate(${2*k})" d="M0 -242v${k%5?5:13}"/>`).join('')
+  c.after = root => {
+    const box = root.querySelector('.rm-optic'), dial = box.querySelector('.ot-dial')
+    const aperture = box.querySelector('.ot-go'), buttons = box.querySelectorAll('.ot-key')
+    let angle = i*step, drag
+    function turn(deg, snap) {
+      angle = snap ? Math.round(deg/step)*step : deg
+      dial.style.setProperty('--angle',angle+'deg')
+      const j = wrap(Math.round(angle/step))
+      if (m.optic === j) return
+      m.optic = j
+      buttons.forEach((b,k)=>b.setAttribute('aria-current',String(k===j)))
+      aperture.dataset.roomPick = j
+      aperture.querySelector('b').textContent = num(j)
+      box.querySelector('.ot-name').textContent = tasks[j].title
+      box.querySelector('.ot-state').textContent = state(tasks[j])
+    }
+    function move(delta) { turn(angle + delta*step,true) }
+    box.addEventListener('keydown', ev => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || n===1) return
+      const d = {ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[ev.key]
+      if (!d) return
+      ev.preventDefault()
+      move(d)
+      aperture.focus({preventScroll:true})
+    })
+    function bearing(ev) {
+      const r = dial.getBoundingClientRect()
+      return Math.atan2(ev.clientY-r.top-r.height/2,ev.clientX-r.left-r.width/2)*180/Math.PI
+    }
+    dial.onpointerdown = ev => {
+      if (n===1 || !ev.isPrimary || ev.button!==0 || ev.target.closest('button')) return
+      drag = {id:ev.pointerId,last:bearing(ev)}
+      dial.setPointerCapture(ev.pointerId)
+      dial.classList.add('ot-moving')
+    }
+    dial.onpointermove = ev => {
+      if (drag?.id !== ev.pointerId) return
+      const now = bearing(ev)
+      turn(angle+(now-drag.last+540)%360-180,false)
+      drag.last = now
+    }
+    dial.onlostpointercapture = ev => {
+      if (drag?.id !== ev.pointerId) return
+      drag = null
+      dial.classList.remove('ot-moving')
+      turn(angle,true)
+    }
+    box.onclick = ev => {
+      const b = ev.target.closest('[data-ot],[data-turn]')
+      if (!b) return
+      if (b.dataset.turn) move(Number(b.dataset.turn))
+      else {
+        const delta = wrap(Number(b.dataset.ot)-m.optic)
+        move(delta>n/2 ? delta-n : delta)
+      }
+    }
+  }
+  const arrow = (dir,label) => n===1 ? '' : `<button type="button" class="ot-arrow" data-turn="${dir}" aria-label="${label}"><svg viewBox="0 0 72 40" aria-hidden="true" style="transform:scaleX(${dir})"><path d="M2 20H68L50 2M68 20L50 38"/></svg></button>`
+  return `<section class="rm-optic ot-field">
+    <div class="ot-meta"><div><strong>${e(c.title)}</strong><span>${e(c.due)}</span></div>${result}</div>
+    <div class="ot-axis">${arrow(-1,'Предыдущая задача')}
+    <div class="ot-dial" style="--angle:${i*step}deg">
+    <svg class="ot-scale" viewBox="-300 -300 600 600" aria-hidden="true"><circle r="242"/>${scale}</svg>
+    <div class="ot-lens"><svg viewBox="-215 -215 430 430" aria-hidden="true">
+      <g transform="translate(-17 0)">${rings}</g><g class="ot-float">${rings}</g>
+    </svg></div>
+    <div class="ot-index" aria-hidden="true"></div>${keys}
+    <button type="button" class="ot-go" data-room-pick="${i}"><b>${num(i)}</b>Решать</button>
+    </div>${arrow(1,'Следующая задача')}</div>
+    <div class="ot-caption" aria-live="polite" aria-atomic="true"><span class="ot-state">${state(tasks[i])}</span>
+    <h2 class="ot-name">${e(tasks[i].title)}</h2></div>
+    <div class="ot-foot"><span>Решено ${tasks.filter(t=>t.status==='correct').length} из ${n}</span>
+    <span>${n===1?'Нажмите на центр':'Вращайте диск или выберите номер'}</span></div>
+  </section>`
+}
+function room_press(c) {
+  const m = c.mem, e = c.esc, n = c.tasks.length, solving = c.index >= 0
+  const i = solving ? c.index : Math.min(m.page || 0, n - 1)
+  m.page = i
+  const t = c.tasks[i], notes = m.notes ||= [], note = notes[i] ||= {}
+  const number = x => String(x + 1).padStart(2, '0')
+  const marked = m.mark === i
+  const state = t.status === 'correct' ? 'Решено' : t.status === 'skipped' ? 'Ответ открыт' : 'К решению'
+  const lines = (count, draw) => Array.from({length:count}, (_, k) => draw(k)).join('')
+  const art = `<svg class="pr-art" viewBox="0 0 480 380" aria-hidden="true" fill="none" stroke="currentColor">
+    <g transform="rotate(${-13+i*4} 240 190)">
+    <circle cx="248" cy="185" r="153" fill="var(--red)" stroke="none"/>
+    ${lines(60,k=>`<path d="M248 21v${k%5?8:25}" transform="rotate(${k*6} 248 185)" stroke-width="${k%5?1:3}"/>`)}
+    <ellipse cx="248" cy="185" rx="227" ry="54" stroke-width="3"/>
+    <path d="M16 185H460M248 0V365" stroke-dasharray="5 5"/>
+    <g transform="translate(209 170) rotate(32)">
+    <circle r="118" fill="currentColor" stroke="var(--stock)" stroke-width="5"/>
+    ${lines(45,k=>{const y=k*5-110, x=Math.sqrt(114**2-y*y);return `<path d="M${-x} ${y}h${x*(1.4-y/220)}" stroke="var(--stock)" stroke-width="${2.3-y/55}"/>`})}
+    </g>
+    <path d="M21 185a227 54 0 0 0 454 0" stroke="var(--stock)" stroke-width="10"/>
+    <path d="M21 185a227 54 0 0 0 454 0" stroke-width="3"/>
+    <circle cx="413" cy="222" r="22" fill="currentColor" stroke="var(--stock)" stroke-width="4"/>
+    <path d="M413 222L101 333" stroke="currentColor" stroke-width="4"/>
+    <path d="M95 335l22-20 7 18z" fill="currentColor"/>
+    <text x="80" y="360" fill="currentColor" font-family="serif" font-style="italic" font-size="34">v</text>
+    </g></svg>`
+  const direction = m.turn
+  delete m.turn
+  const focus = m.focus
+  delete m.focus
+  c.after = root => {
+    if (focus) root.querySelector('.rm-press ' + focus)?.focus()
+  }
+  c.input = input => {
+    if (input.matches('[data-pr-note]')) note.body = input.value
+  }
+  c.click = button => {
+    const action = button.dataset.press
+    if (!action) return false
+    if (action === 'turn') {
+      const next = Number(button.dataset.page)
+      m.turn = next > i ? 'forward' : 'back'
+      m.page = next
+      m.focus = '.pr-heading'
+      c.open(-1)
+      return true
+    }
+    if (action === 'clip') {
+      const source = button.closest('.rm-press').querySelector('.pr-source, .problem .prompt')
+      if (!source) return true
+      const selection = source.ownerDocument.getSelection()
+      const selected = selection && !selection.isCollapsed && source.contains(selection.anchorNode) && source.contains(selection.focusNode)
+      const clean = node => {
+        node.querySelectorAll('.katex-html,annotation,svg,style,script').forEach(el=>el.remove())
+        return node.textContent.replace(/\s+/g,' ').trim()
+      }
+      const quote = selected && clean(selection.getRangeAt(0).cloneContents())
+      const parts = clean(source.cloneNode(true)).match(/[^.!?]+[.!?]*/g) || []
+      note.part = quote ? -1 : ((note.part ?? -1) + 1) % Math.max(parts.length,1)
+      note.quote = quote || parts[note.part]?.trim() || t.title
+      m.focus = '[data-pr-note]'
+    } else if (action === 'clear') {
+      delete notes[i]
+      m.focus = '[data-press="clip"]'
+    } else if (action === 'mark') {
+      m.mark = marked ? null : i
+      m.focus = '[data-press="mark"]'
+    } else return false
+    c.update()
+    return true
+  }
+  const turn = (page,label) => `<button type="button" data-press="turn" data-page="${page}">${label}</button>`
+  const margin = `<div class="pr-margin">
+    ${note.quote ? `<blockquote>${e(note.quote)}</blockquote>
+      <textarea data-pr-note rows="2" aria-label="Заметка на полях" placeholder="Моя заметка…">${e(note.body || '')}</textarea>
+      <button type="button" data-press="clear">Стереть пометку</button>` : ''}
+    ${!solving ? `<button type="button" data-press="clip">✎ ${note.quote?'Сменить цитату':'На поля'}</button>
+    <small>Выделите текст или нажмите, чтобы выбрать ${note.quote?'следующее':'первое'} предложение.</small>` : ''}
+    </div>`
+  return `<section lang="ru" class="rm-press ${solving?'pr-solving':''}">
+    <div class="pr-sheet ${direction || ''}">
+      <div class="pr-strip"><strong>Физика / Самиздат</strong><span>${e(c.title)}</span><span>${e(c.due)}</span></div>
+      <div class="pr-controls">
+        <button type="button" data-press="mark" aria-pressed="${marked}">${marked?'Снять закладку':'Заложить страницу'}</button>
+        ${m.mark != null && !marked ? turn(m.mark,'К закладке · '+number(m.mark)):''}
+        <button type="button" data-room-result>Итоги</button>
+      </div>
+      <div class="pr-layout">
+        <div class="pr-cover">
+          <div class="pr-name">Самиздат</div>
+          ${art}
+          <div class="pr-folio"><b>${number(i)}</b><span>из ${number(n-1)}<br>${state}</span></div>
+          ${solving?margin:''}
+        </div>
+        <div class="pr-story">
+          ${solving ? `<button type="button" class="pr-heading" data-room-pick="-1">← К чтению и пометкам</button>${c.solve()}` :
+           `<h2 tabindex="-1" class="pr-heading">${e(t.title)}</h2>
+           <div class="rich pr-source">${t.text}</div>
+           ${margin}
+           <button type="button" class="pr-start" data-room-pick="${i}">${t.status==='pending'?'Решить':'Открыть разбор'} <span>↗</span></button>`}
+        </div>
+      </div>
+      <div class="pr-turns">
+        ${i ? turn(i-1,'← Назад') : '<span>ФИЗ / 01</span>'}
+        <span aria-hidden="true">${lines(n,k=>`<i class="${k===i?'active':''}"></i>`)}</span>
+        ${i<n-1 ? turn(i+1,'Листать →') : '<button type="button" data-room-result>Итоги →</button>'}
+      </div>
+    </div>
+  </section>`
+}
+
+
 let roomMode='', roomReturn=''
 function defaultRoomAssignment() {
   return view==='hw' ? findA(pageId) : available().find(x=>stat(x).remaining)||available()[0]
@@ -2924,7 +3706,7 @@ function renderRoomsLocal(root){
     }),
     solve:()=>problem(a,step),
     open:i=>go('hw',a.id,a.tasks[i]??null),
-    update:render,theme:themeButton(),back:standalone?'Варианты':roomReturn==='home'?'На главную':'К заданию',
+    update:render,theme:themeButton(),back:standalone?'Варианты 0–5':roomReturn==='home'?'На главную':'К заданию',
     close:()=>{roomMode='';go(roomReturn,roomReturn==='home'?'':a.id)},
     switch:key=>enterLocalRoom(key,a),
     summary:()=>go('hw',a.id,'summary')
@@ -3004,7 +3786,17 @@ function render(){
  finishRoom(root)
  }
  if(!standalone&&db.role==='teacher') view='groups'
- if(standalone||!inviteHash()) render()
+ if(standalone||!inviteHash()){
+   const hash=location.hash.slice(1)
+   const edition=editions.includes(hash)?hash:standalone&&!hash?'field':''
+   if(edition&&db.role==='student'){
+     roomReturn=view
+     roomMode=edition
+     pageId='flight'
+     view='hw'
+   }
+   render()
+ }
  })();
 </script>
 <script type="text/plain" id="third-party-notices">

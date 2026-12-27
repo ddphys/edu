@@ -2,7 +2,29 @@
 
 Double-click [index.html](index.html) to open the self-contained offline prototype.
 
-**Start with variant 3, «Студия».** The problem and diagram are easy to scan, and the answer has one primary button. The blue cover, lesson title, and task list keep the connection to the course. This is a design assessment. Students have yet to compare the variants.
+The file now opens on **«Экспедиция»**. Use **«Варианты 0–5»** to return to the [original comparison](index.html#classic).
+
+## Three ways to work
+
+Switch directly using the three names above the work. These are design experiments. Each opens the same six demo tasks and shares grading. Route choices, reading marks and the line guide stay in this tab until refresh. The references informed the interaction concepts. All artwork here is original code.
+
+| Opening | Student action | How to judge it |
+| --- | --- | --- |
+| [Экспедиция](index.html#field) | Preview one task against a changing landscape, set it aside without losing XP, open the complete route or work in the field journal. | Can students identify the next unsolved task and come back to a deferred one? The reference is the serialized climb in [Dawn Wall](https://awards.journalists.org/entries/dawn-wall/), an Online Journalism Awards finalist. |
+| [Самиздат](index.html#press) | Leaf through an illustrated publication, clip part of the text, annotate it, place one bookmark and bring the note into the solution. | Can students extract the relevant given and return to it without copying the whole question? See the illustrated narrative [The Boat](https://www.matthuynh.com/stories/theboat-9rw43). |
+| [Оптика](index.html#optic) | Rotate the dial, choose a numbered position directly or use the arrow keys, then move a reading guide over the working page. | Can students pick a task and track the line they were reading? The reference is the turning globe in [Radio Garden](https://www.dutchdesignawards.nl/en/gallery/radio-garden/), a Dutch Design Awards nominee. |
+
+Direct links select a starting view on page load. Switch with the top bar in an open file. The previous six tools remain available from the assignment overview.
+
+| Preview | Desktop | Phone |
+| --- | --- | --- |
+| Экспедиция | [Light](evidence/field-1440-light.jpg) · [Dark](evidence/field-1440-dark.jpg) | [Light](evidence/field-390-light.jpg) · [Dark](evidence/field-390-dark.jpg) |
+| Самиздат | [Light](evidence/press-1440-light.jpg) · [Dark](evidence/press-1440-dark.jpg) | [Light](evidence/press-390-light.jpg) · [Dark](evidence/press-390-dark.jpg) |
+| Оптика | [Light](evidence/optic-1440-light.jpg) · [Dark](evidence/optic-1440-dark.jpg) | [Light](evidence/optic-390-light.jpg) · [Dark](evidence/optic-390-dark.jpg) |
+
+## Original comparison
+
+**For the six controlled variants, start with 3, «Студия».** The problem and diagram are easy to scan, and the answer has one primary button. The blue cover, lesson title, and task list keep the connection to the course. This is a design assessment. Students have yet to compare the variants.
 
 Layout is the main issue. The abrupt font change reinforces the impression that the lesson has ended. On the same task, switch from 0 to 1 to compare typography and from 0 to 2 to compare layout. The selected task and progress carry over.
 
@@ -54,8 +76,8 @@ During review, the [demo course URL](https://ddphys.vercel.app/#/course/demo) op
 
 All six variants share the first demo lesson's six tasks, diagrams, answers, hints, solutions, and XP rules. The maximum is **75 XP**. Variant 0 reproduces the main flow and styling. The comparison controls, examples, and simulated grading are prototype features.
 
-- **24 offline Chrome combinations passed** across six variants, 1440 × 900 and 390 × 844, and both themes. Checks covered invalid format, wrong answers, two hints, minimum XP, locking a correct field, single and multiple selections, graphs, and worked solutions. Photo checks covered upload, pending status, sample teacher markup, and corrected resubmission. The recorded score was **3 + 16 + 4 + 10 + 10 + 20 = 63 XP**.
-- **84 additional offline scenario inspections passed** at 1440 and 390 px in both themes.
+- **24 offline combinations passed in both Chrome and Edge** across six variants, 1440 × 900 and 390 × 844, and both themes. Checks covered invalid format, wrong answers, two hints, minimum XP, locking a correct field, single and multiple selections, graphs, and worked solutions. Photo checks covered upload, pending status, sample teacher markup, and corrected resubmission. The recorded score was **3 + 16 + 4 + 10 + 10 + 20 = 63 XP**.
+- **132 Edge inspections passed** on the current comparison file at 1440 and 390 px in both themes. Each run covered the opening, overview, entry, work and photo views of all nine workflows. A wrong answer in the expedition, a hint in the booklet and a correction on the optical dial produced **11 XP** once.
 - All images loaded. No horizontal scrolling, external requests, or console errors were observed. Mobile testing used browser emulation. Physical phone and student testing remain open.
 
 Photos stay in the browser. Rankings and teacher reviews use sample data, and teacher accounts are unavailable. Use fictional data. **«Сбросить данные»** clears this prototype's data. The file includes answers and license information for the fonts and KaTeX.
