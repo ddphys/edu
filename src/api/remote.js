@@ -164,6 +164,7 @@ export function createRemoteApi({
 
     async resetProgress(courseId) {
       const { progress } = await act('reset', `reset/${courseId ?? ''}`, { course: courseId })
+      pending.clear() // an unconfirmed answer from before the reset must not come back
       return progress
     },
 

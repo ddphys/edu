@@ -40,6 +40,10 @@ the database, the site with its API, Caddy (HTTPS) and a nightly backup.
 
 Send students the printed link: `https://ddphys.ru/account#invite=…`.
 
+**EGE form.** It is kept in the database only while the teacher is signed in; otherwise it stays in
+the browser and is sent after the next sign in. The browser copy remains after signing out, so do not
+use the form on a student's computer.
+
 **Backups.** A dump is made at start and then daily in `server/backups/`, 14 are kept. They are on
 the same disk as the database, so copy them elsewhere at least weekly:
 `scp -r root@SERVER:edu/server/backups ./`.

@@ -12,14 +12,17 @@ if [ "$yes" != yes ]; then
   read -r answer
   [ "$answer" = yes ] || exit 1
 fi
-# Keep the safety copy and the chosen file out of rotation
+# Keep the chosen file out of rotation, then save the current database
 copy=$(mktemp)
+trap 'rm -f "$copy"' EXIT
 cp "$file" "$copy"
 docker compose run --rm -e KEEP=1000 --entrypoint sh backup /backup.sh
+# Load into a new database first: a damaged file must not leave the site without data
+docker compose exec -T db dropdb -U edu --if-exists --force edu_restore
+docker compose exec -T db createdb -U edu edu_restore
+docker compose exec -T db pg_restore -U edu -d edu_restore --no-owner --exit-on-error < "$copy"
 docker compose stop app
 docker compose exec -T db dropdb -U edu --force edu
-docker compose exec -T db createdb -U edu edu
-docker compose exec -T db pg_restore -U edu -d edu --no-owner --exit-on-error < "$copy"
-rm -f "$copy"
+docker compose exec -T db psql -U edu -d postgres -v ON_ERROR_STOP=1 -qc 'ALTER DATABASE edu_restore RENAME TO edu'
 docker compose up -d --wait app
 echo "Restored from $file"

@@ -34,6 +34,8 @@ export function withServerSync(store, { fetch = (...args) => globalThis.fetch(..
     })
     if (response.status === 401 || response.status === 403) {
       off = true
+      // The session ended after the copy was already in the database: say that saving stopped
+      if (synced !== null) setFailed(true)
       return null
     }
     if (!response.ok) throw new Error(`Ошибка сервера (${response.status})`)
@@ -95,6 +97,7 @@ export function withServerSync(store, { fetch = (...args) => globalThis.fetch(..
     },
     async retry() {
       await store.retry()
+      off = false
       failed = false
       await sync()
       emit()

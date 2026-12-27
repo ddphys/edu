@@ -419,6 +419,16 @@ describe('the teacher', () => {
     assert.equal(a.getSnapshot().status, 'ok')
   })
 
+  it('says that saving stopped when the teacher session ends', async () => {
+    const t = await teacher()
+    const store = withServerSync(createLocalEgeStore({ storage: memoryStorage(), win: null }), { fetch: t.fetch, delay: 5 })
+    await store.ready
+    await t.post('api/logout')
+    store.put('students', { id: 's9', name: 'After Logout' })
+    await store.sync()
+    assert.equal(store.getSnapshot().status, 'err')
+  })
+
   it('leaves the EGE form local without a teacher', async () => {
     const store = withServerSync(createLocalEgeStore({ storage: memoryStorage(), win: null }), { fetch: client(server).fetch })
     await store.ready

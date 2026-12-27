@@ -2,6 +2,7 @@
 // although the build folder contains them (content/courses/*/answers.json).
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { ID_PATTERN } from '../../src/content/validate.js'
 import { IMAGE_NAME } from '../../src/content/text.js'
 import { isStaff } from './auth.js'
@@ -49,7 +50,7 @@ export default async function staticRoutes(app) {
     return send(req, reply, path.join(config.contentDir, 'courses', id, 'images', name), 'public, max-age=3600')
   })
 
-  app.get('/account', async (req, reply) => send(req, reply, new URL('./pages/account.html', import.meta.url).pathname))
+  app.get('/account', async (req, reply) => send(req, reply, fileURLToPath(new URL('./pages/account.html', import.meta.url))))
 
   app.get('/*', async (req, reply) => {
     let name = req.params['*']
