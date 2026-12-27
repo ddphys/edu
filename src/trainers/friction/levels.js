@@ -1,5 +1,5 @@
-// Карта уровней тренажёра «Сила трения» (план: docs/trainer-friction.md, раздел «Уровни»).
-// ready: false — уровень ещё не сделан, на карте он с пометкой «скоро» и не открывается.
+// Friction trainer level map. See the levels in docs/trainer-friction.md.
+// ready: false marks an unfinished level as coming soon and prevents access.
 export const LEVELS = [
   { n: 1, title: 'Горизонтальный стол', about: 'Брусок на неподвижной опоре: покой, скольжение и когда трения нет', ready: true },
   { n: 2, title: 'Наклонная плоскость и стена', about: 'Трение вверх или вниз по склону и когда ответ зависит от силы', ready: true },

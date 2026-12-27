@@ -1,7 +1,7 @@
-// Уровень 2. Наклонная плоскость и стена: опора неподвижна, тело — брусок.
-// Ситуации и ответы — из docs/trainer-friction-tasks.md (ключ), менять их нельзя.
-// Формат и обозначения — как в level1.js. Направления: up / down — вверх / вниз по склону
-// (у стены — просто вверх / вниз). Зеркало отражает склон или стену, но не «вверх / вниз».
+// Level 2 uses a block on a stationary incline or wall.
+// Do not change scenarios or answers from the key in docs/trainer-friction-tasks.md.
+// Use the format and notation from level1.js. up and down follow the incline
+// or the vertical wall. Mirroring the surface preserves these directions.
 const slope = { level: 2, surface: 'incline', body: 'брусок', support: 'наклонной плоскости' }
 const wall = { level: 2, surface: 'wall', body: 'брусок', support: 'стены' }
 
@@ -102,7 +102,7 @@ export const level2 = [
     ...slope,
     id: '2.9',
     text: () => `Брусок удерживают силой $F$ вверх вдоль склона. Брусок покоится. Больше $F$ или меньше ${MG} — неизвестно.`,
-    // Величина силы неизвестна — стрелка пунктиром
+    // A dashed arrow indicates an unknown force magnitude.
     figure: { arrows: [{ kind: 'F', dir: 'up', mode: 'pull', dash: true, label: F }] },
     type: 'unknown',
     why: () => `Всё зависит от того, больше F или меньше ${MG}.`,

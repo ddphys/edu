@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `e4631f8`. PR #37 proposes a separate status update.
+Current as of 2026-12-27, `main` at `ae85b7c`. PR #37 proposes a separate status update.
 
 ## Workstreams
 

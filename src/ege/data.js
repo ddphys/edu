@@ -1,21 +1,21 @@
-// Формат файла данных бланка (ege-данные.json) и слияние копий. Чистые функции.
+// Pure functions for the 'ege-blank' JSON format and merging copies.
 //
 // { app: 'ege-blank', version: 1, savedAt, students: { id: {...} }, exams: { id: {...} },
-//   deleted: { 'exams/<id>': время }, conflicts: { 'exams/<id>': { at, keys, other } } }
+//   deleted: { 'exams/<id>': timestamp }, conflicts: { 'exams/<id>': { at, keys, other } } }
 //
-// Служебные поля записи (в интерфейс не попадают):
-//   _t  — время последнего изменения (мс)
-//   _vv — { вкладка: время её последнего изменения } — по нему видно, знала ли одна копия о другой
-//   _f  — { поле: время изменения }; у пробника баллы идут по номерам: 'scores.7'
-//   _r  — когда человек последний раз разобрал конфликт по этой записи
-// Записи без _vv (старые файлы) сливаются как раньше: побеждает более новая целиком.
+// Internal record fields excluded from the UI
+// _t — last modification time in milliseconds
+// _vv — { tab: last change time for that tab }. Compare these to detect whether one copy has seen the other.
+// _f — { field: modification time }. Track each exam score by task number, e.g. 'scores.7'.
+// _r — time of the last manual conflict resolution for this record
+// For legacy records without _vv, keep the entire newer version.
 //
-// Слияние двух копий. Если одна копия видела другую (её _vv не меньше), берётся она.
-// Если записи менялись независимо (две вкладки, два компьютера с одним файлом), они сливаются
-// по полям: каждый балл берётся из той копии, где его меняли позже, так что разные номера
-// от двух проверяющих сохраняются оба. Если одно и то же поле поменяли в обеих копиях по-разному,
-// побеждает более позднее, а проигравшая копия кладётся в conflicts: человек видит обе и выбирает.
-// Удалённое (deleted) не возвращается из старой копии.
+// When one copy has seen the other, keep the copy whose _vv is at least as recent for every tab.
+// Merge independent edits from different tabs or computers sharing a file
+// field by field. Keep the most recent change to each score so graders
+// can update different tasks independently. If both change the same field differently,
+// keep the newer value and put the other copy in conflicts so the user can compare and choose.
+// An older copy cannot restore records marked in deleted.
 
 export const APP = 'ege-blank'
 export const KINDS = ['students', 'exams']
@@ -25,7 +25,7 @@ export const blank = () => ({ students: {}, exams: {}, deleted: {}, conflicts: {
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
-// Поля записи плоско: у пробника каждый балл — отдельное поле 'scores.N'
+// Flatten each exam score into its own 'scores.N' field.
 export function flat(kind, rec) {
   const out = {}
   for (const [k, v] of Object.entries(rec ?? {})) {
@@ -45,7 +45,7 @@ function unflat(kind, fields) {
   return r
 }
 
-// Новая версия записи rec (без служебных полей) поверх старой old: отмечает, какие поля изменились
+// Apply rec without internal fields over old and mark changed fields.
 export function stamp(kind, old, rec, now, writer) {
   const t = Math.max(now, ts(old) + 1)
   const a = flat(kind, old)
@@ -57,14 +57,14 @@ export function stamp(kind, old, rec, now, writer) {
   return out
 }
 
-// x ≤ y: всё, что знает x, знает и y
+// x ≤ y means y has seen every change known to x.
 function seen(x, y) {
   const a = x._vv ?? {}
   const b = y._vv ?? {}
   return Object.keys(a).every((w) => a[w] <= (b[w] ?? 0))
 }
 
-// Слить две версии одной записи. Возвращает { rec, conflict }.
+// Merge two versions of one record and return { rec, conflict }.
 export function mergeRecord(kind, x, y) {
   const xy = seen(x, y)
   const yx = seen(y, x)
@@ -72,7 +72,7 @@ export function mergeRecord(kind, x, y) {
   if (xy) return { rec: y, conflict: null }
   if (yx) return { rec: x, conflict: null }
 
-  // Независимые изменения. base — последнее, что видели обе копии.
+  // For independent changes, base is the latest version both copies have seen.
   const vx = x._vv ?? {}
   const vy = y._vv ?? {}
   let base = 0
@@ -106,7 +106,7 @@ export function mergeRecord(kind, x, y) {
   return { rec, conflict: { at: rec._t, keys: keys.sort(), other } }
 }
 
-// Привести что угодно к формату: лишнее отбрасывается, битые записи пропускаются
+// Normalize arbitrary input. Drop extra fields and skip corrupt records.
 export function norm(o) {
   const r = blank()
   if (!o || typeof o !== 'object') return r
@@ -125,7 +125,7 @@ export function norm(o) {
   return r
 }
 
-// Похоже ли на файл бланка. Чужой или повреждённый JSON не перезаписываем.
+// Check for an EGE data file. Never overwrite unrelated or malformed JSON.
 export function isOurs(o) {
   return !!o && typeof o === 'object' && !Array.isArray(o) && (o.app === APP || (!!o.students && typeof o.students === 'object') || (!!o.exams && typeof o.exams === 'object'))
 }
@@ -134,7 +134,7 @@ export const count = (s) => Object.keys(s.students).length + Object.keys(s.exams
 
 const ts = (d) => (d && +d._t) || 0
 
-// Слить две копии, ничего не потеряв
+// Merge both copies without losing data.
 export function merge(a, b) {
   const r = blank()
   for (const dl of [a.deleted, b.deleted]) for (const k of Object.keys(dl)) if (!(r.deleted[k] >= dl[k])) r.deleted[k] = dl[k]
@@ -150,7 +150,7 @@ export function merge(a, b) {
       if (conflict && !(r.conflicts[`${c}/${id}`]?.at >= conflict.at)) r.conflicts[`${c}/${id}`] = conflict
     }
   }
-  // Конфликт снят, если запись удалена или человек уже выбрал версию после него
+  // Clear a conflict if the record was deleted or the user selected a version after the conflict arose.
   for (const [k, cf] of Object.entries(r.conflicts)) {
     const [c, id] = k.split('/')
     const rec = r[c]?.[id]
@@ -163,7 +163,7 @@ export function serialize(s, now = new Date()) {
   return JSON.stringify({ app: APP, version: 1, savedAt: now.toISOString(), students: s.students, exams: s.exams, deleted: s.deleted, conflicts: s.conflicts ?? {} }, null, 1)
 }
 
-// Разобрать текст файла. Пустой файл — null, чужой — ошибка SyntaxError.
+// Parse file text. Return null for an empty file and throw SyntaxError for unrelated data.
 export function parseText(text) {
   if (!String(text ?? '').trim()) return null
   const o = JSON.parse(text)
@@ -173,7 +173,7 @@ export function parseText(text) {
 
 const strip = (rec) => Object.fromEntries(Object.entries(rec).filter(([k]) => !k.startsWith('_')))
 
-// Конфликты для интерфейса: по каждому полю — как сейчас и как в другой копии
+// Show the current and alternate value of each conflicting field.
 export function conflictList(s) {
   return Object.entries(s.conflicts ?? {}).map(([k, c]) => {
     const [kind, id] = k.split('/')
@@ -183,7 +183,7 @@ export function conflictList(s) {
   })
 }
 
-// Записи в виде списков для интерфейса: id внутри записи, у пробника всегда есть scores
+// Build lists for the UI. Include id in each record and scores in every practice exam.
 export function toLists(s) {
   const list = (c) =>
     Object.keys(s[c]).map((id) => {
@@ -194,7 +194,7 @@ export function toLists(s) {
   return { students: list('students'), exams: list('exams') }
 }
 
-// Транслитерация имени файла: браузеры и мессенджеры не везде дружат с кириллицей в имени
+// Transliterate filenames for browsers and messaging apps that mishandle Cyrillic.
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
 export function asciiName(n) {
   return [...String(n)]

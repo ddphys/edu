@@ -1,12 +1,12 @@
-// Уровень 1. Горизонтальный стол: опора неподвижна, тело — брусок.
-// Ситуации и ответы — из docs/trainer-friction-tasks.md (ключ), менять их нельзя.
+// Level 1 uses a block on a stationary horizontal table.
+// Do not change scenarios or answers from the key in docs/trainer-friction-tasks.md.
 //
-// Ситуация записана «в прямом виде», как в ключе: направления — для рисунка без зеркала.
-//   text(h), why(h), motion(h) — тексты; h.right / h.left — слова «вправо» / «влево»,
-//     в зеркальном варианте они меняются местами (см. instance.js);
-//   figure — что нарисовать (см. draw/geometry.js);
-//   type — rest | slide | none | unknown;  dir — left | right (для none и unknown нет).
-//   why — фраза «Почему» из ключа, motion — шаг 3 разбора («куда поехало бы тело» / «куда едет»).
+// Directions match the unmirrored diagram in the key.
+//   text(h), why(h) and motion(h) use h.right and h.left for direction words.
+//   Mirroring swaps these words in instance.js.
+//   figure describes the drawing in draw/geometry.js.
+//   type is rest, slide, none or unknown. dir is left or right. Omit it for none and unknown.
+//   why gives the key's explanation. motion gives review step 3, the predicted or actual motion.
 const base = { level: 1, surface: 'table', body: 'брусок', support: 'стола' }
 
 const F = (sub, suffix) => ({ main: 'F', sub, suffix })
@@ -134,7 +134,7 @@ export const level1 = [
     ...base,
     id: '1.10',
     text: () => 'Брусок тянут в разные стороны силами $F_1$ и $F_2$. Брусок покоится. Какая сила больше — неизвестно.',
-    // Длины стрелок неизвестны, поэтому они пунктиром: по рисунку «больше / равны» не угадать
+    // Dash arrows of unknown length so the diagram cannot reveal which force is larger or whether they match.
     figure: {
       arrows: [
         { kind: 'F', dir: 'right', mode: 'pull', len: 60, dash: true, label: F('1') },

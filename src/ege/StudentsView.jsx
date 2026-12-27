@@ -1,4 +1,4 @@
-// Экран «Ученики»: список, добавление, изменение, удаление. Ниже блок «Данные» (только у локальной версии).
+// List, add, edit and delete students. Show data settings below only in the local version.
 import { useEffect, useRef, useState } from 'react'
 import { EGE } from './config.js'
 import { calc, clampGoal, examsOf, goalOf, today } from './calc.js'

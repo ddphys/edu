@@ -1,14 +1,13 @@
-// Черновик в памяти редактора — это «полный» контент { site, courses } (см. content/format.js)
-// со служебными полями, которые начинаются с «_» и в файлы не попадают:
-//   _key  — постоянный ключ курса, урока, задачи, группы, вопроса (чтобы узнавать их после правок)
-//   _orig — id, под которым курс, урок или задача уже опубликованы: по нему видно, что id поменяли
+// The draft holds full { site, courses } content (see content/format.js). Private fields starting
+// with _ never reach exported files. _key identifies courses, lessons, tasks, groups and questions
+// across edits. _orig stores the published course, lesson or task ID to detect changes.
 import { textImages } from '../content/text.js'
 import { DEFAULT_XP_RULES, courseTasks, isGroup } from '../lib.js'
 import { types } from '../types/index.js'
 
 export const uid = () => Math.random().toString(36).slice(2, 10)
 
-// Расставляет служебные поля. published: содержимое уже опубликовано (или взято из архива)
+// Add private fields. Set published for published content or archive imports.
 export function decorate(content, { published = true } = {}) {
   const c = structuredClone(content)
   c.site ??= {}
@@ -61,8 +60,8 @@ export function newLesson(course) {
   return { _key: uid(), id: firstFree((n) => `l${n}`, taken), title: 'Новый урок', description: [], videoUrl: '', quiz: [], tasks: [] }
 }
 
-// id новой задачи не должен совпасть ни с одним id курса, в том числе с прежними id опубликованных задач:
-// иначе новая задача унаследует чужой прогресс
+// Never reuse a task ID in this course, even a previous published ID. A new task would inherit the
+// old task's progress.
 export function newTaskId(course, lesson) {
   const taken = new Set(courseTasks(course).flatMap((t) => [t.id, t._orig]))
   return firstFree((n) => `${lesson.id || 'l'}t${n}`, taken)
@@ -75,8 +74,8 @@ export function newTask(course, lesson, typeId) {
 export const newGroup = () => ({ _key: uid(), title: '', tasks: [] })
 export const newQuizItem = () => ({ _key: uid(), time: 0, question: '', options: ['', ''], correct: null, explain: '' })
 
-// ---------- Перемещение задач и групп ----------
-// Куда: { group: ключ группы или null (верхний уровень), before: ключ соседа или null (в конец) }
+// Move tasks and groups to { group, before }. Use a group key or null for the top level and a
+// sibling key or null to append.
 export function moveItem(lesson, key, to) {
   let item = null
   const take = (list) => {
@@ -89,7 +88,7 @@ export function moveItem(lesson, key, to) {
   for (const list of lists) if (take(list)) break
   if (!item) return
   const target = to.group ? lesson.tasks.find((x) => x._key === to.group)?.tasks : lesson.tasks
-  // Группу нельзя положить в группу; цель могла исчезнуть — тогда возвращаем как было
+  // Reject nested groups. If the target disappeared, restore the original order.
   if (!target || (isGroup(item) && to.group) || to.group === key) return void (lesson.tasks = before)
   const at = to.before ? target.findIndex((x) => x._key === to.before) : -1
   target.splice(at === -1 ? target.length : at, 0, item)
@@ -109,8 +108,7 @@ export function shift(list, index, delta) {
   ;[list[index], list[j]] = [list[j], list[index]]
 }
 
-// ---------- Картинки ----------
-// Все тексты курса с разметкой: [объект, имя поля или номер в списке]
+// Images in course rich text. Each pair holds the object and a field name or list index.
 function* textSlots(course) {
   for (const lesson of course.lessons ?? []) {
     for (const q of lesson.quiz ?? []) {
@@ -127,7 +125,7 @@ function* textSlots(course) {
   }
 }
 
-// Сколько раз используется каждая картинка курса
+// Count references to each course image.
 export function imageUsage(course) {
   const usage = {}
   const add = (name) => (usage[name] = (usage[name] ?? 0) + 1)
@@ -137,7 +135,7 @@ export function imageUsage(course) {
   return usage
 }
 
-// Меняет имя картинки во всех текстах курса
+// Rename an image throughout the course text.
 export function renameImage(course, from, to) {
   if (from === to) return
   const pattern = new RegExp(`(!\\[[^\\]\\n]*\\]\\()${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[|)])`, 'g')
@@ -156,7 +154,7 @@ export const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', g
 export const mimeOf = (name) => MIME[name.split('.').pop().toLowerCase()] ?? 'application/octet-stream'
 export const extOf = (type) => EXT[type] ?? null
 
-// Имя файла картинки для курса: латиница, без пробелов, не занятое другими картинками
+// Choose a unique, space-free course image filename in Latin characters.
 export function imageName(original, type, taken = []) {
   const stem =
     String(original ?? '')

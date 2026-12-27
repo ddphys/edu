@@ -1,17 +1,17 @@
 import Progress from './Progress.jsx'
 
-// Плакатная шапка каталога, курса и урока: цветной блок с крупным заголовком.
-// Устроена как ячейка таблицы Менделеева: мелкая надпись, огромное название, под ним — строки данных.
-// На телефоне от плаката остаётся узкая цветная полоса с названием (poster__head); описание и
-// преподаватель встают под ней на белом, а список тем, числа и обложка не показываются.
-//   back  — { href, text } ссылка назад (в предпросмотре её нет)
-//   label — мелкая надпись в верхней строке («Урок 1»)
-//   mark  — крупный знак на фоне (номер урока)
-//   facts — числа под заголовком: [{ value, label }]
-//   aside — картинка справа от текста (обложка курса)
-//   done  — всё решено: шапка зелёная, на фоне галочка
-//   progress — { value, max, label }: зелёная полоса прогресса под числами (на телефоне — тонкой полосой внизу шапки)
-// Остальное содержимое (описание, преподаватель) передаётся внутрь.
+// Use a colored header with a large title for the catalog, course and lesson.
+// Follow a periodic table cell layout with a small label, large title and data rows below.
+// On phones, keep only the title in a narrow colored strip (poster__head).
+// Place the description and teacher below on white. Hide topics, numbers and cover.
+// back — { href, text } for the back link. Omit in preview.
+// label — small top label such as “Lesson 1”
+// mark — large background symbol such as the lesson number
+// facts — numbers below the title as [{ value, label }]
+// aside — image to the right, typically the course cover
+// done — all tasks solved. Show a green header with a background check mark.
+// progress — { value, max, label } for the green bar below the numbers or a thin strip at the header bottom on phones.
+// Pass other content, including the description and teacher, as children.
 export default function Poster({ back, label, mark, title, facts = [], aside, done = false, progress = null, className = '', children }) {
   const long = String(title ?? '').length > 34
   return (

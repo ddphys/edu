@@ -4,10 +4,10 @@ import { isGroup } from '../lib.js'
 import { href } from '../routes.js'
 import { typeOf } from '../types/index.js'
 
-// Версия урока для печати: условия всех задач подряд, без полей ответа, подсказок и разборов.
-// На экране это предпросмотр листа; на бумагу уходит только сам лист (см. @media print в styles.css).
+// The printable lesson lists all task prompts without input fields, hints or solutions.
+// Show a preview on screen. Print only the sheet via @media print in styles.css.
 function SheetTask({ task, number }) {
-  // Что тип задачи добавляет к условию: подписи полей ответа, варианты на выбор
+  // Each task type can add input labels and answer choices to the prompt.
   const extra = typeOf(task)?.sheet?.(task)
   return (
     <li className="sheet-task">
@@ -36,14 +36,14 @@ export default function PrintSheet({ course, lesson, number }) {
   const paper = useRef(null)
   const lessonUrl = window.location.href.replace(/#.*$/, '') + href.lesson(course.id, lesson.id)
 
-  // Печатаем, когда все картинки листа загрузились, — иначе на бумаге будут пустые места
+  // Wait for every image before printing to avoid blank spaces.
   async function print() {
     const images = [...(paper.current?.querySelectorAll('img') ?? [])]
     await Promise.all(images.map((img) => (img.complete ? null : img.decode().catch(() => {}))))
     window.print()
   }
 
-  // Сквозная нумерация — та же, что на странице урока
+  // Match the continuous numbering on the lesson page.
   let count = 0
   const items = lesson.tasks ?? []
 

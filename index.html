@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ddphys</title>
     <meta name="description" content="Курсы по физике: записи занятий и домашние задания с подсказками и разбором." />
-    <!-- Значок сайта: на вкладке браузера и на экране «Домой» у айфона. Файлы — в public/ -->
+    <!-- Files in public/ supply the browser tab and iPhone Home Screen icons. -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Превью ссылки в Telegram, WhatsApp, VK. Адреса только полные: относительные мессенджеры не понимают.
-         Превью одно на весь сайт: часть адреса после # мессенджеры не видят, у урока своего превью нет -->
+    <!-- Telegram, WhatsApp and VK require absolute URLs for link previews.
+         They ignore the hash, so all lessons share the site preview. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ddphys" />
     <meta property="og:locale" content="ru_RU" />
@@ -22,7 +22,7 @@
     <meta property="og:image:alt" content="ddphys — курсы по физике" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
-      // Тема ставится до отрисовки, чтобы страница не мигала белым (остальное — в src/theme.js)
+      // Set the theme before paint to avoid a white flash. See src/theme.js.
       ;(function () {
         var theme = null
         try {

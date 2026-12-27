@@ -1,8 +1,8 @@
-/* Редактор курса. Подгружается отдельно от страницы ученика. Цвета и скругления — из styles.css */
+/* Load the course editor separately from the student page. Reuse styles.css colors and corner radii. */
 .adm { min-height: 100vh; display: flex; flex-direction: column; --group: #f8faff; }
 @media screen {
   :root[data-theme='dark'] .adm { --group: #171b28; }
-  /* Картинки с прозрачным фоном — на светлой подложке, как у ученика */
+  /* Put transparent images on a light background as on the student page. */
   :root[data-theme='dark'] .adm-pick img, :root[data-theme='dark'] .adm-image__thumb img { background: #fff; }
 }
 .adm h2 { font-size: 20px; margin-bottom: 16px; }
@@ -158,19 +158,19 @@ textarea.adm-input { resize: vertical; line-height: 1.45; min-height: 40px; }
 .adm-image__btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
 .adm-heavy { color: var(--amber-text); font-weight: 600; }
 
-/* Предпросмотр: страница ученика шириной с телефон */
+/* Preview the student page at phone width. */
 .adm-preview { position: sticky; top: 57px; height: calc(100vh - 57px); overflow-y: auto; border-left: 1px solid var(--line); background: var(--bg); padding: 0 16px 48px; container-type: inline-size; }
 .adm-preview__bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; background: var(--bg); font-size: 12px; color: var(--muted); }
 .adm-preview__bar .adm-link { flex: none; font-size: 12px; }
 .adm-preview__page a.lesson-row, .adm-preview__page .link-btn { pointer-events: none; }
-/* В узкой колонке предпросмотра включаем те же правила, что на телефоне */
+/* Apply the mobile rules to the narrow preview column. */
 .adm-preview .card { padding: 20px; }
 .adm-preview .section { margin-top: 40px; }
 .adm-preview .part { grid-template-columns: 1fr; gap: 4px; }
 .adm-preview .answers { max-width: none; }
 .adm-preview .answer--stack > .btn { width: 100%; }
 .adm-preview .task-row { padding: 14px 16px; }
-/* В предпросмотре колонка узкая: задачи урока — всегда полосой кружков, без колонки оглавления */
+/* Always show tasks as a row of circles in the narrow preview. Omit the contents sidebar. */
 .adm-preview .hw-body { display: block; margin-left: 0; }
 .adm-preview .hw-toc { display: none; }
 .adm-preview .hw-bar { display: block; margin: 0 -16px 14px; padding: 6px 16px 10px; }
@@ -217,7 +217,7 @@ textarea.adm-input { resize: vertical; line-height: 1.45; min-height: 40px; }
   .adm-card { padding: 18px; }
 }
 
-/* Куда можно перетащить картинку с компьютера */
+/* Drop target for local images */
 .adm-drop { border: 1px dashed var(--accent-line); border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); transition: background .15s, border-color .15s; }
 .adm-drop.is-over, textarea.adm-input.is-over { background: var(--accent-soft); border-color: var(--accent); }
 .adm-more { margin: 4px 0 6px; }

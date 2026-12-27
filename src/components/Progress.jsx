@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 
-// Зелёная полоса прогресса. При появлении и при каждом изменении плавно дорастает до нового значения.
-//   value, max — сколько из скольких; label — подпись для экранного диктора
-//   vertical   — вертикальная полоса, заполняется сверху вниз (колонка задач на компьютере)
-// Цвет и толщина — в styles.css (.pbar и его варианты).
+// Animate the green progress bar to its target on first display and every update.
+// value and max give progress and total. label names the bar for screen readers.
+// vertical fills from top to bottom in the desktop task column.
+// See .pbar and its variants in styles.css for color and thickness.
 export default function Progress({ value, max, label, vertical = false, className = '' }) {
   const target = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
-  // Сначала рисуем прежнее значение (при появлении — ноль), на следующем кадре — новое: так работает переход
+  // Render the previous value first (zero on mount), then the new value on the next frame to trigger the transition.
   const [shown, setShown] = useState(0)
   useEffect(() => {
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(target)))

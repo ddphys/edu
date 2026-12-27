@@ -1,6 +1,6 @@
-// Рисовалка схем тренажёра: стол, склон, стена, брусок и стрелки сил.
-// Принимает описание схемы (figure из ситуации) и рисует SVG. Цвета берёт из переменных
-// --tr-* (см. trainers.css), поэтому в обеих темах рисунок читается без правок.
+// Draw the table, incline, wall, block and force arrows in SVG.
+// Each scenario supplies its figure. The --tr-* variables in trainers.css
+// keep the diagram readable in both themes.
 import { useId } from 'react'
 import { W, arrowsOf, bodyOf, frictionOf, heightOf, lengthOf, makeFrame } from './geometry.js'
 
@@ -24,8 +24,8 @@ function Arrow({ x1, y1, x2, y2, color, width = 2.4, dash = false, cls }) {
   )
 }
 
-// Подпись силы или скорости: буква курсивом (STIX), над ней чёрточка вектора, индекс и «= 5 Н» после неё.
-// x, y — где поставить подпись; anchor: middle (по центру), start (слева от точки), end (справа от точки)
+// Force and velocity labels use italic STIX, a vector bar, a subscript and a suffix such as «= 5 N».
+// At (x, y), anchor aligns the label by its center (middle), left edge (start) or right edge (end).
 function Label({ main, sub, suffix, x, y, color, anchor = 'middle' }) {
   const width = 10 + (sub ? 3 + sub.length * 6 : 0) + (suffix ? suffix.length * 7 : 0)
   const x0 = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x
@@ -55,7 +55,7 @@ function Item({ item, frame, cls }) {
   const label = item.label
   let anchor = 'middle'
   if (label.side) {
-    // Подпись силы трения стоит за остриём стрелки: слева или справа от него на экране
+    // Place the friction label just past the arrowhead, to its left or right on screen.
     const dx = label.side * frame.a
     anchor = Math.abs(frame.a) < 0.3 ? 'middle' : dx > 0 ? 'start' : 'end'
   }
@@ -79,8 +79,8 @@ function lineProps(P, seg) {
   return { x1, y1, x2, y2 }
 }
 
-// figure — описание схемы; surface — table | incline | wall; angle — угол склона (для incline);
-// mirror — отразить зеркально; friction — { dir } рисует стрелку трения (в разборе); label — подпись для скринридера
+// figure describes the diagram. surface is table, incline or wall. angle sets the incline.
+// mirror flips the diagram. friction = { dir } adds the review arrow. label is for screen readers.
 export default function Scene({ figure, surface, angle, mirror = false, friction = null, label }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const frame = makeFrame({ surface, angle, mirror })

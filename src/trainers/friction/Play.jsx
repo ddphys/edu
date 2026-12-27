@@ -1,5 +1,5 @@
-// Тренировка: серия из 10 заданий уровня. Задание — два шага: тип трения, потом направление.
-// Верно засчитывается, только если оба шага верны с первой попытки. После ошибки — карточка разбора.
+// Each level runs 10 tasks. Select the friction type first, then its direction if required.
+// Only first-try success on all required steps counts. Show the review card after an error.
 import { useEffect, useRef, useState } from 'react'
 import { href } from '../../routes.js'
 import { holdTopbar } from '../../topbarHide.js'
@@ -37,9 +37,9 @@ function Options({ items, correct, picked, disabled, onPick }) {
   )
 }
 
-// Одно задание. Когда ученик нажал «Дальше», вызывает onNext(верно ли с первой попытки)
+// When the student advances, onNext(ok) reports first-try success for this task.
 function Task({ inst, onNext, api }) {
-  // step: type → dir → done; type и dir — выбор ученика
+  // step progresses from type to dir to done. type and dir hold the student's choices.
   const [step, setStep] = useState('type')
   const [type, setType] = useState(undefined)
   const [dir, setDir] = useState(undefined)
@@ -66,7 +66,7 @@ function Task({ inst, onNext, api }) {
     finish(checkDir(inst, code), [type, code])
   }
 
-  // Клавиши 1–4 выбирают вариант ответа
+  // Keys 1–4 select an answer.
   const keyHandler = useRef(null)
   keyHandler.current = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -80,16 +80,16 @@ function Task({ inst, onNext, api }) {
     return () => window.removeEventListener('keydown', on)
   }, [])
 
-  // Карточка разбора появляется под вариантами — прокручиваем к ней
+  // Scroll to the review card below the choices.
   useEffect(() => {
     if (step !== 'done') return
-    // Программная прокрутка: мобильная шапка сайта от неё не прячется
+    // Programmatic scrolling keeps the mobile header visible.
     holdTopbar()
     sheet.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [step])
 
   const dirChosen = dir !== undefined
-  // Какой шаг показан: после ошибки на шаге 1 остаётся он, иначе — тот, на котором закончили
+  // Keep step 1 visible after an error there. Otherwise show the last completed step.
   const shown = step === 'type' ? 'type' : step === 'dir' ? 'dir' : dirChosen ? 'dir' : 'type'
   const frictionDir = review && needsDirection(inst.type) ? { dir: inst.dir } : null
 
@@ -189,7 +189,7 @@ export default function Play({ level }) {
   const { api } = useStore()
   const [series, setSeries] = useState(() => newSeries(level))
   const [run, setRun] = useState(0)
-  // Пока открыта серия одного уровня, при смене уровня в адресе начинаем заново
+  // Restart the series when the level in the URL changes.
   const [forLevel, setForLevel] = useState(level)
   if (forLevel !== level) {
     setForLevel(level)

@@ -1,5 +1,5 @@
-// Настройки ученика. Сейчас лежат в браузере (ключ edu-settings-v1),
-// с сервером переедут в профиль без переделки страниц.
+// Keep student settings in edu-settings-v1 until a server profile replaces browser storage. Pages
+// need no changes.
 
 export const KEY_SETTINGS = 'edu-settings-v1'
 
@@ -7,7 +7,7 @@ export const defaultSettings = () => ({ hideXp: false })
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
-// Приводит объект настроек к известным полям и типам; неизвестные поля отбрасывает.
+// Normalize known fields and types. Discard unknown fields.
 export function normalizeSettings(raw) {
   const base = defaultSettings()
   if (!isObject(raw)) return base
@@ -20,12 +20,12 @@ export function readSettings(kv) {
   try {
     return normalizeSettings(JSON.parse(kv.get(KEY_SETTINGS)))
   } catch {
-    /* настроек нет или запись повреждена — значения по умолчанию */
+    /* Use defaults for missing or corrupt settings. */
     return defaultSettings()
   }
 }
 
-// false — хранилище отказало в записи
+// Return false on write failure.
 export function writeSettings(kv, settings) {
   return kv.set(KEY_SETTINGS, JSON.stringify(normalizeSettings(settings)))
 }

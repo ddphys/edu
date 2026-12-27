@@ -1,6 +1,6 @@
-// Шрифты тренажёров ставятся из пакетов npm и лежат на самом сайте: запросов к Google Fonts нет.
-// Подключаются только вместе с кодом тренажёров, остальные страницы их не скачивают.
-// Manrope — текст интерфейса, STIX Two Text — обозначения сил на схемах.
+// Serve npm fonts locally without requests to Google Fonts.
+// Only pages that load the trainer bundle download these fonts.
+// Manrope for interface text, STIX Two Text for force symbols in diagrams.
 import '@fontsource/manrope/latin-600.css'
 import '@fontsource/manrope/latin-700.css'
 import '@fontsource/manrope/latin-800.css'

@@ -26,8 +26,8 @@ export interface ParsedContent {
   description: string; // HTML description with term spans
   definitions: Map<string, string>; // class -> definition HTML
   termOrder: string[]; // Order of first appearance for color indexing
-  conditions?: string; // Raw markdown of "## Conditions" / "## Условия"
-  note?: string; // Raw markdown of "## Note" / "## Примечание" (editorial note)
+  conditions?: string; // Raw Markdown under the English or Russian Conditions heading.
+  note?: string; // Raw editorial Markdown under the English or Russian Note heading.
   pdf?: string; // Pages of the source PDF from <!-- PDF a–b -->
   errors: string[]; // Validation errors (non-fatal)
   warnings: string[]; // Validation warnings

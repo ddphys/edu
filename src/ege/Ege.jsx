@@ -1,6 +1,6 @@
-// Бланк проверки ЕГЭ по физике: страница преподавателя.
-// Три экрана: Проверка (#/ege), История (#/ege/history), Ученики (#/ege/students).
-// Подгружается отдельным файлом, на страницы ученика его код не попадает.
+// Teacher page for grading the physics EGE.
+// Routes cover grading (#/ege), history (#/ege/history) and students (#/ege/students).
+// Load this module separately to keep its code off student pages.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import './ege.css'
 import { href } from '../routes.js'
@@ -11,7 +11,7 @@ import CheckView from './CheckView.jsx'
 import HistoryView from './HistoryView.jsx'
 import StudentsView from './StudentsView.jsx'
 
-// Сейчас данные живут в браузере (store.js). С сервером здесь подставится другая реализация с теми же методами.
+// store.js currently stores data in the browser. A future server adapter must expose the same methods.
 let storeInstance = null
 const getStore = () => (storeInstance ??= createLocalEgeStore())
 
@@ -28,7 +28,7 @@ function saveSel(sel) {
   try {
     localStorage.setItem(SEL_KEY, JSON.stringify(sel))
   } catch {
-    /* без запоминания выбора */
+    /* Skip saving the selection. */
   }
 }
 
@@ -36,13 +36,13 @@ const newId = () => 'x' + Math.random().toString(36).slice(2, 9) + Date.now().to
 
 const SAVE_TEXT = { loading: 'загрузка', ok: 'сохранено', saving: 'сохраняю…', err: 'не сохранилось' }
 
-// Подписи полей в конфликте копий
+// Field labels for conflicting copies
 const FIELD = { title: 'Название', date: 'Дата', name: 'Имя', goal: 'Цель', studentId: 'Ученик' }
 const fieldName = (key) => (key.startsWith('scores.') ? `Задание ${key.slice(7)}` : (FIELD[key] ?? key))
 const shown = (v) => (v === undefined || v === null || v === '' ? '—' : String(v))
 
-// Одну и ту же запись изменили в двух местах по-разному (две вкладки, два компьютера с одним файлом).
-// Показываем обе версии спорных полей и даём выбрать.
+// The same record can diverge in two tabs or on two computers sharing a file.
+// Show both versions of each conflicting field and let the user choose.
 function Conflicts({ conflicts, data, store }) {
   if (!conflicts.length) return null
   const nameOf = (c) => {
@@ -97,7 +97,7 @@ export default function Ege({ view = 'check' }) {
   const ready = data.status !== 'loading'
   const [sel, setSel] = useState(loadSel)
   const [toastText, setToastText] = useState(null)
-  const [formFor, setFormFor] = useState(null) // null — форма закрыта, 'new' — новый ученик, иначе id
+  const [formFor, setFormFor] = useState(null) // null closes the form, 'new' adds a student and an ID selects an existing student.
   const toastTimer = useRef(0)
 
   const toast = (text, ms = 2600) => {
@@ -106,7 +106,7 @@ export default function Ege({ view = 'check' }) {
     toastTimer.current = setTimeout(() => setToastText(null), ms)
   }
 
-  // Сообщения хранилища (файл подключён, не записалось и т. п.)
+  // Storage notifications such as file connection and write failure
   const noticeId = data.notice?.id
   useEffect(() => {
     if (data.notice) toast(data.notice.text, 4000)
@@ -117,7 +117,7 @@ export default function Ege({ view = 'check' }) {
     document.title = 'Бланк ЕГЭ'
   }, [])
 
-  // Выбранный ученик и пробник. Если сохранённого выбора уже нет — первый ученик и его последний пробник.
+  // Restore the selected student and practice exam. If unavailable, use the first student and their latest exam.
   const students = sortStudents(data.students)
   const student = students.find((s) => s.id === sel.sid) ?? students[0] ?? null
   const exams = student ? examsOf(data.exams, student.id) : []

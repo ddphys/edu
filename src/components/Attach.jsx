@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store.jsx'
 import { fmtBytes } from '../images.js'
 
-// Фото своего решения к задаче. Доступно, если у задачи включено «можно приложить решение»
-// и это разрешено ученику (позже — по тарифу). На XP не влияет.
-// Пока фото нет — это одна тихая ссылка; миниатюры и пояснение появляются после первого фото.
+// Allow solution photos only when the task enables attachments and the student has permission
+// (later determined by plan). Photos do not affect XP.
+// Show only a small link until the first photo. Then show thumbnails and instructions.
 export default function Attach({ courseId, taskId }) {
   const { api } = useStore()
   const [items, setItems] = useState([])
@@ -40,7 +40,7 @@ export default function Attach({ courseId, taskId }) {
   const latest = useRef(addFiles)
   latest.current = addFiles
 
-  // Скопированную картинку можно вставить (Ctrl+V), пока курсор стоит в этой задаче
+  // Ctrl+V pastes an image while this task has focus.
   useEffect(() => {
     const task = box.current?.closest('.task')
     if (!task) return

@@ -1,4 +1,4 @@
-// Все ситуации тренажёра «Сила трения»: шаблоны уровней и поиск по номеру.
+// Friction trainer scenarios by level, with lookup by scenario number.
 import { level1 } from './level1.js'
 import { level2 } from './level2.js'
 

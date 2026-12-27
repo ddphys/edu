@@ -21,8 +21,8 @@ import Preview from './Preview.jsx'
 const MAX_SIDE = 1600
 const stem = (name) => name.replace(/\.[^.]*$/, '')
 
-// Файл с компьютера → картинка курса. Тяжёлые фотографии и снимки экрана уменьшаются и сжимаются,
-// оригинал сохраняется рядом (в архиве он ляжет в папку originals).
+// Import a course image. Resize and compress large photos and screenshots. Keep each original
+// alongside the image and export it under originals/.
 async function prepareImage(file) {
   if (!extOf(file.type)) throw new Error('Этот файл не подходит: нужны PNG, JPEG, WebP, GIF или SVG.')
   let size = await imageSize(file)
@@ -31,7 +31,7 @@ async function prepareImage(file) {
   const raster = ['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
   if (raster && (file.size > HEAVY_IMAGE_BYTES || Math.max(size.w, size.h) > MAX_SIDE)) {
     let small = await compressImage(file, { maxSide: MAX_SIDE, quality: 0.85 })
-    // Всё ещё тяжёлая (пёстрая фотография) — сжимаем сильнее
+    // Compress busy photos again if still too large.
     if (small.blob.size > HEAVY_IMAGE_BYTES && small.type === 'image/jpeg') small = await compressImage(file, { maxSide: MAX_SIDE, quality: 0.7 })
     if (small.blob.size < file.size) {
       blob = small.blob
@@ -53,7 +53,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-// Адреса картинок для показа в редакторе
+// Image URLs for the editor
 const withUrls = (records) => Object.fromEntries(Object.entries(records).map(([k, r]) => [k, { ...r, url: URL.createObjectURL(r.blob) }]))
 const stripUrl = ({ url, ...record }) => record
 
@@ -67,7 +67,7 @@ export default function Admin() {
   const [notice, setNotice] = useState(null)
   const [showIssues, setShowIssues] = useState(false)
   const [narrowPreview, setNarrowPreview] = useState(false)
-  const [open, setOpen] = useState(() => new Set()) // развёрнутые задачи
+  const [open, setOpen] = useState(() => new Set()) // Expanded tasks
   const [dragLesson, setDragLesson] = useState(null)
   const [overLesson, setOverLesson] = useState(null)
   const [version, setVersion] = useState(0)
@@ -78,7 +78,7 @@ export default function Admin() {
   contentRef.current = content
   imagesRef.current = images
 
-  // ----- загрузка и сохранение черновика -----
+  // Load and save drafts
   const adopt = useCallback((next, records) => {
     for (const r of Object.values(imagesRef.current)) URL.revokeObjectURL(r.url)
     setImages(withUrls(records))
@@ -119,7 +119,7 @@ export default function Admin() {
     }
   }, [adopt, takePublished])
 
-  // Черновик сохраняется сам через полсекунды после правки
+  // Autosave half a second after the last edit.
   const firstSave = useRef(true)
   useEffect(() => {
     if (!content) return
@@ -135,7 +135,7 @@ export default function Admin() {
     return () => clearTimeout(timer)
   }, [content])
 
-  // Незаписанная правка не должна потеряться при закрытии вкладки
+  // Protect unsaved edits when the tab closes.
   useEffect(() => {
     const warn = (e) => {
       if (saved === 'saving') e.preventDefault()
@@ -152,7 +152,7 @@ export default function Admin() {
     })
   }, [])
 
-  // ----- что выбрано -----
+  // Current selection
   const ci = content ? content.courses.findIndex((c) => c._key === sel.course) : -1
   const course = ci === -1 ? null : content.courses[ci]
   const li = course ? course.lessons.findIndex((l) => l._key === sel.lesson) : -1
@@ -160,7 +160,7 @@ export default function Admin() {
   const view = !course ? 'site' : sel.view === 'lesson' && !lesson ? 'course' : sel.view
 
 
-  // ----- картинки выбранного курса -----
+  // Images in the selected course
   const courseImages = useMemo(() => {
     if (!course) return []
     return Object.entries(course.images ?? {})
@@ -196,7 +196,7 @@ export default function Admin() {
     const current = () => contentRef.current.courses.find((c) => c._key === sel.course)
     const setInfo = (name, info) => update((c) => void (c.courses.find((x) => x._key === sel.course).images[name] = info))
 
-    // Положить файл под именем name; если расширение другое — имя меняется во всех текстах курса
+    // Store the file as name. If its extension changes, update all references in the course text.
     const store = async (oldName, name, prepared) => {
       const courseKey = sel.course
       if (oldName && oldName !== name) {
@@ -232,8 +232,8 @@ export default function Admin() {
     }
   }, [sel.course, update])
 
-  // Ctrl+V вне текстового поля: картинка из буфера просто добавляется в картинки курса.
-  // (В поле с текстом вставку обрабатывает само поле — картинка сразу встаёт в текст.)
+  // Outside text fields, Ctrl+V adds the clipboard image to the course. Inside a field, the field
+  // inserts it directly into the text.
   useEffect(() => {
     const onPaste = async (e) => {
       if (e.defaultPrevented || !sel.course) return
@@ -252,7 +252,7 @@ export default function Admin() {
     return () => document.removeEventListener('paste', onPaste)
   }, [imageActions, sel.course])
 
-  // Картинки удалённых курсов из хранилища убираются
+  // Remove images of deleted courses from storage.
   const courseKeys = content?.courses.map((c) => c._key).join(' ') ?? ''
   useEffect(() => {
     if (!content) return
@@ -260,7 +260,7 @@ export default function Admin() {
     for (const key of Object.keys(imagesRef.current)) if (!alive.has(key.split('/')[0])) dropRecord(key)
   }, [courseKeys]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ----- замечания -----
+  // Issues
   const issues = useMemo(() => (content ? draftIssues(content, images) : []), [content, images])
   const issuesByPath = useMemo(() => indexIssues(issues), [issues])
   const errorCount = issues.filter((i) => i.level === 'error').length
@@ -275,7 +275,7 @@ export default function Admin() {
     })
   }, [])
 
-  // Перейти к месту, к которому относится замечание
+  // Jump to the source of an issue.
   const goTo = (path) => {
     const c = contentRef.current
     const m = path.match(/^courses\/(\d+)(?:\/lessons\/(\d+)(?:\/tasks\/(\d+)(?:\/tasks\/(\d+))?)?)?/)
@@ -293,7 +293,7 @@ export default function Admin() {
     }
     setShowIssues(false)
     setNarrowPreview(false)
-    // Ищем поле по адресу; если его нет — ближайший блок выше по адресу
+    // Find the field by path or fall back to its nearest ancestor block.
     setTimeout(() => {
       let p = path
       let el = null
@@ -306,7 +306,7 @@ export default function Admin() {
     }, 80)
   }
 
-  // ----- предпросмотр: тот же интерфейс api, что у ученика, но поверх черновика -----
+  // Preview the draft through the same API students use.
   const previewApi = useMemo(
     () =>
       createLocalApi({
@@ -327,7 +327,7 @@ export default function Admin() {
     [],
   )
 
-  // ----- выгрузка и загрузка архива -----
+  // Export and import archives
   const exportArchive = async () => {
     if (errorCount) {
       setShowIssues(true)

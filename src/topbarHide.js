@@ -1,19 +1,19 @@
-// Шапка сайта на телефоне уходит вверх, когда ученик листает страницу вниз, и возвращается
-// от короткого движения вверх. В начале страницы, на компьютере, при открытом меню и при фокусе
-// в шапке она видна всегда. Программная прокрутка (переход к задаче, фокус в поле ответа,
-// открытие клавиатуры, поворот) намерением не считается и состояние не меняет.
-// Задача U01 из docs/review/BACKLOG.md, проверки — в матрице там же.
+// On phones, scrolling down hides the header. A short upward scroll restores it.
+// Keep it visible at the top, on desktop, with menus open and while the header has focus.
+// Ignore automatic scrolls from problem navigation, input focus,
+// the on-screen keyboard or device rotation.
+// See U01 and its test matrix in docs/review/BACKLOG.md.
 import { useEffect, useState } from 'react'
 
-// Ширина, на которой шапка прячется. Совпадает с мобильной вёрсткой в styles.css
+// Match the mobile header breakpoint in styles.css.
 export const MOBILE = '(max-width: 700px)'
-// Стартовые пороги для пробы: сколько пикселей пролистать вниз, чтобы спрятать, и вверх, чтобы вернуть
+// Initial pixel thresholds for hiding on downward scroll and restoring on upward scroll.
 export const DOWN = 24
 export const UP = 10
 
-// Чистая логика без браузера — её проверяют тесты (tests/topbar.test.js).
-// step(y, { top, max }): y — прокрутка страницы, top — граница «начала страницы» (высота шапки),
-// max — нижний край прокрутки. Возвращает, спрятана ли шапка
+// Browser-independent logic tested in tests/topbar.test.js.
+// step(y, { top, max }) takes the page offset, header height and
+// maximum scroll offset. It returns whether the header is hidden.
 export function createTracker({ down = DOWN, up = UP } = {}) {
   let last = null
   let dir = 0
@@ -21,10 +21,10 @@ export function createTracker({ down = DOWN, up = UP } = {}) {
   let hidden = false
   return {
     step(y, { top = 0, max = Infinity } = {}) {
-      // Пружина iOS за краями страницы даёт y < 0 или y > max — это не движение ученика
+      // Ignore iOS overscroll past either boundary.
       const at = Math.min(Math.max(y, 0), Math.max(max, 0))
       if (at <= top) {
-        // В начале страницы шапка всегда видна, отсчёт «вниз» начнётся от её нижнего края
+        // Always show the header at the top. Measure downward travel from its lower edge.
         last = top
         dir = 0
         run = 0
@@ -36,7 +36,7 @@ export function createTracker({ down = DOWN, up = UP } = {}) {
       last = at
       if (d === 0) return hidden
       const s = Math.sign(d)
-      // Смена направления обнуляет накопленный путь: дрожание ±2 px не доходит до порогов
+      // Reset accumulated travel on direction changes so ±2 px jitter stays below the thresholds.
       if (s !== dir) {
         dir = s
         run = 0
@@ -46,7 +46,7 @@ export function createTracker({ down = DOWN, up = UP } = {}) {
       else if (dir < 0 && hidden && run >= up) hidden = false
       return hidden
     },
-    // Запомнить положение, не меняя состояния: после программной прокрутки отсчёт начнётся заново
+    // Record position without changing visibility. Restart tracking after an automatic scroll.
     hold(y) {
       last = y
       dir = 0
@@ -64,14 +64,14 @@ export function createTracker({ down = DOWN, up = UP } = {}) {
   }
 }
 
-// Окно «тишины»: пока оно не кончилось, прокрутка считается программной.
-// Каждый новый кадр прокрутки продлевает окно на чуть-чуть, чтобы дождаться конца плавного перехода,
-// но не дольше потолка — иначе ученик, сразу взявшийся за страницу, не увидит реакции
+// Ignore scrolls during the quiet period after a programmatic move.
+// Each frame briefly extends the period until smooth scrolling ends.
+// Cap it so the header still responds if the student starts scrolling immediately.
 let quietUntil = 0
 let quietCap = 0
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
-// Вызвать перед программной прокруткой (scrollIntoView, scrollBy, переход к задаче)
+// Call before scrollIntoView, scrollBy or programmatic problem navigation.
 export function holdTopbar(ms = 1000) {
   const t = now()
   quietUntil = Math.max(quietUntil, t + ms)
@@ -80,7 +80,7 @@ export function holdTopbar(ms = 1000) {
 
 const isField = (el) => el?.matches?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')
 
-// Хук для App: возвращает, спрятана ли шапка сейчас
+// Report header visibility to App as a hidden flag.
 export function useTopbarAutoHide() {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
@@ -112,7 +112,7 @@ export function useTopbarAutoHide() {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(tick)
     }
-    // Поворот, смена высоты окна браузера и экранная клавиатура двигают страницу сами
+    // Rotation, viewport resizing and the on-screen keyboard can move the page.
     const onResize = () => {
       holdTopbar(400)
       tracker.hold(window.scrollY)
@@ -121,8 +121,8 @@ export function useTopbarAutoHide() {
       tracker.show(window.scrollY)
       sync()
     }
-    // Фокус: браузер сам докручивает к полю, а в поле ответа ещё и открывается клавиатура.
-    // Фокус внутри шапки (Tab с клавиатуры) держит её видимой
+    // Focus can scroll an input into view and open the keyboard for an answer.
+    // Keyboard focus inside the header keeps it visible.
     const onFocusIn = (e) => {
       holdTopbar(isField(e.target) ? 700 : 300)
       focusInBar = Boolean(bar()?.contains(e.target))

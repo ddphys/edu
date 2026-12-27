@@ -1,7 +1,6 @@
-// Локальная реализация интерфейса (описан в api/index.js): всё происходит в браузере.
-// Контент берётся из источника (source), прогресс хранится в хранилище строк (kv),
-// фото решений — в хранилище файлов (files). Страница ученика, предпросмотр в редакторе
-// и тесты собирают её с разными источниками и хранилищами.
+// Browser implementation of api/index.js. Use source for content, kv for progress strings and
+// files for solution photos. Student pages, editor previews and tests supply different sources and
+// stores.
 import { mergeCourse } from '../content/format.js'
 import { courseTasks } from '../lib.js'
 import { applyHint, applyQuizAnswer, applySkip, applySubmit, normalize, revealedFor } from './engine.js'
@@ -9,35 +8,33 @@ import { addEvent, readJournal, writeJournal } from './attempts.js'
 import { emptyCourseProgress, readProgress, writeProgress } from './progress.js'
 import { normalizeSettings, readSettings, writeSettings } from './settings.js'
 
-// Какие исходы действия над задачей попадают в журнал попыток
+// Task outcomes recorded in the attempt log
 const LOGGED = { wrong: 'wrong', correct: 'correct', invalid: 'invalid', hint: 'hint', skipped: 'skip' }
 
-// Сохранение устроено так, чтобы две открытые вкладки не затирали друг друга (D02):
-// перед каждым действием прогресс и журнал перечитываются из хранилища, действие меняет
-// только свою задачу или свой вопрос, и результат сразу записывается. Снимок, загруженный
-// раньше, целиком поверх чужих изменений не пишется.
+// Prevent tabs from overwriting each other's work (D02). Reread progress and the log before each
+// action, change only its task or question and save immediately. Never overwrite newer changes
+// with a stale snapshot.
 //
-// Если хранилище отказало в записи (D01), изменение остаётся в памяти вкладки в очереди
-// и накладывается на каждое следующее чтение; результат действия приходит с stored: false,
-// а getStorage() сообщает, что сохранить не удалось. retrySave() пробует записать ещё раз,
-// exportData() отдаёт копию, которую ученик может скачать.
+// On write failure (D01), queue changes in tab memory and apply them on every read. Return stored:
+// false and report failure via getStorage(). retrySave() retries the write. exportData() supplies
+// a downloadable copy.
 export function createLocalApi({ source, kv, files = null, now = () => Date.now(), viewer = {} }) {
   let publicPromise = null
   const fullPromises = {}
   let progress = null
   let legacyCourse = undefined
   let settings = null
-  // Изменения, которые не удалось записать: функции, меняющие прогресс на месте, и события журнала
+  // Pending writes include in-place progress updates and log events.
   let pendingProgress = []
   let pendingEvents = []
   let pendingSettings = false
-  // Что сейчас не записано: 'progress' | 'journal' | 'settings'
+  // Track unsaved data by type 'progress' | 'journal' | 'settings'
   const failing = new Set()
   const storageListeners = new Set()
 
-  // Неудачная загрузка не запоминается: следующее действие ученика (повторная отправка,
-  // «Повторить») запросит контент заново, без обновления страницы и без потери введённого.
-  // Запись снимается, только если её ещё не заменили (не мешаем invalidateContent и новым запросам).
+  // Evict failed loads so resubmitting or retrying fetches fresh content without a page reload or
+  // lost input. Only remove the original entry to avoid interfering with invalidateContent or newer
+  // requests.
   const forgetOnFail = (promise, drop) => {
     promise.catch(() => drop(promise))
     return promise
@@ -48,7 +45,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
       if (publicPromise === p) publicPromise = null
     }))
 
-  // Полный курс (с ответами) и быстрый поиск задач по id
+  // Full course with answers and a task lookup by ID
   const getFull = (courseId) =>
     (fullPromises[courseId] ??= forgetOnFail(
       (async () => {
@@ -70,7 +67,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
     return { course, task }
   }
 
-  // ---------- состояние хранения ----------
+  // Storage status
   const storageState = () => ({ ok: failing.size === 0, failing: [...failing] })
   function mark(what, ok) {
     const was = failing.has(what)
@@ -80,9 +77,8 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
     return ok
   }
 
-  // ---------- прогресс ----------
-  // Свежая копия из хранилища с наложенными незаписанными изменениями этой вкладки.
-  // Вызывать только синхронно перед изменением и записью: между чтением и записью нет await.
+  // Read fresh progress and apply this tab's pending changes. Call synchronously just before
+  // updating and saving. Never await between read and write.
   function refresh() {
     const fresh = readProgress(kv, legacyCourse)
     for (const change of pendingProgress) change(fresh)
@@ -98,7 +94,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
     return refresh()
   }
 
-  // Применить изменение к прогрессу и записать. Возвращает, записалось ли.
+  // Apply a progress update and return whether it was saved.
   function commit(change) {
     change(progress)
     const ok = writeProgress(kv, progress)
@@ -111,7 +107,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
   const savedTasks = (courseId) => progress.courses[courseId]?.tasks ?? {}
   const loadSettings = () => (settings ??= readSettings(kv))
 
-  // ---------- журнал попыток (см. attempts.js): неверные ответы, время, подсказки ----------
+  // Attempt log for wrong answers, time and hints (see attempts.js)
   function writeEvents(events) {
     const journal = readJournal(kv)
     for (const e of [...pendingEvents, ...events]) addEvent(journal, e)
@@ -122,9 +118,9 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
   }
   const log = (event) => writeEvents([{ at: now(), ...event }])
 
-  // Общий ход действия над задачей: взять свежее состояние, применить правило, сохранить.
-  // input — что отправил ученик, meta.ms — сколько задача была на экране; оба идут только в журнал.
-  // Если задачу уже решили в другой вкладке, правило вернёт noop: опыт второй раз не начисляется.
+  // Read fresh state, apply the rule and save. Log submitted input and time on screen (meta.ms)
+  // without using that metadata for grading. If another tab already solved the task, the rule
+  // returns noop to prevent duplicate XP.
   async function act(courseId, taskId, rule, { input, meta } = {}) {
     const { course, task } = await getTask(courseId, taskId)
     await loadProgress()
@@ -143,24 +139,24 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
     getContent,
 
     async getViewer() {
-      // Без сервера аккаунтов и тарифов нет: приложить решение может каждый
+      // Without a server there are no accounts or plans. Everyone can attach a solution.
       return { features: { attachSolution: Boolean(files), ...viewer.features } }
     },
 
-    // Всегда читает заново: другая вкладка могла что-то записать
+    // Reread on every call to catch changes from other tabs.
     async getProgress() {
       return structuredClone(await loadProgress())
     },
 
-    // Удалось ли записать всё в хранилище браузера: { ok, failing: ['progress' | 'journal' | 'settings'] }
+    // Browser storage status { ok, failing: ['progress' | 'journal' | 'settings'] }
     getStorage: () => storageState(),
-    // fn(состояние) вызывается, когда запись перестала или снова начала получаться
+    // Call fn(status) when writes start failing or recover.
     subscribeStorage(fn) {
       storageListeners.add(fn)
       return () => storageListeners.delete(fn)
     },
 
-    // Повторить незаписанное. Возвращает новое состояние хранения.
+    // Retry pending writes and return the new storage status.
     async retrySave() {
       if (failing.has('progress')) {
         await loadProgress()
@@ -171,7 +167,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
       return storageState()
     },
 
-    // Копия всего, что есть у этой вкладки (включая незаписанное), — текст JSON для скачивания
+    // Export all tab data, including pending changes, as downloadable JSON.
     async exportData() {
       await loadProgress()
       const journal = readJournal(kv)
@@ -205,12 +201,12 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
       act(courseId, taskId, (course, task, state) => applySubmit(course, task, state, input, now()), { input, meta }),
     skipTask: (courseId, taskId, meta) => act(courseId, taskId, (course, task, state) => applySkip(task, state), { meta }),
 
-    // Запись в журнал вне курсов — для тренажёров: { course: 'trainer-…', task, kind: 'wrong' | 'correct', input?, ms? }
+    // Log trainer attempts outside courses as { course: 'trainer-…', task, kind: 'wrong' | 'correct', input?, ms? }.
     async logAttempt(event) {
       log(event)
     },
 
-    // Журнал попыток целиком: { version, events }
+    // Full attempt log { version, events }
     async getAttempts() {
       const journal = readJournal(kv)
       for (const e of pendingEvents) addEvent(journal, e)
@@ -227,7 +223,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
       return { saved: { ...saved }, correct: question.correct, explain: question.explain ?? null, stored }
     },
 
-    // Пропуск вопроса при повторе в конце видео тоже считается: повтор бывает один раз
+    // Skipping the retry at the end of a video uses up the only retry.
     async skipQuizRetry(courseId, lessonId, index) {
       await loadProgress()
       const saved = { ...progress.courses[courseId]?.quiz?.[lessonId]?.[index], retried: true }
@@ -237,7 +233,7 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
 
     async resetProgress(courseId) {
       await loadProgress()
-      // Журнал попыток не стираем: в нём остаётся отметка о сбросе
+      // Keep the log and record the reset.
       writeEvents((courseId ? [courseId] : Object.keys(progress.courses)).map((id) => ({ at: now(), course: id, kind: 'reset' })))
       commit((p) => {
         if (courseId) delete p.courses[courseId]
@@ -248,12 +244,12 @@ export function createLocalApi({ source, kv, files = null, now = () => Date.now(
 
     imageUrl: (courseId, name) => source.imageUrl(courseId, name),
 
-    // Фото решений
+    // Solution photos
     listAttachments: async (courseId, taskId) => (files ? files.list(courseId, taskId) : []),
     addAttachment: async (courseId, taskId, file) => (files ? files.add(courseId, taskId, file) : []),
     removeAttachment: async (courseId, taskId, id) => (files ? files.remove(courseId, taskId, id) : []),
 
-    // Забыть загруженный контент (нужно предпросмотру, когда черновик изменился)
+    // Clear cached content when the preview draft changes.
     invalidateContent() {
       publicPromise = null
       for (const key of Object.keys(fullPromises)) delete fullPromises[key]

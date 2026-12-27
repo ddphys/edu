@@ -8,13 +8,13 @@ import { typeEditors } from './typeEditors.js'
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-// «1:35» или «95» → секунды
+// Convert "1:35" or "95" to seconds.
 function parseTime(text) {
   const m = text.trim().match(/^(\d+):(\d{1,2})$/)
   return m ? Number(m[1]) * 60 + Number(m[2]) : parseNumber(text)
 }
 
-// Значок с числом замечаний
+// Issue count badge
 export function Badge({ path }) {
   const { issues } = useAdmin()
   const { errors, warns } = countUnder(issues, path)
@@ -27,7 +27,7 @@ export function Badge({ path }) {
   )
 }
 
-// ---------- Видео ----------
+// Video
 function VideoFields({ lesson, change, path }) {
   const url = lesson.videoUrl ?? ''
   const video = parseVideo(url)
@@ -53,7 +53,7 @@ function VideoFields({ lesson, change, path }) {
   )
 }
 
-// ---------- Вопросы по ходу видео ----------
+// In-video questions
 function QuizTime({ value, onChange, path }) {
   const [text, setText] = useState(() => (typeof value === 'number' ? fmtTime(value) : String(value ?? '')))
   return (
@@ -148,11 +148,11 @@ function QuizFields({ lesson, change, path }) {
   )
 }
 
-// ---------- Задача ----------
+// Task
 function TaskEditor({ task, number, path, change, course, tools, drag }) {
   const { isOpen, toggleOpen, issuesByPath } = useAdmin()
   const open = isOpen(task._key)
-  // id и точная цена нужны редко — они свёрнуты, пока к ним нет замечаний
+  // Keep the rarely used ID and exact XP fields collapsed unless flagged.
   const [more, setMore] = useState(false)
   const moreOpen = more || issuesByPath.has(`${path}/id`) || issuesByPath.has(`${path}/xp`)
   const type = typeOf(task)
@@ -260,11 +260,11 @@ function TaskEditor({ task, number, path, change, course, tools, drag }) {
   )
 }
 
-// ---------- Список задач и групп с перетаскиванием ----------
+// Drag and drop tasks and groups
 function TasksFields({ lesson, change, path, course }) {
   const { toggleOpen } = useAdmin()
-  const [drag, setDrag] = useState(null) // что тащим: { key, group: это группа }
-  const [over, setOver] = useState(null) // над каким местом вставки сейчас курсор
+  const [drag, setDrag] = useState(null) // Dragged item { key, group } where group flags a group.
+  const [over, setOver] = useState(null) // Insertion point under the pointer
   const items = lesson.tasks ?? []
 
   const dragProps = (key, group = false) => ({
@@ -279,7 +279,7 @@ function TasksFields({ lesson, change, path, course }) {
     },
   })
 
-  // Место вставки: полоска между задачами. Группу внутрь группы положить нельзя.
+  // Bars between tasks mark insertion points. Groups cannot nest.
   const slot = ({ group = null, before = null, label } = {}) => {
     const id = `${group ?? ''}:${before ?? ''}`
     const allowed = drag && !(drag.group && group) && drag.key !== before
@@ -446,7 +446,7 @@ function TasksFields({ lesson, change, path, course }) {
   )
 }
 
-// ---------- Урок ----------
+// Lesson
 export default function LessonEditor({ ci, li }) {
   const { content, update } = useAdmin()
   const course = content.courses[ci]

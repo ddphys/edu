@@ -1,9 +1,9 @@
-// Мелкие общие детали интерфейса бланка
+// Shared grading controls
 import { useEffect, useRef, useState } from 'react'
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Число плавно «докручивается» до нового значения за 240 мс
+// Animate the number to its new value over 240 ms.
 export function Tween({ value }) {
   const [shown, setShown] = useState(value)
   const from = useRef(value)
@@ -27,7 +27,7 @@ export function Tween({ value }) {
   return shown
 }
 
-// Кнопка удаления с подтверждением вторым нажатием. Через 4 секунды без нажатия возвращается обратно.
+// A second click confirms deletion. Reset after four seconds without confirmation.
 export function ArmButton({ label = 'Удалить', confirmLabel, onConfirm }) {
   const [armed, setArmed] = useState(false)
   useEffect(() => {
@@ -64,7 +64,7 @@ export function download(blob, name) {
   }, 1500)
 }
 
-// Шрифт Onest подключается только на странице бланка
+// Load Onest only on the grading page.
 export function useOnestFont() {
   useEffect(() => {
     const id = 'ege-font-onest'

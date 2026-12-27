@@ -1,18 +1,18 @@
-// Серия заданий: ровно 10, в случайном порядке, с повтором ошибок. Чистые функции без React и без Math.random
-// по умолчанию в самих правилах — случайность приходит параметром rng (в тестах она подменяется).
+// Each series has 10 shuffled tasks, including retries. These functions run without React.
+// Pass rng for reproducible tests. It defaults to Math.random.
 //
-// Задание в серии — «слот»: { id, mirror, variant, repeat }
-//   id      — номер ситуации (как в ключе, «1.2»)
-//   mirror  — отражено ли зеркально;  variant — вариант вида (угол склона)
-//   repeat  — это повтор после ошибки
-// Ситуации для серии передаются списком pool: { id, mirrorable, variants }.
+// Each task occupies a slot { id, mirror, variant, repeat }.
+//   id identifies the scenario in the answer key (e.g. "1.2").
+//   mirror flips the diagram. variant selects the incline angle.
+//   repeat marks a retry after a mistake.
+// Each scenario in pool has { id, mirrorable, variants }.
 //
-// Правило повтора (решение преподавателя): серия всегда из 10 слотов. Ошибка в задании возвращает эту
-// же ситуацию позже, в зеркальном виде и с другим углом, и повтор занимает место ещё не показанного
-// задания, а не удлиняет серию. Повтор тоже считается в «✓ N из 10». Ошибка в повторе нового повтора
-// не создаёт; ошибка в последнем слоте повтора не получает (слотов позже не осталось).
+// The teacher requires 10 slots, including retries. After an error, replace a later unseen task
+// with the same scenario. Flip the diagram and change the angle where supported.
+// Count the retry toward the score out of 10. A failed retry never schedules another.
+// Skip the retry if no later slot is available, including after the final task.
 export const SERIES_LENGTH = 10
-// Повтор встаёт не следующим заданием (ответ ещё в памяти), а через 2–4 задания, если слотов хватает
+// Prefer 2–4 slots later to reduce immediate recall. Otherwise use any open later slot.
 const REPEAT_WINDOW = [2, 4]
 
 const int = (rng, n) => Math.min(n - 1, Math.floor(rng() * n))
@@ -59,7 +59,7 @@ function scheduleRepeat(slots, pos, pool, rng) {
   return next
 }
 
-// Записать результат текущего задания (ok — верно с первой попытки на обоих шагах) и перейти к следующему
+// Record the result and advance. ok means the student got both steps right on the first try.
 export function answer(series, ok, pool, rng = Math.random) {
   const { slots, pos } = series
   if (pos >= slots.length) return series

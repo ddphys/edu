@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import MathText from './Math.jsx'
 import { findDueQuiz, parseVideo } from '../lib.js'
 
-// Видео встроено прямо в страницу урока. Поддерживаются YouTube, Rutube, Kinescope
-// и прямая ссылка на видеофайл (mp4/webm). Если у урока есть вопросы (quiz),
-// плеер в нужный момент ставится на паузу и поверх видео появляется вопрос.
+// Embed YouTube, Rutube, Kinescope or a direct MP4/WebM URL
+// on the lesson page. If the lesson has quiz questions,
+// pause at the scheduled time and overlay the question.
 
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-// Скрипт стороннего плеера подключается один раз на всю страницу
+// Load each third-party player script once per page.
 const scripts = {}
 function loadScript(src, readyName, getApi) {
   return (scripts[src] ??= new Promise((resolve, reject) => {
@@ -27,10 +27,10 @@ function loadScript(src, readyName, getApi) {
 
 const IFRAME_ALLOW = 'autoplay; picture-in-picture; encrypted-media; clipboard-write'
 
-// Плеер одной из платформ. Сообщает текущее время через onTime(секунды), конец видео
-// через onEnded() и кладёт в api.current функции play() и pause().
-// withApi включается, когда у урока есть вопросы: тогда родная кнопка «на весь экран»
-// у плеера отключается — вместо неё работает наша, с ней вопрос виден поверх видео.
+// Report playback time via onTime(seconds) and completion via onEnded().
+// Expose play() and pause() on api.current.
+// Enable withApi for lessons with questions. Disable the player’s fullscreen button
+// and use ours to keep the question overlay visible.
 function Player({ source, title, withApi, onTime, onEnded, api }) {
   const frame = useRef(null)
   const cb = useRef({})
@@ -42,7 +42,7 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
     let stop = () => {}
 
     if (source.type === 'rutube') {
-      // Rutube общается с плеером сообщениями postMessage в виде JSON-строк
+      // Rutube exchanges JSON strings via postMessage.
       const send = (type) => frame.current?.contentWindow?.postMessage(JSON.stringify({ type, data: {} }), '*')
       const onMessage = (e) => {
         if (e.source !== frame.current?.contentWindow) return
@@ -56,7 +56,7 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
             cb.current.onEnded()
           }
         } catch {
-          /* чужое сообщение — пропускаем */
+          /* Ignore unrelated messages. */
         }
       }
       window.addEventListener('message', onMessage)
@@ -68,7 +68,7 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
       loadScript('https://www.youtube.com/iframe_api', 'onYouTubeIframeAPIReady', () => window.YT?.Player && window.YT)
         .then((YT) => {
           if (!alive) return
-          // Подключаемся к уже стоящему на странице iframe
+          // Attach to the existing iframe.
           const player = new YT.Player(frame.current, {})
           let wasEnded = false
           const timer = setInterval(() => {
@@ -90,7 +90,7 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
         'onKinescopeIframeAPIReady',
         (factory) => factory ?? window.Kinescope?.IframePlayer,
       )
-        // Передаём id уже стоящего на странице iframe — API подключается к нему
+        // Pass the existing iframe ID so the API connects to it.
         .then((factory) => alive && factory.create(frame.current.id, { url: source.embed }))
         .then((player) => {
           if (!alive || !player) return
@@ -120,7 +120,7 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
           api.current = el && {
             play: () => el.play().catch(() => {}),
             pause: () => el.pause(),
-            // На айфоне видео может развернуться средствами системы — страница этого не видит иначе
+            // Detect system fullscreen on iPhone. The page cannot otherwise see this transition.
             inNativeFullscreen: () => Boolean(el.webkitDisplayingFullscreen),
           }
         }}
@@ -152,8 +152,8 @@ function Player({ source, title, withApi, onTime, onEnded, api }) {
   )
 }
 
-// Вопрос поверх видео. Верный вариант и пояснение (shown) приходят только после ответа:
-// до ответа у страницы их нет.
+// Overlay the question on the video. Fetch the correct option and explanation (shown)
+// only after the student answers. Neither is available on the page beforehand.
 function Quiz({ quiz, head, saved, shown, busy, onAnswer, onSkip, onContinue, continueLabel }) {
   const answered = saved?.choice != null
   return (
@@ -201,8 +201,8 @@ const FullscreenIcon = ({ exit }) => (
 
 const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement
 
-// onQuizAnswer(номер, выбор, { retry }) и onQuizSkipRetry(номер) уходят в интерфейс api;
-// onQuizAnswer возвращает { correct, explain } — верный вариант и пояснение.
+// onQuizAnswer(index, choice, { retry }) and onQuizSkipRetry(index) call the API.
+// onQuizAnswer returns { correct, explain } with the correct option and explanation.
 export default function Video({ url, title, vertical = false, quiz = [], quizState = {}, onQuizAnswer, onQuizSkipRetry }) {
   const source = parseVideo(url)
   const api = useRef(null)
@@ -210,15 +210,15 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
   const skipped = useRef(new Set())
   const prevTime = useRef(null)
   const endedAt = useRef(0)
-  // Таймер «держим паузу»: пока на экране вопрос, паузу шлём повторно
+  // Repeat pause requests while a question is visible.
   const hold = useRef(null)
-  // Вопрос по ходу видео: номер вопроса или null
+  // Current question number during playback, or null
   const [active, setActive] = useState(null)
-  // Повтор в конце видео: { queue: номера вопросов, pos, fresh: ответил ли уже в этом повторе }
+  // End-of-video review uses { queue, pos, fresh } for question numbers, current position and whether the student answered in this round.
   const [review, setReview] = useState(null)
-  // Наш полноэкранный режим: 'native' — средствами браузера, 'css' — растянутый блок (айфон)
+  // Our fullscreen modes are 'native' via the browser and 'css' via a stretched container on iPhone.
   const [fs, setFs] = useState(null)
-  // Верные варианты и пояснения к вопросам, на которые ответили в этом просмотре
+  // Correct options and explanations for questions answered during this viewing
   const [shown, setShown] = useState({})
   const [busy, setBusy] = useState(false)
 
@@ -248,7 +248,7 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     }
   }, [])
 
-  // В растянутом режиме страница под видео не должна прокручиваться
+  // Disable page scrolling behind the expanded video.
   useEffect(() => {
     if (fs !== 'css') return
     const prev = document.body.style.overflow
@@ -277,7 +277,7 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
   const answeredCount = quiz.filter((_, i) => isAnswered(i)).length
   const rightCount = quiz.filter((_, i) => quizState[i]?.ok).length
 
-  // Плеер развёрнут не нашей кнопкой — показать вопрос поверх него нельзя
+  // Fullscreen started outside our controls cannot display the question overlay.
   const foreignFullscreen = () => {
     const el = fullscreenElement()
     return Boolean((el && el !== box.current) || api.current?.inNativeFullscreen?.())
@@ -290,10 +290,10 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     try {
       await (el.requestFullscreen || el.webkitRequestFullscreen).call(el)
       setFs('native')
-      // На телефоне сразу поворачиваем в альбомную ориентацию, где это разрешено
+      // On phones, switch to landscape immediately when permitted.
       if (!vertical) screen.orientation?.lock?.('landscape').catch(() => {})
     } catch {
-      // Браузер не умеет разворачивать блок (айфон) — растягиваем его на всё окно
+      // If the browser cannot expand the container, as on iPhone, stretch it to fill the window.
       setFs('css')
     }
   }
@@ -302,18 +302,18 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     if (active !== null || review) return
     const prev = prevTime.current
     prevTime.current = t
-    // Перемотали назад — пропущенный вопрос появится снова
+    // Rewinding brings back a skipped question.
     for (const i of skipped.current) if (t < quiz[i].time - 1) skipped.current.delete(i)
     const i = findDueQuiz(quiz, prev, t, { quizState, skipped: skipped.current })
     if (i === -1) return
-    // Из чужого полноэкранного режима не выбиваем: вопрос уйдёт в повтор в конце видео
+    // Keep external fullscreen active and defer the question to end-of-video review.
     if (foreignFullscreen()) return skipped.current.add(i)
     holdPause()
     setActive(i)
   }
 
-  // Плеер (особенно Rutube) может проигнорировать единственную команду паузы,
-  // поэтому, пока вопрос открыт, шлём её повторно — до «Продолжить» или «Пропустить»
+  // Players, especially Rutube, may ignore a single pause request.
+  // Keep sending it while the question is open, until Continue or Skip.
   function holdPause() {
     clearInterval(hold.current)
     api.current?.pause()
@@ -325,8 +325,8 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
     hold.current = null
   }
 
-  // Видео закончилось — ещё раз задаём вопросы с ошибкой и пропущенные.
-  // Каждый вопрос повторяется в конце только один раз.
+  // After playback, repeat skipped and incorrectly answered questions.
+  // Offer each question only once during review.
   function onEnded() {
     if (!hasQuiz || review || Date.now() - endedAt.current < 2000) return
     endedAt.current = Date.now()
@@ -376,7 +376,7 @@ export default function Video({ url, title, vertical = false, quiz = [], quizSta
           if (await answer(i, choice, { retry: true })) setReview((r) => ({ ...r, fresh: true }))
         }}
         onSkip={() => {
-          // Пропуск в повторе тоже считается: в конце видео вопрос задаётся один раз
+          // Skipping a review question uses its only retry.
           onQuizSkipRetry(i)
           reviewNext()
         }}

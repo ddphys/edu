@@ -1,5 +1,5 @@
-// Хранилище фото решений ученика. Пока сервера нет, фото лежат в браузере (IndexedDB)
-// и никуда не отправляются. С сервером метод add будет загружать файл на проверку.
+// Store solution photos locally in IndexedDB without sending them anywhere. With a server, add
+// will upload files for review.
 import { hasIndexedDb, openDb } from '../idb.js'
 import { compressImage } from '../images.js'
 
@@ -12,7 +12,7 @@ const view = (urls) => (record) => ({
   url: urls.get(record.id) ?? urls.set(record.id, URL.createObjectURL(record.blob)).get(record.id),
 })
 
-// Общая логика поверх простого набора записей: { all(), put(record), delete(id) }
+// Shared logic for stores implementing { all(), put(record), delete(id) }
 function makeFiles(records, { compress }) {
   const urls = new Map()
   const list = async (courseId, taskId) =>
@@ -27,7 +27,7 @@ function makeFiles(records, { compress }) {
       if (!file?.type?.startsWith('image/')) throw new Error('Приложить можно только фотографию или картинку.')
       if ((await list(courseId, taskId)).length >= MAX_ATTACHMENTS)
         throw new Error(`К задаче можно приложить не больше ${MAX_ATTACHMENTS} фото.`)
-      // Фото с телефона весит несколько мегабайт — уменьшаем перед сохранением
+      // Resize large phone photos before saving.
       const { blob } = compress ? await compress(file) : { blob: file }
       await records.put({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, courseId, taskId, name: file.name || 'фото', blob, addedAt: Date.now() })
       return list(courseId, taskId)
@@ -41,7 +41,7 @@ function makeFiles(records, { compress }) {
   }
 }
 
-// В браузере ученика
+// Student browser storage
 export function idbFiles() {
   if (!hasIndexedDb()) return null
   const db = openDb('edu-files', { attachments: { keyPath: 'id' } })
@@ -51,7 +51,7 @@ export function idbFiles() {
   )
 }
 
-// В памяти: для предпросмотра в редакторе и тестов
+// In-memory storage for editor previews and tests
 export function memoryFiles({ compress = null } = {}) {
   const data = new Map()
   return makeFiles(

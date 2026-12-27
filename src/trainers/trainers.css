@@ -1,5 +1,5 @@
-/* Тренажёры. Внешний вид — «игровые карточки» (макет docs/trainer-friction-mockups/maket-B2.png).
-   Всё с приставкой tr-. Тема берётся у сайта: <html data-theme> (см. src/theme.js). */
+/* Trainer cards follow docs/trainer-friction-mockups/maket-B2.png.
+   Prefix classes with tr-. Use the site theme from <html data-theme> (see src/theme.js). */
 .tr {
   --tr-bg: #f2efe9;
   --tr-card: #fff;
@@ -23,7 +23,7 @@
   --tr-track: #e2ddd3;
   --tr-fric: #ff6a3d;
   --tr-fric-text: #c93a12;
-  /* схемы */
+  /* Diagrams */
   --tr-ink: #16161d;
   --tr-vel: #5b4bff;
   --tr-body: #ffd66b;
@@ -72,7 +72,7 @@
 .tr :focus-visible { outline: 3px solid var(--tr-accent); outline-offset: 2px; }
 .tr .math p { margin: 0; }
 
-/* Тренажёру нужно больше места на телефоне, чем обычной странице */
+/* On phones the trainer needs more space than a standard page. */
 .page--tr { padding-top: 24px; }
 @media (max-width: 700px) { .page--tr { padding: 12px 10px 48px; } .tr { padding: 14px; border-radius: 24px; } }
 
@@ -84,7 +84,7 @@
 .tr-card { background: var(--tr-card); border-radius: 28px; padding: 20px; box-shadow: 0 3px 0 var(--tr-shadow); }
 .tr-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--tr-accent-text); background: var(--tr-accent-soft); border-radius: 99px; padding: 4px 10px; }
 
-/* Список тренажёров и карта уровней */
+/* Trainer list and level map */
 .tr-cards, .tr-levels { display: grid; gap: 12px; }
 .tr-trainer { display: grid; gap: 8px; text-decoration: none; transition: transform .15s; }
 .tr-trainer:hover { transform: translateY(-2px); }
@@ -104,7 +104,7 @@ a.tr-level:hover { transform: translateY(-2px); }
 .tr-level.is-soon .tr-level__n { background: var(--tr-soft); color: var(--tr-muted); }
 .tr-level.is-soon .tr-level__title { color: var(--tr-text-2); }
 
-/* Верхняя полоса задания: ✕, полоска серии, счётчик */
+/* Task header with close button, series progress bar and counter */
 .tr-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .tr-x { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--tr-card); color: var(--tr-muted); font-weight: 800; text-decoration: none; }
 .tr-x:hover { color: var(--tr-text); }
@@ -113,7 +113,7 @@ a.tr-level:hover { transform: translateY(-2px); }
 .tr-score { flex: none; font-weight: 800; font-size: 13px; background: var(--tr-card); border-radius: 99px; padding: 6px 12px; white-space: nowrap; }
 .tr-score b { color: var(--tr-green); }
 
-/* Карточка с заданием */
+/* Task card */
 .tr-task { display: block; }
 .tr-cond { font-size: 19px; font-weight: 700; line-height: 1.3; margin: 10px 0 4px; }
 .tr-cond .katex { font-size: 1.05em; }
@@ -128,7 +128,7 @@ a.tr-level:hover { transform: translateY(-2px); }
 .tr-fric { animation: tr-pop .35s ease-out; }
 @keyframes tr-pop { from { opacity: 0; } to { opacity: 1; } }
 
-/* Вопрос шага и кнопки-варианты */
+/* Step prompt and answer buttons */
 .tr-q { margin: 18px 2px 10px; }
 .tr-q small { display: block; font-size: 13px; font-weight: 700; color: var(--tr-muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
 .tr-q h2 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
@@ -145,7 +145,7 @@ a.tr-level:hover { transform: translateY(-2px); }
 .tr-opt.is-lock { opacity: .5; }
 @media (hover: hover) { .tr-opt:not(:disabled):hover { background: var(--tr-accent-soft); } }
 
-/* Карточка разбора: светлая, с цветной полосой сверху */
+/* Light review card with a colored strip along the top */
 .tr-sheet { margin-top: 16px; background: var(--tr-card); border-radius: 28px; padding: 20px; box-shadow: 0 3px 0 var(--tr-shadow); border-top: 6px solid var(--tr-fric); }
 .tr-sheet--ok { border-top-color: var(--tr-green); }
 .tr-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--tr-fric-text); }
@@ -161,7 +161,7 @@ a.tr-level:hover { transform: translateY(-2px); }
 .tr-btn--link { background: transparent; color: var(--tr-text-2); }
 .tr-row--col .tr-btn { width: 100%; }
 
-/* Итог серии */
+/* Series results */
 .tr-sum { display: grid; gap: 8px; justify-items: start; }
 .tr-sum__score { font-size: 44px; font-weight: 800; line-height: 1.1; }
 .tr-sum__score b { color: var(--tr-green); }

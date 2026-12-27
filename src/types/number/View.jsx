@@ -2,19 +2,19 @@ import { useEffect, useRef } from 'react'
 import { answerInputMode } from '../../lib.js'
 import { getParts } from './index.js'
 
-// Поля числового ответа: одно поле или несколько с подписями.
-//   input / setInput — что сейчас введено (строка на каждое поле)
-//   revealed.answer.parts — верные значения, которые уже можно показать
+// Numeric answers use one field or several labeled fields.
+//   input / setInput read and write one string per field.
+//   revealed.answer.parts holds correct values available for display.
 export default function NumberView({ task, state, done, revealed, input, setInput, retryKey }) {
   const parts = getParts(task)
   const multi = parts.length > 1
   const inputs = useRef([])
-  // В совсем старых сохранениях решённой задачи списка верных полей нет
+  // The oldest saves omit the list of correct fields for solved tasks.
   const okParts = state.status === 'correct' ? parts.map(() => true) : state.okParts || []
   const right = (i) => revealed?.answer?.parts?.[i] ?? ''
 
-  // После неверного ответа возвращаем фокус в первое неверное поле и выделяем текст,
-  // чтобы новое число сразу заменяло старое
+  // After an error, focus the first incorrect field and select its text
+  // so the next number replaces the old value.
   useEffect(() => {
     if (!retryKey || done) return
     const el = inputs.current[parts.findIndex((_, i) => !okParts[i])]
@@ -23,7 +23,7 @@ export default function NumberView({ task, state, done, revealed, input, setInpu
     el.select()
   }, [retryKey])
 
-  // В старых сохранениях ответ лежал одной строкой в state.answer
+  // Legacy saves store a single answer string in state.answer.
   const savedAnswer = (i) => state.answers?.[i] ?? (i === 0 ? state.answer : '') ?? ''
   const shownValue = (i) => (done ? savedAnswer(i) : okParts[i] ? right(i) : (input[i] ?? ''))
   const cls = (i) => (done ? (okParts[i] ? 'ok' : 'bad') : okParts[i] ? 'ok' : '')
@@ -53,7 +53,7 @@ export default function NumberView({ task, state, done, revealed, input, setInpu
       </div>
     )
 
-  // До ответа — одно поле. После — свой ответ и, если он не верный, правильный.
+  // Show one field before submission. Then show the student's answer and, if wrong, the correct one.
   if (!done)
     return (
       <div className="answers">

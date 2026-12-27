@@ -1,11 +1,9 @@
-// Формат сохранённого прогресса и перенос старых сохранений.
+// Stored progress format and migration
 //
-// Раньше (edu-progress-v1) курс был один, и прогресс лежал плоско:
-//   { l1t1: {…состояние задачи…}, 'quiz:l1': { 0: {…ответ на вопрос к видео…} } }
-// Теперь (edu-progress-v2) курсов несколько:
-//   { version: 2, courses: { '<id курса>': { tasks: { l1t1: {…} }, quiz: { l1: { 0: {…} } } } } }
-// Старое сохранение при первом открытии переносится в курс site.legacyCourse.
-// Ключ edu-progress-v1 при этом не удаляется — остаётся запасной копией.
+// edu-progress-v1 stored one course as { l1t1: taskState, 'quiz:l1': { 0: videoAnswer } }.
+// edu-progress-v2 supports multiple courses with { version: 2, courses: { [courseId]: { tasks: {
+// l1t1: ... }, quiz: { l1: { 0: ... } } } } }.
+// On first open, migrate old progress to site.legacyCourse. Keep edu-progress-v1 as a backup.
 
 export const KEY_V1 = 'edu-progress-v1'
 export const KEY_V2 = 'edu-progress-v2'
@@ -15,7 +13,7 @@ export const emptyCourseProgress = () => ({ tasks: {}, quiz: {} })
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
-// Старый плоский прогресс → новый, внутри курса courseId
+// Move flat progress into courseId.
 export function migrateV1(v1, courseId) {
   const progress = emptyProgress()
   if (!isObject(v1) || !courseId) return progress
@@ -39,8 +37,8 @@ function parse(text) {
   }
 }
 
-// kv — хранилище строк { get(key), set(key, value) }: в браузере это localStorage.
-// Возвращает прогресс в новом формате; при необходимости переносит старый и сразу сохраняет.
+// kv stores strings via { get(key), set(key, value) } using localStorage in the browser. Return
+// current-format progress. Migrate and save legacy data immediately if needed.
 export function readProgress(kv, legacyCourseId) {
   const v2 = parse(kv.get(KEY_V2))
   if (v2 && isObject(v2.courses)) return v2
@@ -51,14 +49,14 @@ export function readProgress(kv, legacyCourseId) {
   return migrated
 }
 
-// Возвращает false, если хранилище отказало в записи (нет места, запрет): тогда прогресс
-// есть только в памяти вкладки, и ученику нужно об этом сказать.
+// Return false if quota or permissions prevent writing. Tell students their progress exists only
+// in this tab's memory.
 export function writeProgress(kv, progress) {
   return kv.set(KEY_V2, JSON.stringify(progress)) !== false
 }
 
-// localStorage может быть недоступен (частный режим, запрет в настройках, нет места).
-// set() возвращает true, если запись удалась, и false, если нет: молча терять запись нельзя.
+// Private browsing, settings or quota limits can block localStorage. set() must report success
+// with true and failure with false. Never lose writes silently.
 export const browserKv = {
   get(key) {
     try {
@@ -77,13 +75,13 @@ export const browserKv = {
   },
 }
 
-// Хранилище в памяти: для предпросмотра в редакторе и для тестов
+// In-memory storage for editor previews and tests
 export function memoryKv(initial = {}) {
   const data = { ...initial }
   return { get: (k) => (k in data ? data[k] : null), set: (k, v) => ((data[k] = String(v)), true), data }
 }
 
-// Сумма XP по сохранённым состояниям задач: по одному курсу или по всем
+// Sum XP from saved task states for one course or all courses.
 export function totalXp(progress, courseId) {
   const courses = courseId ? [progress?.courses?.[courseId]] : Object.values(progress?.courses ?? {})
   return courses.reduce((sum, c) => sum + Object.values(c?.tasks ?? {}).reduce((s, t) => s + (t?.xp || 0), 0), 0)

@@ -1,6 +1,6 @@
-// «Ученик уже нажимал „Приступить к ДЗ“ в этом уроке» — отметка в localStorage по ключу курс+урок.
-// Хранилище может быть недоступно (частный режим, запрет в настройках): тогда отметки просто нет,
-// и ДЗ считается начатым, только когда у задач появились ответы.
+// Record homework starts in localStorage by course and lesson.
+// If storage is unavailable due to privacy settings or private browsing, no flag is saved.
+// In that case, treat homework as started only once at least one task has an answer.
 const PREFIX = 'edu-hw-started:'
 
 const keyOf = (courseId, lessonId) => `${PREFIX}${courseId}/${lessonId}`
@@ -25,11 +25,11 @@ export function markStarted(courseId, lessonId) {
   try {
     storage()?.setItem(keyOf(courseId, lessonId), '1')
   } catch {
-    /* без хранилища — просто не запоминаем */
+    /* Skip persistence when storage is unavailable. */
   }
 }
 
-// Сброс прогресса по курсу: все уроки курса снова «не начаты»
+// Reset course progress by marking every lesson as unstarted.
 export function forgetStarted(courseId) {
   try {
     const s = storage()
@@ -42,6 +42,6 @@ export function forgetStarted(courseId) {
     }
     for (const k of keys) s.removeItem(k)
   } catch {
-    /* ничего страшного */
+    /* Ignore unavailable storage. */
   }
 }

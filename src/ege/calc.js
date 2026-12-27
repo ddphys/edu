@@ -1,4 +1,4 @@
-// Расчёты бланка ЕГЭ. Чистые функции, без браузера: их можно запускать и на сервере.
+// Pure EGE scoring functions work in the browser or on the server.
 import { EGE } from './config.js'
 
 export const TASKS = EGE.maxes.length
@@ -6,12 +6,12 @@ export const TOTAL = EGE.maxes.reduce((a, b) => a + b, 0)
 export const PART1_MAX = EGE.maxes.slice(0, EGE.part1).reduce((a, b) => a + b, 0)
 export const PART2_MAX = TOTAL - PART1_MAX
 
-// Номер задания → тема
+// Map each task number to a topic.
 export const TOPIC_OF = Object.fromEntries(EGE.topics.flatMap((t) => t.tasks.map((n) => [n, t])))
 
-export const SKIP = -1 // «не решал»: 0 баллов, задание считается проверенным
+export const SKIP = -1 // An unattempted task scores zero and counts as graded.
 
-// Состояние задания для цвета: full / mid / zero / skip / '' (не проверено)
+// Color states are full, mid, zero, skip and '' for ungraded.
 export function kindOf(v, max) {
   if (v == null) return ''
   if (v === SKIP) return 'skip'
@@ -20,16 +20,16 @@ export function kindOf(v, max) {
   return 'mid'
 }
 
-// Тестовый балл по первичному
+// Convert a raw score to a scaled score.
 export const toTest = (p) => EGE.scale[Math.max(0, Math.min(TOTAL, p))]
 
-// Минимальный первичный балл, который даёт не меньше test тестовых
+// Find the lowest raw score yielding a scaled score of at least test.
 export function primaryFor(test) {
   for (let p = 0; p <= TOTAL; p++) if (EGE.scale[p] >= test) return p
   return TOTAL
 }
 
-// Итог пробника: первичный, тестовый, части, потери, баллы по темам
+// Summarize raw and scaled scores, section totals, lost points and topic scores.
 export function calc(exam) {
   const sc = exam?.scores ?? {}
   const topics = Object.fromEntries(EGE.topics.map((t) => [t.id, { got: 0, lost: 0, max: 0 }]))
@@ -58,7 +58,7 @@ export function calc(exam) {
   return { p, test: toTest(p), lost, checked, skipped, p1, p2, topics }
 }
 
-// Пробники ученика по порядку: по дате, при равной дате по времени создания
+// Sort each student’s practice exams by date, breaking ties by creation time.
 export function examsOf(exams, studentId) {
   return exams
     .filter((e) => e.studentId === studentId)
@@ -67,7 +67,7 @@ export function examsOf(exams, studentId) {
 
 export const sortStudents = (students) => students.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'))
 
-// Даты
+// Dates
 const pad = (n) => String(n).padStart(2, '0')
 export const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 export const okDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s || '')

@@ -13,11 +13,11 @@ import { useStore } from './store.jsx'
 
 const pct = (x) => Math.round(x * 100) + '%'
 
-// Редактор курса подгружается отдельно: на страницу ученика его код не попадает
+// Load the editor separately so students never download it on course pages.
 const Admin = lazy(() => import('./admin/Admin.jsx'))
-// Бланк проверки ЕГЭ — тоже отдельным файлом, курсы ему не нужны
+// The EGE grading form loads separately and needs no courses.
 const Ege = lazy(() => import('./ege/Ege.jsx'))
-// Тренажёры — тоже отдельным файлом: код и шрифты скачиваются, только когда ученик открыл тренажёр
+// Fetch trainer code and fonts only when a student opens a trainer.
 const Trainers = lazy(() => import('./trainers/Trainers.jsx'))
 
 const currentRoute = () => parseRoute(window.location.hash)
@@ -34,8 +34,8 @@ function NotFound({ what }) {
   )
 }
 
-// Хранилище браузера отказало в записи: ответы засчитаны, но после закрытия вкладки пропадут.
-// Ученик может повторить запись или скачать копию.
+// If browser storage fails, answers count only until the tab closes.
+// Students can retry the write or download a copy.
 function StorageAlert({ actions }) {
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
@@ -82,7 +82,7 @@ export default function App() {
   const [route, setRoute] = useState(currentRoute)
   const [showRules, setShowRules] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  // Телефон: шапка уходит при прокрутке вниз и возвращается от движения вверх. Открытое меню держит её на месте
+  // On phones, hide the header on downward scroll and restore it on upward movement. Keep it visible while a menu is open.
   const topbarHidden = useTopbarAutoHide() && !showRules && !showSettings
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -101,7 +101,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Всплывающие окна в шапке (правила опыта и настройки) закрываются по Esc и по щелчку мимо них
+  // Close XP rules and settings on Escape or an outside click.
   useEffect(() => {
     if (!showRules && !showSettings) return
     const onKey = (e) => {
@@ -127,13 +127,13 @@ export default function App() {
   const index = route.page === 'lesson' || route.page === 'print' ? lessons.findIndex((l) => l.id === route.lessonId) : -1
   const lesson = lessons[index]
 
-  // Старая ссылка #/lesson/l1 — подменяем адрес на новый (кнопка «Назад» при этом не ломается)
+  // Replace legacy URLs such as #/lesson/l1 without breaking Back.
   const redirect = ready && route.page === 'legacy-lesson' ? legacyTarget(route.lessonId, content) : null
   useEffect(() => {
     if (redirect) window.location.replace(redirect)
   }, [redirect])
 
-  // Картинки курса: имя файла → адрес и размер
+  // Map each course image filename to its URL and dimensions.
   const images = useMemo(
     () => (name) => (course?.images?.[name] ? { src: api.imageUrl(course.id, name), ...course.images[name] } : null),
     [api, course],
@@ -144,7 +144,7 @@ export default function App() {
     if (title) document.title = title
   }, [title])
 
-  // Вид страницы зависит от того, что открыто: у страниц ученика — белый лист (см. начало styles.css)
+  // Student pages use the white sheet layout at the top of styles.css.
   useLayoutEffect(() => {
     document.documentElement.dataset.page = route.page
   }, [route.page])
@@ -164,7 +164,7 @@ export default function App() {
     )
 
   if (status === 'loading' || redirect) return <div className="page muted">Загрузка…</div>
-  // Тренажёру курсы не нужны: при сбое их загрузки он всё равно открывается
+  // Open trainers even if course loading fails.
   if (status === 'error' && route.page === 'trainers')
     return (
       <div className="page page--tr">
@@ -197,14 +197,14 @@ export default function App() {
       : `Сбросить весь прогресс и XP по курсу «${course.title}»?`
     if (!confirm(msg)) return
     actions.resetProgress(course.id)
-    // Домашние задания курса снова начинаются с обложки «Приступить к ДЗ»
+    // Reset each homework assignment to its start screen.
     forgetStarted(course.id)
   }
 
-  // Каталог, курс и урок открываются плакатной шапкой во всю ширину окна — она встаёт вплотную к шапке сайта
+  // The full-width catalog, course and lesson posters sit flush against the site header.
   const poster = Boolean(route.page === 'catalog' || (route.page === 'course' && course) || (route.page === 'lesson' && lesson))
 
-  // Курс из адреса есть в списке, но не загрузился из-за связи — это не «курс не найден»
+  // Distinguish a listed course that failed to load from an unknown course.
   const courseFailed = Boolean(route.courseId && !course && content.failed?.includes(route.courseId))
 
   let body

@@ -1,4 +1,4 @@
-// Экран «Проверка»: баллы по 26 заданиям и карточка итога
+// Grading view with scores for 26 tasks and a result card
 import { useEffect, useState } from 'react'
 import { EGE } from './config.js'
 import { PART1_MAX, PART2_MAX, SKIP, TASKS, TOPIC_OF, TOTAL, calc, dShort, goalOf, kindOf, okDate, primaryFor } from './calc.js'

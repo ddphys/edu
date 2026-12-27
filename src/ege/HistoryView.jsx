@@ -1,4 +1,4 @@
-// Экран «История»: график тестового балла и список пробников ученика
+// History shows the student’s scaled scores and practice exams.
 import { useState } from 'react'
 import { TOTAL, calc, dShort, goalOf, okDate } from './calc.js'
 import { HistoryChart } from './charts.jsx'

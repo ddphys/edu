@@ -6,7 +6,7 @@ import { calcXp, errorCost, errorsOf, hintCost, minXp, plural, taskMaxXp } from 
 import { typeOf } from '../types/index.js'
 import { views } from '../types/views.js'
 
-// «20 − 5 за подсказку − 8 за 2 ошибки» — откуда взялось итоговое XP
+// Show how XP was calculated, e.g. 20 − 5 for a hint − 8 for 2 mistakes.
 function xpBreakdown(task, course, hints, errors, xp) {
   if (!hints && !errors) return 'Без ошибок и подсказок — максимум'
   const max = taskMaxXp(task, course)
@@ -19,16 +19,16 @@ function xpBreakdown(task, course, hints, errors, xp) {
   return line
 }
 
-// Задача: общая часть для всех типов — шапка с ценой, условие, подсказки, «Я не знаю»,
-// пауза от перебора, разбор и итог. Само поле ответа рисует отображение типа (types/<тип>/View.jsx).
-//   task     — открытая часть задачи (без ответа)
-//   state    — сохранённое состояние, revealed — что уже можно показать (подсказки, разбор, ответ)
-//   actions  — { submit(input), hint(), skip() }: уходят в интерфейс api и возвращают результат
-//   canAttach — ученику разрешено прикладывать фото решения (у задачи должно быть включено attach)
-//   showTitle — показывать ли строку с номером и названием (у свёрнутой-развёрнутой задачи она уже есть)
+// All task types share the XP header, prompt, hints, skip action,
+// retry cooldown, explanation and result. Each types/<type>/View.jsx renders its own answer field.
+// task — public task data without the answer
+// state — saved progress. revealed — hints, explanation and answer currently available
+// actions — { submit(input), hint(), skip() } call the API and return the result
+// canAttach — student may attach solution photos when the task also enables attach
+// showTitle — show task number and title unless the expandable row already provides them
 //
-// На экране главное — условие, поле ответа и кнопка «Ответить». Всё остальное (цена, подсказка,
-// «Я не знаю», фото решения) — тихим текстом, чтобы не отвлекать от задачи.
+// Emphasize the prompt, input and Submit button. Keep XP, hints,
+// the skip action and solution photos visually secondary.
 export default function Task({ course, task, index, state, revealed, actions, canAttach, onNext, hasNext, showTitle = true, hideXp = false }) {
   const type = typeOf(task)
   const View = views[type?.id]
@@ -37,22 +37,22 @@ export default function Task({ course, task, index, state, revealed, actions, ca
   const errors = errorsOf(state)
   const done = status !== 'pending'
 
-  // Что сейчас введено — в том виде, который понимает тип задачи
+  // Current input in the format expected by the task type
   const [input, setInput] = useState(() => type?.emptyInput(task))
   const [confirmSkip, setConfirmSkip] = useState(false)
-  // Сообщение под полем: { text, retry } — retry значит «это была неверная попытка»
+  // Field message { text, retry }. retry indicates an incorrect attempt.
   const [message, setMessage] = useState(null)
-  const [delta, setDelta] = useState(null) // всплывающее «−4» у плашки XP
+  const [delta, setDelta] = useState(null) // Show a floating −4 beside the XP badge.
   const [busy, setBusy] = useState(false)
-  // Счётчик неверных попыток в этом открытии — сигнал для View вернуть фокус в поле
+  // Wrong attempts since opening the task signal View to refocus the field.
   const [retryKey, setRetryKey] = useState(0)
 
-  // Сколько задача была на экране с прошлого действия — уходит в журнал попыток вместе с ответом
+  // Log time on screen since the last action with the submitted answer.
   const root = useRef(null)
   const takeTime = useActiveTime(root, !done)
   const meta = () => ({ ms: takeTime() })
 
-  // Пауза от перебора: тикаем, пока она идёт
+  // Tick while the retry cooldown is active.
   const [now, setNow] = useState(Date.now)
   const lockLeft = Math.max(0, Math.ceil(((state.lockUntil || 0) - now) / 1000))
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
     if (!hideXp && lost > 0) setDelta({ value: lost, key: Date.now() })
   }
 
-  // Действие уходит в api; пока ждём ответа, кнопки не нажимаются повторно
+  // Disable repeat clicks until the API responds.
   async function run(action) {
     if (busy) return null
     setBusy(true)
@@ -99,7 +99,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
     if (lockLeft > 0) return
     const result = await run(() => actions.submit(input, meta()))
     if (!result) return
-    // Ввод не разобран — это опечатка, а не ошибка в решении: XP не снимается
+    // Unparseable input counts as a typo and costs no XP.
     if (result.kind === 'invalid') return setMessage({ text: result.message })
     if (result.kind === 'correct') return setMessage(null)
     if (result.kind !== 'wrong') return
@@ -125,7 +125,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
   const attach = task.attach && canAttach ? <Attach courseId={course.id} taskId={task.id} /> : null
   const showLinks = !done && !confirmSkip
   const pauseText = `Сделайте паузу и перепроверьте решение — ответить можно через ${lockLeft}\u00a0с.`
-  // Текст сообщения под полем зависит от hideXp, чтобы смена настройки действовала сразу
+  // Derive the field message from hideXp so setting changes apply immediately.
   const messageText = message
     ? message.note
       ? !hideXp && message.xpLost > 0
@@ -179,7 +179,7 @@ export default function Task({ course, task, index, state, revealed, actions, ca
         )}
       </form>
 
-      {/* Ошибка и пауза — одним сообщением */}
+      {/* Combine the error and cooldown in one message. */}
       {!done && (message || lockLeft > 0) && (
         <div className={`msg ${message ? '' : 'msg--pause'}`} role="status">
           {messageText}

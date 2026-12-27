@@ -1,4 +1,4 @@
-// Серия тренажёра «Сила трения»: движок (engine.js) + ситуации уровня.
+// Combine engine.js with the friction scenarios for this level.
 import { answer, startSeries } from '../engine.js'
 import { situationsOf } from './scenes/index.js'
 import { canMirror, variantsOf } from './instance.js'

@@ -1,18 +1,16 @@
-// Разметка текста условий, подсказок, разборов и вариантов ответа:
-//   $...$ — формула в строке, $$...$$ — формула отдельной строкой (LaTeX);
-//   **жирный**;
-//   пустая строка — новый абзац, обычный перенос строки — перенос строки;
-//   ![Подпись](файл.png) — картинка с подписью; ![Подпись](файл.png|320) — с шириной в пикселях.
-// Здесь только разбор текста на части. Рисует их компонент components/Math.jsx,
-// а проверка контента по этим же частям ищет битые формулы и картинки.
+// Parse problem statements, hints, solutions and answer choices. Use $...$ for inline LaTeX,
+// $$...$$ for display math and **bold** for emphasis. Blank lines start paragraphs. Single
+// newlines break lines. Use ![Caption](file.png) for images or ![Caption](file.png|320) to specify
+// width in pixels. components/Math.jsx renders the parsed parts. Validation checks those same
+// parts for broken formulas and images.
 
 const IMAGE = /!\[([^\]\n]*)\]\(([^)\s|]+)(?:\|(\d+))?\)/g
 const MATH = /(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g
 
-// Имя файла картинки: латиница, цифры, точка, дефис, подчёркивание
+// Image filenames allow Latin letters, digits, dots, hyphens and underscores.
 export const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpe?g|gif|webp|svg)$/i
 
-// Строка → куски: обычный текст и формулы
+// Split a string into plain text and formulas.
 export function parseInline(text) {
   return String(text ?? '')
     .split(MATH)
@@ -24,7 +22,7 @@ export function parseInline(text) {
     })
 }
 
-// Текст → блоки: абзацы { type: 'p', inline } и картинки { type: 'image', name, caption, width }
+// Parse text into paragraphs { type: 'p', inline } and images { type: 'image', name, caption, width }.
 export function parseText(text) {
   const blocks = []
   const pushText = (s) => {
@@ -43,10 +41,10 @@ export function parseText(text) {
   return blocks
 }
 
-// Имена всех картинок, на которые ссылается текст
+// List all image filenames referenced in the text.
 export const textImages = (text) => parseText(text).filter((b) => b.type === 'image').map((b) => b.name)
 
-// Все формулы текста (включая подписи к картинкам) и «хвосты» с непарным знаком $
+// Extract formulas, including those in image captions, and fragments with an unmatched $.
 export function textFormulas(text) {
   const formulas = []
   let strayDollar = false
@@ -60,5 +58,5 @@ export function textFormulas(text) {
   return { formulas, strayDollar }
 }
 
-// Разметка для вставки картинки в текст
+// Image markup for insertion into text
 export const imageMarkup = (name, caption = '', width) => `![${caption}](${name}${width ? `|${width}` : ''})`

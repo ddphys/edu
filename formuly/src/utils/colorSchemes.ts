@@ -6,7 +6,7 @@ export interface ThemedScheme {
   dark: string[]
 }
 
-// Palettes for the light ("тетрадь") and dark ("доска") themes
+// Palettes for the light notebook and dark blackboard themes.
 export const themedSchemes: Record<string, ThemedScheme> = {
   vibrant: {
     name: 'Яркая',
