@@ -5,121 +5,121 @@ function pick(prompt, choices, answer, hint) {
 
 export const stations = [
   {
-    name: 'Carts', title: 'What survives the impact?',
-    setup: 'A 1 kg cart moving at 4 m/s hits a stationary 1 kg cart head-on. Treat both carts together as isolated during impact.',
+    name: 'Тележки', title: 'Что сохраняется при ударе?',
+    setup: 'Тележка массой 1 кг едет со скоростью 4 м/с и врезается в стоящую на её пути тележку массой 1 кг. На время удара считай систему из двух тележек замкнутой.',
     scenes: [
-      ['Elastic bumpers', 'The carts separate. The first stops and the second leaves at 4 m/s.'],
-      ['Locking couplers', 'The carts lock together. Both now travel at one speed.']
+      ['Упругие бамперы', 'Тележки разъезжаются. Первая останавливается, вторая уезжает со скоростью 4 м/с.'],
+      ['Сцепки', 'Тележки сцепляются и движутся вместе с одной скоростью.']
     ],
-    keep: pick('What still holds in B?', [
-      'The pair keeps its total momentum.',
-      'The pair keeps all its kinetic energy.'
-    ], 0, 'Locking can deform the couplers. Which quantity can become internal energy?'),
-    drop: pick('Which assumption must go?', [
-      'External impulse is zero.',
-      'The carts regain their full relative speed.'
-    ], 1, 'The net external impulse is zero in both trials. Compare the carts’ speeds relative to each other after locking.'),
-    quantity: 'How much kinetic energy do the locked carts have?',
-    unit: 'J', value: 4,
-    tool: 'Momentum is mass × velocity. Kinetic energy is ½ × mass × speed². Use the mass that travels at the speed you calculate.',
-    hint: 'Divide 4 kg·m/s by the combined mass to get v. Use that same mass in ½mv².',
-    zero: 'The carts stop moving relative to each other. Their centre of mass still moves along the track.',
-    result: '4 J of kinetic energy',
-    why: 'The pair keeps 4 kg·m/s, so 2 kg travels at 2 m/s. Its kinetic energy falls from 8 J to 4 J. The other 4 J stays inside the isolated pair as energy of deformation, vibration and thermal motion. Total energy is unchanged.'
+    keep: pick('Что остаётся верным в опыте B?', [
+      'Суммарный импульс тележек сохраняется.',
+      'Вся кинетическая энергия тележек сохраняется.'
+    ], 0, 'При ударе сцепки могут деформироваться. Какая величина может перейти во внутреннюю энергию?'),
+    drop: pick('От какого допущения нужно отказаться?', [
+      'Суммарный импульс внешних сил равен нулю.',
+      'После удара модуль относительной скорости тележек такой же, как до него.'
+    ], 1, 'Суммарный импульс внешних сил в обоих опытах равен нулю. Как движутся тележки друг относительно друга после сцепления?'),
+    quantity: 'Чему равна кинетическая энергия сцепленных тележек?',
+    unit: 'Дж', value: 4,
+    tool: 'Импульс равен произведению массы на скорость. Кинетическая энергия равна половине произведения массы на квадрат скорости. Учти всю массу, которая движется с найденной скоростью.',
+    hint: 'Чтобы найти v, раздели 4 кг·м/с на общую массу. Эту же массу подставь в ½mv².',
+    zero: 'Тележки перестают двигаться друг относительно друга. Их центр масс всё ещё движется вдоль пути.',
+    result: 'Кинетическая энергия — 4 Дж',
+    why: 'Импульс системы остаётся равным 4 кг·м/с, поэтому тележки общей массой 2 кг движутся со скоростью 2 м/с. Кинетическая энергия уменьшается с 8 Дж до 4 Дж. Остальные 4 Дж остаются в замкнутой системе в виде энергии деформации, колебаний и теплового движения. Полная энергия сохраняется.'
   },
   {
-    name: 'Light', title: 'Can you find a dark spot?',
-    setup: 'Put a tiny black sphere midway between two equal sources in empty space. Count only the indicated forces on the sphere and the light it absorbs.',
+    name: 'Свет', title: 'Найдётся ли тёмная точка?',
+    setup: 'Помести крошечный чёрный шарик в вакууме посередине между двумя одинаковыми источниками. Учитывай только указанные силы, действующие на шарик, и поглощённый им свет.',
     scenes: [
-      ['Two equal masses', 'The gravitational fields point in opposite directions and pull equally on the sphere.'],
-      ['Two identical lamps', 'Each steady, incoherent point lamp pushes the sphere away and delivers 3 W to it here. The sphere absorbs all incident light.']
+      ['Два тела равной массы', 'Гравитационные поля направлены в противоположные стороны. Тела притягивают шарик с одинаковой силой.'],
+      ['Две одинаковые лампы', 'Точечные лампы непрерывно излучают некогерентный свет. Каждая отталкивает шарик и передаёт ему в этой точке мощность 3 Вт. Шарик поглощает весь падающий свет.']
     ],
-    keep: pick('What still holds in B?', [
-      'There is a point between the sources where no light reaches the sphere.',
-      'The two forces balance at the midpoint.'
-    ], 1, 'Each lamp illuminates every point between them. Which effect of the beams has opposing directions?'),
-    drop: pick('Which assumption must go?', [
-      'Each force points toward its source.',
-      'The two sources are equally far away.'
-    ], 0, 'Changing the sources leaves the midpoint in place. Follow each beam from lamp to sphere.'),
-    quantity: 'How much power does the sphere absorb at the midpoint?',
-    unit: 'W', value: 6,
-    tool: 'One watt means one joule received per second. Draw an arrow for each push and count the joules separately.',
-    hint: 'Track how many joules arrive from each side in one second. Count both lamps.',
-    zero: 'A push can point left. Incoming energy from the left still increases the energy received.',
-    result: '6 W absorbed, zero net push',
-    why: 'Each lamp supplies 3 J every second. Opposite pushes cancel, but the sphere receives 3 + 3 = 6 W. Even away from the midpoint both lamps contribute positive power. No point between them is dark. Emission would affect net heating, not the incoming power.'
+    keep: pick('Что остаётся верным в опыте B?', [
+      'Между источниками есть точка, где на шарик не попадает свет.',
+      'Посередине две силы уравновешивают друг друга.'
+    ], 1, 'Каждая лампа освещает все точки между ними. Какое действие лучей имеет противоположные направления?'),
+    drop: pick('От какого допущения нужно отказаться?', [
+      'Каждая сила направлена к своему источнику.',
+      'Оба источника находятся на одинаковом расстоянии от шарика.'
+    ], 0, 'При замене источников середина остаётся на месте. Проследи путь каждого луча от лампы к шарику.'),
+    quantity: 'Какую мощность поглощает шарик посередине?',
+    unit: 'Вт', value: 6,
+    tool: 'Один ватт означает один джоуль в секунду. Покажи каждую силу стрелкой, а джоули считай отдельно.',
+    hint: 'Сколько джоулей приходит с каждой стороны за секунду? Учти обе лампы.',
+    zero: 'Сила может быть направлена влево. При этом энергия, приходящая слева, увеличивает общую полученную энергию.',
+    result: 'Поглощается 6 Вт, равнодействующая равна нулю',
+    why: 'Каждая лампа передаёт 3 Дж в секунду. Встречные силы уравновешиваются, а шарик получает 3 + 3 = 6 Вт. Даже в стороне от середины обе лампы передают положительную мощность. Тёмной точки между ними нет. Собственное излучение шарика повлияло бы на его нагрев, но не на поступающую мощность.'
   },
   {
-    name: 'Clocks', title: 'Two clocks, one heavier load',
-    setup: 'Both oscillators start with a period of 1.5 s. Quadruple each moving mass. Keep gravity, length and spring stiffness fixed. Use small motions and ignore damping.',
+    name: 'Часы', title: 'Как изменится ход двух часов?',
+    setup: 'Начальный период обеих систем — 1,5 с. Увеличь массу каждого груза вчетверо. Ускорение свободного падения, длину нити и жёсткость пружины оставь прежними. Считай колебания малыми и пренебреги затуханием.',
     scenes: [
-      ['Simple pendulum', 'A point bob swings on a light string. With four times the mass it still takes 1.5 s per cycle.'],
-      ['Horizontal spring', 'A block slides on a smooth track, attached to a massless ideal spring.']
+      ['Математический маятник', 'Точечный груз колеблется на лёгкой нити. При увеличении массы вчетверо одно колебание по-прежнему занимает 1,5 с.'],
+      ['Горизонтальная пружина', 'Брусок прикреплён к невесомой идеальной пружине и скользит по гладкой дорожке.']
     ],
-    keep: pick('What still holds in B?', [
-      'Small displacements give a proportional restoring force.',
-      'Quadrupling the mass leaves the period unchanged.'
-    ], 0, 'At the same displacement, a heavier bob feels a stronger pull. Does the same spring pull harder on a heavier block?'),
-    drop: pick('Which assumption must go?', [
-      'Restoring force at a fixed displacement scales with mass.',
-      'The oscillator loses no energy to friction.'
-    ], 0, 'Damping is absent in both trials. Compare the small-angle pull mgx/L with the spring pull kx.'),
-    quantity: 'How long does one cycle of the heavier spring system take?',
-    unit: 's', value: 3,
-    tool: 'For a horizontal spring, the period is T = 2π√(m/k). Here m is the moving mass and k is the spring stiffness.',
-    hint: 'For a spring, T = 2π√(m/k). Multiply the original period by √4.',
-    zero: 'A finite mass on a spring of finite stiffness needs time to complete a cycle.',
-    result: '3 s per spring cycle',
-    why: 'For the bob, both the restoring force and inertia scale with mass. They cancel in T = 2π√(L/g). For the block, the same stretch gives the same force kx. Its period scales as √(m/k), so 1.5 s × √4 = 3 s.'
+    keep: pick('Что остаётся верным в опыте B?', [
+      'При малых смещениях модуль возвращающей силы пропорционален модулю смещения.',
+      'При увеличении массы вчетверо период не меняется.'
+    ], 0, 'При одном и том же отклонении возвращающая сила больше у более тяжёлого груза маятника. А та же пружина потянет более тяжёлый брусок сильнее?'),
+    drop: pick('От какого допущения нужно отказаться?', [
+      'При одном и том же смещении возвращающая сила пропорциональна массе.',
+      'Система не теряет энергию из-за трения.'
+    ], 0, 'Затухания нет в обоих опытах. Сравни возвращающую силу маятника при малых углах mgx/L с силой упругости kx.'),
+    quantity: 'Сколько длится одно колебание более тяжёлого груза на пружине?',
+    unit: 'с', value: 3,
+    tool: 'Для горизонтального пружинного маятника T = 2π√(m/k), где m — масса груза, k — жёсткость пружины.',
+    hint: 'Для пружинного маятника T = 2π√(m/k). Умножь исходный период на √4.',
+    zero: 'Грузу ненулевой массы на пружине конечной жёсткости нужно время на полное колебание.',
+    result: 'Период пружинного маятника — 3 с',
+    why: 'У маятника на нити возвращающая сила и инертность пропорциональны массе. Масса сокращается, и получается T = 2π√(L/g). При том же растяжении пружины на брусок действует та же сила kx. Период пропорционален √(m/k), поэтому 1,5 с × √4 = 3 с.'
   },
   {
-    name: 'Gas', title: 'Where does the heat go?',
-    setup: 'Heat the same amount of ideal gas slowly from 300 K to 450 K in each trial. Start at 2 L and 100 kPa. Only heat and piston work can cross the sealed gas boundary.',
+    name: 'Газ', title: 'Куда уходит теплота?',
+    setup: 'В каждом опыте медленно нагревай одно и то же количество идеального газа от 300 К до 450 К. Начальные объём и давление — 2 л и 100 кПа. Сосуд герметичен. Энергия передаётся только за счёт теплообмена и работы поршня.',
     scenes: [
-      ['Clamped piston', 'The piston cannot move. The final pressure is 150 kPa.'],
-      ['Free piston', 'A frictionless piston can rise freely against a constant load. Gas pressure stays at 100 kPa.']
+      ['Закреплённый поршень', 'Поршень неподвижен. Конечное давление равно 150 кПа.'],
+      ['Свободный поршень', 'Поршень без трения свободно поднимается под постоянной нагрузкой. Давление газа остаётся равным 100 кПа.']
     ],
-    keep: pick('What still holds in B?', [
-      'All added heat stays as internal energy.',
-      'The gas gains internal energy.'
-    ], 1, 'The gas can transfer energy to a rising load. Its temperature still increases.'),
-    drop: pick('Which assumption must go?', [
-      'The amount of gas stays fixed.',
-      'The gas occupies a fixed volume.'
-    ], 1, 'The seal moves without leaking. Which property changes as the piston rises?'),
-    quantity: 'What volume does the gas occupy at 450 K in B?',
-    unit: 'L', value: 3,
-    tool: 'For a fixed amount of ideal gas, pressure × volume divided by absolute temperature stays constant.',
-    hint: 'At constant pressure with a fixed amount of ideal gas, V/T stays constant. Multiply 2 L by the temperature ratio in kelvin.',
-    zero: 'At positive temperature and finite pressure the gas must occupy a nonzero volume.',
-    result: '3 L under the free piston',
-    why: 'At fixed pressure, V = 2 L × 450/300 = 3 L. The same temperature rise gives the gas the same internal energy gain. In B it also does 100 kPa × 1 L = 100 J of work on the surroundings, so it needs 100 J more heat.'
+    keep: pick('Что остаётся верным в опыте B?', [
+      'Вся подведённая теплота идёт на увеличение внутренней энергии.',
+      'Внутренняя энергия газа растёт.'
+    ], 1, 'Газ может передавать энергию поднимаемому грузу. При этом температура газа растёт.'),
+    drop: pick('От какого допущения нужно отказаться?', [
+      'Количество газа постоянно.',
+      'Объём газа постоянен.'
+    ], 1, 'Поршень движется без утечек. Какая величина меняется при подъёме поршня?'),
+    quantity: 'Какой объём занимает газ при 450 К в опыте B?',
+    unit: 'л', value: 3,
+    tool: 'Для данного количества идеального газа произведение давления на объём, делённое на абсолютную температуру, постоянно.',
+    hint: 'При постоянном давлении для данного количества идеального газа отношение V/T постоянно. Умножь 2 л на отношение температур в кельвинах.',
+    zero: 'При положительной абсолютной температуре и конечном давлении объём газа не может быть нулевым.',
+    result: 'Под свободным поршнем — 3 л',
+    why: 'При постоянном давлении V = 2 л × 450/300 = 3 л. Одинаковый рост температуры даёт одинаковый прирост внутренней энергии. В опыте B газ ещё и совершает работу 100 кПа × 1 л = 100 Дж, поэтому ему нужно на 100 Дж больше теплоты.'
   },
   {
-    name: 'Final', title: 'The wash bay',
-    setup: 'Identical water jets hit opposite faces of a fixed plate head-on. Water drains sideways at negligible speed. Assume steady flow at equal inlet and outlet pressure and height. No heat escapes the wash bay. The plate stores no energy.',
+    name: 'Финал', title: 'На мойке',
+    setup: 'Две одинаковые струи воды бьют перпендикулярно в неподвижную пластину с противоположных сторон. Вода стекает вбок с пренебрежимо малой скоростью. Поток установившийся, давление и высота на входе и выходе одинаковы. Теплопотерь нет. Пластина не накапливает энергию.',
     scenes: [
-      ['Both taps open', 'A gauge measures the net horizontal push on the plate. A probe checks the drain water against the inlet temperature.'],
-      ['Right tap closed', 'Only the jet from the left runs. Its speed and flow rate stay the same.']
+      ['Оба крана открыты', 'Один прибор измеряет равнодействующую горизонтальных сил воды на пластину. Второй сравнивает температуры воды на выходе и на входе.'],
+      ['Правый кран закрыт', 'Работает только левая струя. Её скорость и расход воды не изменились.']
     ],
-    keep: pick('What do the instruments show with both taps open?', [
-      'Zero net push and unchanged water temperature.',
-      'Zero net push and slightly warmer water.',
-      'A push to the right and slightly warmer water.'
-    ], 1, 'Read the gauges separately. Compare the directions of the two pushes, then follow each stream as it slows.'),
-    drop: pick('Which account fits the drain reading?', [
-      'The plate stays still, so the water keeps its inlet speed.',
-      'The two streams erase each other’s incoming energy.',
-      'Both streams slow down and their motion heats the water.'
-    ], 2, 'The outlet water is slow. The plate cannot carry energy away by moving. Where can energy from both incoming streams go?'),
-    change: pick('What changes when the right tap closes?', [
-      'A push to the right and half the heating per second.',
-      'A push to the left and half the heating per second.',
-      'A push to the right and no heating.'
-    ], 0, 'Trace the remaining jet from the left. It still slows down and supplies as much energy each second as it did before.'),
-    result: 'A balanced plate can have a warm drain',
-    why: 'The plate feels equal opposite pushes. The fixed support does no work. Across the wash bay, both streams lose speed and the water carries the energy out as extra internal energy. Closing the right tap leaves a rightward push and halves the energy delivered per second. The flow rate also halves, so the temperature rise stays the same.'
+    keep: pick('Что покажут приборы при двух открытых кранах?', [
+      'Равнодействующая равна нулю, температура воды не меняется.',
+      'Равнодействующая равна нулю, вода чуть теплее.',
+      'Сила направлена вправо, вода чуть теплее.'
+    ], 1, 'Разбери показания по отдельности. Сравни направления двух сил, затем проследи, как замедляется каждая струя.'),
+    drop: pick('Как объяснить температуру воды на выходе?', [
+      'Пластина неподвижна, поэтому вода сохраняет начальную скорость.',
+      'Энергии встречных струй взаимно уничтожаются.',
+      'Обе струи замедляются, и их кинетическая энергия идёт на нагрев воды.'
+    ], 2, 'На выходе вода движется медленно. Неподвижная пластина не уносит энергию за счёт движения. Куда может перейти энергия двух струй?'),
+    change: pick('Что изменится, если закрыть правый кран?', [
+      'Сила направлена вправо, на нагрев за секунду идёт вдвое меньше энергии.',
+      'Сила направлена влево, на нагрев за секунду идёт вдвое меньше энергии.',
+      'Сила направлена вправо, нагрева нет.'
+    ], 0, 'Проследи путь оставшейся струи слева. Она по-прежнему замедляется и передаёт за секунду столько же энергии, сколько и раньше.'),
+    result: 'Силы уравновешены, а вода нагревается',
+    why: 'Струи давят на пластину с равными и противоположно направленными силами. Неподвижная опора не совершает работы. Обе струи замедляются, и вода уносит энергию в виде прироста внутренней энергии. Если закрыть правый кран, останется сила вправо, а за секунду поступит вдвое меньше энергии. Расход воды тоже уменьшится вдвое, поэтому прирост температуры останется прежним.'
   }
 ]
 
@@ -132,18 +132,18 @@ export function readNumber(raw) {
 
 export function inspect(index, draft = {}) {
   const item = Number.isInteger(index) && stations[index]
-  if (!item) throw new RangeError('Unknown crossing')
+  if (!item) throw new RangeError('Неизвестный пункт')
   for (const key of ['keep', 'drop', item.change ? 'change' : 'number']) {
     const field = item[key]
     if (key === 'number') {
       const n = readNumber(draft.number)
-      if (n === null) return { key, message: 'Enter one number without units. Use a point or comma for decimals.' }
-      if (n < 0) return { key, message: 'This quantity cannot be negative. Check the sign.' }
+      if (n === null) return { key, message: 'Введи одно число без единиц измерения. Дробную часть отдели точкой или запятой.' }
+      if (n < 0) return { key, message: 'Эта величина не может быть отрицательной. Проверь знак.' }
       if (n !== item.value) return { key, message: n === 0 ? item.zero : item.hint }
     } else {
       const selection = draft[key]
       if (!Number.isInteger(selection) || selection < 0 || selection >= field.choices.length) {
-        return { key, message: 'Choose one response for this question.' }
+        return { key, message: 'Выбери один ответ на этот вопрос.' }
       }
       if (selection !== field.answer) return { key, message: field.hint }
     }
@@ -164,7 +164,7 @@ export function passport() {
     get page() { return pages[current] },
     get count() { return pages.filter(p => p.stamped).length },
     visit(index) {
-      if (!Number.isInteger(index) || !pages[index]) throw new RangeError('Unknown crossing')
+      if (!Number.isInteger(index) || !pages[index]) throw new RangeError('Неизвестный пункт')
       current = index
     },
     next() {
@@ -191,14 +191,14 @@ function diagram(index, b) {
   function cart(x, fill) {
     return `<g transform="translate(${x} 0)">
       <rect y="38" width="62" height="32" rx="6" fill="${fill}"/>
-      <text x="31" y="59" fill="#10243a">1 kg</text>
+      <text x="31" y="59" fill="#10243a">1 кг</text>
       <g fill="#10243a" stroke="#deeaf7" stroke-width="3"><circle cx="13" cy="76" r="6"/><circle cx="49" cy="76" r="6"/></g></g>`
   }
   let content
   if (index === 0) {
     content = `<path d="M18 84H282" stroke="#95b0ce" stroke-width="2"/>
       ${cart(b ? 84 : 41, '#72ebd1')}${cart(b ? 154 : 185, '#ffcb79')}
-      ${b ? '<path stroke="white" stroke-width="6" d="M146 56h8"/><text x="140" y="26">?</text>' : '<text x="72" y="26">at rest</text><text x="216" y="26">4 m/s</text>'}
+      ${b ? '<path stroke="white" stroke-width="6" d="M146 56h8"/><text x="140" y="26">?</text>' : '<text x="72" y="26">покой</text><text x="216" y="26">4 м/с</text>'}
       ${arrow(b ? 156 : 255, b ? 21 : 54, b ? 52 : 30)}`
   } else if (index === 1) {
     const source = b
@@ -207,7 +207,7 @@ function diagram(index, b) {
     content = `${source}<g transform="translate(300 0) scale(-1 1)">${source}</g>
       <circle cx="150" cy="47" r="10" stroke="#f4f7ff" stroke-width="2" fill="#030911"/>
       ${b ? arrow(96, 47, 38) + arrow(204, 47, -38) : arrow(134, 47, -38) + arrow(166, 47, 38)}
-      <text x="72" y="91">${b ? '3 W' : 'mass'}</text><text x="228" y="91">${b ? '3 W' : 'mass'}</text>`
+      <text x="72" y="91">${b ? '3 Вт' : 'масса'}</text><text x="228" y="91">${b ? '3 Вт' : 'масса'}</text>`
   } else if (index === 2) {
     content = b ? `<path stroke="#b1cce1" stroke-width="3" d="M36 21V81H268" fill="none"/>
       <path d="M36 56h13l5-12 10 24 10-24 10 24 10-24 10 24 10-24 10 24 10-24 10 24 5-12h25" fill="none" stroke="#6de6cf" stroke-width="3"/>
@@ -222,16 +222,16 @@ function diagram(index, b) {
       <path d="M90 14V90H210V14" fill="none" stroke="#d6e8f4" stroke-width="3"/>
       <path d="M150 6V${top}" stroke="#b1cce1" stroke-width="10"/>
       <rect x="88" y="${top - 8}" width="124" height="10" fill="#ffcb79"/>
-      ${b ? '<path d="M90 48H210" stroke="white" stroke-dasharray="4 4"/><text x="245" y="36">? L</text>' : '<path d="M77 36v14h9M223 36v14h-9" stroke="#ffcb79" stroke-width="5" fill="none"/><text x="245" y="48">2 L</text>'}
+      ${b ? '<path d="M90 48H210" stroke="white" stroke-dasharray="4 4"/><text x="245" y="36">? л</text>' : '<path d="M77 36v14h9M223 36v14h-9" stroke="#ffcb79" stroke-width="5" fill="none"/><text x="245" y="48">2 л</text>'}
       ${Array.from({length: 12}, (_, n) => `<circle r="3" fill="#74ebd4" cx="${102 + (n%6)*18 + (n%3)*3}" cy="${top + (86-top)*(n<6 ? .3 : .8) + (n%3-1)*3}"/>`).join('')}
-      <text x="44" y="77">450 K</text>`
+      <text x="44" y="77">450 К</text>`
   } else {
     const jet = `<path d="M45 42H126Q141 42 141 17M45 53H126Q141 53 141 84" stroke="#64dafa" stroke-width="7" fill="none"/>
       ${arrow(71, 27, 38)}`
     const pipe = '<rect x="12" y="33" width="38" height="29" rx="4" fill="#9ab9d4"/><path d="M47 34v27" stroke="#cfe4ff" stroke-width="5"/>'
     content = `${jet}${pipe}<g transform="translate(300 0) scale(-1 1)">${b ? '' : jet}${pipe}</g>
       <rect x="145" y="8" width="10" height="84" rx="2" fill="#ffcb79"/>
-      ${b ? '<text x="265" y="84">off</text>' : ''}`
+      ${b ? '<text x="265" y="84">закрыт</text>' : ''}`
   }
   return `<svg viewBox="0 0 300 102" aria-hidden="true" focusable="false" fill="#f3f8ff" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle">${content}</svg>`
 }
@@ -264,32 +264,32 @@ function declaration(item, page) {
     </label>`
   return `<form class="cu-form" autocomplete="off" novalidate>
     <div class="cu-groups">
-      ${question(item, page, 'keep', final ? '' : 'Keep')}
-      ${question(item, page, 'drop', final ? '' : 'Drop')}
+      ${question(item, page, 'keep', final ? '' : 'Оставить')}
+      ${question(item, page, 'drop', final ? '' : 'Убрать')}
     </div>
     ${prediction}
     ${final ? '' : `<details class="cu-tool" ${Number.isInteger(page.keep) && Number.isInteger(page.drop) ? '' : 'hidden'}>
-      <summary>Calculation hint</summary><p>${item.tool}</p>
+      <summary>Подсказка к расчёту</summary><p>${item.tool}</p>
     </details>`}
-    <div class="cu-actions"><button type="submit" class="cu-action">${final ? 'Check report' : 'Check declaration'}</button>
-      <button type="button" data-retry>Clear answers</button></div>
+    <div class="cu-actions"><button type="submit" class="cu-action">${final ? 'Проверить отчёт' : 'Проверить декларацию'}</button>
+      <button type="button" data-retry>Сбросить ответы</button></div>
   </form>`
 }
 
 function receipt(item, book) {
   const next = book.next()
   const paired = item.change ? '' : `<dl>
-    <div><dt>Kept</dt><dd>${item.keep.choices[item.keep.answer]}</dd></div>
-    <div><dt>Dropped</dt><dd>${item.drop.choices[item.drop.answer]}</dd></div>
+    <div><dt>Оставили</dt><dd>${item.keep.choices[item.keep.answer]}</dd></div>
+    <div><dt>Убрали</dt><dd>${item.drop.choices[item.drop.answer]}</dd></div>
   </dl>`
   return `<section class="cu-receipt">
-    <strong class="cu-seal">✓ ${next === null ? 'Passport complete' : 'Stamped'}</strong>
+    <strong class="cu-seal">✓ ${next === null ? 'Все отметки собраны' : 'Штамп поставлен'}</strong>
     <h4>${item.result}</h4>
     <p>${item.why}</p>${paired}
     <div class="cu-actions">
-    ${next === null ? '<button type="button" class="cu-action" data-again>New passport</button>' :
-      `<button type="button" class="cu-action" data-visit="${next}">Next · ${stations[next].name} →</button>`}
-    <button type="button" data-retry>Try again</button></div>
+    ${next === null ? '<button type="button" class="cu-action" data-again>Новый паспорт</button>' :
+      `<button type="button" class="cu-action" data-visit="${next}">Далее · ${stations[next].name} →</button>`}
+    <button type="button" data-retry>Ещё раз</button></div>
   </section>`
 }
 
@@ -316,11 +316,11 @@ export async function mount(root, ctx) {
     const { current, page, count } = book
     const item = stations[current]
     root.innerHTML = `<div class="cu-desk">
-      <nav aria-label="Passport crossings">
-        <strong>Passport <span>${count}/${stations.length}</span></strong>
+      <nav aria-label="Пункты паспортного контроля">
+        <strong>Паспорт <span>${count}/${stations.length}</span></strong>
         <div>${stations.map(({ name }, i) => `
           <button type="button" data-visit="${i}" ${i === current ? 'aria-current="step"' : ''}
-            aria-label="${i+1}. ${name}${book.pages[i].stamped ? ', stamped' : ''}">
+            aria-label="${i+1}. ${name}${book.pages[i].stamped ? ', штамп поставлен' : ''}">
             <span>${book.pages[i].stamped ? '✓' : '0' + (i + 1)}</span>${name}
           </button>`).join('')}</div>
       </nav>

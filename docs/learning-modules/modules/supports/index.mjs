@@ -7,8 +7,8 @@ const benches = [
 
 const clean = n => Math.abs(n) < 1e-9 ? 0 : n
 const fmt = n => String(Number(n.toFixed(3)))
-const metres = n => fmt(n) + ' m'
-const force = n => (n === 0 ? '0' : String(Number(n.toFixed(2)))) + ' N'
+const metres = n => fmt(n) + ' м'
+const force = n => (n === 0 ? '0' : String(Number(n.toFixed(2)))) + ' Н'
 const between = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi
 
 // Forces required for a horizontal equilibrium. A negative result is infeasible.
@@ -16,7 +16,7 @@ export function equilibrium({ length, mass, a, b }, load, x) {
   if (!Number.isFinite(length) || !Number.isFinite(mass) || length <= 0 || mass <= 0 ||
       !between(a, 0, length) || !between(b, 0, length) || a >= b ||
       !between(x, 0, length) || !Number.isFinite(load) || load < 0) {
-    throw new RangeError('Check beam dimensions, masses and support order.')
+    throw new RangeError('Проверь размеры балки, массы и порядок опор.')
   }
   const total = mass + load
   const cm = (mass * length / 2 + load * x) / total
@@ -70,7 +70,7 @@ export function readMass(raw) {
 
 export function inverseCase(index) {
   const beam = benches[index]
-  if (!Number.isInteger(index) || !beam) throw new RangeError('Unknown bench.')
+  if (!Number.isInteger(index) || !beam) throw new RangeError('Такой скамьи нет.')
   const right = beam.end === beam.length
   const pivot = right ? beam.b : beam.a
   const arm = Math.abs(beam.end - pivot)
@@ -82,20 +82,20 @@ export function inverseCase(index) {
 export function checkAnswer(index, raw, leg) {
   const c = inverseCase(index)
   const mass = readMass(raw)
-  if (mass === null) return { ok: false, message: 'Enter a non-negative mass in kg. Use one decimal point or comma if needed.' }
-  if (leg !== 'A' && leg !== 'B') return { ok: false, message: 'Choose the leg that just stops pushing up.' }
+  if (mass === null) return { ok: false, message: 'Введи массу в кг, не меньше нуля. Дробную часть можно отделить точкой или запятой.' }
+  if (leg !== 'A' && leg !== 'B') return { ok: false, message: 'Выбери ножку, реакция которой стала нулевой.' }
   const hints = []
-  if (leg !== c.free) hints.push('The load turns the bench about the nearer leg. Which leg can lift?')
+  if (leg !== c.free) hints.push('Груз поворачивает скамью вокруг ближайшей ножки. Какая ножка может оторваться от земли?')
   if (mass !== c.threshold) {
-    hints.push((mass < c.threshold ? 'Too light. Both legs still push up.' : 'Too heavy. The bench would already tip.') +
-      ' Compare moments about ' + c.pivot + '. The bench acts ' + metres(c.centreArm) +
-      ' from that leg and the load acts ' + metres(c.arm) + ' away on the other side.')
+    hints.push((mass < c.threshold ? 'Слишком лёгкий груз. Обе ножки ещё действуют на скамью снизу вверх.' : 'Слишком тяжёлый груз. Скамья уже опрокинется.') +
+      ' Сравни моменты сил относительно ножки ' + c.pivot + '. Плечо силы тяжести скамьи — ' + metres(c.centreArm) +
+      ', а груза с другой стороны — ' + metres(c.arm) + '.')
   }
   if (hints.length) return { ok: false, message: hints.join(' ') }
-  return { ok: true, message: 'At ' + mass + ' kg, leg ' + leg + ' reaches 0 N. About ' + c.pivot +
-    ', the opposing moments match. ' + (10 * c.mass) + ' N × ' + metres(c.centreArm) +
-    ' = ' + (10 * mass) + ' N × ' + metres(c.arm) + ' = ' + fmt(10 * mass * c.arm) +
-    ' N·m. Any heavier load tips the bench.' }
+  return { ok: true, message: 'При массе ' + mass + ' кг реакция ножки ' + leg + ' равна 0 Н. Относительно ножки ' + c.pivot +
+    ' моменты сил противоположны и равны по модулю. ' + (10 * c.mass) + ' Н × ' + metres(c.centreArm) +
+    ' = ' + (10 * mass) + ' Н × ' + metres(c.arm) + ' = ' + fmt(10 * mass * c.arm) +
+    ' Н·м. Более тяжёлый груз опрокинет скамью.' }
 }
 
 function supportShape(side) {
@@ -113,22 +113,22 @@ function supportShape(side) {
 function template() {
   return `
     <div class="sp-toolbar">
-      <div role="group" aria-label="Activity" class="sp-tabs">
-        <button type="button" data-k="design">1 · Place supports</button>
-        <button type="button" data-k="inverse">2 · Find the mass</button>
+      <div role="group" aria-label="Задание" class="sp-tabs">
+        <button type="button" data-k="design">1 · Расставь опоры</button>
+        <button type="button" data-k="inverse">2 · Найди массу</button>
       </div>
-      <button type="button" data-k="reset" class="sp-reset">Reset</button>
+      <button type="button" data-k="reset" class="sp-reset">Сбросить</button>
     </div>
     <h3 data-k="task"></h3>
     <p data-k="given"></p>
-    <p class="sp-model"><strong>Ideal model only.</strong> Uniform rigid beam, gentle loading, upward pushes only. g = 10 N/kg. No real structural guidance.</p>
+    <p class="sp-model"><strong>Идеализированная модель.</strong> Балка однородная и жёсткая. Груз кладут плавно. Опоры могут толкать балку только вверх. g = 10 Н/кг. Модель непригодна для расчёта реальных конструкций.</p>
     <div class="sp-stage">
       <div class="sp-figure">
-        <div class="sp-caption"><strong data-k="phase"></strong><span>From the left end · m</span></div>
-        <svg data-k="svg" viewBox="0 0 560 240" role="img" aria-label="Beam">
+        <div class="sp-caption"><strong data-k="phase"></strong><span>От левого края · м</span></div>
+        <svg data-k="svg" viewBox="0 0 560 240" role="img" aria-label="Балка">
           <g data-k="range">
             <path class="sp-rail" d="M48 62 V44 H512 V62"/>
-            <text x="280" y="29">Rival’s load range</text>
+            <text x="280" y="29">Где можно поставить груз</text>
           </g>
           <g data-k="load" class="sp-load">
             <text data-k="weight" y="29"></text>
@@ -146,63 +146,63 @@ function template() {
             ${[0,1,2,3,4].map(i => `<text x="${48 + i * 116}" y="231" data-k="tick${i}"></text>`).join('')}
           </g>
         </svg>
-        <div class="sp-key">◆ Centre of mass (CM) · Arrows show direction only</div>
+        <div class="sp-key">◆ Центр масс (ЦМ) · Стрелки показывают только направление</div>
         <div class="sp-metrics">
           <div><span data-k="cmLabel"></span><strong data-k="cmValue"></strong></div>
-          <div><span>Push A</span><strong data-k="pushA"></strong></div>
-          <div><span>Push B</span><strong data-k="pushB"></strong></div>
+          <div><span>Реакция A</span><strong data-k="pushA"></strong></div>
+          <div><span>Реакция B</span><strong data-k="pushB"></strong></div>
         </div>
         <p data-k="contact" class="sp-contact" aria-live="polite"></p>
       </div>
       <div class="sp-controls">
         <div data-k="place">
-          <div class="sp-row"><strong>Support gap</strong><strong data-k="gap"></strong></div>
-          <label><span class="sp-row">Left support A <b data-k="aValue"></b></span>
+          <div class="sp-row"><strong>Расстояние между опорами</strong><strong data-k="gap"></strong></div>
+          <label><span class="sp-row">Левая опора A <b data-k="aValue"></b></span>
             <input data-k="a" type="range" min="0" max="1.9" step="0.1">
           </label>
-          <label><span class="sp-row">Right support B <b data-k="bValue"></b></span>
+          <label><span class="sp-row">Правая опора B <b data-k="bValue"></b></span>
             <input data-k="b" type="range" min="2.1" max="4" step="0.1">
           </label>
-          <p class="sp-note">Drag the triangles or use the sliders. Keep one support on each side of the midpoint.</p>
-          <button type="button" class="primary sp-wide" data-k="commit">Lock supports &amp; test</button>
+          <p class="sp-note">Перетаскивай треугольники или двигай ползунки. Опоры должны быть по разные стороны от середины.</p>
+          <button type="button" class="primary sp-wide" data-k="commit">Закрепить опоры и проверить</button>
         </div>
         <div data-k="review" hidden>
-          <div class="sp-row"><strong>Locked gap</strong><strong data-k="locked"></strong></div>
+          <div class="sp-row"><strong>Расстояние между опорами</strong><strong data-k="locked"></strong></div>
           <p data-k="positions"></p>
-          <label><span class="sp-row">Inspect load at <b data-k="xValue"></b></span>
+          <label><span class="sp-row">Положение груза <b data-k="xValue"></b></span>
             <input type="range" min="0" max="4" step="0.1" data-k="x">
           </label>
           <div class="sp-options">
-            <button type="button" data-k="left">Left end</button>
-            <button type="button" data-k="right">Right end</button>
+            <button type="button" data-k="left">Левый край</button>
+            <button type="button" data-k="right">Правый край</button>
           </div>
-          <button type="button" class="sp-wide" data-k="retry">Move supports</button>
-          <button type="button" class="primary sp-wide" data-k="next">Try the bench →</button>
+          <button type="button" class="sp-wide" data-k="retry">Сдвинуть опоры</button>
+          <button type="button" class="primary sp-wide" data-k="next">К задаче со скамьёй →</button>
         </div>
         <div data-k="bench" hidden>
           <strong data-k="benchName"></strong>
           <p data-k="legs"></p>
           <form data-k="form">
-            <label>Mass at the tipping limit (kg)
-              <input data-k="mass" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Enter mass">
+            <label>Предельная масса груза (кг)
+              <input data-k="mass" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="Введи массу">
             </label>
-            <label>Which leg reaches 0 N?
+            <label>У какой ножки реакция равна 0 Н?
               <select data-k="leg">
-                <option value="">Choose a leg</option>
-                <option value="A">A · left</option>
-                <option value="B">B · right</option>
+                <option value="">Выбери ножку</option>
+                <option value="A">A · левая</option>
+                <option value="B">B · правая</option>
               </select>
             </label>
-            <button class="primary sp-wide" type="submit">Check prediction</button>
+            <button class="primary sp-wide" type="submit">Проверить прогноз</button>
           </form>
           <div data-k="compare" hidden>
-            <p>Compare the load with the limit.</p>
-            <div class="sp-options" role="group" aria-label="Mass relative to limit">
-              <button type="button" data-k="below">−1 kg</button>
-              <button type="button" data-k="equal">Limit</button>
-              <button type="button" data-k="above">+1 kg</button>
+            <p>Сравни массу груза с предельной.</p>
+            <div class="sp-options" role="group" aria-label="Масса относительно предельной">
+              <button type="button" data-k="below">−1 кг</button>
+              <button type="button" data-k="equal">Предел</button>
+              <button type="button" data-k="above">+1 кг</button>
             </div>
-            <button type="button" class="primary sp-wide" data-k="another">Next bench →</button>
+            <button type="button" class="primary sp-wide" data-k="another">Следующая скамья →</button>
           </div>
         </div>
       </div>
@@ -212,23 +212,23 @@ function template() {
       <p data-k="reason"></p>
     </div>
     <details data-k="math" hidden>
-      <summary>Why do the ends decide?</summary>
-      <p>At load position x in metres, the combined centre is c = (20 × 2 + 60 × x) / 80.
-      It moves in a straight line from 0.5 to 3.5 m, shown by the dashed line on the beam.</p>
-      <p>For level balance, the pushes must total 800 N. Taking moments about A gives
-      B = 800 × (c − a) / (b − a) in newtons, where a and b are the support positions.
-      A = 800 − B. Moving right increases B and decreases A, so each push is smallest at an end.</p>
+      <summary>Почему достаточно проверить края?</summary>
+      <p>Если груз находится на расстоянии x метров от левого края, координата общего центра масс c = (20 × 2 + 60 × x) / 80.
+      Центр масс движется по прямой от 0,5 до 3,5 м. Этот участок отмечен пунктиром.</p>
+      <p>Для равновесия сумма реакций должна равняться 800 Н. Из условия равновесия моментов сил относительно A получаем
+      B = 800 × (c − a) / (b − a) в ньютонах, где a и b — координаты опор.
+      A = 800 − B. При сдвиге груза вправо B растёт, а A уменьшается. Поэтому каждая реакция минимальна на одном из краёв.</p>
       <p data-k="ends"></p>
     </details>`
 }
 
 function describeForces(r) {
   if (r.status === 'lost') {
-    return r.weak + ' loses contact. Balance would require ' + force(r[r.weak]) +
-      ' there. A support cannot pull down, so the beam tips about ' + (r.weak === 'A' ? 'B' : 'A') + '.'
+    return r.weak + ' теряет контакт с балкой. Для равновесия здесь нужна сила ' + force(r[r.weak]) +
+      '. Опора не может тянуть вниз, поэтому балка опрокинется вокруг ' + (r.weak === 'A' ? 'B' : 'A') + '.'
   }
-  if (r.status === 'limit') return r.weak + ' just unloads. Level balance is possible with zero tipping margin.'
-  return 'Both supports push up.'
+  if (r.status === 'limit') return r.weak + ' полностью разгружена. Балка в равновесии, но запаса устойчивости нет.'
+  return 'Обе опоры действуют на балку снизу вверх.'
 }
 
 function draw(el, beam, load, x, unknown, range) {
@@ -241,12 +241,12 @@ function draw(el, beam, load, x, unknown, range) {
   el.zone.setAttribute('visibility', range ? 'visible' : 'hidden')
   el.zone.setAttribute('transform', translate(0.5))
   if (showLoad) {
-    el.weight.textContent = unknown ? '? kg' : fmt(load) + ' kg'
+    el.weight.textContent = unknown ? '? кг' : fmt(load) + ' кг'
     el.weight.setAttribute('x', Math.max(62, Math.min(498, pos(x))))
     el.weightArrow.setAttribute('transform', translate(x))
   }
   el.cm.setAttribute('transform', translate(r.cm))
-  el.cmLabel.textContent = showLoad && !unknown ? '◆ Combined CM' : '◆ Beam CM'
+  el.cmLabel.textContent = showLoad && !unknown ? '◆ Общий ЦМ' : '◆ ЦМ балки'
   el.cmValue.textContent = metres(r.cm)
   for (let i = 0; i <= 4; i++) el['tick' + i].textContent = fmt(i * beam.length / 4)
 
@@ -268,33 +268,33 @@ function draw(el, beam, load, x, unknown, range) {
       'M-8 142 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0' :
       'M0 174 V122 M-8 132 L0 121 L8 132')
     foot.dataset.state = unavailable ? 'unknown' : value < 0 ? 'lost' : value === 0 ? 'limit' : 'held'
-    el['push' + side].textContent = unknown ? '?' : unavailable ? '—' : value < 0 ? '0 N · off' : force(value)
+    el['push' + side].textContent = unknown ? '?' : unavailable ? '—' : value < 0 ? '0 Н · отрыв' : force(value)
   }
-  const status = unknown ? 'Predict the limit to reveal both pushes.' : describeForces(r)
+  const status = unknown ? 'Найди предельную массу, чтобы увидеть реакции опор.' : describeForces(r)
   if (el.contact.textContent !== status) el.contact.textContent = status
   el.contact.dataset.state = unknown ? 'unknown' : r.status
-  el.svg.setAttribute('aria-label', 'Beam length ' + metres(beam.length) + '. A at ' + metres(beam.a) +
-    ', B at ' + metres(beam.b) + '. ' + (showLoad ? el.weight.textContent + ' at ' + metres(x) +
-    '. ' : 'Unloaded. ') + el.cmLabel.textContent.slice(2) + ' at ' + metres(r.cm) +
+  el.svg.setAttribute('aria-label', 'Длина балки ' + metres(beam.length) + '. Опора A на отметке ' + metres(beam.a) +
+    ', B на отметке ' + metres(beam.b) + '. ' + (showLoad ? el.weight.textContent + ' на отметке ' + metres(x) +
+    '. ' : 'Без груза. ') + el.cmLabel.textContent.slice(2) + ' на отметке ' + metres(r.cm) +
     '. A ' + el.pushA.textContent + ', B ' + el.pushB.textContent + '. ' + status)
 }
 
 function explain(el, round) {
   const { x, worst, left, right, optimal, tie } = round.verdict
-  const choice = 'Rival chose ' + metres(x) + '. ' + (tie ? 'Both ends are equally hard. ' : '')
-  const result = worst.status === 'lost' ? 'The rival can tip it' : optimal ?
-    'Closest possible · 3 m' : 'It balances. Can you close the gap?'
+  const choice = 'Соперник выбрал отметку ' + metres(x) + '. ' + (tie ? 'Оба края одинаково опасны. ' : '')
+  const result = worst.status === 'lost' ? 'Соперник может опрокинуть доску' : optimal ?
+    'Минимум достигнут · 3 м' : 'Равновесие есть. Сможешь сблизить опоры?'
   const advice = worst.status === 'lost' ?
-    describeForces(worst) + ' Move ' + (x === 0 ? 'A left' : 'B right') + ' to catch the combined centre of mass.' :
-    optimal ? 'At each end the combined centre of mass sits over one support. The other push is zero. Moving either support inward would allow tipping.' :
-    'The combined centre of mass stays between the supports or directly above one. Try moving ' +
-      (left.B > 0 ? 'A right' : 'B left') + ' until the opposite leg just unloads at that end.'
+    describeForces(worst) + ' Сдвинь опору ' + (x === 0 ? 'A влево' : 'B вправо') + ' так, чтобы общий центр масс оказался над ней или между опорами.' :
+    optimal ? 'Когда груз на любом из краёв, общий центр масс находится над одной из опор. Реакция другой равна нулю. Если сдвинуть любую опору к середине, доска сможет опрокинуться.' :
+    'Общий центр масс остаётся между опорами или прямо над одной из них. Сдвигай опору ' +
+      (left.B > 0 ? 'A вправо' : 'B влево') + ' до тех пор, пока при грузе на этом краю противоположная опора не разгрузится.'
   el.result.textContent = result
   el.reason.textContent = choice + advice
   el.feedback.dataset.state = worst.status === 'lost' ? 'lost' : optimal ? 'held' : 'limit'
-  el.ends.textContent = 'Your required pushes at x = 0 m are A = ' + force(left.A) + ', B = ' + force(left.B) +
-    '. At x = 4 m they are A = ' + force(right.A) + ', B = ' + force(right.B) +
-    '. Any negative value rules out level balance.'
+  el.ends.textContent = 'Для равновесия при x = 0 м нужны реакции A = ' + force(left.A) + ', B = ' + force(left.B) +
+    '. При x = 4 м нужны реакции A = ' + force(right.A) + ', B = ' + force(right.B) +
+    '. Любое отрицательное значение означает, что равновесие невозможно.'
 }
 
 export async function mount(root, ctx) {
@@ -321,19 +321,19 @@ export async function mount(root, ctx) {
     if (inverse) {
       const c = inverseCase(index)
       const solved = Boolean(answer?.ok)
-      el.task.textContent = 'What mass just brings the bench to tipping?'
-      el.given.textContent = 'A ' + c.mass + ' kg bench is ' + metres(c.length) +
-        ' long. A point load rests at the ' + (c.end === 0 ? 'left' : 'right') + ' end.'
-      el.benchName.textContent = 'Bench ' + (index + 1) + ' of ' + benches.length
-      el.legs.textContent = 'Fixed legs at A = ' + metres(c.a) + ' and B = ' + metres(c.b) + ' from the left.'
-      el.phase.textContent = solved ? 'Load comparison' : 'Unknown end load'
+      el.task.textContent = 'При какой массе груза скамья на грани опрокидывания?'
+      el.given.textContent = 'Масса скамьи ' + c.mass + ' кг, длина ' + metres(c.length) +
+        '. Точечный груз лежит на ' + (c.end === 0 ? 'левом' : 'правом') + ' краю.'
+      el.benchName.textContent = 'Скамья ' + (index + 1) + ' из ' + benches.length
+      el.legs.textContent = 'Ножки закреплены на расстояниях A = ' + metres(c.a) + ' и B = ' + metres(c.b) + ' от левого края.'
+      el.phase.textContent = solved ? 'Сравнение нагрузок' : 'Груз неизвестной массы'
       el.compare.hidden = !solved
       el.form.hidden = solved
       for (const [i, key] of ['below','equal','above'].entries()) {
         el[key].setAttribute('aria-pressed', String(delta === i - 1))
       }
       if (answer) {
-        el.result.textContent = solved ? 'Limit found' : 'Try again'
+        el.result.textContent = solved ? 'Предел найден' : 'Попробуй ещё раз'
         el.reason.textContent = answer.message
         el.feedback.dataset.state = solved ? 'held' : 'limit'
       }
@@ -341,14 +341,14 @@ export async function mount(root, ctx) {
       return
     }
 
-    el.task.textContent = 'How close can the supports go?'
-    el.given.textContent = 'Keep a 4 m, 20 kg plank level wherever the rival puts a 60 kg point load. Once you lock the supports, the rival tries to lift one end by unloading a support as much as possible.'
-    el.phase.textContent = !locked ? 'Unloaded plank' :
-      round.x === round.verdict.x ? 'Rival’s choice' : 'Your load test'
+    el.task.textContent = 'Как близко можно поставить опоры?'
+    el.given.textContent = 'Удержи горизонтально доску длиной 4 м и массой 20 кг, куда бы соперник ни поставил точечный груз массой 60 кг. Когда ты закрепишь опоры, соперник попытается приподнять край доски, максимально разгрузив одну опору.'
+    el.phase.textContent = !locked ? 'Доска без груза' :
+      round.x === round.verdict.x ? 'Выбор соперника' : 'Твоя проверка'
     const gap = metres(round.b - round.a)
     if (locked) {
       el.locked.textContent = gap
-      el.positions.textContent = 'A at ' + metres(round.a) + ' · B at ' + metres(round.b)
+      el.positions.textContent = 'A — ' + metres(round.a) + ' · B — ' + metres(round.b)
       el.x.value = String(round.x)
       el.x.setAttribute('aria-valuetext', metres(round.x))
       el.xValue.textContent = metres(round.x)

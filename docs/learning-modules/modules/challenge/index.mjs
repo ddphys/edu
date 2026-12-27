@@ -1,112 +1,112 @@
 // The only inputs are the choices in these three experiments.
 const topics = [
   {
-    name: "Gravity",
-    valid: "At the same distance from the centre, twice the mass gives twice the gravity.",
-    leap: "So a heavier planet always pulls harder at its surface.",
-    setup: "Drop the same probe at the surface of each spherical, non-rotating planet. Earth has mass M, radius R and surface gravity g₀. Use g = G × mass / radius², with G constant.",
-    task: "Give a 2M planet weaker surface gravity than Earth.",
-    conditions: ["Radius R", "Radius 1.25R", "Radius 2R"],
-    hint: "That still beats Earth. Move the probe farther from the centre by enlarging the planet.",
+    name: "Тяготение",
+    valid: "На одном и том же расстоянии от центра при удвоении массы планеты притяжение удваивается.",
+    leap: "Значит, у поверхности более массивной планеты притяжение всегда сильнее.",
+    setup: "Отпусти один и тот же зонд у поверхности каждой планеты. Планеты шарообразны и не вращаются. Масса Земли — M, радиус — R, ускорение свободного падения у поверхности — g₀. Используй формулу g = G × масса / радиус², где G — постоянная.",
+    task: "Добейся, чтобы у поверхности планеты массой 2M притяжение было слабее земного.",
+    conditions: ["Радиус R", "Радиус 1,25R", "Радиус 2R"],
+    hint: "Притяжение всё ещё сильнее земного. Увеличь радиус планеты, чтобы зонд оказался дальше от центра.",
     questions: [
       {
-        title: "Where does Pip’s argument break?",
+        title: "Где ошибка в рассуждении Пипа?",
         answers: [
-          ["Doubling the mass never doubles gravity.", "Compare at one fixed distance. The mass factor really does double."],
-          ["The two surfaces can be different distances from their centres.", "At twice the radius, the distance factor is ¼. Twice the mass gives 2 × ¼ = ½ of Earth’s surface gravity."],
-          ["The probe weighs less because its mass changed.", "It is the same probe. Its weight can change while its mass stays fixed."]
+          ["При удвоении массы притяжение никогда не удваивается.", "Сравни притяжение на одном и том же расстоянии. Множитель массы действительно удваивается."],
+          ["Расстояния от поверхностей до центров планет могут быть разными.", "Если радиус удвоить, множитель, зависящий от расстояния, станет равен ¼ исходного. При удвоенной массе получим 2 × ¼ = ½ земного притяжения."],
+          ["Вес зонда уменьшился, потому что изменилась его масса.", "Зонд тот же. При неизменной массе вес может меняться."]
         ], key: 1
       },
       {
-        title: "What can Pip safely claim?",
+        title: "Какое утверждение Пипа будет верным?",
         answers: [
-          ["At equal radius, more mass means stronger surface gravity.", "Keep the radius fixed and g = GM/R² grows in direct proportion to mass."],
-          ["At equal mass, a larger radius gives stronger surface gravity.", "With mass fixed, doubling the radius divides surface gravity by four."],
-          ["Twice the mass always halves surface gravity.", "That result also required twice the radius. Try holding radius fixed in the formula."]
+          ["При равных радиусах у более массивной планеты притяжение у поверхности сильнее.", "При постоянном радиусе g = GM/R² растёт прямо пропорционально массе."],
+          ["При равных массах притяжение у поверхности сильнее у планеты с бо́льшим радиусом.", "Если при постоянной массе удвоить радиус, притяжение у поверхности уменьшится в четыре раза."],
+          ["Удвоение массы всегда уменьшает притяжение у поверхности вдвое.", "Для этого пришлось удвоить и радиус. Попробуй оставить радиус в формуле неизменным."]
         ], key: 0
       },
       {
-        title: "How does surface gravity change?",
-        scene: "Two spherical, non-rotating stars have equal mean density. Star B has three times the radius of A. Use M = density × 4πR³/3 and g = GM/R².",
+        title: "Как изменится ускорение свободного падения у поверхности?",
+        scene: "У двух шарообразных невращающихся звёзд одинаковая средняя плотность. Радиус звезды B втрое больше радиуса звезды A. Используй формулы M = плотность × 4πR³/3 и g = GM/R².",
         answers: [
-          ["It falls to 1/9 because of distance.", "That would hold at fixed mass. Equal density makes the larger star more massive."],
-          ["It rises to 27 times as much because of volume.", "Mass grows by 27, but the surface is also three times farther from the centre."],
-          ["It triples because mass grows faster than radius squared.", "At equal density, M scales as R³. Dividing by R² leaves one factor of R. The ratio is 27/9 = 3."]
+          ["Уменьшится в 9 раз из-за расстояния.", "Так было бы при одинаковых массах. При равных плотностях у более крупной звезды больше масса."],
+          ["Вырастет в 27 раз из-за объёма.", "Масса выросла в 27 раз, но и поверхность теперь втрое дальше от центра."],
+          ["Вырастет втрое, потому что масса растёт быстрее квадрата радиуса.", "При одинаковой плотности M пропорциональна R³. После деления на R² остаётся R. Отношение равно 27/9 = 3."]
         ], key: 2
       }
     ]
   },
   {
-    name: "Lift",
-    valid: "At rest, the floor pushes up on the book as hard as Earth pulls down.",
-    leap: "Those forces form a third-law pair, so they must always balance.",
-    setup: "A 2 kg book stays on a lift floor. Only the floor and Earth act on it. Take g = 10 m/s². Up is positive.",
-    task: "Make the two forces on the book unequal.",
-    conditions: ["Rise steadily at 2 m/s", "Accelerate up at 2 m/s²", "Accelerate down at 2 m/s²"],
-    hint: "Steady motion still gives equal forces. Try changing velocity.",
+    name: "Лифт",
+    valid: "Когда книга покоится, пол толкает её вверх с той же силой, с какой Земля притягивает её вниз.",
+    leap: "Это пара сил по третьему закону Ньютона, поэтому они всегда уравновешивают друг друга.",
+    setup: "Книга массой 2 кг лежит на полу лифта и не отрывается от него. На неё действуют только пол и Земля. Прими g = 10 м/с². Положительное направление — вверх.",
+    task: "Сделай так, чтобы силы, действующие на книгу, различались по модулю.",
+    conditions: ["Подъём с постоянной скоростью 2 м/с", "Ускорение 2 м/с² вверх", "Ускорение 2 м/с² вниз"],
+    hint: "При равномерном движении силы по-прежнему равны по модулю. Попробуй изменить скорость.",
     questions: [
       {
-        title: "Why does Pip’s explanation fail?",
+        title: "Почему объяснение Пипа неверно?",
         answers: [
-          ["The book cannot balance at rest.", "At rest the book has zero acceleration, so the two forces on it must balance."],
-          ["Acceleration switches off the third law.", "Both interactions still have equal and opposite partners. Check which bodies receive the forces."],
-          ["Both forces act on the book, so they cannot be each other’s partners.", "The balance at rest follows from zero acceleration. The floor force N can change because N − mg = ma. Each third-law pair acts on two bodies."]
+          ["В покое книга не может быть в равновесии.", "В покое ускорение книги равно нулю, поэтому силы уравновешены."],
+          ["При ускорении третий закон Ньютона перестаёт действовать.", "В каждой паре силы по-прежнему равны по модулю и противоположны по направлению. Проверь, к каким телам они приложены."],
+          ["Обе силы действуют на книгу, поэтому не могут образовать пару по третьему закону Ньютона.", "В покое силы уравновешены, потому что ускорение равно нулю. Реакция опоры N может меняться, ведь N − mg = ma. Силы в паре по третьему закону Ньютона действуют на разные тела."]
         ], key: 2
       },
       {
-        title: "Match both forces to their partners.",
-        prompt: "In order, reverse the floor’s push on the book, then Earth’s pull on the book.",
+        title: "Найди пару для каждой силы.",
+        prompt: "Сначала найди пару для силы, с которой пол действует на книгу, затем для силы притяжения книги к Земле.",
         answers: [
-          ["Earth pulls the book, then the floor pushes the book.", "Both answers still act on the book. Reverse the giver and receiver in each interaction."],
-          ["The book pushes the floor, then the book pulls Earth.", "The two contact forces match each other. The two gravitational forces match each other. Both pairs persist during acceleration."],
-          ["The book pulls Earth, then the book pushes the floor.", "Those are the two partners in reverse order. Match contact with contact first."]
+          ["Земля притягивает книгу, пол толкает книгу.", "Обе силы по-прежнему приложены к книге. В каждом взаимодействии поменяй тела местами."],
+          ["Книга давит на пол, книга притягивает Землю.", "Две силы контакта образуют одну пару, две силы притяжения — другую. Обе пары сохраняются при ускорении."],
+          ["Книга притягивает Землю, книга давит на пол.", "Это нужные силы, но в обратном порядке. Начни с пары сил контакта."]
         ], key: 1,
-        repair: "The forces on the book balance when its acceleration is zero. Each has a partner on another body."
+        repair: "Силы, действующие на книгу, уравновешены при нулевом ускорении. У каждой есть парная сила, действующая на другое тело."
       },
       {
-        title: "Which description of the pulls is right?",
-        scene: "A car and a heavier trailer accelerate together on a level road. An ideal massless hitch transmits the pulls. Treat the hitch as part of the car.",
+        title: "Как связаны силы, с которыми автомобиль и прицеп тянут друг друга?",
+        scene: "Автомобиль и более тяжёлый прицеп вместе разгоняются по горизонтальной дороге. Силы передаются через идеальную невесомую сцепку. Считай её частью автомобиля.",
         answers: [
-          ["Equal and opposite, on different bodies. Only one pulls the trailer.", "The car pulls the trailer forward. The trailer pulls the car back just as hard. Only the first belongs in the trailer’s force sum."],
-          ["Equal and opposite, so they cancel on the trailer.", "Draw a boundary around the trailer. Does the force on the car belong inside it?"],
-          ["The car pulls harder because the trailer is heavier.", "Mass affects acceleration for a given net force. It cannot change the equality of an interaction pair."]
+          ["Они равны по модулю, противоположно направлены и действуют на разные тела. На прицеп действует только одна из них.", "Автомобиль тянет прицеп вперёд, а прицеп тянет автомобиль назад с такой же силой. В сумму сил для прицепа входит только первая."],
+          ["Они равны по модулю и противоположно направлены, поэтому уравновешивают друг друга на прицепе.", "Обведи прицеп. Окажется ли внутри границы сила, действующая на автомобиль?"],
+          ["Автомобиль тянет сильнее, потому что прицеп тяжелее.", "От массы зависит ускорение при заданной равнодействующей. Силы взаимодействия по-прежнему равны по модулю."]
         ], key: 0
       }
     ]
   },
   {
-    name: "Braking",
-    valid: "Doubling the starting speed doubles the average speed during uniform braking to rest.",
-    leap: "So it always doubles the braking distance.",
-    setup: "Brake uniformly to rest, with no reaction time. The reference run starts at 10 m/s and stops in 4 s. Start the new run at 20 m/s.",
-    task: "Find one run that breaks the rule and one that saves it.",
-    conditions: ["Keep deceleration at 2.5 m/s²", "Keep stopping time at 4 s"],
-    hint: "Now test the other condition. Compare the shaded areas.",
+    name: "Торможение",
+    valid: "При равнозамедленном торможении до остановки удвоение начальной скорости удваивает среднюю скорость.",
+    leap: "Значит, тормозной путь всегда удваивается.",
+    setup: "Торможение равнозамедленное до полной остановки. Время реакции не учитывай. В первом опыте начальная скорость равна 10 м/с, время торможения — 4 с. Во втором начни с 20 м/с.",
+    task: "Найди один пример, который опровергает правило, и один, в котором оно выполняется.",
+    conditions: ["Сохранить замедление 2,5 м/с²", "Сохранить время торможения 4 с"],
+    hint: "Теперь проверь другое условие. Сравни площади закрашенных областей.",
     questions: [
       {
-        title: "What did Pip leave out?",
+        title: "Что упустил Пип?",
         answers: [
-          ["Average speed must be the starting speed.", "Speed falls uniformly to zero. The average lies halfway between the endpoints."],
-          ["Distance also depends on how long braking lasts.", "Distance is the area under each speed–time line. With unchanged deceleration both height and duration double, giving four times the area."],
-          ["The driver reacts later at high speed.", "Both runs start when braking begins. Reaction time is excluded."]
+          ["Средняя скорость должна равняться начальной.", "Скорость равномерно падает до нуля. Средняя скорость равна полусумме начальной и конечной."],
+          ["Путь зависит и от времени торможения.", "Путь равен площади под графиком скорости. При неизменном замедлении и высота, и основание треугольника удваиваются, поэтому площадь растёт в четыре раза."],
+          ["На большой скорости водитель реагирует позже.", "В обоих опытах отсчёт начинается с момента торможения. Время реакции исключено."]
         ], key: 1
       },
       {
-        title: "Rescue Pip’s exact twofold increase.",
+        title: "При каком условии путь вырастет ровно вдвое, как утверждает Пип?",
         answers: [
-          ["Keep deceleration fixed and double the time.", "That makes the triangle twice as tall and twice as wide. The distance quadruples."],
-          ["Halve the time while doubling the starting speed.", "Doubling the average speed and halving the time leaves the distance unchanged."],
-          ["Keep stopping time fixed by doubling deceleration.", "With time fixed at 4 s, the doubled average speed gives 40 m instead of 20 m. This requires 5 m/s² of deceleration."]
+          ["Оставить замедление прежним и удвоить время.", "Треугольник станет вдвое выше и вдвое шире. Путь вырастет в четыре раза."],
+          ["Сократить время вдвое и удвоить начальную скорость.", "Если средняя скорость удвоится, а время сократится вдвое, путь не изменится."],
+          ["Удвоить замедление, чтобы время торможения не изменилось.", "При том же времени 4 с удвоенная средняя скорость даёт 40 м вместо 20 м. Для этого нужно замедление 5 м/с²."]
         ], key: 2,
-        repair: "Doubling the starting speed doubles braking distance if the stopping time stays fixed."
+        repair: "Удвоение начальной скорости удваивает тормозной путь, если время торможения остаётся прежним."
       },
       {
-        title: "How much energy does spring B store compared with A?",
-        scene: "Ideal spring B has twice the stiffness k of A. Compare first at equal extension x, then at equal applied force F in equilibrium. Use F = kx and E = ½kx².",
+        title: "Как соотносятся энергии пружин B и A?",
+        scene: "Жёсткость идеальной пружины B вдвое больше жёсткости k пружины A. Сравни их энергии сначала при одинаковом удлинении x, затем при одинаковой приложенной силе F в равновесии. Используй F = kx и E = ½kx².",
         answers: [
-          ["Twice as much at equal extension, half as much at equal force.", "At fixed x, energy scales with k. At fixed F, substituting x = F/k gives E = F²/(2k), so doubling stiffness halves the energy."],
-          ["Twice as much in both comparisons.", "At equal force the stiffer spring stretches less. Replace x with F/k before comparing."],
-          ["Half as much at equal extension, twice as much at equal force.", "Hold x fixed in ½kx² first. Increasing k then raises energy."]
+          ["При равном удлинении у B вдвое больше энергии, при равной силе — вдвое меньше.", "При постоянном x энергия пропорциональна k. При постоянной F подстановка x = F/k даёт E = F²/(2k). Если удвоить жёсткость, энергия уменьшится вдвое."],
+          ["У B вдвое больше энергии в обоих случаях.", "При одинаковой силе более жёсткая пружина растягивается меньше. Перед сравнением замени x на F/k."],
+          ["При равном удлинении у B вдвое меньше энергии, при равной силе — вдвое больше.", "Сначала зафиксируй x в формуле ½kx². Тогда с ростом k энергия растёт."]
         ], key: 0
       }
     ]
@@ -122,16 +122,16 @@ export function trial(topic, i) {
   if (topic === 0) {
     const radius = [1, 1.25, 2][i];
     const gravity = 2 / radius ** 2;
-    return { radius, gravity, result: `${gravity} g₀`, breaks: gravity < 1 };
+    return { radius, gravity, result: `${String(gravity).replace('.', ',')} g₀`, breaks: gravity < 1 };
   }
   if (topic === 1) {
     const a = [0, 2, -2][i];
     const normal = 2 * (10 + a);
-    return { a, normal, result: `${normal} N up`, breaks: normal !== 20 };
+    return { a, normal, result: `${normal} Н вверх`, breaks: normal !== 20 };
   }
   const time = i === 0 ? 20 / 2.5 : 4;
   const distance = 20 * time / 2;
-  return { time, distance, result: `${distance} m`, breaks: distance !== 40 };
+  return { time, distance, result: `${distance} м`, breaks: distance !== 40 };
 }
 
 function fresh() {
@@ -217,7 +217,7 @@ function lift(normal) {
     <path d="M96 94V${94-size+11}H90L100 ${94-size}L110 ${94-size+11}H104V94Z"/>
     <path d="M96 94V132H90L100 143L110 132H104V94Z" fill="#f5f8ff"/></g>
     <circle cx="100" cy="94" r="4" fill="#14273f"/>
-    <text x="100" y="${84-size}">${normal} N</text><text x="67" y="131">20 N</text>`;
+    <text x="100" y="${84-size}">${normal} Н</text><text x="67" y="131">20 Н</text>`;
 }
 
 function brake(speed, time) {
@@ -228,8 +228,8 @@ function brake(speed, time) {
     <path d="M36 29V124H188" stroke="white" fill="none"/>
     <path d="M36 ${y}L${x} 124" stroke="currentColor" stroke-width="3"/>
     <circle cx="${x}" cy="124" r="4" fill="currentColor"/>
-    <text x="40" y="18">m/s</text><text x="17" y="40">20</text><text x="17" y="85">10</text>
-    <text x="30" y="146">0</text><text x="108" y="146">4</text><text x="178" y="146">8 s</text>`;
+    <text x="40" y="18">м/с</text><text x="17" y="40">20</text><text x="17" y="85">10</text>
+    <text x="30" y="146">0</text><text x="108" y="146">4</text><text x="178" y="146">8 с</text>`;
 }
 
 function panel(label, drawing, result, detail) {
@@ -243,23 +243,23 @@ function bench(t, r) {
   const a = r.pick === null ? null : topics[t].conditions[r.pick];
   let reference, comparison, legend;
   if (t === 0) {
-    reference = panel("Earth · M", planet(100, 74, 30, "R"), "1 g₀", "Surface gravity");
-    comparison = panel("Planet · 2M", sample ? planet(100, 74, 30 * sample.radius, sample.radius === 1 ? "R" : sample.radius + "R")
+    reference = panel("Земля · M", planet(100, 74, 30, "R"), "1 g₀", "Ускорение у поверхности");
+    comparison = panel("Планета · 2M", sample ? planet(100, 74, 30 * sample.radius, sample.radius === 1 ? "R" : String(sample.radius).replace('.', ',') + "R")
       : `<circle cx="100" cy="74" r="60" stroke="currentColor" stroke-dasharray="4 5" fill="none"/>${planet(100,74,30,"?")}`,
-      sample?.result ?? "?", a ?? "Choose a radius");
-    legend = "White dots mark the centre and the probe. Radii share one scale.";
+      sample?.result ?? "?", a ?? "Выбери радиус");
+    legend = "Белые точки отмечают центр и зонд. Масштаб радиусов одинаковый.";
   } else if (t === 1) {
-    reference = panel("At rest", lift(20), "20 N up", "20 N down");
-    comparison = panel(sample ? `a = ${sample.a} m/s²` : "New motion", sample ? lift(sample.normal)
+    reference = panel("В покое", lift(20), "20 Н вверх", "20 Н вниз");
+    comparison = panel(sample ? `a = ${sample.a} м/с²` : "В движении", sample ? lift(sample.normal)
       : `<path d="M41 8V144H159V8M41 107H159" stroke="currentColor" fill="none" stroke-dasharray="5 4"/><text x="100" y="84">?</text>`,
-      sample?.result ?? "?", "20 N down");
-    legend = "Arrow length shows force on the book. Up is the floor’s push. Down is Earth’s pull.";
+      sample?.result ?? "?", "20 Н вниз");
+    legend = "Длина стрелки показывает модуль силы, действующей на книгу. Вверх направлена реакция опоры, вниз — сила тяжести.";
   } else {
-    reference = panel("10 m/s", brake(10,4), "20 m", "4 s · 2.5 m/s²");
-    comparison = panel("20 m/s", sample ? brake(20,sample.time)
+    reference = panel("10 м/с", brake(10,4), "20 м", "4 с · 2,5 м/с²");
+    comparison = panel("20 м/с", sample ? brake(20,sample.time)
       : `<path d="M36 29V124H188M36 34L108 124M36 34L180 124" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="130" y="52">?</text>`,
-      sample?.result ?? "?", sample ? `${sample.time} s · ${20/sample.time} m/s²` : "Choose a brake setting");
-    legend = "Speed against time on matching scales. Shaded area gives distance. Values below show time and deceleration.";
+      sample?.result ?? "?", sample ? `${sample.time} с · ${String(20/sample.time).replace('.', ',')} м/с²` : "Выбери режим торможения");
+    legend = "Графики скорости от времени построены в одном масштабе. Закрашенная площадь даёт путь. Под графиками указаны время и замедление.";
   }
   return `<div class="ch-scope"><div class="ch-duo">${reference}${comparison}</div>
     <p>${legend}</p></div>`;
@@ -277,8 +277,8 @@ function newScene(t) {
       <path d="M254 71L263 53H309L330 71Z" fill="#172f47"/>
       <path d="M281 53V71" stroke="currentColor" stroke-width="4"/>
       ${[65,163,265,341].map(x => `<circle cx="${x}" cy="107" r="13" fill="#0c1b33" stroke="white" stroke-width="3"/>`).join("")}
-      <text x="115" y="79">Trailer</text><text x="302" y="145">Car</text>
-      <path d="M260 23H351l-9 -7m9 7l-9 7" stroke="white" stroke-width="2" fill="none"/><text x="179" y="29">Acceleration</text>`;
+      <text x="115" y="79">Прицеп</text><text x="302" y="145">Автомобиль</text>
+      <path d="M260 23H351l-9 -7m9 7l-9 7" stroke="white" stroke-width="2" fill="none"/><text x="179" y="29">Ускорение</text>`;
   } else {
     art = [0,1].map(i => `<g transform="translate(0 ${47 + 68*i})"><text x="62" y="6">${i ? "B · 2k" : "A · k"}</text>
       <path d="M113 -26V26" stroke="#abc2d7" stroke-width="6"/>
@@ -296,21 +296,21 @@ function button(action, label, cls = "", pressed) {
 function tests(t, r, data) {
   const sample = trial(t, r.pick);
   const unlocked = ready(t, r);
-  let note = "Choose a condition to run the test.";
+  let note = "Выбери условие опыта.";
   if (sample) {
-    const reading = t === 0 ? `Surface gravity is ${sample.result}.`
-      : t === 1 ? `The floor pushes with ${sample.result} against 20 N down.`
-      : `The braking distance is ${sample.result}.`;
-    const outcome = sample.breaks ? "This run contradicts Pip." : "This run fits Pip’s claim.";
-    note = `${reading} ${outcome} ${unlocked ? "You have the evidence to challenge Pip." : data.hint}`;
+    const reading = t === 0 ? `Ускорение свободного падения у поверхности равно ${sample.result}.`
+      : t === 1 ? `Реакция опоры — ${sample.result}, сила тяжести — 20 Н вниз.`
+      : `Тормозной путь — ${sample.result}.`;
+    const outcome = sample.breaks ? "Этот опыт опровергает слова Пипа." : "Результат согласуется со словами Пипа.";
+    note = `${reading} ${outcome} ${unlocked ? "Теперь у тебя есть доказательства, чтобы возразить Пипу." : data.hint}`;
   }
   return `<h3 tabindex="-1">${data.task}</h3>
     <div class="ch-options">${data.conditions.map((label, i) => {
-      const reading = r.tested.includes(i) ? trial(t, i).result : "Test";
+      const reading = r.tested.includes(i) ? trial(t, i).result : "Проверить";
       return button("test-" + i, `<span>${label}</span><b>${reading}</b>`, "ch-choice", r.pick === i);
     }).join("")}</div>
     <div class="ch-feedback${unlocked ? " ch-good" : ""}">${note}</div>
-    ${unlocked ? button("advance", "Question Pip →", "primary ch-go") : ""}`;
+    ${unlocked ? button("advance", "Возразить Пипу →", "primary ch-go") : ""}`;
 }
 
 function question(state, r, data) {
@@ -320,16 +320,16 @@ function question(state, r, data) {
     out += `<div class="ch-options">${q.answers.map(([label], i) =>
       button(`answer-${r.step}-${i}`, `<b>${"ABC"[i]}</b><span>${label}</span>`,
         "ch-answer" + (r.wrong === i ? " ch-wrong" : ""))).join("")}</div>`;
-    if (r.wrong !== null) out += `<div class="ch-feedback ch-wrong"><strong>Try again.</strong> ${q.answers[r.wrong][1]}</div>`;
+    if (r.wrong !== null) out += `<div class="ch-feedback ch-wrong"><strong>Попробуй ещё раз.</strong> ${q.answers[r.wrong][1]}</div>`;
     return out;
   }
   const [answer, explanation] = q.answers[q.key];
-  const verdict = r.step === 3 ? (r.retried ? "Solved after a retry" : "Solved on the first try") : "Correct";
+  const verdict = r.step === 3 ? (r.retried ? "Решено после повторной попытки" : "Решено с первой попытки") : "Верно";
   out += `<div class="ch-feedback ch-good"><strong>✓ ${verdict}</strong><p>${answer}</p></div><p>${explanation}</p>`;
-  if (r.step < 3) return out + button("advance", r.step === 1 ? "Repair the claim →" : "Try a new case →", "primary ch-go");
+  if (r.step < 3) return out + button("advance", r.step === 1 ? "Исправить утверждение →" : "К новой задаче →", "primary ch-go");
   const next = state.rounds.findIndex(item => !complete(item));
-  if (next !== -1) return out + button("topic-" + next, `Next challenge · ${topics[next].name} →`, "primary ch-go");
-  return out + `<strong>All three claims repaired and tested in new cases.</strong>`;
+  if (next !== -1) return out + button("topic-" + next, `Следующая тема · ${topics[next].name} →`, "primary ch-go");
+  return out + `<strong>Все три утверждения исправлены и проверены на новых задачах.</strong>`;
 }
 
 function render(state) {
@@ -341,25 +341,25 @@ function render(state) {
   const repair = data.questions[1];
   const exposed = r.step > 1 || (r.step === 1 && r.solved);
   const quote = transfer ? "" : `<div class="ch-quote">
-    ${bot()}<div><strong class="ch-tag">Pip · fictional tutor</strong>
-    <p>${exposed ? "<b>Keep · </b>" : ""}${data.valid}
-    ${exposed ? `<span class="ch-drop"><b>Withdraw · </b><s>${data.leap}</s></span>` : `<strong>${data.leap}</strong>`}
-    ${fixed ? `<span class="ch-fix"><b>Revision · </b>${repair.repair ?? repair.answers[repair.key][0]}</span>` : ""}</p></div></div>`;
+    ${bot()}<div><strong class="ch-tag">Пип · вымышленный учитель</strong>
+    <p>${exposed ? "<b>Верно · </b>" : ""}${data.valid}
+    ${exposed ? `<span class="ch-drop"><b>Отменяем · </b><s>${data.leap}</s></span>` : `<strong>${data.leap}</strong>`}
+    ${fixed ? `<span class="ch-fix"><b>Исправление · </b>${repair.repair ?? repair.answers[repair.key][0]}</span>` : ""}</p></div></div>`;
   const setup = transfer ? data.questions[2].scene : data.setup;
   const record = r.step && !transfer ? `<p class="ch-record">${t === 2
-    ? "At 20 m/s, fixed deceleration gave 80 m. Fixed stopping time gave 40 m."
+    ? "При 20 м/с и прежнем замедлении путь составил 80 м, а при прежнем времени торможения — 40 м."
     : `${data.conditions[r.pick]} → ${trial(t,r.pick).result}`}</p>` : "";
-  return `<div class="ch-top"><div role="group" aria-label="Choose a topic" class="ch-tabs">
+  return `<div class="ch-top"><div role="group" aria-label="Выбери тему" class="ch-tabs">
     ${topics.map((item, i) => button("topic-" + i, (complete(state.rounds[i]) ? "✓ " : "") + item.name, "", t === i)).join("")}</div>
-    <span>${state.rounds.filter(complete).length} / 3 solved</span>${button("restart","Restart topic","ch-reset")}</div>
+    <span>Решено ${state.rounds.filter(complete).length} из 3</span>${button("restart","Начать тему заново","ch-reset")}</div>
     ${quote}
     <div class="ch-grid">
-      <section aria-label="${transfer ? "New problem" : "Experiment"}">
+      <section aria-label="${transfer ? "Новая задача" : "Опыт"}">
         ${transfer ? newScene(t) : bench(t,r)}
         <p>${setup}</p>${record}
       </section>
-      <section class="ch-task" aria-label="Your turn">
-        <div class="ch-tag">${r.step + 1} / 4 · ${["Test","Explain","Repair","New case"][r.step]}</div>
+      <section class="ch-task" aria-label="Твой ход">
+        <div class="ch-tag">${r.step + 1} / 4 · ${["Опыт","Объяснение","Исправление","Новая задача"][r.step]}</div>
         ${r.step ? question(state,r,data) : tests(t,r,data)}
       </section>
     </div>`;

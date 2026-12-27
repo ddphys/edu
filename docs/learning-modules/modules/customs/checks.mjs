@@ -28,10 +28,10 @@ test('all four crossings need the right claim, removed condition and prediction'
     assert.equal(predict(right.number + '.0000000000001').key, 'number')
     assert.notEqual(predict('0').message, predict(' ').message)
   }
-  assert.match(inspect(0, good[0]).message, /8 J to 4 J/)
-  assert.match(inspect(1, good[1]).message, /6 W/)
-  assert.match(inspect(2, good[2]).message, /3 s/)
-  assert.match(inspect(3, good[3]).message, /100 J more/)
+  assert.match(inspect(0, good[0]).message, /8 Дж до 4 Дж/)
+  assert.match(inspect(1, good[1]).message, /6 Вт/)
+  assert.match(inspect(2, good[2]).message, /3 с/)
+  assert.match(inspect(3, good[3]).message, /100 Дж больше/)
 })
 
 test('decimal point or comma, finite plain decimals only, at most 15 characters', () => {
@@ -66,7 +66,7 @@ test('wash bay needs three consistent decisions without a number', () => {
   }
   assert.equal(passed, 1)
   assert.equal(inspect(4, { ...good[4], change: undefined, number: '0' }).key, 'change')
-  assert.match(inspect(4, good[4]).message, /rightward push/)
+  assert.match(inspect(4, good[4]).message, /сила вправо/)
 })
 
 test('skip, return, correct, stamp once, wrap, finish and reset independently', () => {
@@ -137,7 +137,7 @@ test('mount, navigate all diagrams, preserve raw draft safely, submit and abort'
     click({ visit: String(index) })
     assert.ok(root.innerHTML.includes(item.title))
     assert.equal(root.innerHTML.match(/<svg /g).length, 2)
-    if (index === 4) assert.doesNotMatch(root.innerHTML, />Keep<|>Drop<|name="number"|Calculation hint/)
+    if (index === 4) assert.doesNotMatch(root.innerHTML, />Оставить<|>Убрать<|name="number"|Подсказка к расчёту/)
     else assert.match(root.innerHTML, /class="cu-tool" hidden/)
     send('submit')
     assert.match(root.innerHTML, /<form /)
@@ -145,7 +145,7 @@ test('mount, navigate all diagrams, preserve raw draft safely, submit and abort'
     send('submit')
     assert.ok(root.innerHTML.includes(item.result))
   }
-  assert.match(root.innerHTML, /Passport complete/)
+  assert.match(root.innerHTML, /Все отметки собраны/)
   click({ again: '' })
   assert.match(root.innerHTML, /0\/5/)
   const before = root.innerHTML

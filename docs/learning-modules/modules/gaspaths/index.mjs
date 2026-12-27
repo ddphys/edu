@@ -7,7 +7,7 @@ export function initialState() {
 
 export function rectangle({ p, v, pressureFirst, back, clockwise }) {
   if (![200, 250, 300].includes(p) || ![2, 2.5, 3].includes(v))
-    throw new RangeError('Choose a listed endpoint.')
+    throw new RangeError('Выбери конечное состояние из списка.')
   const start = [1, 100], end = [v, p], high = [1, p], low = [v, 100]
   const [a, b] = back ? [end, start] : [start, end]
   const route = first => {
@@ -36,26 +36,26 @@ export function evaluate(s, answers) {
   if (s.page === 0) {
     if (answers.choice === 'work') return { ok: true, key: 'compared' }
     return { ok: false, hint: answers.choice === 'same' ?
-      'Compare the heights of the horizontal legs. At which pressure does the volume change on each route?' :
-      'Both routes begin and end at the same two states. Which quantity can you find using only the two endpoint values of pV?' }
+      'Сравни высоту горизонтальных участков. При каком давлении меняется объём в каждом процессе?' :
+      'Начальное и конечное состояния совпадают у обоих процессов. Какую величину можно найти, зная только значения pV в этих точках?' }
   }
   if (s.page === 2 && !s.measured) {
     return answers.choice === 'pressure' ? { ok: true, key: 'measured' } :
-      { ok: false, hint: 'Both pistons stop at 2 L. Which reading separates the two endpoints vertically?' }
+      { ok: false, hint: 'В обоих случаях конечный объём равен 2 л. Какая величина различается в конечных точках по вертикали?' }
   }
   const target = s.page === 1 ? { w: net, u: 0 } :
     s.page === 2 ? { u: 0 } : { p: 180, w: -180, u: -45 }
   const hints = s.page === 1 ? {
-    w: `Combine both horizontal legs. Expansion contributes positive work, compression negative work. The larger pressure is on the ${upper > 0 ? 'expansion' : 'compression'} leg.`,
-    u: 'One lap ends at the starting state. Compare final pV with initial pV.'
-  } : s.page === 2 ? { u: 'Compare 100 × 2 with 200 × 1 before multiplying the difference by 3/2.' } : {
-    p: 'At fixed volume, p/T stays constant. Use the ratio of absolute temperatures.',
-    w: 'Only the piston stroke does work. Use the new pressure and final volume minus initial volume.',
-    u: 'Use both stages together. Subtract the starting pV from the final pV, then multiply by 3/2.'
+    w: `Сложи работы на горизонтальных участках. При расширении работа газа положительна, при сжатии отрицательна. Давление выше при ${upper > 0 ? 'расширении' : 'сжатии'}.`,
+    u: 'За цикл газ возвращается в исходное состояние. Сравни конечное и начальное значения pV.'
+  } : s.page === 2 ? { u: 'Сравни 100 × 2 и 200 × 1, затем умножь разность на 3/2.' } : {
+    p: 'При постоянном объёме p/T не меняется. Используй отношение абсолютных температур.',
+    w: 'Газ совершает работу только при движении поршня. Умножь новое давление на разность конечного и начального объёмов.',
+    u: 'Учти оба этапа. Вычти начальное значение pV из конечного и умножь разность на 3/2.'
   }
   for (const [field, expected] of Object.entries(target)) {
     const value = readNumber(answers[field])
-    if (value === null) return { ok: false, field, hint: 'Enter a number without units. Use a point or comma for decimals and type 0 for zero.' }
+    if (value === null) return { ok: false, field, hint: 'Введи число без единиц измерения. Дробную часть отдели точкой или запятой. Для нуля введи 0.' }
     if (value !== expected) return { ok: false, field, hint: hints[field] }
   }
   return { ok: true, key: ['compared', 'cycled', 'identified', 'solved'][s.page] }
@@ -78,7 +78,7 @@ function shade(x, top, width, height, work, show) {
     <rect width="${width}" height="${height}" fill="currentColor" opacity=".19"/>
     <path d="${strokes}" stroke="currentColor" opacity=".38"/>
     <rect x="${cx - 46}" y="${cy - 14}" width="92" height="28" rx="8" fill="#102337"/>
-    <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="currentColor">${show ? signed(work) + ' J' : 'W = ?'}</text>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="currentColor">${show ? signed(work) + ' Дж' : 'W = ?'}</text>
   </g>`
 }
 
@@ -107,9 +107,9 @@ export function diagram(s) {
     paths = `<g class="gp-other">${trace([[left,top],[right,top]], true)}</g>
       <polyline class="gp-main" points="${curve.map(pair => pair.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="4"/>
       ${dot(left,top)}${dot(right,top)}${dot(right,bottom)}
-      ${label(left,top-14,'Start')}${label(right-2,top-14,'Fixed p','end')}${label(right+1,bottom+26,'Fixed T','end')}`
-    key = 'Solid curve · fixed temperature. Dashed line · fixed pressure.'
-    alt = 'Both expand from 1 L at 200 kPa to 2 L. Pressure falls on the curve and stays at 200 kPa on the straight path.'
+      ${label(left,top-14,'Начало')}${label(right-2,top-14,'p = const','end')}${label(right+1,bottom+26,'T = const','end')}`
+    key = 'Сплошная кривая — постоянная температура. Пунктир — постоянное давление.'
+    alt = 'Газ расширяется от 1 до 2 л. Начальное давление 200 кПа. На кривой давление падает, на прямой остаётся равным 200 кПа.'
   } else {
     if (cycle || (s.compared && s.gap)) {
       fill = shade(left,top,right-left,bottom-top,cycle ? r.net : r.difference,!cycle || s.cycled)
@@ -119,16 +119,16 @@ export function diagram(s) {
     }
     if (cycle) {
       paths = `<g class="gp-main">${trace(r.loop.map(xy))}</g>`
-      if (s.cycled) paths += label((left+right)/2,top-14,signed(r.upper)+' J') +
-        label((left+right)/2,bottom+26,signed(r.lower)+' J')
-      key = `${s.clockwise ? 'Clockwise' : 'Counterclockwise'} · hatched area gives net work per lap.`
-      alt = `Start at A. Expand at ${s.clockwise ? p : 100} kPa and compress at ${s.clockwise ? 100 : p} kPa. Return to A.`
+      if (s.cycled) paths += label((left+right)/2,top-14,signed(r.upper)+' Дж') +
+        label((left+right)/2,bottom+26,signed(r.lower)+' Дж')
+      key = `${s.clockwise ? 'По часовой стрелке' : 'Против часовой стрелки'}. Площадь штриховки равна модулю работы за цикл.`
+      alt = `Из точки A. Расширение при ${s.clockwise ? p : 100} кПа, сжатие при ${s.clockwise ? 100 : p} кПа. Возврат в A.`
     } else {
       paths = `<g class="gp-other">${trace(r.other.points.map(xy),true)}</g>
         <g class="gp-main">${trace(r.main.points.map(xy))}</g>`
-      key = 'Solid · chosen order. Dashed · swapped order.' +
-        (s.compared ? s.gap ? ' Shading shows solid minus dashed work.' : ' Shading shows work on the solid route.' : '')
-      alt = `${s.back ? 'B to A' : 'A to B'}. Volume changes at ${r.main.pressure} kPa on the solid path and ${r.other.pressure} kPa on the dashed path.`
+      key = 'Сплошная линия — выбранный порядок этапов. Пунктир — обратный порядок.' +
+        (s.compared ? s.gap ? ' Штриховка показывает разность работ на сплошной и пунктирной линиях.' : ' Штриховка показывает работу газа на пути, отмеченном сплошной линией.' : '')
+      alt = `${s.back ? 'Из B в A' : 'Из A в B'}. Объём меняется при ${r.main.pressure} кПа на сплошной линии и при ${r.other.pressure} кПа на пунктирной.`
     }
     paths += dot(left,bottom) + dot(right,top) + label(left-12,bottom+6,'A','end') + label(right+12,top+6,'B','start')
   }
@@ -137,7 +137,7 @@ export function diagram(s) {
     <path class="gp-guide" d="M52 ${top}H${right}V238 M52 ${bottom}H${right} M${left} 64V238"/>
     ${fill}
     <path class="gp-axis" d="M47 40L52 32L57 40 M52 32V238H384 M376 233L384 238L376 243"/>
-    ${label(16,21,'p (kPa absolute)','start')}${label(383,281,'V (L)','end')}
+    ${label(16,21,'p (абс.), кПа','start')}${label(383,281,'V, л','end')}
     ${label(42,244,'0','end')}${label(42,bottom+5,100,'end')}${label(42,top+5,p,'end')}
     ${label(left,260,1)}${label(right,260,v)}
     ${paths}
@@ -148,19 +148,19 @@ export function diagram(s) {
 export async function mount(root,ctx){
  let s=initialState()
  function draw(note=''){
- const nums=(...keys)=>keys.map(k=>`<label>${{p:'Final pressure (kPa)',w:'Work by gas (J)',u:'Change in internal energy (J)'}[k]} <input name="${k}" inputmode="decimal"></label>`).join('')
+ const nums=(...keys)=>keys.map(k=>`<label>${{p:'Конечное давление (кПа)',w:'Работа газа (Дж)',u:'Изменение внутренней энергии (Дж)'}[k]} <input name="${k}" inputmode="decimal"></label>`).join('')
  const toggle=(key,name)=>`<button data-key="${key}">${name}</button>`
- const pick=(key,options)=>`<label>${key==='p'?'End pressure (kPa)':'End volume (L)'} <select name="${key}">${options.map(n=>`<option ${n===s[key]?'selected':''}>${n}</option>`).join('')}</select></label>`
+ const pick=(key,options)=>`<label>${key==='p'?'Давление в B (кПа)':'Объём в B (л)'} <select name="${key}">${options.map(n=>`<option ${n===s[key]?'selected':''}>${n}</option>`).join('')}</select></label>`
  const choose=(key,name)=>`<button data-answer="${key}">${name}</button>`
  const r=rectangle(s)
- root.innerHTML=`<h3>${['Same endpoints','One complete cycle','One missing measurement','A new compression'][s.page]}</h3><p>Fixed monatomic ideal gas. Quasistatic steps. Work by gas = ∫p dV. 1 kPa·L = 1 J. ΔU = 1.5 Δ(pV).</p>`+
+ root.innerHTML=`<h3>${['Два пути между одними и теми же состояниями','Один полный цикл','Какого измерения не хватает?','Новая задача на сжатие'][s.page]}</h3><p>Масса одноатомного идеального газа постоянна. Процессы квазистатические. Работа газа W = ∫p dV. 1 кПа·л = 1 Дж. ΔU = 1,5 Δ(pV).</p>`+
  (s.page<2?pick('p',[200,250,300])+pick('v',[2,2.5,3]):'')+
- (s.page===0?toggle('pressureFirst','Swap step order')+toggle('back','Reverse journey')+toggle('gap','Toggle area difference'):s.page===1?toggle('clockwise','Reverse cycle'):'')+
+ (s.page===0?toggle('pressureFirst','Поменять этапы местами')+toggle('back','Обратить процесс')+toggle('gap','Показать или скрыть разность площадей'):s.page===1?toggle('clockwise','Обратить цикл'):'')+
  (s.page<3?diagram(s):'')+
- [s.compared?`<p>Solid ${r.main.work} J · dashed ${r.other.work} J · both have ΔU = ${r.du} J</p>`:'<p>Which depends on the route?</p>'+choose('work','Work')+choose('energy','Internal energy change')+choose('same','Neither'),
- nums('w','u'),s.measured?'<p>The reading is 100 kPa at 2 L. Find ΔU from the start.</p>'+nums('u'):'<p>Which endpoint measurement distinguishes these routes?</p>'+choose('pressure','Pressure')+choose('volume','Volume'),
- '<p>Start at 2 L, 105 kPa and 350 K. Heat at constant volume to 600 K. Then compress at constant pressure to 1 L. Calculate totals.</p>'+nums('p','w','u')][s.page]+
- (s[['compared','cycled','identified','solved'][s.page]]?toggle('next',s.page===3?'Restart':'Continue'):s.page===0||s.page===2&&!s.measured?'':toggle('check','Check'))+`<p role="status">${note}</p>`
+ [s.compared?`<p>Работа газа по сплошной линии ${r.main.work} Дж, по пунктиру ${r.other.work} Дж. В обоих случаях ΔU = ${r.du} Дж</p>`:'<p>Что зависит от пути перехода?</p>'+choose('work','Работа газа')+choose('energy','Изменение внутренней энергии')+choose('same','Ни одна из величин'),
+ nums('w','u'),s.measured?'<p>При объёме 2 л давление равно 100 кПа. Найди ΔU с начала процесса.</p>'+nums('u'):'<p>Что нужно измерить в конце, чтобы различить эти процессы?</p>'+choose('pressure','Давление')+choose('volume','Объём'),
+ '<p>Вначале объём газа 2 л, давление 105 кПа, температура 350 К. Газ нагрели до 600 К при постоянном объёме, затем сжали до 1 л при постоянном давлении. Выполни расчёт для всего процесса.</p>'+nums('p','w','u')][s.page]+
+ (s[['compared','cycled','identified','solved'][s.page]]?toggle('next',s.page===3?'Начать заново':'Далее'):s.page===0||s.page===2&&!s.measured?'':toggle('check','Проверить'))+`<p role="status">${note}</p>`
  }
  root.onchange=e=>{if(e.target.tagName==='SELECT'){s[e.target.name]=Number(e.target.value);s.cycled=false;draw()}}
  root.onclick=e=>{
@@ -170,7 +170,7 @@ export async function mount(root,ctx){
  if(k&&k!=='check'){s[k]=!s[k];s.cycled=false;draw();return}
  let a=evaluate(s,{choice:b.dataset.answer,...Object.fromEntries(Array.from(root.querySelectorAll('input'),i=>[i.name,i.value]))})
  if(!a.ok){root.querySelector('[role=status]').textContent=a.hint;return}
- s[a.key]=true;draw(a.key==='measured'?'Pressure reveals the route.':s.page===1?`Net work ${rectangle(s).net} J. ΔU = 0.`:s.page===3?'Correct. Work is −180 J and ΔU is −45 J.':'Correct.')
+ s[a.key]=true;draw(a.key==='measured'?'По давлению можно определить путь.':s.page===1?`Работа за цикл ${rectangle(s).net} Дж. ΔU = 0.`:s.page===3?'Верно. Работа газа равна −180 Дж, ΔU = −45 Дж.':'Верно.')
  }
  draw();return ()=>{root.onchange=root.onclick=null}
 }

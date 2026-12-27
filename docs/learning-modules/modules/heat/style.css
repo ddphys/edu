@@ -33,6 +33,7 @@
   border-bottom: 1px solid var(--border);
 }
 .heat .ht-switch button {
+  overflow-wrap: anywhere;
   flex: 1 1 auto;
   border: 0;
   box-shadow: none;

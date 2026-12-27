@@ -1,4 +1,4 @@
-const modes = ['Bounce reels', 'Moon drop', 'Field tests']
+const modes = ['Записи отскоков', 'Падение на Луне', 'Полевые опыты']
 const heights = [6, 8, 2, 1]
 
 export function decimal(value) {
@@ -11,23 +11,23 @@ export function decimal(value) {
 
 export function peaks(height, count) {
   if (!Number.isFinite(height) || height < 0 || !Number.isInteger(count) || count < 0)
-    throw new RangeError('Use a nonnegative height and a whole bounce count.')
+    throw new RangeError('Высота должна быть неотрицательной, а число отскоков — целым и неотрицательным.')
   return [height * 0.75 ** count, Math.max(0, height - count)]
 }
 
 export function times(distance) {
-  if (!Number.isFinite(distance) || distance < 0) throw new RangeError('Invalid distance.')
+  if (!Number.isFinite(distance) || distance < 0) throw new RangeError('Неверное расстояние.')
   return [2 * Math.sqrt(distance / 5), 2 * distance / 5]
 }
 
 export function start(mode = 0) {
-  if (![0, 1, 2].includes(mode)) throw new RangeError('Unknown case.')
+  if (![0, 1, 2].includes(mode)) throw new RangeError('Неизвестная задача.')
   return {mode, stage: ['release', 'experiment', 'speed'][mode], height: 6, heavy: false, note: ''}
 }
 
 function numbers(input, expected, hints) {
   const values = expected.map((_, i) => decimal(input['n' + i]))
-  if (values.includes(null)) return 'Fill every box with a nonnegative number. Use a point or comma for decimals.'
+  if (values.includes(null)) return 'Введи в каждое поле неотрицательное число. Дробную часть отдели точкой или запятой.'
   const miss = expected.findIndex((value, i) => value !== values[i])
   return miss < 0 ? '' : hints[miss]
 }
@@ -37,78 +37,78 @@ export function step(state, input = {}) {
   const {choice, action = 'check'} = input
   const fail = error => ({state, error})
   const next = (stage, note = '', extra = {}) => ({state: {...state, stage, note, ...extra}})
-  const pick = () => fail('Select one option before checking.')
+  const pick = () => fail('Сначала выбери один вариант.')
   if (action === 'reset') return {state: start(mode)}
   if (action === 'height' && ['predict','compare'].includes(stage) && heights.includes(input.height))
     return next('predict', '', {height: input.height})
   if (action === 'switch' && mode === 2) return next(['speed','quarter'].includes(stage) ? 'throw' : 'speed')
-  if (action !== 'check') return fail('That action is unavailable here.')
+  if (action !== 'check') return fail('Сейчас это действие недоступно.')
   switch (stage) {
     case 'release':
       return next('tie')
     case 'tie':
       if (!choice) return pick()
-      if (choice !== 'both') return fail('Both reels lost 1 m and kept 3/4 of the height. Does either observation exclude a rule?')
-      return next('splice2', 'Both rules fit. A recovered label identifies A as the fixed speed fraction reel. B is the fictional floor.')
+      if (choice !== 'both') return fail('На обеих записях высота уменьшилась на 1 м и составила 3/4 начальной. Можно ли исключить одно из правил?')
+      return next('splice2', 'Подходят оба правила. Нашлась подпись к записи A. На ней отношение скоростей постоянно. На записи B пол вымышленный.')
     case 'splice2':
     case 'splice3': {
       const second = stage === 'splice2'
       const [a] = peaks(4, second ? 2 : 3)
       if (!choice) return pick()
       if (choice !== String(a)) return fail(second
-        ? 'That puts a second 1 m loss on A. A keeps the same fraction of height each time. What is 3/4 of 3 m?'
-        : 'A keeps 3/4 of its own previous peak. B loses 1 m from its own 2 m peak.')
+        ? 'Так мяч A снова теряет 1 м. Но он каждый раз сохраняет одну и ту же долю высоты. Сколько будет 3/4 от 3 м?'
+        : 'Мяч A сохраняет 3/4 предыдущей высоты. Мяч B теряет 1 м от своих 2 м.')
       return second
-        ? next('splice3', 'A kept 3/4 of 3 m. B lost 1 m. The two peaks now differ by 0.25 m.')
-        : next('predict', 'Reels restored. A kept 3/4 again. B went from 2 m to 1 m.')
+        ? next('splice3', 'Мяч A поднялся на 3/4 от 3 м. Мяч B потерял 1 м. Теперь высоты отличаются на 0,25 м.')
+        : next('predict', 'Записи восстановлены. Мяч A снова сохранил 3/4 высоты, а мяч B отскочил на 1 м вместо 2 м.')
     }
     case 'predict': {
       const error = numbers(input, peaks(height, 1), [
-        'Check A. The speed ratio e is fixed. Height scales as speed squared, so the height ratio e² stays at 3/4.',
-        'Check B. Subtract 1 m from the new release height. Zero means no rebound.'
+        'Проверь A. Отношение скоростей e постоянно. Высота пропорциональна квадрату скорости, поэтому отношение высот e² всегда равно 3/4.',
+        'Проверь B. Вычти 1 м из новой начальной высоты. При нулевом результате мяч не отскочит.'
       ])
-      return error ? fail(error) : next('compare', 'Both predictions match the new footage.')
+      return error ? fail(error) : next('compare', 'Оба прогноза совпали с новой записью.')
     }
     case 'experiment':
-      if (choice === 'mass' && !state.heavy) return next('experiment', 'The heavier stone also took 2 s. Neither rule depends on mass, so this test leaves both in play.', {heavy:true})
-      if (choice === 'distance') return next('clock', 'Four times the distance separates the predictions. The clock is covered.')
+      if (choice === 'mass' && !state.heavy) return next('experiment', 'Тяжёлый камень тоже падал 2 с. Оба правила не зависят от массы, поэтому опыт не помог их различить.', {heavy:true})
+      if (choice === 'distance') return next('clock', 'При увеличении расстояния в четыре раза прогнозы расходятся. Циферблат пока закрыт.')
       return pick()
     case 'clock': {
       const error = numbers(input, times(20), [
-        'Check uniform gravity. From rest, distance grows as time squared. What time factor gives four times the distance?',
-        'Check the fictional rule. At constant speed each 5 m takes another 2 s.'
+        'Проверь падение в однородном поле тяжести. При старте из покоя путь пропорционален квадрату времени. Во сколько раз должно вырасти время, чтобы путь вырос вчетверо?',
+        'Проверь вымышленное правило. При постоянной скорости на каждые 5 м уходит ещё 2 с.'
       ])
-      return error ? fail(error) : next('verdict', 'Predictions recorded. The 20 m clock reads 8 s.')
+      return error ? fail(error) : next('verdict', 'Прогнозы записаны. Время падения с 20 м составило 8 с.')
     }
     case 'verdict':
       if (!choice) return pick()
-      if (choice !== 'gravity') return fail('Compare 8 s with each prediction. Which predicted time disagrees with the clock?')
-      return next('disprove', 'The fictional Moon matches constant speed. Real vacuum free fall from rest accelerates. Under the proposed gravity, 20 m takes 4 s.')
+      if (choice !== 'gravity') return fail('Сравни 8 с с обоими прогнозами. Какой расходится с показанием часов?')
+      return next('disprove', 'На вымышленной Луне скорость постоянна. В действительности тело, свободно падающее в вакууме из состояния покоя, ускоряется. При заданном ускорении оно пройдёт 20 м за 4 с.')
     case 'disprove':
       if (!choice) return pick()
       if (choice !== 'six') return fail(choice === 'eighteen'
-        ? 'At the fictional speed, nine stretches of 5 m take 9 × 2 s. This supports that rule.'
-        : 'Changing mass leaves both predictions unchanged. Look for a time that contradicts 2.5 m/s.')
-      return next('solved', 'At 45 m the fictional rule needs 18 s. A 6 s reading contradicts it and matches uniform gravity.')
+        ? 'По вымышленному правилу девять отрезков по 5 м займут 9 × 2 с. Такой результат подтверждает правило.'
+        : 'Масса не влияет ни на один прогноз. Найди время, несовместимое со скоростью 2,5 м/с.')
+      return next('solved', 'По вымышленному правилу на 45 м нужно 18 с. Время 6 с опровергает это правило и согласуется с падением в однородном поле тяжести.')
     case 'speed': {
-      const error = numbers(input, [25], ['Compare the squares of the two speeds. Express the height fraction out of 100.'])
+      const error = numbers(input, [25], ['Сравни квадраты скоростей. Вырази долю высоты в процентах.'])
       if (error) return fail(error)
       if (!choice) return pick()
-      if (choice !== 'square') return fail('Your percentage works. Which relation comes from equating kinetic energy and the change in gravitational potential energy during flight?')
-      return next('quarter', 'Half the speed gives one quarter of the release height.')
+      if (choice !== 'square') return fail('Процент верный. Какую зависимость получим, если приравняем кинетическую энергию после удара к приросту потенциальной энергии при подъёме?')
+      return next('quarter', 'При вдвое меньшей скорости мяч поднимется на четверть начальной высоты.')
     }
     case 'throw': {
       const error = numbers(input, [1, 2], [
-        'Check the time. Both stones start with zero vertical speed and have the same vertical acceleration and drop.',
-        'Check the range. Multiply the horizontal speed by the time aloft.'
+        'Проверь время. У обоих камней начальная вертикальная скорость равна нулю, а высота и вертикальное ускорение одинаковы.',
+        'Проверь дальность. Умножь горизонтальную скорость на время полёта.'
       ])
       if (error) return fail(error)
       if (!choice) return pick()
-      if (choice !== 'independent') return fail('Your factors work. Identify what determines vertical motion when gravity is the only force.')
-      return next('landed', 'The fall time stays the same and the horizontal range doubles.')
+      if (choice !== 'independent') return fail('Оба отношения верны. Что определяет движение по вертикали, если действует только сила тяжести?')
+      return next('landed', 'Время падения не изменится, а дальность полёта удвоится.')
     }
     default:
-      return fail('This record is complete.')
+      return fail('Задание завершено.')
   }
 }
 
@@ -120,26 +120,26 @@ export async function mount(root,ctx){
  const options=o=>Object.entries(o).map(([k,v])=>`<button data-choice="${k}">${v}</button>`).join('')
  const need=(...names)=>names.map((v,i)=>`<label>${v} <input name="n${i}" inputmode="decimal"></label>`).join('')
  const frames=({release:0,tie:1,splice2:1,splice3:2,predict:3,compare:3})[s.stage]
- const frame=n=>`<div><b>Frame ${n}</b>${peaks(4,n).map((v,i)=>`<p>${n<2?'Reel':'AB'[i]} · ${v} m <meter min="0" max="4" value="${v}"></meter></p>`).join('')}</div>`
+ const frame=n=>`<div><b>Кадр ${n}</b>${peaks(4,n).map((v,i)=>`<p>${n<2?'Запись':'AB'[i]} · ${String(v).replace('.',',')} м <meter min="0" max="4" value="${v}"></meter></p>`).join('')}</div>`
  root.innerHTML=modes.map((m,i)=>btn(i,m)).join('')+`<h3>${modes[s.mode]}</h3><p>${s.note}</p>`+
- (s.mode===0?`<p>Compare a ball keeping √0.75 of impact speed with a fictional floor losing 1 m of height each bounce. Vertical motion, uniform gravity, no drag.</p><section>${Array.from({length:frames+1},(_,i)=>frame(i)).join('')}</section>`:'')+
+ (s.mode===0?`<p>Сравни две записи. В первом случае скорость после удара составляет √0,75 от скорости перед ударом. Во втором вымышленный пол при каждом отскоке уменьшает высоту на 1 м. Движение вертикальное, поле тяжести однородное, сопротивления воздуха нет.</p><section>${Array.from({length:frames+1},(_,i)=>frame(i)).join('')}</section>`:'')+
  ({
- release:btn('check','Reveal first bounce'),
- tie:'Which model fits the first bounce?'+options({a:'Fixed speed ratio only',b:'Fixed loss only',both:'Both'}),
- splice2:'Which height belongs to A in frame 2?'+options({'2':'2 m','2.25':'2.25 m'}),
- splice3:'Which height belongs to A in frame 3?'+options({'1.6875':'1.6875 m','1':'1 m'}),
- predict:`<label>Release height <select>${heights.map(h=>`<option ${h===s.height?'selected':''}>${h}</option>`).join('')}</select> m</label>Predict the first rebound.`+need('A (m)','B (m)')+btn('check','Compare'),
- compare:frameNew()+btn('1','Try the Moon'),
- experiment:'On a fictional moon, a 5 m fall takes 2 s. Compare uniform gravity from rest and constant speed. What should change?'+options({mass:'Double mass',distance:'Try 20 m'}),
- clock:need('Gravity time at 20 m (s)','Constant speed time (s)')+btn('check','Uncover clock'),
- verdict:'Which rule fails?'+options({gravity:'Uniform gravity',speed:'Constant speed'}),
- disprove:'Which reading at 45 m refutes constant speed?'+options({six:'6 s',eighteen:'18 s'}),solved:btn('2','Try field tests'),
- speed:'Vertical rebound at half the impact speed. Ignore drag. How much release height is recovered?'+need('Percent')+options({linear:'Height scales with speed',square:'Height scales with speed squared'}),
- quarter:btn('switch','Try a horizontal launch'),
- throw:'Double the horizontal launch speed from a fixed height in vacuum. Enter new / old ratios.'+need('Time ratio','Range ratio')+options({independent:'Vertical motion is independent',coupled:'Vertical speed doubles'}),
- landed:btn('switch','Back to rebound')
- })[s.stage]+`<p role="status">${error}</p>`+btn('reset','Replay')
- function frameNew(){return `<p>From ${s.height} m the peaks are ${peaks(s.height,1).join(' m and ')} m.</p>`}
+ release:btn('check','Показать первый отскок'),
+ tie:'Какая модель объясняет первый отскок?'+options({a:'Только постоянное отношение скоростей',b:'Только постоянная потеря высоты',both:'Обе'}),
+ splice2:'На какую высоту поднялся мяч A в кадре 2?'+options({'2':'2 м','2.25':'2,25 м'}),
+ splice3:'На какую высоту поднялся мяч A в кадре 3?'+options({'1.6875':'1,6875 м','1':'1 м'}),
+ predict:`<label>Начальная высота <select>${heights.map(h=>`<option ${h===s.height?'selected':''}>${h}</option>`).join('')}</select> м</label>Предскажи высоту первого отскока.`+need('A (м)','B (м)')+btn('check','Сравнить'),
+ compare:frameNew()+btn('1','На Луну'),
+ experiment:'На вымышленной Луне камень падает с 5 м за 2 с. Сравни падение из покоя в однородном поле тяжести и движение с постоянной скоростью. Что изменишь в опыте?'+options({mass:'Удвоить массу',distance:'Взять высоту 20 м'}),
+ clock:need('Время падения с 20 м под действием силы тяжести (с)','Время при постоянной скорости (с)')+btn('check','Открыть циферблат'),
+ verdict:'Какое правило не подходит?'+options({gravity:'Падение в однородном поле тяжести',speed:'Постоянная скорость'}),
+ disprove:'Какое время на участке 45 м опровергнет гипотезу о постоянной скорости?'+options({six:'6 с',eighteen:'18 с'}),solved:btn('2','К полевым опытам'),
+ speed:'Мяч отскакивает вертикально вверх со скоростью вдвое меньше, чем перед ударом. Пренебреги сопротивлением воздуха. На какую долю начальной высоты поднимется мяч?'+need('Процент')+options({linear:'Высота пропорциональна скорости',square:'Высота пропорциональна квадрату скорости'}),
+ quarter:btn('switch','Бросить горизонтально'),
+ throw:'В вакууме камень бросают горизонтально с той же высоты, но с удвоенной скоростью. Раздели каждую новую величину на прежнюю.'+need('Отношение времён полёта','Отношение дальностей')+options({independent:'Движение по вертикали не зависит от горизонтальной скорости',coupled:'Вертикальная скорость удвоится'}),
+ landed:btn('switch','Вернуться к отскоку')
+ })[s.stage]+`<p role="status">${error}</p>`+btn('reset','Заново')
+ function frameNew(){return `<p>При падении с ${s.height} м высоты отскока равны ${peaks(s.height,1).map(v=>String(v).replace('.',',')).join(' м и ')} м.</p>`}
  }
  root.onchange=e=>{if(e.target.tagName==='SELECT'){s=step(s,{action:'height',height:+e.target.value}).state;show()}}
  root.onclick=e=>{

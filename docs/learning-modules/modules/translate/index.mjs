@@ -1,11 +1,11 @@
 // All motion is measured in SI units. Time is stored in tenths of a second.
-const modes = ['Fix one panel', 'Move the zero', 'Transfer']
+const modes = ['Найди ошибку', 'Перенеси ноль', 'Новые задачи']
 const choices = ['diagram', 'graph', 'caption']
 const outcomes = ['left', 'still', 'right']
 const changes = ['position', 'velocity', 'both', 'neither']
 
 export function initial(mode) {
-  if (![0, 1, 2].includes(mode)) throw new RangeError('Unknown exercise')
+  if (![0, 1, 2].includes(mode)) throw new RangeError('Неизвестное задание')
   return {
     mode, tick: 0, force: 2, origin: 0, sign: 1, plot: 'position',
     open: false, solved: false, answer: {}, status: '', message: '',
@@ -14,13 +14,13 @@ export function initial(mode) {
 }
 
 function bounded(value, max) {
-  if (!Number.isInteger(value) || value < 0 || value > max) throw new RangeError('Outside the scale')
+  if (!Number.isInteger(value) || value < 0 || value > max) throw new RangeError('За пределами шкалы')
   return value
 }
 
 export function cart(tick, force = 2) {
   const t = bounded(tick, 40) / 10
-  if (![1, 2, 3].includes(force)) throw new RangeError('Unknown force')
+  if (![1, 2, 3].includes(force)) throw new RangeError('Неизвестная сила')
   const a = -force / 2
   return { t, x: 3 * t + a * t * t / 2, v: 3 + a * t, a, turn: 6 / force }
 }
@@ -28,7 +28,7 @@ export function cart(tick, force = 2) {
 export function ride(tick, origin = 0, sign = 1) {
   const t = bounded(tick, 50) / 10
   bounded(origin, 6)
-  if (![1, -1].includes(sign)) throw new RangeError('Unknown direction')
+  if (![1, -1].includes(sign)) throw new RangeError('Неизвестное направление')
   const east = 6 - 2 * t
   return { t, east, x: sign * (east - origin) || 0, x0: sign * (6 - origin) || 0, v: -2 * sign }
 }
@@ -47,36 +47,36 @@ export function assess(task, answer = {}) {
   const { panel, direction, change, atTwo, speed, acceleration, start, slope } = answer
   if (task === 'cart') {
     if (!choices.includes(panel) || !outcomes.includes(direction))
-      return result(false, 'Choose a panel and predict the motion at 4 s.', false)
-    if (panel === 'diagram') return result(false, 'The force arrow matches the measured pull. Divide the signed force by 2 kg and compare it with the graph’s slope.')
-    if (panel === 'graph') return result(false, 'The graph starts at +3 m/s and loses 1 m/s each second. Does the leftward force vanish at the zero crossing?')
-    if (direction === 'still') return result(false, 'Read the graph one second past zero velocity. A continuing force changes the velocity even at rest.')
-    if (direction === 'right') return result(false, 'At 4 s the graph is below zero. Which way is negative on this track?')
-    return result(true, 'Caption repaired. The acceleration stays at −1 m/s². At 3 s only the velocity is zero. At 4 s the cart moves left at 1 m/s.')
+      return result(false, 'Выбери панель и предскажи, как будет двигаться тележка в момент 4 с.', false)
+    if (panel === 'diagram') return result(false, 'Стрелка верно показывает измеренную силу. Раздели проекцию силы с учётом знака на 2 кг и сравни результат с наклоном графика.')
+    if (panel === 'graph') return result(false, 'Начальная скорость равна +3 м/с. Каждую секунду её проекция уменьшается на 1 м/с. Исчезает ли направленная влево сила, когда скорость равна нулю?')
+    if (direction === 'still') return result(false, 'Посмотри на график через секунду после остановки. Сила продолжает изменять скорость, даже когда она на мгновение равна нулю.')
+    if (direction === 'right') return result(false, 'В момент 4 с график ниже нуля. В какую сторону направлена отрицательная полуось?')
+    return result(true, 'Подпись исправлена. Ускорение постоянно и равно −1 м/с². В момент 3 с равна нулю только скорость. В момент 4 с тележка движется влево со скоростью 1 м/с.')
   }
   if (task === 'ride') {
     if (!changes.includes(change) || decimal(atTwo) === null)
-      return result(false, 'Choose which graph changes and enter a signed position in metres.', false)
-    if (change === 'neither') return result(false, 'The rider starts at the new zero. Compare that first point with the original intercept of +6 m.')
-    if (change !== 'position') return result(false, 'Moving zero subtracts the same offset at every time. Does that change the distance travelled west each second?')
-    if (decimal(atTwo) !== -4) return result(false, 'Measure from the rider’s start. In 2 s the rider travels 4 m west. East is still positive.')
-    return result(true, 'With zero at the start and east positive, the position graph drops by 6 m. Its slope stays −2 m/s, so the velocity graph is unchanged. Compare both graphs with west positive.')
+      return result(false, 'Выбери, какой график изменится, и введи координату в метрах с учётом знака.', false)
+    if (change === 'neither') return result(false, 'Велосипедист стартует в новом начале координат. Сравни первую точку графика с прежней начальной координатой +6 м.')
+    if (change !== 'position') return result(false, 'При переносе нуля из всех координат вычитают одно и то же число. Изменит ли это путь, который велосипедист проезжает на запад за секунду?')
+    if (decimal(atTwo) !== -4) return result(false, 'Отсчитывай от старта. За 2 с велосипедист проехал 4 м на запад. Положительное направление по-прежнему на восток.')
+    return result(true, 'Если перенести ноль на старт и оставить восток положительным направлением, график координаты опустится на 6 м. Наклон останется равным −2 м/с, поэтому график скорости не изменится. Сравни графики, выбрав положительное направление на запад.')
   }
   if (task === 'ball') {
     if (decimal(speed) === null || decimal(acceleration) === null)
-      return result(false, 'Enter both signed values. Type 0 for zero.', false)
-    if (decimal(speed) !== 0) return result(false, 'Start with +20 m/s. Subtract 10 m/s for each second of flight.')
-    if (decimal(acceleration) !== -10) return result(false, 'Gravity still acts at the top. With up positive, what sign does downward acceleration have?')
-    return result(true, 'At 2 s, v = 0 m/s while a = −10 m/s². Gravity turns the ball downward.')
+      return result(false, 'Введи оба значения с учётом знака. Если величина равна нулю, введи 0.', false)
+    if (decimal(speed) !== 0) return result(false, 'Начни с +20 м/с. За каждую секунду полёта вычитай 10 м/с.')
+    if (decimal(acceleration) !== -10) return result(false, 'В верхней точке сила тяжести продолжает действовать. Какой знак у ускорения вниз, если положительное направление — вверх?')
+    return result(true, 'В момент 2 с скорость v = 0 м/с, а ускорение a = −10 м/с². Под действием силы тяжести мяч начинает падать.')
   }
   if (task === 'train') {
     if (decimal(start) === null || decimal(slope) === null)
-      return result(false, 'Enter the starting coordinate and the signed velocity.', false)
-    if (decimal(start) !== 40) return result(false, 'The train starts on the positive side of the station. Measure the initial position westward.')
-    if (decimal(slope) !== -5) return result(false, 'The train moves east. Does its westward coordinate grow or shrink each second?')
-    return result(true, 'x = 40 − 5t in SI units. At 8 s the train reaches the station, where x = 0 m.')
+      return result(false, 'Введи начальную координату и скорость с учётом знаков.', false)
+    if (decimal(start) !== 40) return result(false, 'Поезд начинает движение с положительной стороны от станции. Отсчитывай начальную координату на запад.')
+    if (decimal(slope) !== -5) return result(false, 'Поезд едет на восток. Если ось направлена на запад, координата с каждой секундой растёт или уменьшается?')
+    return result(true, 'В единицах СИ x = 40 − 5t. Через 8 с поезд достигает станции, где x = 0 м.')
   }
-  throw new RangeError('Unknown check')
+  throw new RangeError('Неизвестная проверка')
 }
 
 export function check(state, task) {
@@ -86,7 +86,7 @@ export function check(state, task) {
     next.solved = next.ball && next.train
     return next
   }
-  if (task !== ['cart', 'ride'][state.mode]) throw new RangeError('Check belongs to another exercise')
+  if (task !== ['cart', 'ride'][state.mode]) throw new RangeError('Проверка относится к другому заданию')
   if (state.solved) return state
   const next = { ...state, status: r.ok ? 'ok' : 'hint', message: r.message,
     open: state.open || r.ready, solved: r.ok }
@@ -94,12 +94,12 @@ export function check(state, task) {
   return next
 }
 
-const n = value => String(+value.toFixed(4)).replace('-', '−')
-const time = tick => (tick / 10).toFixed(1) + ' s'
-const signText = sign => sign === 1 ? 'east' : 'west'
+const n = value => String(+value.toFixed(4)).replace('-', '−').replace('.', ',')
+const time = tick => (tick / 10).toFixed(1).replace('.', ',') + ' с'
+const signText = sign => sign === 1 ? 'на восток' : 'на запад'
 const equation = (x0, v) => 'x = ' + (x0 ? n(x0) + (v > 0 ? ' + ' : ' − ') : v < 0 ? '−' : '') + Math.abs(v) + 't'
-const velocity = a => 'v = 3 − ' + (a === -1 ? '' : Math.abs(a)) + 't'
-const motion = v => v === 0 ? 'at rest' : n(Math.abs(v)) + ' m/s ' + (v < 0 ? 'left' : 'right')
+const velocity = a => 'v = 3 − ' + (a === -1 ? '' : n(Math.abs(a))) + 't'
+const motion = v => v === 0 ? 'неподвижна' : 'движется со скоростью ' + n(Math.abs(v)) + ' м/с ' + (v < 0 ? 'влево' : 'вправо')
 
 function line(x, y, X, Y, cls = 'ink') {
   return `<path class="${cls}" d="M${x} ${y}L${X} ${Y}"/>`
@@ -125,29 +125,29 @@ function cartScene(c, force) {
   const x = X(c.x)
   const f = 11 * force
   // Force and velocity have separate scales.
-  return label(16, 23, 'RIGHT IS POSITIVE', 'small', 'start') + arrow(278, 18, 60, 'ink') +
+  return label(16, 23, '+ ВПРАВО', 'small', 'start') + arrow(278, 18, 60, 'ink') +
     line(16, 130, 344, 130) +
     scale(0, max, 1, i => line(X(i), 130, X(i), 137) + label(X(i), 154, i)) +
-    label(349, 154, 'm', '', 'end') +
+    label(349, 154, 'м', '', 'end') +
     `<g transform="translate(${x} 0)">
       <rect x="-24" y="91" width="48" height="28" rx="5" class="paint"/>
       <circle cx="-15" cy="123" r="6" class="tyre"/><circle cx="15" cy="123" r="6" class="tyre"/>
-      <text x="0" y="110" text-anchor="middle" class="mass">2 kg</text>
+      <text x="0" y="110" text-anchor="middle" class="mass">2 кг</text>
       ${line(0, 70, 0, 91, 'guide')}
       ${arrow(0, 70, -f, 'warm')}
     </g>` +
-    label(Math.max(54, x - f / 2), 54, force + ' N left', 'force') +
+    label(Math.max(54, x - f / 2), 54, force + ' Н влево', 'force') +
     arrow(x, 179, c.v * 12, 'blue') +
-    label(Math.max(70, Math.min(290, x + c.v * 6)), 201, 'v = ' + n(c.v) + ' m/s', 'value')
+    label(Math.max(70, Math.min(290, x + c.v * 6)), 201, 'v = ' + n(c.v) + ' м/с', 'value')
 }
 
 function rideScene(r, origin, sign) {
   const X = p => 144 + 28 * p
   const x = X(r.east), zero = X(origin)
-  return label(16, 22, 'WEST', 'small', 'start') + label(344, 22, 'EAST', 'small', 'end') +
-    label(180, 22, 'Positive ' + signText(sign), 'value') + arrow(180 - sign * 24, 34, sign * 48, 'blue') +
+  return label(16, 22, 'ЗАПАД', 'small', 'start') + label(344, 22, 'ВОСТОК', 'small', 'end') +
+    label(180, 22, 'Плюс ' + signText(sign), 'value') + arrow(180 - sign * 24, 34, sign * 48, 'blue') +
     `<path class="guide" d="M144 125V64H168V91H144M312 125V64"/>` +
-    label(144, 56, 'Gate') + label(312, 56, 'Start') +
+    label(144, 56, 'Ворота') + label(312, 56, 'Старт') +
     line(7, 126, 353, 126) +
     `<g transform="translate(${x} 0)">
       <circle cx="-17" cy="114" r="11" class="tyre"/><circle cx="17" cy="114" r="11" class="tyre"/>
@@ -159,9 +159,9 @@ function rideScene(r, origin, sign) {
     scale(-4, 6, 1, i => {
       const d = sign * (i - origin)
       return (d ? line(X(i), 130, X(i), 137) : '') + (d % 2 === 0 ? label(X(i), 156, n(d), d ? '' : 'force') : '')
-    }) + label(349, 156, 'm', '', 'end') +
-    label(zero, 185, 'Zero', 'force') + label(16, 206, 'x = ' + n(r.x) + ' m', 'value', 'start') +
-    label(344, 206, 'v = ' + n(r.v) + ' m/s', 'value', 'end')
+    }) + label(349, 156, 'м', '', 'end') +
+    label(zero, 185, 'Ноль', 'force') + label(16, 206, 'x = ' + n(r.x) + ' м', 'value', 'start') +
+    label(344, 206, 'v = ' + n(r.v) + ' м/с', 'value', 'end')
 }
 
 function chart(state, point) {
@@ -173,15 +173,15 @@ function chart(state, point) {
   const Y = v => 107 - 74 * v / limit
   const val = t => isCart ? 3 + point.a * t : pos ? point.x0 + point.v * t : point.v
   const old = t => pos ? 6 - 2 * t : -2
-  const unit = pos ? 'x (m)' : 'v (m/s)'
+  const unit = pos ? 'x (м)' : 'v (м/с)'
   const x = X(point.t), y = Y(val(point.t))
   return label(12, 17, unit, 'small', 'start') +
-    label(344, 17, (pos ? n(point.x) + ' m' : n(point.v) + ' m/s') + ' at ' + time(state.tick), 'value', 'end') +
+    label(344, 17, (pos ? n(point.x) + ' м' : n(point.v) + ' м/с') + ' при ' + time(state.tick), 'value', 'end') +
     scale(-limit, limit, pos ? 5 : 1, v =>
       line(46, Y(v), 334, Y(v), v ? 'grid' : 'ink') + label(36, Y(v) + 5, n(v), '', 'end')) +
     scale(0, end, 1, t =>
       line(X(t), 33, X(t), 181, t ? 'grid' : 'ink') + label(X(t), 201, t)) +
-    label(190, 218, 't (s)') +
+    label(190, 218, 't (с)') +
     (!isCart && (old(0) !== val(0) || old(end) !== val(end)) ?
       line(46, Y(old(0)), 334, Y(old(end)), 'reference') : '') +
     line(46, Y(val(0)), 334, Y(val(end)), 'blue') +
@@ -191,7 +191,7 @@ function chart(state, point) {
 
 function select(key, title, values, names) {
   return `<label>${title}<select data-ui="${key}">
-    <option value="">Choose…</option>${values.map((v, i) => `<option value="${v}">${names[i]}</option>`).join('')}
+    <option value="">Выбери…</option>${values.map((v, i) => `<option value="${v}">${names[i]}</option>`).join('')}
   </select></label>`
 }
 
@@ -205,85 +205,85 @@ function feedback(key) {
 }
 
 function studio(isCart) {
-  return `<h3 data-ui="title" tabindex="-1">${isCart ? 'One panel tells the wrong story. Which one?' : 'What changes if zero moves to the start?'}</h3>
+  return `<h3 data-ui="title" tabindex="-1">${isCart ? 'На одной из панелей ошибка. На какой?' : 'Что изменится, если перенести ноль на старт?'}</h3>
     <p class="tr-given" data-ui="given">${isCart ?
-      'A 2 kg cart starts at 3 m/s to the right. The net force is 2 N left for all 4 s. Right is positive.' :
-      'A cyclist starts 6 m east of a gate and rides west at 2 m/s. The gate is zero. Keep east positive for your prediction.'}</p>
+      'Тележка массой 2 кг начинает движение вправо со скоростью 3 м/с. Все 4 с равнодействующая равна 2 Н и направлена влево. Положительное направление — вправо.' :
+      'Велосипедист стартует в 6 м к востоку от ворот и едет на запад со скоростью 2 м/с. Начало координат у ворот. Для прогноза считай восток положительным направлением.'}</p>
     <div class="tr-board">
       <div class="tr-pair">
         <section>
-          <div class="tr-head"><b><span>A</span> ${isCart ? 'Force diagram' : 'Road'}</b>
-            ${isCart ? '<span data-ui="pos"></span>' : '<span>2 m/s west</span>'}
+          <div class="tr-head"><b><span>A</span> ${isCart ? 'Схема сил' : 'Дорога'}</b>
+            ${isCart ? '<span data-ui="pos"></span>' : '<span>2 м/с на запад</span>'}
           </div>
           <svg viewBox="0 0 360 224" role="img" data-ui="scene"></svg>
         </section>
         <section>
-          <div class="tr-head"><b><span>B</span> ${isCart ? 'Velocity' : 'Graph'}</b>
+          <div class="tr-head"><b><span>B</span> ${isCart ? 'Скорость' : 'График'}</b>
             ${isCart ? '<span data-ui="formula"></span>' :
-              '<select data-ui="plot" aria-label="Graph quantity"><option value="position">Position</option><option value="velocity">Velocity</option></select>'}
+              '<select data-ui="plot" aria-label="Величина на графике"><option value="position">Координата</option><option value="velocity">Скорость</option></select>'}
           </div>
           <svg viewBox="0 0 360 224" role="img" data-ui="chart"></svg>
         </section>
       </div>
       <div class="tr-caption">
-        <b><span>C</span> ${isCart ? 'Caption' : 'Ride log'}</b>
+        <b><span>C</span> ${isCart ? 'Подпись' : 'Ход поездки'}</b>
         <div><strong data-ui="caption"></strong><small data-ui="detail"></small></div>
       </div>
       <div class="tr-time" data-ui="timeline" hidden>
-        <button type="button" data-ui="play">Play</button>
-        <input type="range" min="0" max="${isCart ? 40 : 50}" step="1" value="0" aria-label="Time in seconds" data-ui="tick">
+        <button type="button" data-ui="play">Пуск</button>
+        <input type="range" min="0" max="${isCart ? 40 : 50}" step="1" value="0" aria-label="Время в секундах" data-ui="tick">
         <strong data-ui="time"></strong>
-        <button type="button" data-ui="three">${isCart ? 'At 3 s' : 'At gate'}</button>
-        <button type="button" data-ui="end">${isCart ? 'At 4 s' : 'At 5 s'}</button>
+        <button type="button" data-ui="three">${isCart ? '3 с' : 'У ворот'}</button>
+        <button type="button" data-ui="end">${isCart ? '4 с' : '5 с'}</button>
       </div>
     </div>
     ${isCart ?
       `<div class="tr-tools" data-ui="tools" hidden>
-        <label>A · Net force
-          <select data-ui="force"><option value="1">1 N left</option><option value="2" selected>2 N left</option><option value="3">3 N left</option></select>
+        <label>A · Равнодействующая
+          <select data-ui="force"><option value="1">1 Н влево</option><option value="2" selected>2 Н влево</option><option value="3">3 Н влево</option></select>
         </label>
-        <p>Try a different force. Does the cart turn within 4 s?</p>
+        <p>Измени силу. Успеет ли тележка сменить направление за 4 с?</p>
       </div>` :
       `<div class="tr-tools" data-ui="tools" hidden>
-        <label><span data-ui="zero"></span><input type="range" min="0" max="6" step="1" value="0" data-ui="origin" aria-label="Zero, metres east of gate"></label>
-        <label>Positive direction<select data-ui="sign"><option value="1">East</option><option value="-1">West</option></select></label>
-        <button type="button" data-ui="gate">Original ruler</button>
+        <label><span data-ui="zero"></span><input type="range" min="0" max="6" step="1" value="0" data-ui="origin" aria-label="Положение нуля в метрах к востоку от ворот"></label>
+        <label>Положительное направление<select data-ui="sign"><option value="1">Восток</option><option value="-1">Запад</option></select></label>
+        <button type="button" data-ui="gate">Исходная шкала</button>
       </div>`}
     <form data-ui="question" autocomplete="off">
-      <p>${isCart ? 'Choose the panel to repair and predict the motion. Then check the replay.' :
-        'Predict for zero at the start, with east positive. Compare with the original gate ruler.'}</p>
+      <p>${isCart ? 'Выбери панель с ошибкой и предскажи движение. Затем проверь себя при просмотре.' :
+        'Сделай прогноз для начала координат на старте и оси, направленной на восток. Сравни с исходной шкалой, где ноль у ворот.'}</p>
       <div class="tr-fields">
-        ${isCart ? select('panel', 'Panel to repair', choices, ['A · Force diagram', 'B · Velocity graph', 'C · Caption']) +
-          select('direction', 'Motion at 4 s', outcomes, ['Moving left', 'At rest', 'Moving right']) :
-          select('change', 'Which graph changes?', changes, ['Position only', 'Velocity only', 'Both', 'Neither']) +
-          field('atTwo', 'New x at 2 s (m)')}
-        <button type="submit" class="primary">${isCart ? 'Check repair' : 'Check prediction'}</button>
+        ${isCart ? select('panel', 'Где ошибка?', choices, ['A · Схема сил', 'B · График скорости', 'C · Подпись']) +
+          select('direction', 'Движение в момент 4 с', outcomes, ['Влево', 'Покой', 'Вправо']) :
+          select('change', 'Какой график изменится?', changes, ['Только координаты', 'Только скорости', 'Оба', 'Ни один']) +
+          field('atTwo', 'Новая координата x при 2 с (м)')}
+        <button type="submit" class="primary">${isCart ? 'Проверить исправление' : 'Проверить прогноз'}</button>
       </div>
     </form>
     ${feedback('note')}
     <div class="tr-next" data-ui="advance" hidden>
-      <button type="button" class="primary" data-ui="next">${isCart ? 'Move the zero' : 'Try the transfer'} →</button>
+      <button type="button" class="primary" data-ui="next">${isCart ? 'Перенести ноль' : 'К новым задачам'} →</button>
     </div>`
 }
 
 function transfer() {
-  return `<h3 data-ui="title" tabindex="-1">Can you predict both without a graph?</h3>
-    <p class="tr-given">Include the sign for negative values. Use a decimal point or comma.</p>
+  return `<h3 data-ui="title" tabindex="-1">Сможешь решить обе задачи без графика?</h3>
+    <p class="tr-given">Перед отрицательным числом ставь минус. Дробную часть отделяй запятой или точкой.</p>
     <div class="tr-tests">
       <form data-ui="ball" autocomplete="off">
-        <h4>01 &nbsp; Ball in flight</h4>
-        <p>A ball leaves a hand at 20 m/s straight up. Take up as positive. Gravity acts downward at 10 m/s². Ignore air resistance.</p>
-        <strong>What are the two readings at 2 s?</strong>
-        <div class="tr-fields">${field('speed', 'Velocity (m/s)')}${field('acceleration', 'Acceleration (m/s²)')}</div>
-        <button type="submit" class="primary">Check ball</button>
+        <h4>01 &nbsp; Полёт мяча</h4>
+        <p>Мяч бросили вертикально вверх со скоростью 20 м/с. Положительное направление — вверх. Ускорение свободного падения равно 10 м/с² и направлено вниз. Сопротивлением воздуха пренебреги.</p>
+        <strong>Чему равны скорость и ускорение в момент 2 с?</strong>
+        <div class="tr-fields">${field('speed', 'Скорость (м/с)')}${field('acceleration', 'Ускорение (м/с²)')}</div>
+        <button type="submit" class="primary">Проверить ответ</button>
         ${feedback('ballNote')}
       </form>
       <form data-ui="train" autocomplete="off">
-        <h4>02 &nbsp; Train approaching</h4>
-        <p>A train starts 40 m west of a station and travels east at a steady 5 m/s. The station is zero. West is positive.</p>
-        <strong>Complete x = x₀ + vt for t in seconds.</strong>
-        <div class="tr-fields">${field('start', 'Initial x₀ (m)')}${field('slope', 'Velocity v (m/s)')}</div>
-        <button type="submit" class="primary">Check train</button>
+        <h4>02 &nbsp; Приближение поезда</h4>
+        <p>Поезд начинает движение в 40 м к западу от станции и едет на восток с постоянной скоростью 5 м/с. Начало координат на станции. Положительное направление — на запад.</p>
+        <strong>Подставь значения в x = x₀ + vt, где t — время в секундах.</strong>
+        <div class="tr-fields">${field('start', 'Начальная координата x₀ (м)')}${field('slope', 'Скорость v (м/с)')}</div>
+        <button type="submit" class="primary">Проверить ответ</button>
         ${feedback('trainNote')}
       </form>
     </div>
@@ -296,34 +296,34 @@ function describe(s, ui) {
   let sceneText, graphText
   if (isCart) {
     ui.scene.innerHTML = cartScene(p, s.force)
-    ui.pos.textContent = 'x = ' + n(p.x) + ' m'
-    ui.formula.textContent = velocity(p.a) + ' (SI)'
-    sceneText = `At ${time(s.tick)}, 2 kg cart at ${n(p.x)} m, ${motion(p.v)}. Net force ${s.force} N left.`
-    graphText = `Velocity falls linearly from 3 m/s at 0 s to ${n(cart(40, s.force).v)} m/s at 4 s.`
-    ui.caption.textContent = !s.solved ? '“The cart slows to a stop at 3 s and stays there.”' :
-      p.turn > 4 ? 'The cart slows but keeps moving right for all 4 s.' :
-      `The cart stops for an instant at ${p.turn} s, then moves left.`
-    ui.detail.textContent = s.open ? `At ${time(s.tick)} the cart is ${motion(p.v)}. Acceleration is ${n(p.a)} m/s².` : ''
-    if (s.solved) ui.given.textContent = `The 2 kg cart starts at 3 m/s to the right. Net force is now ${s.force} N left. Right is positive. Tap the graph or scrub time.`
+    ui.pos.textContent = 'x = ' + n(p.x) + ' м'
+    ui.formula.textContent = velocity(p.a) + ' (СИ)'
+    sceneText = `В момент ${time(s.tick)} координата тележки массой 2 кг равна ${n(p.x)} м. Тележка ${motion(p.v)}. Равнодействующая — ${s.force} Н влево.`
+    graphText = `Проекция скорости линейно уменьшается с 3 м/с при 0 с до ${n(cart(40, s.force).v)} м/с при 4 с.`
+    ui.caption.textContent = !s.solved ? '«Тележка замедляется, останавливается в момент 3 с и остаётся на месте».' :
+      p.turn > 4 ? 'Тележка замедляется, но все 4 с движется вправо.' :
+      `Тележка на миг останавливается в момент ${n(p.turn)} с, затем движется влево.`
+    ui.detail.textContent = s.open ? `В момент ${time(s.tick)} тележка ${motion(p.v)}. Ускорение равно ${n(p.a)} м/с².` : ''
+    if (s.solved) ui.given.textContent = `Тележка массой 2 кг начинает движение вправо со скоростью 3 м/с. Теперь равнодействующая равна ${s.force} Н и направлена влево. Положительное направление — вправо. Нажми на график или передвигай ползунок времени.`
   } else {
     ui.scene.innerHTML = rideScene(p, s.origin, s.sign)
-    const zero = s.origin ? s.origin + ' m east of gate' : 'at gate'
-    const ruler = `Zero ${zero}, positive ${signText(s.sign)}.`
+    const zero = s.origin ? 'в ' + s.origin + ' м к востоку от ворот' : 'у ворот'
+    const ruler = `Ноль ${zero}, положительное направление — ${signText(s.sign)}.`
     const same = s.sign === 1 && (!s.origin || s.plot === 'velocity')
-    const physical = !p.east ? 'at the gate' : n(Math.abs(p.east)) + ' m ' + (p.east > 0 ? 'east' : 'west') + ' of the gate'
-    sceneText = `At ${time(s.tick)}, rider ${physical}, moving west at 2 m/s. ${ruler} x = ${n(p.x)} m.`
+    const physical = !p.east ? 'у ворот' : 'в ' + n(Math.abs(p.east)) + ' м ' + (p.east > 0 ? 'к востоку' : 'к западу') + ' от ворот'
+    sceneText = `В момент ${time(s.tick)} велосипедист ${physical} и едет на запад со скоростью 2 м/с. ${ruler} x = ${n(p.x)} м.`
     graphText = s.plot === 'position' ?
-      `Position changes linearly from ${n(p.x0)} m at 0 s to ${n(p.x0 + 5*p.v)} m at 5 s.` :
-      `Velocity is constant at ${n(p.v)} m/s from 0 to 5 s.`
-    ui.caption.textContent = `${equation(p.x0, p.v)} (SI) · At ${time(s.tick)} the cyclist is ${physical}.`
-    ui.detail.textContent = ruler + (same ? ' This graph matches the original.' : ' Dashed line shows the original gate ruler, east positive.')
-    ui.zero.textContent = 'Zero ' + zero
-    if (s.open) ui.given.textContent = 'The cyclist rides west at 2 m/s from 6 m east of a gate. Tap the graph or scrub time. Compare rulers at the same instant.'
+      `Координата линейно меняется с ${n(p.x0)} м при 0 с до ${n(p.x0 + 5*p.v)} м при 5 с.` :
+      `Скорость постоянна и равна ${n(p.v)} м/с от 0 до 5 с.`
+    ui.caption.textContent = `${equation(p.x0, p.v)} (СИ) · В момент ${time(s.tick)} велосипедист ${physical}.`
+    ui.detail.textContent = ruler + (same ? ' Этот график совпадает с исходным.' : ' Пунктиром показан исходный график с нулём у ворот и осью на восток.')
+    ui.zero.textContent = 'Ноль ' + zero
+    if (s.open) ui.given.textContent = 'Велосипедист стартовал в 6 м к востоку от ворот и едет на запад со скоростью 2 м/с. Нажми на график или передвигай ползунок времени. Сравни шкалы в один и тот же момент.'
   }
   ui.chart.innerHTML = chart(s, p)
   ui.scene.setAttribute('aria-label', sceneText)
-  ui.chart.setAttribute('aria-label', graphText + ' At ' + time(s.tick) + ', ' +
-    (isCart || s.plot === 'velocity' ? n(p.v) + ' m/s.' : n(p.x) + ' m.'))
+  ui.chart.setAttribute('aria-label', graphText + ' В момент ' + time(s.tick) + ', ' +
+    (isCart || s.plot === 'velocity' ? n(p.v) + ' м/с.' : n(p.x) + ' м.'))
   ui.tick.value = String(s.tick)
   ui.tick.setAttribute('aria-valuetext', time(s.tick))
   ui.time.textContent = time(s.tick)
@@ -335,9 +335,9 @@ export async function mount(root, ctx) {
   const view = doc.defaultView
   const shell = doc.createElement('div')
   shell.className = 'tr-shell'
-  shell.innerHTML = `<div class="tr-nav" role="group" aria-label="Exercises">
+  shell.innerHTML = `<div class="tr-nav" role="group" aria-label="Задания">
     ${modes.map((name, i) => `<button type="button" data-ui="mode${i}">${i+1} · ${name}</button>`).join('')}
-    <button type="button" data-ui="reset">Reset exercise</button></div><div data-ui="work"></div>`
+    <button type="button" data-ui="reset">Начать задание заново</button></div><div data-ui="work"></div>`
   root.replaceChildren(shell)
   const controls = parent => Object.fromEntries(Array.from(parent.querySelectorAll('[data-ui]'), el => [el.dataset.ui, el]))
   const nav = controls(shell)
@@ -348,8 +348,8 @@ export async function mount(root, ctx) {
   const reduced = () => !view?.requestAnimationFrame || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   function playLabel() {
     const finished = current().tick === end()
-    if (reduced()) return finished ? 'To start' : 'To end'
-    return finished ? 'Replay' : 'Play'
+    if (reduced()) return finished ? 'В начало' : 'В конец'
+    return finished ? 'Повторить' : 'Пуск'
   }
 
   function stop() {
@@ -381,7 +381,7 @@ export async function mount(root, ctx) {
       if (tick === end()) stop()
       else frame = view.requestAnimationFrame(step)
     }
-    ui.play.textContent = 'Pause'
+    ui.play.textContent = 'Пауза'
     frame = view.requestAnimationFrame(step)
   }
 
@@ -397,12 +397,12 @@ export async function mount(root, ctx) {
     })
     if (mode === 2) {
       for (const key of ['ball', 'train']) note(ui[key + 'Note'], s[key + 'Note'], s[key])
-      note(ui.complete, s.solved ? 'Both predictions checked. You found the turning point and chose the signs for a reversed axis.' : '', s.solved)
+      note(ui.complete, s.solved ? 'Оба прогноза верны. Ты нашёл момент смены направления движения и верно определил знаки при развороте оси.' : '', s.solved)
       return
     }
     ui.timeline.hidden = !s.open
     ui.chart.dataset.seek = String(s.open)
-    if (s.solved) ui.title.textContent = mode === 0 ? 'Caption repaired. Try a different force.' : 'Same ride, different coordinates'
+    if (s.solved) ui.title.textContent = mode === 0 ? 'Подпись исправлена. Попробуй другую силу.' : 'Та же поездка, другие координаты'
     ui.tools.hidden = !(mode === 0 ? s.solved : s.open)
     ui.question.hidden = s.solved
     ui.advance.hidden = !s.solved
@@ -468,7 +468,7 @@ export async function mount(root, ctx) {
           stop()
           const state = current()
           state.force = Number(ui.force.value)
-          state.message = 'Original repair · With 2 N left, the cart reversed at 3 s. Compare the new run at the same time.'
+          state.message = 'В первом опыте при силе 2 Н влево тележка сменила направление в момент 3 с. Сравни с новым опытом в тот же момент.'
           update()
         }
       } else {

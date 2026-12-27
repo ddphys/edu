@@ -46,6 +46,8 @@
   border-radius: 10px;
 }
 .probe button {
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
   padding: .55rem .85rem;
   font-weight: 650;
@@ -140,7 +142,7 @@
   stroke: var(--pr-ink);
   stroke-width: 2.25;
 }
-.probe svg .pr-value { fill: var(--text-2); font-size: 17px; font-weight: 550; }
+.probe svg .pr-value { fill: var(--text-2); font-size: 16px; font-weight: 550; }
 .probe svg .pr-source { font-size: 18px; }
 .probe .pr-lead { stroke-width: 4; }
 .probe .pr-plus { stroke: var(--pr-live); }

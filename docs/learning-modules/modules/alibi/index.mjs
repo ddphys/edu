@@ -1,29 +1,30 @@
+const decimal = n => String(n).replace(".", ",");
 // Integrate each decimal grid exactly to the displayed precision.
 const cases = [
   {
-    name: "Cameras", title: "What do the cameras prove?",
-    given: "A car passes two cameras 60 m apart, exactly 6 s apart. It travels straight ahead. The speed limit is 12 m/s throughout.",
-    question: "Which trips could fit that record?",
-    choices: ["Only legal trips", "Only speeding trips", "Both kinds"], answer: 2,
-    task: "Save two 60 m trips. Stay within the limit on one and exceed it on the other.",
-    slots: ["Legal", "Speeding"], limit: 12, target: 60, max: 20, step: 0.1, unit: "m/s", sum: "m",
-    conclusion: "Both trips average 10 m/s. The cameras fix the area under the graph, but they miss the peak. Either trip is possible. The record alone cannot prove speeding."
+    name: "Камеры", title: "Что доказывают снимки с камер?",
+    given: "Автомобиль проехал по прямой мимо двух камер с интервалом ровно 6 с. Между камерами 60 м. На всём участке разрешена скорость до 12 м/с.",
+    question: "Какие поездки согласуются с этими данными?",
+    choices: ["Только без превышения", "Только с превышением", "И те и другие"], answer: 2,
+    task: "Сохрани две поездки по 60 м. В одной соблюдай ограничение, в другой превысь скорость.",
+    slots: ["Без превышения", "С превышением"], limit: 12, target: 60, max: 20, step: 0.1, unit: "м/с", sum: "м",
+    conclusion: "Средняя скорость в обоих случаях равна 10 м/с. По снимкам можно найти площадь под графиком, но нельзя определить максимальную скорость. Возможны обе поездки. Одних снимков для доказательства нарушения недостаточно."
   },
   {
-    name: "Checkpoint", title: "One more speed reading",
-    given: "A cart moves forward. Its speed is 2 m/s at 0 s and 4 s. You can measure it once more in between.",
-    question: "Must the cart cover exactly 8 m?",
-    choices: ["Yes, exactly 8 m", "No, it could differ"], answer: 1,
-    task: "Keep all three readings. Save one trip of exactly 8 m and another that goes farther.",
-    slots: ["Exactly 8 m", "Over 8 m"], target: 8, max: 4, step: 0.1, unit: "m/s", sum: "m",
-    conclusion: "Even three identical readings leave gaps. A rise between readings adds distance without changing any measured speed. The longer trip is possible. We still do not know which trip happened."
+    name: "Замер", title: "Ещё один замер скорости",
+    given: "Тележка движется вперёд. В моменты 0 с и 4 с её скорость равна 2 м/с. Между ними можно измерить скорость ещё один раз.",
+    question: "Обязательно ли тележка проедет ровно 8 м?",
+    choices: ["Да, ровно 8 м", "Нет, путь может быть другим"], answer: 1,
+    task: "Сохрани все три показания. Построй два графика так, чтобы в первом случае тележка проехала ровно 8 м, а во втором — больше.",
+    slots: ["Ровно 8 м", "Больше 8 м"], target: 8, max: 4, step: 0.1, unit: "м/с", sum: "м",
+    conclusion: "Даже три одинаковых показания оставляют пробелы. Между замерами скорость могла вырасти, а затем вернуться к прежнему значению. Тогда путь был бы длиннее. Какая из поездок состоялась, мы по-прежнему не знаем."
   },
   {
-    name: "Heater", title: "Can the meter rule out a surge?",
-    given: "A heater uses its entire 600 J budget in 10 s. Its power must never exceed 100 W. The meter records only the total energy.",
-    task: "Build two histories using exactly 600 J each. Classify each before checking it.",
-    slots: ["Within limit", "Over limit"], limit: 100, target: 600, max: 200, step: 1, unit: "W", sum: "J",
-    conclusion: "Both histories average 60 W. The area gives energy because 1 W × 1 s = 1 J. The total leaves the peak uncertain."
+    name: "Нагреватель", title: "Можно ли исключить скачок мощности?",
+    given: "За 10 с нагреватель израсходовал все 600 Дж. Его мощность ни в один момент не должна превышать 100 Вт. Счётчик фиксирует только общую энергию.",
+    task: "Построй два графика с расходом ровно 600 Дж каждый. Перед проверкой укажи, было ли превышение.",
+    slots: ["В пределах нормы", "Выше нормы"], limit: 100, target: 600, max: 200, step: 1, unit: "Вт", sum: "Дж",
+    conclusion: "Средняя мощность в обоих случаях равна 60 Вт. Площадь под графиком даёт энергию, ведь 1 Вт × 1 с = 1 Дж. По общей энергии нельзя установить максимальную мощность."
   }
 ];
 
@@ -40,7 +41,7 @@ export function readNumber(raw, max, digits) {
 }
 
 export function newCase(id, checkpoint = 2) {
-  if (![0, 1, 2].includes(id) || ![1, 2, 3].includes(checkpoint)) throw new RangeError("Unknown case or reading");
+  if (![0, 1, 2].includes(id) || ![1, 2, 3].includes(checkpoint)) throw new RangeError("Неизвестная задача или точка замера");
   const times = [[0, 3, 6], [0, checkpoint / 2, checkpoint, (checkpoint + 4) / 2, 4], [0, 5, 10]][id];
   const initial = [[6, 8, 10], [2, 2, 2, 2, 2], [40, 60, 40]][id];
   return {
@@ -57,7 +58,7 @@ export function predict(state, choice) {
 
 // The same integral drives the editor, both saved histories and the shared replay clock.
 export function sample(times, rates, seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0 || seconds > times.at(-1)) throw new RangeError("Time outside record");
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > times.at(-1)) throw new RangeError("Время за пределами записи");
   let area = 0;
   let rate = rates[0];
   for (let i = 1; i < times.length && seconds > times[i - 1]; i++) {
@@ -91,8 +92,8 @@ export function complete(state) {
 
 function inputError(state, index) {
   const spec = cases[state.id];
-  const rule = state.id === 2 ? "Use whole watts." : "Use at most one decimal place.";
-  return "At " + state.times[index] + " s, enter 0–" + spec.max + " " + spec.unit + ". " + rule;
+  const rule = state.id === 2 ? "Введи целое число ватт." : "Допускается одна цифра после запятой.";
+  return "Для момента " + state.times[index] + " с введи значение в диапазоне 0–" + spec.max + " " + spec.unit + ". " + rule;
 }
 
 export function save(state, claim) {
@@ -100,36 +101,36 @@ export function save(state, claim) {
   const result = inspect(state);
   const { invalid, slot, gap, peak, area } = result;
   const fail = message => ({ ok: false, message });
-  if (state.id !== 2 && state.prediction === null) return fail("Make a prediction first.");
+  if (state.id !== 2 && state.prediction === null) return fail("Сначала дай прогноз.");
   if (invalid >= 0) return fail(inputError(state, invalid));
   if (slot < 0) {
-    const direction = gap < 0 ? "short" : "over";
-    const hint = state.id === 2 ? "Use each interval’s mean power times its duration." :
-      "Try a " + (gap < 0 ? "higher" : "lower") + " point. A middle point affects both adjacent segments.";
-    return fail(area + " " + spec.sum + " is " + Math.abs(gap) + " " + spec.sum + " " + direction + ". " + hint);
+    const direction = gap < 0 ? "в меньшую сторону" : "в большую сторону";
+    const hint = state.id === 2 ? "На каждом участке умножь среднюю мощность на длительность участка." :
+      "Попробуй " + (gap < 0 ? "поднять" : "опустить") + " точку. Изменение промежуточной точки влияет на оба соседних участка.";
+    return fail(decimal(area) + " " + spec.sum + " — отклонение на " + decimal(Math.abs(gap)) + " " + spec.sum + " " + direction + ". " + hint);
   }
   if (state.id === 2 && claim !== slot) {
-    return fail("Energy fits. The peak is " + peak + " W. Only values strictly above 100 W break the limit. Check your classification.");
+    return fail("Расход энергии верный. Максимум — " + peak + " Вт. Нарушение есть только при мощности строго выше 100 Вт. Проверь свой выбор.");
   }
   if (state.saved[slot]) {
     const other = spec.slots[1 - slot];
-    return fail(paired(state) ? "Both histories are saved. Restart this case to build a new pair." :
-      "That slot is filled. Build the “" + other + "” history next.");
+    return fail(paired(state) ? "Оба графика сохранены. Начни задачу заново, чтобы построить новую пару." :
+      "Такой график уже есть. Теперь построй график «" + other + "».");
   }
   state.saved[slot] = result;
-  return { ok: true, message: spec.slots[slot] + " saved. " + (paired(state) ? "Compare both below." : "Edit the same graph for the second history.") };
+  return { ok: true, message: "«" + spec.slots[slot] + "» — график сохранён. " + (paired(state) ? "Сравни оба графика ниже." : "Чтобы построить второй график, измени первый.") };
 }
 
 export function checkMinute(state, rawPower, rawEnergy) {
-  if (state.id !== 2 || !paired(state)) return { ok: false, message: "Finish both heater histories first." };
+  if (state.id !== 2 || !paired(state)) return { ok: false, message: "Сначала построй оба графика для нагревателя." };
   const power = readNumber(rawPower, 200, 0);
   const energy = readNumber(rawEnergy, 9, 2);
-  if (power === null || energy === null) return { ok: false, message: "Enter 0–200 whole watts and 0–9 kJ with up to two decimals." };
-  if (power === 100) return { ok: false, message: "That repeats the steady history. Change the middle reading to disprove the guarantee." };
+  if (power === null || energy === null) return { ok: false, message: "Введи мощность от 0 до 200 Вт целым числом и энергию от 0 до 9 кДж с точностью до сотых." };
+  if (power === 100) return { ok: false, message: "Так мощность остаётся постоянной. Измени её в середине интервала, чтобы опровергнуть утверждение." };
   const actual = sample([0, 30, 60], [100, power, 100], 60).area / 1000;
-  if (energy !== actual) return { ok: false, message: "Average the two end powers of each 30 s segment. Multiply by 30 s, add both energies and divide by 1,000 for kJ." };
+  if (energy !== actual) return { ok: false, message: "Для каждого из двух участков по 30 с найди среднее арифметическое мощностей на концах. Умножь на 30 с, сложи обе энергии и раздели на 1 000, чтобы получить кДж." };
   state.solved = true;
-  return { ok: true, message: "Investigation complete. With " + power + " W halfway through, the same end readings give " + actual + " kJ instead of 6 kJ. End readings alone cannot guarantee an energy total." };
+  return { ok: true, message: "Задача решена. При мощности " + power + " Вт в середине интервала и тех же показаниях на концах расход составит " + decimal(actual) + " кДж вместо 6 кДж. Двух крайних показаний недостаточно, чтобы найти расход энергии." };
 }
 
 // ViewBox coordinates stay fixed as the host resizes.
@@ -143,13 +144,13 @@ function chart(state) {
   const spec = cases[state.id];
   const limit = spec.limit;
   const levels = [0, 1, 2, 3, 4].map(i => spec.max * i / 4);
-  const title = state.id === 2 ? "Power" : "Speed";
+  const title = state.id === 2 ? "Мощность" : "Скорость";
   const fixed = state.id === 1;
   return `<div class="ab-plot">
     <div class="ab-key"><strong>${title} (${spec.unit})</strong>
-      ${limit ? `<span class="ab-limit">Limit ${limit} ${spec.unit}</span>` : '<span>■ Measured</span>'}
+      ${limit ? `<span class="ab-limit">Предел ${limit} ${spec.unit}</span>` : '<span>■ Измерено</span>'}
     </div>
-    <svg data-graph viewBox="0 0 440 266" role="img" aria-label="Graph">
+    <svg data-graph viewBox="0 0 440 266" role="img" aria-label="График">
       ${levels.map(v => `<g transform="translate(0 ${yAt(state, v)})">
         <path class="ab-grid" d="M46 0H410"/><text x="34" y="6" text-anchor="end">${v}</text>
       </g>`).join("")}
@@ -165,7 +166,7 @@ function chart(state) {
         : `<circle class="ab-dot" r="9"/>${waiting(state) ? "" : `<circle data-handle="${i}" class="ab-handle" r="24"/>`}`}
       </g>`).join("")}
     </svg>
-    <div class="ab-caption"><span>${preview(state) ? "Two measured speeds" : waiting(state) ? "Sample trip" : "Drag circles or enter values"}</span><strong>Time (s)</strong></div>
+    <div class="ab-caption"><span>${preview(state) ? "Два замера скорости" : waiting(state) ? "Пример поездки" : "Перетаскивай точки или вводи значения"}</span><strong>Время (с)</strong></div>
     <div data-summary class="ab-summary" aria-live="polite" aria-atomic="true"></div>
   </div>`;
 }
@@ -200,72 +201,72 @@ function draw(find, state) {
     find(`[data-value="${i}"]`)?.setAttribute("aria-invalid", String(rates[i] === null));
   }
   const graph = find("[data-graph]");
-  const description = points.map(i => `${state.times[i]} s, ${rates[i]} ${spec.unit}`).join(". ");
-  graph.setAttribute("aria-label", (good ? "Straight segments. " : "Readings. ") + description);
+  const description = points.map(i => `${state.times[i]} с, ${decimal(rates[i])} ${spec.unit}`).join(". ");
+  graph.setAttribute("aria-label", (good ? "Точки соединены отрезками. " : "Показания. ") + description);
   const calculation = find("[data-calculation]");
   if (calculation) {
     calculation.textContent = good ? rates.slice(1).map((v, j) => {
       const dt = state.times[j + 1] - state.times[j];
-      return round(dt * (rates[j] + v) / 2) + " m";
-    }).join(" + ") + " = " + area + " m" : "";
+      return decimal(round(dt * (rates[j] + v) / 2)) + " м";
+    }).join(" + ") + " = " + decimal(area) + " м" : "";
   }
   const summary = find("[data-summary]");
   if (invalid >= 0) {
     summary.textContent = inputError(state, invalid);
   } else if (preview(state)) {
-    summary.textContent = "The speed between readings is unknown.";
+    summary.textContent = "Скорость между замерами неизвестна.";
   } else if (state.id === 2) {
-    summary.textContent = "Energy budget · 600 J in 10 s";
+    summary.textContent = "Запас энергии · 600 Дж на 10 с";
   } else {
-    const verdict = state.id === 1 ? "Peak " + peak + " m/s" : (peak > spec.limit ? "Over limit" : "Within limit") + " · " + peak + " m/s peak";
-    summary.textContent = `${area} m · ${gap === 0 ? "On target" : signed(gap) + " m vs target"} · ${verdict}`;
+    const verdict = state.id === 1 ? "Максимум " + decimal(peak) + " м/с" : (peak > spec.limit ? "Выше нормы" : "В пределах нормы") + " · " + decimal(peak) + " м/с макс.";
+    summary.textContent = `${decimal(area)} м · ${gap === 0 ? "Точно в цель" : decimal(signed(gap)) + " м от цели"} · ${verdict}`;
   }
 }
 
 function controls(state) {
   const spec = cases[state.id];
   if (waiting(state)) return `
-    <div class="ab-tag">Predict first</div>
-    ${state.id === 1 ? `<label class="ab-pick">Take a reading at
-      <select data-checkpoint>${[1, 2, 3].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n} s</option>`).join("")}</select></label>` : ""}
+    <div class="ab-tag">Сначала дай прогноз</div>
+    ${state.id === 1 ? `<label class="ab-pick">Момент замера
+      <select data-checkpoint>${[1, 2, 3].map(n => `<option value="${n}" ${n === 2 ? "selected" : ""}>${n} с</option>`).join("")}</select></label>` : ""}
     <strong>${spec.question}</strong>
     <div class="ab-choices">${spec.choices.map((label, i) =>
       `<button type="button" data-predict="${i}">${label}</button>`).join("")}</div>`;
   const heater = state.id === 2;
   return `
-    ${state.id === 1 ? `<strong class="ab-observation">At ${state.times[2]} s the meter reads 2 m/s.</strong>` : ""}
+    ${state.id === 1 ? `<strong class="ab-observation">В момент ${state.times[2]} с прибор показывает 2 м/с.</strong>` : ""}
     <strong>${spec.task}</strong>
     <div class="ab-fields">
       ${state.editable.map(i => {
-        const name = (heater ? "Power" : "Speed") + " at " + state.times[i] + " s";
+        const name = (heater ? "Мощность" : "Скорость") + " в момент " + state.times[i] + " с";
         return `<div class="ab-row">
-          <span>${state.times[i]} s</span>
-          <button type="button" data-adjust="${i}" data-delta="-1" aria-label="Decrease ${name}">−</button>
-          <input type="text" inputmode="${heater ? "numeric" : "decimal"}" maxlength="12" data-value="${i}" aria-label="${name} in ${spec.unit}" autocomplete="off">
-          <button type="button" data-adjust="${i}" data-delta="1" aria-label="Increase ${name}">+</button>
+          <span>${state.times[i]} с</span>
+          <button type="button" data-adjust="${i}" data-delta="-1" aria-label="Уменьшить значение «${name}»">−</button>
+          <input type="text" inputmode="${heater ? "numeric" : "decimal"}" maxlength="12" data-value="${i}" aria-label="${name}, ${spec.unit}" autocomplete="off">
+          <button type="button" data-adjust="${i}" data-delta="1" aria-label="Увеличить значение «${name}»">+</button>
           <span>${spec.unit}</span></div>`;
       }).join("")}
     </div>
-    <div class="ab-small">0–${spec.max} ${spec.unit} · ${heater ? "Whole watts" : "Steps of 0.1 m/s"} · Straight lines between points</div>
-    ${heater ? `<div class="ab-choices"><button type="button" class="primary" data-save="0">Check as within limit</button>
-      <button type="button" data-save="1">Check as over limit</button></div>` :
-      `<button type="button" class="primary" data-save="">Save trip</button>`}
+    <div class="ab-small">0–${spec.max} ${spec.unit} · ${heater ? "Целое число ватт" : "Шаг 0,1 м/с"} · Точки соединены отрезками</div>
+    ${heater ? `<div class="ab-choices"><button type="button" class="primary" data-save="0">Проверить «В пределах нормы»</button>
+      <button type="button" data-save="1">Проверить «Выше нормы»</button></div>` :
+      `<button type="button" class="primary" data-save="">Сохранить поездку</button>`}
     <div data-feedback role="status"></div>
-    ${heater ? "" : `<details><summary>How do I adjust distance?</summary>
-      <p>Shaded area gives distance. For each straight segment, multiply the mean of its two speeds by the time interval. Add the segments.</p>
+    ${heater ? "" : `<details><summary>Как изменить пройденный путь?</summary>
+      <p>Путь равен площади закрашенной области. Для каждого отрезка графика умножь среднее арифметическое скоростей на концах на длительность участка. Сложи результаты.</p>
       <strong data-calculation></strong>
-      <p>${state.id === 0 ? "Aim for an average of 10 m/s. Try raising one end and lowering the other by the same amount." : "Try a flat graph first. Then raise just one circle between the fixed squares."}</p></details>`}`;
+      <p>${state.id === 0 ? "Добейся средней скорости 10 м/с. Подними один конец графика, а другой опусти на столько же." : "Начни с горизонтальной прямой. Затем подними один кружок между неподвижными квадратами."}</p></details>`}`;
 }
 
 function minuteTask() {
   return `<div class="ab-minute">
-    <strong>New meter · No 100 W limit</strong>
-    <p>Only the end readings are known. Both are 100 W, at 0 s and 60 s. Steady power would use 6 kJ. Disprove that guarantee with two straight segments meeting at 30 s. Use 1 kJ = 1,000 J.</p>
-    <p class="ab-small">Choose 0–200 whole watts. Give energy to at most two decimal places.</p>
+    <strong>Новый прибор · Ограничение в 100 Вт снято</strong>
+    <p>Известны только два показания мощности, в моменты 0 с и 60 с. Оба равны 100 Вт. При постоянной мощности расход составил бы 6 кДж. Докажи, что он может быть другим. Построй два отрезка с общей точкой при 30 с. Учти, что 1 кДж = 1 000 Дж.</p>
+    <p class="ab-small">Задай мощность от 0 до 200 Вт целым числом. В значении энергии оставь не более двух знаков после запятой.</p>
     <div class="ab-answer">
-      <label>Power at 30 s (W)<input data-power type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
-      <label>Total energy (kJ)<input data-energy type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <button type="button" class="primary" data-minute>Check answer</button>
+      <label>Мощность при 30 с (Вт)<input data-power type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+      <label>Вся энергия (кДж)<input data-energy type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <button type="button" class="primary" data-minute>Проверить ответ</button>
     </div>
     <div data-result role="status"></div>
   </div>`;
@@ -277,16 +278,16 @@ function compare(state) {
   const heater = state.id === 2;
   const correct = state.prediction === spec.answer;
   return `<div class="ab-notebook">
-    <div class="ab-key"><strong>Saved ${heater ? "histories" : "trips"} · ${state.saved.filter(Boolean).length}/2</strong>
-      <span class="ab-small">${spec.unit} at ${state.times.join(" / ")} s</span></div>
+    <div class="ab-key"><strong>${heater ? "Графики" : "Поездки"} · сохранено ${state.saved.filter(Boolean).length}/2</strong>
+      <span class="ab-small">${spec.unit} в моменты ${state.times.join(" / ")} с</span></div>
     ${state.saved.map((item, i) => `<div class="ab-record">
       <strong><span aria-hidden="true">${item ? "✓" : "○"}</span> ${spec.slots[i]}</strong>
-      ${item ? `<span>${item.rates.join(" / ")}</span><b>${item.area} ${spec.sum}</b>` : "<span>Open</span>"}
+      ${item ? `<span>${item.rates.map(decimal).join(" / ")}</span><b>${decimal(item.area)} ${spec.sum}</b>` : "<span>Свободно</span>"}
     </div>`).join("")}
     ${both ? `
       <div class="ab-replay">
-        <label>Replay together <output data-clock></output>
-          <input type="range" min="0" max="${state.times.at(-1)}" step="0.1" data-time aria-label="Shared replay time in seconds">
+        <label>Сравнить во времени <output data-clock></output>
+          <input type="range" min="0" max="${state.times.at(-1)}" step="0.1" data-time aria-label="Общее время просмотра в секундах">
         </label>
         ${spec.slots.map((slot, i) => `<div class="ab-track">
           <strong>${slot}</strong>
@@ -298,12 +299,12 @@ function compare(state) {
           </svg>
           <span data-reading="${i}"></span>
         </div>`).join("")}
-        <div class="ab-small">Slide through time. Both tracks span 0–${Math.max(...state.saved.map(s => s.area))} ${spec.sum}. Readings are rounded to 0.001.</div>
+        <div class="ab-small">Передвигай ползунок времени. Обе шкалы охватывают диапазон 0–${decimal(Math.max(...state.saved.map(s => s.area)))} ${spec.sum}. Показания округлены до 0,001.</div>
       </div>
       <div class="ab-finding">
-        ${heater ? "" : `<strong>${correct ? "Prediction confirmed" : "Prediction overturned"} · You chose “${spec.choices[state.prediction]}”</strong>`}
+        ${heater ? "" : `<strong>${correct ? "Прогноз подтвердился" : "Прогноз не подтвердился"} · Твой выбор — «${spec.choices[state.prediction]}»</strong>`}
         <p>${spec.conclusion}</p>
-        ${heater ? minuteTask() : `<button type="button" class="primary" data-next>Next · ${cases[state.id + 1].name} →</button>`}
+        ${heater ? minuteTask() : `<button type="button" class="primary" data-next>Далее · ${cases[state.id + 1].name} →</button>`}
       </div>` : ""}
     </div>`;
 }
@@ -311,13 +312,13 @@ function compare(state) {
 function replay(find, state) {
   const spec = cases[state.id];
   const maxArea = Math.max(...state.saved.map(item => item.area));
-  find("[data-clock]").textContent = state.cursor.toFixed(1) + " s";
+  find("[data-clock]").textContent = decimal(state.cursor.toFixed(1)) + " с";
   state.saved.forEach(({ rates }, i) => {
     const { rate, area } = sample(state.times, rates, state.cursor);
     const x = 10 + 280 * area / maxArea;
     find(`[data-marker="${i}"]`).setAttribute("cx", x);
     find(`[data-progress="${i}"]`).setAttribute("d", "M10 10H" + x);
-    find(`[data-reading="${i}"]`).textContent = `${area} ${spec.sum} · ${rate} ${spec.unit}`;
+    find(`[data-reading="${i}"]`).textContent = `${decimal(area)} ${spec.sum} · ${decimal(rate)} ${spec.unit}`;
   });
 }
 
@@ -362,10 +363,10 @@ export async function mount(root, ctx) {
     const spec = cases[state.id];
     root.innerHTML = `
       <div class="ab-top">
-        <div class="ab-steps" role="group" aria-label="Investigations">
+        <div class="ab-steps" role="group" aria-label="Исследования">
           ${cases.map((_, i) => `<button type="button" data-case="${i}"></button>`).join("")}
         </div>
-        <button type="button" data-restart>Restart case</button>
+        <button type="button" data-restart>Начать заново</button>
       </div>
       <h3 tabindex="-1">${spec.title}</h3>
       <p class="ab-given">${spec.given}</p>

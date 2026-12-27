@@ -1,3 +1,5 @@
+const decimal = n => String(n).replace('.', ',');
+const directionLabel = d => d === 'right' ? 'вправо' : 'влево';
 // A regular frame only records the remainder after complete turns.
 export function angle(rate, ms) {
   const remainder = (rate * ms) % 1000;
@@ -38,7 +40,7 @@ function section(stage) {
 
 function clock(tick) {
   const denominator = tick % 6 === 0 ? 1 : tick % 3 === 0 ? 2 : tick % 2 === 0 ? 3 : 6;
-  return (tick * denominator / 6) + (denominator === 1 ? '' : '/' + denominator) + ' s';
+  return (tick * denominator / 6) + (denominator === 1 ? '' : '/' + denominator) + ' с';
 }
 
 export function frames(state) {
@@ -56,7 +58,7 @@ export function frames(state) {
   if (['shot', 'speed'].includes(state.stage)) times.splice(1, 0, 50);
   if (state.stage === 'finish') times.splice(1, 0, fan.sample);
   return times.map(ms => ({
-    time: ms + ' ms', angle: Math.round(angle(rate, ms)), given: ms % interval === 0
+    time: decimal(ms) + ' мс', angle: Math.round(angle(rate, ms)), given: ms % interval === 0
   }));
 }
 
@@ -74,37 +76,37 @@ export function decide(state, action, values = {}) {
   switch (state.stage) {
     case 'wheel':
       if (action === 'both') return next('sample', state.index);
-      if (action === 'slow') return retry('A short backward step fits. Could the mark travel clockwise almost a full turn and land there too?');
-      if (action === 'fast') return retry('The clockwise route works. Check how far −1 rev/s goes in 0.1 s before ruling it out.');
+      if (action === 'slow') return retry('Небольшой поворот назад подходит. А если метка сделает почти полный оборот по часовой стрелке, попадёт ли она туда же?');
+      if (action === 'fast') return retry('Поворот по часовой стрелке подходит. Прежде чем исключать −1 об/с, проверь, насколько повернётся метка за 0,1 с.');
       break;
     case 'sample':
       if (action === 'insert') return next('shot');
       break;
     case 'shot':
       if (action !== 'check') break;
-      if (!values.seen) return retry('Read the angle of the inserted frame at 50 ms. The frame table also lists it.');
+      if (!values.seen) return retry('Определи угол на дополнительном кадре в момент 50 мс. Он указан и в таблице кадров.');
       if (values.seen !== '162') return retry(values.seen === '342'
-        ? '342° is the prediction for a short backward step. Inspect the recorded mark at 50 ms, below the hub.'
-        : '324° belongs to 100 ms. Find the inserted frame between 0 and 100 ms.');
-      if (!values.speed) return retry('Now select the speed that predicts the observed angle.');
-      if (values.speed !== 'fast') return retry('You read 162° correctly. At −1 rev/s the mark would still be near the top after 0.05 s. Try the clockwise speed.');
+        ? '342° получилось бы при небольшом повороте назад. Посмотри на метку ниже оси колеса на кадре в момент 50 мс.'
+        : '324° соответствует моменту 100 мс. Найди дополнительный кадр между 0 и 100 мс.');
+      if (!values.speed) return retry('Теперь выбери скорость, при которой получится наблюдаемый угол.');
+      if (values.speed !== 'fast') return retry('Угол 162° верный. При −1 об/с через 0,05 с метка осталась бы вверху. Попробуй вращение по часовой стрелке.');
       return next('speed');
     case 'speed':
       if (action === 'continue') return next('history');
       break;
     case 'history':
       if (action === 'both') return next('trace', 2);
-      if (action === 'slow') return retry('One cycle fits. After one and a half cycles, which way does the mass cross the centre?');
-      if (action === 'fast') return retry('Three cycles fit. Try one cycle in 2 s. After half a cycle the mass crosses the centre moving left.');
+      if (action === 'slow') return retry('Одно колебание подходит. В какую сторону груз пройдёт через центр спустя полтора периода?');
+      if (action === 'fast') return retry('Три колебания подходят. Проверь и одно колебание за 2 с. Через полпериода груз проходит через центр влево.');
       break;
     case 'trace':
       if (action !== 'check') break;
       if (readNumber(values.extra) === null || readNumber(values.period) === null)
-        return retry('Enter both the number of unrecorded crossings and the period in seconds.');
+        return retry('Введи число пропущенных проходов через центр и период в секундах.');
       if (readNumber(values.extra) !== 4)
-        return retry('Count only B’s centre crossings between recorded frames. Skip the three recorded rows and the turning points.');
+        return retry('Считай только проходы через центр между снимками в варианте B. Пропусти три снятых кадра и крайние положения.');
       if (readNumber(values.period) !== 2)
-        return retry('Four extra crossings rule out B. The next centre crossing reverses direction. When does the initial direction return?');
+        return retry('Четыре дополнительных прохода исключают B. При следующем проходе груз движется в другую сторону. Когда направление станет прежним?');
       return next('period', 6);
     case 'period':
       if (action === 'continue') return next('fan');
@@ -115,10 +117,10 @@ export function decide(state, action, values = {}) {
       const moving = readNumber(values.moving);
       const fan = fans[state.fan];
       if ([rest, moving].some(n => n === null || n < 0 || n >= 360))
-        return retry('Enter both angles from 0° up to but excluding 360°. Use 0 for the top. Leave units out.');
-      if (rest !== 0) return retry('At rest the mark stays at its starting point. Read the angle at 0 ms.');
+        return retry('Введи оба угла от 0° до 360°, не включая 360°. Верхней точке соответствует 0. Вводи только числа.');
+      if (rest !== 0) return retry('В покое метка остаётся на месте. Посмотри на угол в момент 0 мс.');
       if (moving !== angle(fan.rate, fan.sample))
-        return retry('The rest prediction fits. For the spinning fan, divide the new time by the time for one full turn. Multiply that fraction by 360°.');
+        return retry('Для покоя угол верный. При вращении раздели время до нового кадра на время полного оборота и умножь эту долю на 360°.');
       return next('finish');
     }
     case 'finish':
@@ -176,7 +178,7 @@ function rails(frame, compare, small) {
       ${arrow(p, x, y, small)}
       ${small ? '' : `<g fill="#e1f1f8" text-anchor="middle">
         <text x="30" y="${y + 6}" font-size="19" font-weight="700">${compare ? (i ? 'B' : 'A') : ''}</text>
-        <text x="180" y="${y - 33}" font-size="14">Centre</text>
+        <text x="180" y="${y - 33}" font-size="14">Центр</text>
         <text x="180" y="${y + 43}" font-size="15">${describe(p)}</text>
       </g>`}
     </g>`;
@@ -184,8 +186,8 @@ function rails(frame, compare, small) {
 }
 
 function describe(p) {
-  const place = p.centre ? 'Centre' : Math.round(Math.abs(p.x) * 1000) / 10 + '% ' + (p.x > 0 ? 'right' : 'left');
-  return place + ' · ' + (p.direction === 'turning' ? 'turning point' : 'moving ' + p.direction);
+  const place = p.centre ? 'Центр' : decimal(Math.round(Math.abs(p.x) * 1000) / 10) + ' % ' + (p.x > 0 ? 'правее' : 'левее');
+  return place + ' · ' + (p.direction === 'turning' ? 'крайняя точка' : 'движение ' + directionLabel(p.direction));
 }
 
 function picture(frame, state, id = '') {
@@ -210,7 +212,7 @@ function readings(frame, state) {
 }
 
 function source(frame, state) {
-  return frame.given ? 'Recorded' : frame.a ? 'Model' : state.stage === 'finish' ? 'Spinning' : 'Inserted';
+  return frame.given ? 'Снимок' : frame.a ? 'Модель' : state.stage === 'finish' ? 'Вращение' : 'Доп. кадр';
 }
 
 function label(frame, state) {
@@ -220,27 +222,27 @@ function label(frame, state) {
 
 function viewer(state, list) {
   const compare = section(state.stage) === 1 && state.stage !== 'history';
-  const headers = compare ? ['A', 'B'] : [state.stage === 'history' ? 'Mass' : 'Mark'];
+  const headers = compare ? ['A', 'B'] : [state.stage === 'history' ? 'Груз' : 'Метка'];
   const caption = section(state.stage) === 1
-    ? (compare ? 'Positions give displacement as a percentage of amplitude. Arrows show motion.' : 'The arrow shows the direction of motion.')
-    : 'Read the yellow mark clockwise from the top (0°).';
-  return `<section class="ws-view" aria-label="Frame inspector">
+    ? (compare ? 'Смещение от центра дано в процентах от амплитуды. Стрелки показывают направление движения.' : 'Стрелка показывает направление движения.')
+    : 'Отсчитай угол жёлтой метки от верхней точки (0°) по часовой стрелке.';
+  return `<section class="ws-view" aria-label="Просмотр кадров">
     <div class="ws-camera">
       <div class="ws-meta"><span data-source></span><strong data-time></strong><span data-reading></span></div>
       <div class="ws-scene" role="img"></div>
       <div class="ws-strip">${list.map((frame, i) => `<button type="button" data-frame="${i}" aria-label="${label(frame, state)}">
         ${picture(frame, state)}<span>${frame.time}</span></button>`).join('')}</div>
       <div class="ws-slider">
-        <button type="button" data-action="prev" aria-label="Previous frame">‹</button>
-        <input type="range" min="0" max="${list.length - 1}" step="1" value="${state.index}" aria-label="Inspect frame">
+        <button type="button" data-action="prev" aria-label="Предыдущий кадр">‹</button>
+        <input type="range" min="0" max="${list.length - 1}" step="1" value="${state.index}" aria-label="Выбрать кадр">
         <span data-count></span>
-        <button type="button" data-action="next" aria-label="Next frame">›</button>
+        <button type="button" data-action="next" aria-label="Следующий кадр">›</button>
       </div>
     </div>
     <p class="ws-caption">${caption}</p>
-    <details><summary>Frame table (${list.length})</summary>
-      <table><caption>${compare ? 'Time, source and motion in each model' : 'Time, source and observation'}</caption>
-        <thead><tr><th scope="col">Time</th>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <details><summary>Таблица кадров (${list.length})</summary>
+      <table><caption>${compare ? 'Время, источник и движение в каждой модели' : 'Время, источник и наблюдение'}</caption>
+        <thead><tr><th scope="col">Время</th>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
         <tbody>${list.map((frame, i) => `<tr data-row="${i}"><th scope="row">${frame.time}<small>${source(frame, state)}</small></th>
           ${readings(frame, state).map(r => `<td>${r}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
@@ -257,82 +259,82 @@ function numeric(name, label, unit) {
 }
 
 function choices(a, b) {
-  return `<div class="ws-options">${button('slow', a)}${button('fast', b)}${button('both', 'Both fit')}</div>`;
+  return `<div class="ws-options">${button('slow', a)}${button('fast', b)}${button('both', 'Оба варианта')}</div>`;
 }
 
 function task(state) {
-  const more = button('more', 'Add 10 frames at 100 ms intervals');
-  const extra = state.extra ? `<p class="ws-note">The extra frames repeat the pattern. At 1,000 ms either speed puts the mark back at 0° after one backward turn or nine forward turns. Every 100 ms the predictions differ by one more turn.</p>` : '';
-  const count = 'A completes 1 cycle in 2 s. B completes 3 cycles in 2 s.';
+  const more = button('more', 'Добавить 10 кадров с шагом 100 мс');
+  const extra = state.extra ? `<p class="ws-note">На дополнительных кадрах картина повторяется. Через 1 000 мс метка вернётся к 0° при обеих скоростях, совершив один оборот назад или девять вперёд. Каждые 100 мс разница в углах поворота растёт на целый оборот.</p>` : '';
+  const count = 'За 2 с в варианте A груз совершает одно колебание, а в варианте B — три.';
   const fan = fans[state.fan];
-  const check = '<button class="primary" type="submit">Check answer</button>';
+  const check = '<button class="primary" type="submit">Проверить ответ</button>';
   switch (state.stage) {
     case 'wheel':
-      return `<h3>Which speeds fit the photos?</h3>
-        <p>A wheel turns steadily. At 10 frames per second, its mark seems to step back 36° each time.</p>
-        <p>Only two speeds are possible. Positive means clockwise. One revolution (rev) is 360°.</p>
-        ${choices('Only −1 rev/s', 'Only +9 rev/s')}`;
+      return `<h3>Какие скорости согласуются со снимками?</h3>
+        <p>Колесо вращается равномерно. При съёмке со скоростью 10 кадров в секунду кажется, что с каждым кадром метка смещается назад на 36°.</p>
+        <p>Возможны только две скорости. Положительное направление — по часовой стрелке. Один оборот равен 360°.</p>
+        ${choices('Только −1 об/с', 'Только +9 об/с')}`;
     case 'sample':
-      return `<h3>Which shot breaks the tie?</h3>
-        <p>Both speeds fit. Each frame is 100 ms (0.1 s) after the last.</p>
+      return `<h3>Какой кадр поможет выбрать ответ?</h3>
+        <p>Подходят обе скорости. Интервал между кадрами равен 100 мс (0,1 с).</p>
         <div class="ws-math">
-          <div>−1 × 0.1 × 360° = −36°</div>
-          <div>+9 × 0.1 × 360° = +324°</div>
+          <div>−1 × 0,1 × 360° = −36°</div>
+          <div>+9 × 0,1 × 360° = +324°</div>
         </div>
-        <p>From the top, both steps land at 324°. Choose what to capture next.</p>
+        <p>Если начать с верхней точки, в обоих случаях метка окажется на 324°. Выбери, что снять дальше.</p>
         ${extra}
-        <div class="ws-options">${state.extra ? '' : more}${button('insert', 'Take one frame at 50 ms', state.extra)}</div>`;
+        <div class="ws-options">${state.extra ? '' : more}${button('insert', 'Снять кадр в момент 50 мс', state.extra)}</div>`;
     case 'shot':
-      return `<h3>What did the camera catch?</h3>
-        <p>Read the inserted frame at 50 ms. Then decide which steady speed could put the mark there.</p>
-        <label>Observed angle at 50 ms<select name="seen">
-          <option value="">Choose an angle</option><option value="342">342°</option><option value="162">162°</option><option value="324">324°</option>
+      return `<h3>Что попало в кадр?</h3>
+        <p>Определи угол на дополнительном кадре в момент 50 мс. При какой постоянной скорости метка могла там оказаться?</p>
+        <label>Угол в момент 50 мс<select name="seen">
+          <option value="">Выбери угол</option><option value="342">342°</option><option value="162">162°</option><option value="324">324°</option>
         </select></label>
-        <label>Wheel speed<select name="speed">
-          <option value="">Choose a speed</option><option value="slow">−1 rev/s</option><option value="fast">+9 rev/s</option>
+        <label>Скорость вращения колеса<select name="speed">
+          <option value="">Выбери скорость</option><option value="slow">−1 об/с</option><option value="fast">+9 об/с</option>
         </select></label>${check}`;
     case 'speed':
-      return `<h3>The wheel turns clockwise</h3>
-        <p>The camera saw 162°. Only <strong>+9 rev/s</strong> fits at 50 ms (0.05 s).</p>
+      return `<h3>Колесо вращается по часовой стрелке</h3>
+        <p>На снимке угол 162°. Такую картину при скорости <strong>+9 об/с</strong> получим за 50 мс (0,05 с). Другая скорость не подходит.</p>
         <div class="ws-math">
-          <div>−1 × 0.05 × 360° = −18° ≡ 342°</div>
-          <div>+9 × 0.05 × 360° = +162°</div>
+          <div>−1 × 0,05 × 360° = −18° ≡ 342°</div>
+          <div>+9 × 0,05 × 360° = +162°</div>
         </div>
-        <p>The two marks would be half a turn apart. A well-timed photo exposes the difference.</p>
+        <p>Положения метки отличаются на пол-оборота. Один снимок в нужный момент выявляет разницу.</p>
         ${extra || more}
-        ${button('continue', 'Compare two oscillations →', true)}`;
+        ${button('continue', 'Сравнить два колебания →', true)}`;
     case 'history':
-      return `<h3>How many cycles could fit?</h3>
-        <p>A mass oscillates in simple harmonic motion. Three photos show it crossing the centre at 0, 1 and 2 s, moving right, left, then right.</p>
-        <p>Consider two possible histories. ${count} Other crossings may be missing.</p>
-        ${choices('Only A · 1 cycle', 'Only B · 3 cycles')}`;
+      return `<h3>Сколько могло быть колебаний?</h3>
+        <p>Груз совершает гармонические колебания. На трёх снимках в моменты 0, 1 и 2 с он проходит через центр вправо, влево и снова вправо.</p>
+        <p>Рассмотри два варианта. ${count} Другие проходы через центр могли не попасть в кадр.</p>
+        ${choices('Только A · 1 колебание', 'Только B · 3 колебания')}`;
     case 'trace':
-      return `<h3>What does one word change?</h3>
-        <p>Both histories match the photos. ${count} Scrub their paths to find the hidden crossings.</p>
-        <p class="ws-note">Recovered note<br>“The photos show <strong>consecutive</strong> centre crossings.”</p>
-        ${numeric('extra', 'How many centre crossings does B add between the photos in total?', 'crossings')}
-        ${numeric('period', 'Which period fits the recovered note?', 's')}${check}`;
+      return `<h3>Что меняет одно слово?</h3>
+        <p>Оба варианта согласуются со снимками. ${count} Передвигай ползунок и найди пропущенные проходы через центр.</p>
+        <p class="ws-note">Нашлась запись<br>«На снимках показаны <strong>последовательные</strong> проходы через центр».</p>
+        ${numeric('extra', 'Сколько всего дополнительных проходов через центр между снимками есть в варианте B?', 'раз')}
+        ${numeric('period', 'Какой период согласуется с записью?', 'с')}${check}`;
     case 'period':
-      return `<h3>Only A fits the note</h3>
-        <p>Consecutive crossings are half a cycle apart. The mass needs two gaps to return to the centre moving right.</p>
-        <div class="ws-math"><div>A · 2 × 1 s = 2 s per cycle</div><div>B · 2 s ÷ 3 = ⅔ s per cycle</div></div>
-        <p>B crosses every ⅓ s. It adds crossings at ⅓, ⅔, 4/3 and 5/3 s. The word “consecutive” rules out all four.</p>
-        ${button('continue', 'Try the fan →', true)}`;
+      return `<h3>Записи соответствует только A</h3>
+        <p>Между соседними проходами через центр проходит полпериода. Чтобы снова пройти через центр вправо, грузу нужны два таких интервала.</p>
+        <div class="ws-math"><div>A · 2 × 1 с = 2 с за колебание</div><div>B · 2 с ÷ 3 = ⅔ с за колебание</div></div>
+        <p>В варианте B груз проходит через центр каждые ⅓ с. Дополнительные проходы приходятся на ⅓, ⅔, 4/3 и 5/3 с. Слово «последовательные» исключает все четыре.</p>
+        ${button('continue', 'К вентилятору →', true)}`;
     case 'fan':
-      return `<h3>Is the fan standing still?</h3>
-        <p>The camera takes a photo every ${fan.interval} ms. The mark always appears at the top. The fan is either at rest or turning steadily clockwise at ${fan.rate} rev/s.</p>
-        <p>Predict each angle at <strong>${fan.sample} ms</strong> after the first photo. Use 0° to less than 360°. One second is 1,000 ms.</p>
-        ${numeric('rest', 'At rest', '°')}${numeric('moving', 'At ' + fan.rate + ' rev/s', '°')}${check}`;
+      return `<h3>Вентилятор неподвижен?</h3>
+        <p>Камера делает снимки с интервалом ${fan.interval} мс. Метка всегда вверху. Вентилятор либо неподвижен, либо равномерно вращается по часовой стрелке со скоростью ${fan.rate} об/с.</p>
+        <p>Предскажи угол в обоих случаях через <strong>${decimal(fan.sample)} мс</strong> после первого снимка. Укажи углы от 0° до 360°, не включая 360°. В секунде 1 000 мс.</p>
+        ${numeric('rest', 'В покое', '°')}${numeric('moving', 'При скорости ' + fan.rate + ' об/с', '°')}${check}`;
     case 'finish': {
       const expected = angle(fan.rate, fan.sample);
-      return `<h3>One frame separates them</h3>
-        <p>At ${fan.sample} ms the stationary mark stays at 0°. The new frame shows ${expected}°, so this fan is spinning.</p>
+      return `<h3>Одного кадра достаточно</h3>
+        <p>Через ${decimal(fan.sample)} мс неподвижная метка осталась бы на 0°. На новом кадре видно ${expected}°, значит, вентилятор вращается.</p>
         <div class="ws-math">
-          <div>${fan.sample} ms = ${fan.sample / 1000} s</div>
-          <div>${fan.rate} × ${fan.sample / 1000} × 360° = ${expected}°</div>
+          <div>${decimal(fan.sample)} мс = ${decimal(fan.sample / 1000)} с</div>
+          <div>${fan.rate} × ${decimal(fan.sample / 1000)} × 360° = ${expected}°</div>
         </div>
-        <p>The regular ${fan.interval} ms gap hides a full turn each time. Choose a time when the two predictions differ.</p>
-        ${button('another', 'Try different timing', true)}`;
+        <p>За каждый интервал в ${fan.interval} мс вентилятор успевает сделать полный оборот. Выбери момент, когда предсказания различаются.</p>
+        ${button('another', 'Изменить время съёмки', true)}`;
     }
   }
 }
@@ -355,7 +357,7 @@ export async function mount(root, ctx) {
     get('[data-count]').textContent = (i + 1) + ' / ' + list.length;
     get('[data-source]').textContent = source(frame, state);
     get('[data-time]').textContent = frame.time;
-    get('[data-reading]').textContent = frame.a ? (state.stage === 'history' ? frame.a.direction : 'A + B') : frame.angle + '°';
+    get('[data-reading]').textContent = frame.a ? (state.stage === 'history' ? directionLabel(frame.a.direction) : 'A + B') : frame.angle + '°';
     const scene = get('.ws-scene');
     scene.setAttribute('aria-label', label(frame, state));
     scene.innerHTML = picture(frame, state, id);
@@ -375,9 +377,9 @@ export async function mount(root, ctx) {
     const part = section(state.stage);
     list = frames(state);
     root.innerHTML = `<div class="ws-top">
-      <ol aria-label="Activity progress">${['Wheel', 'Mass', 'Fan'].map((name, i) =>
+      <ol aria-label="Ход работы">${['Колесо', 'Груз', 'Вентилятор'].map((name, i) =>
         `<li ${part === i ? 'aria-current="step"' : ''}>${part > i || state.stage === 'finish' ? '✓' : i + 1} ${name}</li>`).join('')}</ol>
-      ${button('reset', 'Restart')}
+      ${button('reset', 'Заново')}
     </div>
     <div class="ws-layout">
       ${viewer(state, list)}

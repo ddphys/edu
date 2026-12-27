@@ -37,7 +37,7 @@ test('regular wheel frames agree despite opposite directions', () => {
 
 test('one shot distinguishes a bad reading from a bad inference', () => {
   assert.equal(inserted.stage, 'shot');
-  assert.deepEqual(frames(inserted)[1], { time: '50 ms', given: false, angle: 162 });
+  assert.deepEqual(frames(inserted)[1], { time: '50 мс', given: false, angle: 162 });
   assert.equal(angle(-1, 50), 342);
   retry(inserted, 'check');
   retry(inserted, 'check', { seen: '162' });
@@ -63,7 +63,7 @@ test('both histories match the photos, only A has consecutive crossings', () => 
   }
   assert.deepEqual(list.filter(f => f.a.centre && !f.given), []);
   assert.deepEqual(list.filter(f => f.b.centre && !f.given).map(f => f.time),
-    ['1/3 s', '2/3 s', '4/3 s', '5/3 s']);
+    ['1/3 с', '2/3 с', '4/3 с', '5/3 с']);
   assert.deepEqual(pose(3, 1), { x: 1, direction: 'turning', centre: false });
   assert.equal(pose(1, 9).x, -1);
   retry(trace, 'check', { extra: '', period: '2' });
@@ -90,14 +90,14 @@ test('fan transfer checks two predictions, limits and a different time fraction'
   }
   const done = decide(fan, 'check', { rest: '0,0', moving: '180.0' });
   assert.equal(done.stage, 'finish');
-  assert.deepEqual(frames(done)[1], { time: '25 ms', given: false, angle: 180 });
+  assert.deepEqual(frames(done)[1], { time: '25 мс', given: false, angle: 180 });
   const again = decide(done, 'another');
   assert.equal(again.stage, 'fan');
-  assert.deepEqual(frames(again).map(f => f.time), ['0 ms', '25 ms', '50 ms']);
+  assert.deepEqual(frames(again).map(f => f.time), ['0 мс', '25 мс', '50 мс']);
   retry(again, 'check', { rest: '0', moving: '180' });
   const last = decide(again, 'check', { rest: '0', moving: '270' });
   assert.equal(last.stage, 'finish');
-  assert.deepEqual(frames(last)[1], { time: '18.75 ms', given: false, angle: 270 });
+  assert.deepEqual(frames(last)[1], { time: '18,75 мс', given: false, angle: 270 });
   assert.deepEqual(decide(last, 'reset'), start());
 });
 
@@ -162,14 +162,14 @@ test('mount, inspect, submit, restart, abort and remount', async () => {
   root.submit({ extra: '4', period: '2' });
   root.click('continue');
   root.submit({ rest: '0', moving: '180' });
-  assert.match(root.markup, /One frame separates them/);
+  assert.match(root.markup, /Одного кадра достаточно/);
   root.click('another');
   root.click('reset');
-  assert.match(root.markup, /Which speeds/);
+  assert.match(root.markup, /Какие скорости/);
   root.click('both');
   controller.abort();
   root.click('insert');
   assert.equal(root.count, 3);
   await mount(root, new AbortController());
-  assert.match(root.markup, /Which speeds/);
+  assert.match(root.markup, /Какие скорости/);
 });

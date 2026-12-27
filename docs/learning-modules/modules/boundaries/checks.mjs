@@ -28,11 +28,11 @@ for (const [scene,system,expected,number,mass] of examples) {
 
 test('Contact and gravitational forces stay distinct', () => {
   const box = task('lift','box')
-  assert.equal(box.equation,'D − C = 12 N − 10 N = 2 N up')
-  assert.equal(box.forces.find(f => f.kind === 'Support').value,12)
+  assert.equal(box.equation,'D − C = 12 Н − 10 Н = 2 Н вверх')
+  assert.equal(box.forces.find(f => f.kind === 'Реакция опоры').value,12)
   assert.match(check(box,{ids:['D'],number:2}).hint,/C/)
-  assert.match(check(box,{ids:['D','E'],number:2}).hint,/outside/)
-  assert.match(check(task('carts','both'), {ids:['A','B'],number:12}).hint,/between/)
+  assert.match(check(box,{ids:['D','E'],number:2}).hint,/за границей системы/)
+  assert.match(check(task('carts','both'), {ids:['A','B'],number:12}).hint,/между двумя телами/)
   assert.throws(() => task('lift','rear'),RangeError)
   assert.throws(() => task('constructor','both'),RangeError)
 })
@@ -57,7 +57,7 @@ test('Transfer requires the claim, both reciprocal interactions and accelerated 
       assert.equal(check(t,{...book,[key]:value}).status,'retry')
     }
   }
-  for (const number of [6,14,20,-26]) assert.match(check(t,{...book,number}).hint,/minus weight/)
+  for (const number of [6,14,20,-26]) assert.match(check(t,{...book,number}).hint,/разности реакции опоры и силы тяжести/)
 })
 
 test('Commit before reveal, distinguish examples from correct solutions, isolate retries and reset', () => {
@@ -117,7 +117,7 @@ test('Mount, retry, trace, switch, restore, complete seven tasks, reset and abor
   assert.match(node('.bd-art').innerHTML,/svg/)
   assert.doesNotMatch(root.innerHTML,/4 m\/s²/)
   submit({ids:['A'],number:'<script>'})
-  assert.match(node('.bd-status').textContent,/Enter/)
+  assert.match(node('.bd-status').textContent,/Введи/)
   click({system:'rear'})
   click({system:'both'})
   assert.doesNotMatch(root.innerHTML,/<script>/)
@@ -125,12 +125,12 @@ test('Mount, retry, trace, switch, restore, complete seven tasks, reset and abor
   submit({ids:['A','C'],number:12})
   assert.equal(node('.bd-actions').hidden,false)
   click({do:'show'})
-  assert.match(root.innerHTML,/Worked example/)
+  assert.match(root.innerHTML,/Разбор решения/)
   click({do:'retry'})
   for (const [scene,system,ids,number] of examples) {
-    assert.match(root.innerHTML,/Check prediction/)
+    assert.match(root.innerHTML,/Проверить прогноз/)
     submit({ids:[...ids],number})
-    assert.match(root.innerHTML,/Correct arrows/)
+    assert.match(root.innerHTML,/Стрелки и равнодействующая определены верно/)
     const explanation = root.innerHTML
     click({do:'trace'})
     assert.equal(node('.bd-pair').hidden,false)
@@ -140,13 +140,13 @@ test('Mount, retry, trace, switch, restore, complete seven tasks, reset and abor
     assert.equal(node('.bd-pair').hidden,true)
     const next = root.innerHTML.match(/data-next="([^"]+)"/)[1]
     click({next})
-    if (system === 'both') assert.match(root.innerHTML,/Earlier sums/)
+    if (system === 'both') assert.match(root.innerHTML,/Предыдущие расчёты/)
     assert.doesNotMatch(node('.bd-art').innerHTML,/undefined|NaN/)
   }
   submit(book)
-  assert.match(root.innerHTML,/7 correct/)
+  assert.match(root.innerHTML,/7 из 7 задач решено верно/)
   click({do:'reset'})
-  assert.match(root.innerHTML,/Check prediction/)
+  assert.match(root.innerHTML,/Проверить прогноз/)
   const fresh = root.innerHTML
   controller.abort()
   click({scene:'lift'})

@@ -158,7 +158,7 @@ test('Mount binds the supplied controls, navigates both modes and stops on abort
   ui.next.fire('click');
   assert.equal(ui.models.hidden, false);
   enter('weight', 'capacity');
-  assert.equal(ui.coldValue.textContent, '117 J/K');
+  assert.equal(ui.coldValue.textContent, '117 Дж/К');
   enter('guess', '66.9');
   form.fire('submit');
   assert.equal(ui.verdict.dataset.pass, 'true');
@@ -169,10 +169,10 @@ test('Mount binds the supplied controls, navigates both modes and stops on abort
   form.fire('submit');
   assert.equal(ui.verdict.dataset.pass, 'true');
   ui.next.fire('click');
-  assert.match(ui.title.textContent, /aluminium/);
+  assert.match(ui.title.textContent, /алюминием/);
   controller.abort();
   buttons[0].fire('click');
-  assert.match(ui.title.textContent, /aluminium/);
+  assert.match(ui.title.textContent, /алюминием/);
   const reopened = new AbortController();
   await mount(root, { signal: reopened.signal });
   assert.equal(form.elements.mass.value, '120');

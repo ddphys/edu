@@ -26,7 +26,7 @@ function pack(files){
 function packageKept(){
  let list=items.filter(x=>vote(x.slug)==='keep')
  if(!list.length)return
- const files={'README.md':'# DDFizz modules\n\nLoad style.css, create a div with the slug as class and call await mount(root, {user, signal, toast}) from index.mjs. Pass a demo user with the listed role, an AbortSignal and a notice callback. Abort and run any returned cleanup on removal. Run node --test checks.mjs per folder. These exercises require teacher review before use.\n','modules.json':JSON.stringify(list.map(({seq,slug,title,role,ideas,hook})=>({seq,slug,title,role,ideas,hook})),null,2)}
+ const files={'README.md':'# DD Fiz · Выбранные модули\n\nПодключите style.css и создайте div с классом, совпадающим со slug модуля. Вызовите await mount(root, {user, signal, toast}) из index.mjs. Перед удалением вызовите abort() и функцию очистки, если она возвращена. Проверки запускаются командой node --test checks.mjs в папке модуля. Перед использованием на занятии нужна проверка преподавателя.\n','modules.json':JSON.stringify(list.map(({seq,slug,title,role,ideas,hook})=>({seq,slug,title,role,ideas,hook})),null,2)}
  for(const x of list)for(const [name,body] of Object.entries(x.files))files['modules/'+x.slug+'/'+name]=body
- download('DDFizz selected modules.zip',pack(files),'application/zip')
+ download('DD Fiz — Мой состав.zip',pack(files),'application/zip')
 }

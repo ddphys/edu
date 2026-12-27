@@ -169,10 +169,10 @@ test("mounted workflow gates stages, supports replay, drag, reset, transfer and 
   assert.equal(get('[data-case="1"]').disabled, true);
   enter(5, 10, 15);
   assert.ok(get("[data-excess]").attributes.d);
-  assert.equal(get("[data-calculation]").textContent, "22.5 m + 37.5 m = 60 m");
+  assert.equal(get("[data-calculation]").textContent, "22,5 м + 37,5 м = 60 м");
   click('[data-save=""]');
   input("[data-time]", "3");
-  assert.equal(get('[data-reading="1"]').textContent, "22.5 m · 10 m/s");
+  assert.equal(get('[data-reading="1"]').textContent, "22,5 м · 10 м/с");
   assert.equal(get('[data-case="1"]').disabled, false);
   click("[data-next]");
   get("[data-checkpoint]").value = "1";

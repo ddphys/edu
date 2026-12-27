@@ -17,12 +17,11 @@ for x in items:
     files = {name: read(f'modules/{slug}/{name}') for name in
              ('index.mjs', 'style.css', 'checks.mjs', 'NOTES.md', 'brief.json')}
     meta = json.loads(files['brief.json'])
-    card = meta['cards'][0]
     i = int(x['seq'])
-    group = ('Problem solving' if i <= 6 else 'Experiments' if i <= 12
-             else 'Challenges' if i <= 16 else 'Tutoring')
-    x.update(group=group, css=files['style.css'], refs=meta['research'],
-             focus=card['delta'], test=card['test'], risk=card['risk'], files=files)
+    group = ('Разминка' if i <= 6 else 'Лаборатория' if i <= 12 else 'Экспедиция')
+    labels = {'P3': 'Исследование по методике физики', 'P1': 'Крауч и др. · 2004', 'P2': 'Миллер и др. · 2013', 'R1':'Фоксфорд', 'R2':'Умскул', 'R4':'ЯКласс', 'R6':'ИнтернетУрок', 'R7':'Сириус.Курсы', 'R8':'Олимпиада.ру'}
+    refs = [dict(name=labels.get(r['id'], r['name']), url=r['url']) for r in meta['research']]
+    x.update(group=group, css=files['style.css'], refs=refs, files=files)
     code = re.sub(r'^export\s+(?=(?:async\s+)?(?:function|const|let|class|var)\b)',
                   '', files['index.mjs'], flags=re.M)
     if '</script' in code.lower() or re.search(r'^(?:export|import)\b', code, re.M):
@@ -30,9 +29,9 @@ for x in items:
     factories.append(f'REGISTRY["{slug}"]=(()=>{{\n{code}\nreturn mount;}})();\n')
 
 app = '\n'.join(map(read, ('figures.js', 'zip.js', 'studio.js')))
-app += '\nif(bySlug(location.hash.slice(1)))launch(location.hash.slice(1));\n'
+
 payload = json.dumps(items, ensure_ascii=False).replace('<', r'\u003c')
-html = (read('studio.html').replace('/*SKIN*/', read('skin.css'))
+html = (read('studio.html').replace('/*SKIN*/', read('skin.css') + '\n' + read('game.css'))
         .replace('/*FACTORIES*/', ''.join(factories)).replace('/*APP*/', app)
         .replace('/*BUNDLE*/', payload))
 Path(sys.argv[1] if len(sys.argv)>1 else 'studio-preview.html').write_text(html, encoding='utf-8')

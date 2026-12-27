@@ -1,4 +1,4 @@
-const titles = ['Water heater', 'Round trip', 'Final challenge']
+const titles = ['Нагрев воды', 'Туда и обратно', 'Самопроверка']
 
 export function start(caseId) {
   return { caseId, distance: null, pins: [], open: false, solved: false,
@@ -8,11 +8,11 @@ export function start(caseId) {
 
 function numberOf(raw) {
   const s = String(raw ?? '').trim()
-  if (!s) return { error: 'Enter a value first.' }
+  if (!s) return { error: 'Сначала введи число.' }
   if (!/^(?:\d{1,9}(?:[.,]\d{1,8})?|[.,]\d{1,8})$/.test(s))
-    return { error: 'Use a positive number with up to 8 decimal places. Use a point or comma for decimals only.' }
+    return { error: 'Введи положительное число. После запятой или точки допускается до 8 цифр. Не разделяй разряды.' }
   const value = Number(s.replace(',', '.'))
-  return value > 0 ? { value } : { error: 'Zero is too small here. Check the givens.' }
+  return value > 0 ? { value } : { error: 'Ноль здесь не подходит. Проверь условие.' }
 }
 
 const ok = message => ({ ok: true, message })
@@ -21,13 +21,13 @@ const retry = message => ({ ok: false, message })
 export function setDistance(s, raw) {
   const { value, error } = numberOf(raw)
   if (error) return retry(error)
-  if (!Number.isInteger(value) || value > 999) return retry('Choose a whole number from 1 to 999 km.')
-  if (s.distance === value) return ok('This distance is already in use.')
+  if (!Number.isInteger(value) || value > 999) return retry('Задай расстояние от 1 до 999 км целым числом.')
+  if (s.distance === value) return ok('Это расстояние уже задано.')
   const changed = s.distance !== null
   s.distance = value
   s.pins = []
   s.step = -1
-  return ok(changed ? 'New trip. Previous pins cleared.' : 'Distance set for both legs.')
+  return ok(changed ? 'Маршрут изменён. Прежние записи удалены.' : 'Расстояние задано для обоих участков.')
 }
 
 function facts(s) {
@@ -35,15 +35,15 @@ function facts(s) {
   const energy = { kJ: 1, J: 1000 }
   const time = { min: 1, h: 1 / 60 }
   return s.caseId === 0 ? [
-    ['Energy supplied', 200 * 300 / 1000, energy, 'Multiply power by time. A watt is one joule per second.'],
-    ['Water’s energy gain', 4200 * 1 * 10 / 1000, energy, 'Multiply mass, specific heat capacity and temperature rise. This gives joules.'],
-    ['Energy lost', (200 * 300 - 4200 * 10) / 1000, energy, 'Subtract the water’s gain from the electrical input.'],
-    ['Mean power heating water', 4200 * 10 / 300, { W: 1, kW: 0.001 }, 'Divide the water’s energy gain in joules by the heating time in seconds.']
+    ['Затраченная энергия', 200 * 300 / 1000, energy, 'Умножь мощность на время. Один ватт — это один джоуль в секунду.'],
+    ['Теплота, полученная водой', 4200 * 1 * 10 / 1000, energy, 'Перемножь массу воды, её удельную теплоёмкость и изменение температуры. Получишь ответ в джоулях.'],
+    ['Потери энергии', (200 * 300 - 4200 * 10) / 1000, energy, 'Вычти из затраченной электроэнергии количество теплоты, полученное водой.'],
+    ['Средняя полезная мощность', 4200 * 10 / 300, { W: 1, kW: 0.001 }, 'Раздели количество теплоты, полученное водой, в джоулях на время нагрева в секундах.']
   ] : [
-    ['Time out', d * 5, time, 'Divide the one-way distance by 12 km/h to get hours.'],
-    ['Time back', d * 2.5, time, 'Divide the one-way distance by 24 km/h to get hours.'],
-    ['Total time', d * 7.5, time, 'Add both travel times in the same unit. There are 60 minutes in an hour.'],
-    ['Total distance', 2 * d, { km: 1, m: 1000 }, 'Include the return leg along the same route.']
+    ['Время в пути туда', d * 5, time, 'Раздели расстояние в одну сторону на 12 км/ч. Получишь время в часах.'],
+    ['Время в пути обратно', d * 2.5, time, 'Раздели расстояние в одну сторону на 24 км/ч. Получишь время в часах.'],
+    ['Общее время', d * 7.5, time, 'Вырази оба промежутка времени в одних единицах и сложи их. В часе 60 минут.'],
+    ['Весь путь', 2 * d, { km: 1, m: 1000 }, 'Учти и обратный путь по той же дороге.']
   ]
 }
 
@@ -51,14 +51,17 @@ function rounded(value, digits = 2) {
   return Math.round(value * 10 ** digits) / 10 ** digits
 }
 
+const unitName = key => ({ kJ: 'кДж', J: 'Дж', W: 'Вт', kW: 'кВт', h: 'ч', min: 'мин', km: 'км', m: 'м' })[key]
+const decimal = n => String(n).replace('.', ',')
+
 function formatPin(value, unit) {
-  return (value === rounded(value) ? '' : '≈ ') + rounded(value) + ' ' + unit
+  return (value === rounded(value) ? '' : '≈ ') + decimal(rounded(value)) + ' ' + unitName(unit)
 }
 
 export function pin(s, index, unit, raw) {
-  if (s.caseId === 1 && !s.distance) return retry('Set a one-way distance first.')
+  if (s.caseId === 1 && !s.distance) return retry('Сначала задай расстояние в одну сторону.')
   const item = facts(s)[index]
-  if (!item || !Object.hasOwn(item[2], unit)) return retry('Check the quantity and unit.')
+  if (!item || !Object.hasOwn(item[2], unit)) return retry('Проверь величину и единицу измерения.')
   const [name, base, units, hint] = item
   const { value, error } = numberOf(raw)
   if (error) return retry(error)
@@ -67,12 +70,12 @@ export function pin(s, index, unit, raw) {
     (unit === 'h' && Array.from({length: 7}, (_, i) => rounded(target, i + 2)).includes(n))
   if (!matches(value)) {
     const other = Object.keys(units).find(u => u !== unit && Math.abs(base * units[u] - value) < 1e-9)
-    return retry(other ? 'That number fits ' + other + '. Switch units or convert your value.' : hint)
+    return retry(other ? 'Это число подходит для единицы «' + unitName(other) + '». Смени единицу или пересчитай значение.' : hint)
   }
   s.pins = s.pins.filter(p => p.index !== index)
   s.pins.unshift({ index, name, result: formatPin(target, unit),
     double: s.caseId === 1 ? formatPin(target * 2, unit) : null })
-  return ok(name + ' checked and pinned.')
+  return ok('«' + name + '» — верно, результат закреплён.')
 }
 
 export function movePin(s, index, remove = false) {
@@ -86,50 +89,50 @@ export function cover(s, covered) {
 }
 
 export function checkGoal(s, raw) {
-  if (!s.open) return retry('Reveal the question first.')
+  if (!s.open) return retry('Сначала открой вопрос.')
   const { value, error } = numberOf(raw)
   if (error) return retry(error)
   if (s.caseId === 0) {
-    if (value === 0.7) return retry('That is a fraction. Convert it to a percentage.')
-    if (value === 30) return retry('That is the share lost. Which share reaches the water?')
-    if (value > 100) return retry('The water cannot gain more energy than the heater supplies. Check the order of the ratio.')
-    if (value !== 70) return retry('Use the water’s energy gain as a percentage of the electrical input. Match energy units first.')
+    if (value === 0.7) return retry('Это доля. Вырази её в процентах.')
+    if (value === 30) return retry('Это доля потерь. Какая часть энергии пошла на нагрев воды?')
+    if (value > 100) return retry('Вода не может получить больше энергии, чем дал нагреватель. Проверь, что на что ты делишь.')
+    if (value !== 70) return retry('Вырази обе энергии в одних единицах. Сколько процентов затраченной энергии получила вода?')
   } else {
-    if (value === 18) return retry('A simple mean weights both speeds equally in time. Which leg takes longer?')
-    if (value <= 12 || value >= 24) return retry('Both legs take time, so the average must lie between 12 and 24 km/h.')
-    if (value !== 16) return retry('Divide the full distance by the total time in hours. Avoid rounding each leg early.')
+    if (value === 18) return retry('Среднее арифметическое подходит, если время в пути туда и обратно одинаково. Какой участок занимает больше времени?')
+    if (value <= 12 || value >= 24) return retry('Оба участка занимают время, поэтому средняя скорость должна быть между 12 и 24 км/ч.')
+    if (value !== 16) return retry('Раздели весь путь на общее время в часах. Округляй только конечный результат.')
   }
   s.solved = true
-  return ok(s.caseId === 0 ? 'Correct. The water gains 42 of the 60 kJ supplied, or 70%.' :
-    'Correct. The slower leg takes twice as long, so the average is 16 km/h.')
+  return ok(s.caseId === 0 ? 'Верно! Из 60 кДж вода получила 42 кДж, то есть 70 %.' :
+    'Верно! На более медленную поездку ушло вдвое больше времени, поэтому средняя скорость равна 16 км/ч.')
 }
 
 const problems = [
   {
-    name: 'Melting ice', unit: 'g', target: 21.6,
-    text: 'A 12 V heater draws 2 A for 5 minutes. All its energy melts ice at 0 °C. The latent heat of fusion is 334 kJ/kg.',
-    ask: 'How many grams melt? Round to one decimal place.',
-    hint: 'Use seconds for time and joules per kilogram for latent heat. Convert the mass to grams.',
-    why: 'Why can you divide the electrical energy by the latent heat per kilogram?',
-    options: ['The ice warms by one degree each second.', 'Every joule goes into the change of state.', 'The heater transfers its power only in the first minute.'],
-    key: 1, clue: 'The ice is already at its melting point. Follow the energy over all five minutes.',
-    solution: '12 V × 2 A × 300 s = 7,200 J. All of it melts ice. 7,200 J ÷ 334,000 J/kg ≈ 0.02156 kg, or 21.6 g.'
+    name: 'Таяние льда', unit: 'г', target: 21.6,
+    text: 'Через нагреватель при напряжении 12 В в течение 5 минут идёт ток 2 А. Вся энергия идёт на плавление льда при 0 °C. Удельная теплота плавления льда равна 334 кДж/кг.',
+    ask: 'Сколько граммов льда растает? Округли до десятых.',
+    hint: 'Вырази время в секундах, а удельную теплоту плавления в джоулях на килограмм. Полученную массу переведи в граммы.',
+    why: 'Почему массу можно найти, разделив электроэнергию на удельную теплоту плавления?',
+    options: ['Лёд нагревается на один градус каждую секунду.', 'Вся энергия идёт на изменение агрегатного состояния.', 'Нагреватель отдаёт энергию только в первую минуту.'],
+    key: 1, clue: 'Лёд уже при температуре плавления. На что расходуется энергия все пять минут?',
+    solution: '12 В × 2 А × 300 с = 7 200 Дж. Вся энергия идёт на плавление. 7 200 Дж ÷ 334 000 Дж/кг ≈ 0,02156 кг, или 21,6 г.'
   },
   {
-    name: 'Stretching wire', unit: '×', target: 4,
-    text: 'A uniform wire stretches to twice its length and stays uniform. Volume and resistivity ρ stay constant. For length L and cross-sectional area A, volume is LA and resistance is R = ρL/A.',
-    ask: 'How many times the original resistance does the wire have now?',
-    hint: 'Keep length × area fixed. Consider both the numerator and denominator of the resistance formula.',
-    why: 'Why does the result hold for any starting dimensions?',
-    options: ['The area stays fixed, so only length matters.', 'Length and area both double, so they cancel.', 'Area halves as length doubles. Dividing the two resistances cancels the original L, A and ρ.'],
-    key: 2, clue: 'Which change in area keeps the volume fixed? Compare new resistance with old.',
-    solution: 'The same volume spread over 2L gives area A/2. Then ρ(2L)/(A/2) = 4ρL/A = 4R. The ratio is 4 for every positive L and A.'
+    name: 'Растяжение проволоки', unit: '×', target: 4,
+    text: 'Однородную проволоку равномерно растянули вдвое. Объём и удельное сопротивление ρ не изменились. При длине L и площади поперечного сечения A объём равен LA, а сопротивление R = ρL/A.',
+    ask: 'Во сколько раз новое сопротивление больше исходного?',
+    hint: 'Произведение длины на площадь сечения не меняется. Учти, как изменятся числитель и знаменатель в формуле сопротивления.',
+    why: 'Почему ответ не зависит от исходных размеров?',
+    options: ['Площадь сечения постоянна, поэтому важна только длина.', 'Длина и площадь сечения удваиваются, и множители сокращаются.', 'При удвоении длины площадь сечения уменьшается вдвое. В отношении сопротивлений исходные L, A и ρ сокращаются.'],
+    key: 2, clue: 'Как должна измениться площадь сечения, чтобы объём остался прежним? Сравни новое сопротивление с исходным.',
+    solution: 'При том же объёме и длине 2L площадь сечения равна A/2. Тогда ρ(2L)/(A/2) = 4ρL/A = 4R. Отношение равно 4 при любых положительных L и A.'
   }
 ]
 
 export function checkChallenge(s, raw) {
   const p = problems[s.problem]
-  if (!p || s.results.length > s.problem) return retry('This check is complete.')
+  if (!p || s.results.length > s.problem) return retry('Эта задача уже решена.')
   if (!s.reasoning) {
     const { value, error } = numberOf(raw)
     if (error && !String(raw ?? '').trim()) return retry(error)
@@ -138,9 +141,9 @@ export function checkChallenge(s, raw) {
       return retry(error || p.hint)
     }
     s.reasoning = true
-    return ok('Value checked. Now explain it.')
+    return ok('Число верное. Теперь объясни ответ.')
   }
-  if (raw == null || raw === '') return retry('Choose a reason first.')
+  if (raw == null || raw === '') return retry('Сначала выбери объяснение.')
   if (raw !== String(p.key)) {
     s.firstTry = false
     return retry(p.clue)
@@ -158,8 +161,8 @@ export function nextProblem(s) {
 }
 
 function diagram(trip) {
-  const title = trip ? 'Same route, 12 km/h out and 24 km/h back, without stops.' :
-    'A 200 W heater runs for 300 seconds. One kilogram of water warms by 10 kelvin.'
+  const title = trip ? 'По одной дороге без остановок. Туда 12 км/ч, обратно 24 км/ч.' :
+    'Нагреватель мощностью 200 Вт работает 300 секунд. Один килограмм воды нагревается на 10 К.'
   return `<svg class="scene" role="img" aria-label="${title}" viewBox="0 0 380 188">
     <rect width="380" height="188" fill="#e2f2ff"/>
     ${trip ? `
@@ -174,7 +177,7 @@ function diagram(trip) {
     <g fill="#fff" stroke="#163550" stroke-width="3"><circle cx="44" cy="97" r="17"/><circle cx="336" cy="97" r="17"/></g>
     <g fill="#163550" text-anchor="middle" font-weight="750" font-size="18"><text x="44" y="103">A</text><text x="336" y="103">B</text></g>
     <g fill="#fff"><rect x="101" y="42" width="178" height="31" rx="15"/><rect x="101" y="121" width="178" height="31" rx="15"/></g>
-    <g fill="#133750" text-anchor="middle" font-weight="700" font-size="17"><text x="190" y="63">Out · 12 km/h</text><text x="190" y="142">Back · 24 km/h</text></g>
+    <g fill="#133750" text-anchor="middle" font-weight="700" font-size="15"><text x="190" y="63">Туда · 12 км/ч</text><text x="190" y="142">Обратно · 24 км/ч</text></g>
     <path d="M44 160V168H336V160" stroke="#133750" stroke-width="2" fill="none"/>
     <rect x="170" y="155" width="40" height="27" rx="12" fill="#fff"/><text x="190" y="174" text-anchor="middle" fill="#133750" font-size="18" font-style="italic">d</text>` : `
     <ellipse cx="176" cy="168" rx="106" ry="9" fill="#beddf6"/>
@@ -188,29 +191,29 @@ function diagram(trip) {
     <path d="M232 91V22a6 6 0 0 1 12 0V91a12 12 0 1 1 -12 0" fill="#fff" stroke="#173859" stroke-width="3"/>
     <path d="M238 103V46" stroke="#e45136" stroke-width="6" stroke-linecap="round"/><circle cx="238" cy="102" r="7" fill="#e45136"/>
     <path d="M247 53H287M64 112H96" stroke="#173859" stroke-width="2"/>
-    <g fill="#173859" font-weight="750" font-size="19"><text x="16" y="52">200 W</text><text x="15" y="119">1 kg</text><text x="292" y="59">+10 K</text><text x="290" y="148">300 s</text></g>
+    <g fill="#173859" font-weight="750" font-size="18"><text x="16" y="52">200 Вт</text><text x="15" y="119">1 кг</text><text x="292" y="59">+10 К</text><text x="290" y="148">300 с</text></g>
     <g stroke="#173859" stroke-width="3"><circle cx="316" cy="107" r="19" fill="#fff"/><path d="M316 94V107L325 112M316 83V88M311 82H321" fill="none"/></g>`}
     </svg>`
 }
 
 export function steps(s) {
   if (s.caseId === 0) return [
-    ['Count the joules supplied', '200 J/s × 300 s = 60,000 J = 60 kJ.'],
-    ['Follow the heat into the water', '1 kg × 4,200 J/(kg·K) × 10 K = 42,000 J = 42 kJ. The other 18 kJ goes elsewhere.'],
-    ['Compare like units', 'Efficiency = useful energy ÷ input energy. Express 42 kJ ÷ 60 kJ = 0.70 as 70%.']
+    ['Сколько энергии затрачено?', '200 Дж/с × 300 с = 60 000 Дж = 60 кДж.'],
+    ['Сколько теплоты получила вода?', '1 кг × 4 200 Дж/(кг·К) × 10 К = 42 000 Дж = 42 кДж. Оставшиеся 18 кДж составляют потери.'],
+    ['Сравни энергии в одних единицах', 'КПД = полезная энергия ÷ затраченная энергия. Получаем 42 кДж ÷ 60 кДж = 0,70, или 70 %.']
   ]
   const d = s.distance || 24
   return [
-    [s.distance ? 'Use your distance' : 'Try 24 km each way', 'At 12 km/h each kilometre takes 5 min. At 24 km/h it takes 2.5 min. Compare both trips below.'],
-    ['Divide distance by time', 2*d + ' km ÷ (' + 7.5*d + ' min ÷ 60 min/h) = 16 km/h. Doubling both distance and time leaves that ratio unchanged.'],
-    ['Why every distance works', 'Let d be any positive one-way distance in km. Total time in hours is d/12 + d/24 = d/8. Average speed is 2d ÷ (d/8) = 16 km/h. The common factor d cancels.']
+    [s.distance ? 'Возьми своё расстояние' : 'Возьми по 24 км в каждую сторону', 'При скорости 12 км/ч на километр уходит 5 мин, при 24 км/ч — 2,5 мин. Сравни поездки в таблице.'],
+    ['Раздели путь на время', 2*d + ' км ÷ (' + decimal(7.5*d) + ' мин ÷ 60 мин/ч) = 16 км/ч. Если удвоить и путь, и время, их отношение не изменится.'],
+    ['Почему расстояние не влияет на ответ?', 'Пусть d — любое положительное расстояние в одну сторону в километрах. Общее время в часах равно d/12 + d/24 = d/8. Средняя скорость равна 2d ÷ (d/8) = 16 км/ч. Общий множитель d сокращается.']
   ]
 }
 
 function comparison(d) {
-  return `<table><caption>Two trips at the same speeds</caption>
-    <thead><tr><th scope="col">Each way</th><th scope="col">Out</th><th scope="col">Back</th><th scope="col">Total</th></tr></thead>
-    <tbody>${[d, 2*d].map(k => `<tr><th scope="row">${k} km</th><td>${5*k} min</td><td>${2.5*k} min</td><td>${7.5*k} min</td></tr>`).join('')}</tbody></table>`
+  return `<table><caption>Две поездки с теми же скоростями</caption>
+    <thead><tr><th scope="col">В одну сторону</th><th scope="col">Туда</th><th scope="col">Обратно</th><th scope="col">Всего</th></tr></thead>
+    <tbody>${[d, 2*d].map(k => `<tr><th scope="row">${k} км</th><td>${5*k} мин</td><td>${decimal(2.5*k)} мин</td><td>${decimal(7.5*k)} мин</td></tr>`).join('')}</tbody></table>`
 }
 
 function field(label, unit, key) {
@@ -231,22 +234,22 @@ function practice(panel, s, update) {
     <div class="lab">
       <div class="givens">
         ${diagram(trip)}
-        ${trip ? `<p>Cycle out and back along the same route at constant speeds, without stopping. Choose any whole distance from 1 to 999 km each way.</p>
+        ${trip ? `<p>Ты едешь на велосипеде туда и обратно по одной дороге без остановок. На каждом участке скорость постоянна. Выбери расстояние в одну сторону от 1 до 999 целых километров.</p>
           <form class="route">
-            <div class="row">${field('One-way distance', 'km', 'distance')}<button class="primary">Set distance</button></div>
-            <small>Changing distance clears your pins.</small>${statusLine}
+            <div class="row">${field('В одну сторону', 'км', 'distance')}<button class="primary">Задать расстояние</button></div>
+            <small>При смене расстояния закреплённые записи исчезнут.</small>${statusLine}
           </form>` :
-          `<p>A 200 W heater runs for 300 s. It warms 1 kg of water by 10 K. Only heat gained by the water counts as useful.</p>
-          <p class="constant">Water’s specific heat capacity <strong>4200 J/(kg·K)</strong></p>`}
+          `<p>Нагреватель мощностью 200 Вт за 300 с нагревает 1 кг воды на 10 К. Полезной считается только энергия, полученная водой.</p>
+          <p class="constant">Удельная теплоёмкость воды <strong>4200 Дж/(кг·К)</strong></p>`}
       </div>
       <section class="bench">
-        <div class="spread"><h3>Workbench</h3><span class="count"></span></div>
-        <p class="intro">What can you work out? Pin a result before you look at the question.</p>
+        <div class="spread"><h3>Расчёты</h3><span class="count"></span></div>
+        <p class="intro">Что уже можно вычислить? Закрепи результат, прежде чем открывать вопрос.</p>
         <form class="calc">
           <fieldset>
-            <label>Quantity<select name="quantity">${facts(s).map(([name], i) => `<option value="${i}">${name}</option>`).join('')}</select></label>
-            <div class="row">${field('Value', '', 'amount')}<label>Unit<select name="unit"></select></label><button class="primary">Check &amp; pin</button></div>
-            <small>${trip ? 'Round hours to 2 decimal places if needed.' : 'Enter an exact value. Leave out thousands separators.'}</small>
+            <label>Величина<select name="quantity">${facts(s).map(([name], i) => `<option value="${i}">${name}</option>`).join('')}</select></label>
+            <div class="row">${field('Значение', '', 'amount')}<label>Единица<select name="unit"></select></label><button class="primary">Проверить и закрепить</button></div>
+            <small>${trip ? 'Часы можно округлить до сотых.' : 'Введи точное число без разделителей разрядов.'}</small>
           </fieldset>${statusLine}
         </form>
         <div class="pins"></div>
@@ -259,13 +262,13 @@ function practice(panel, s, update) {
       </div>
       <div class="inside" hidden>
         <form class="answer">
-          <div class="row">${field('Your answer', trip ? 'km/h' : '%', 'answer')}<button class="primary">Check answer</button></div>
+          <div class="row">${field('Твой ответ', trip ? 'км/ч' : '%', 'answer')}<button class="primary">Проверить ответ</button></div>
           ${statusLine}
         </form>
-        <div class="row tools"><button type="button" class="replay">Worked replay</button><button type="button" class="continue" hidden>Continue</button></div>
+        <div class="row tools"><button type="button" class="replay">Разбор решения</button><button type="button" class="continue" hidden>Дальше</button></div>
         <div class="walk" hidden>
           <div aria-live="polite" class="explanation"></div>
-          <div class="row"><button type="button" class="previous">Back</button><button type="button" class="next">Next step</button></div>
+          <div class="row"><button type="button" class="previous">Назад</button><button type="button" class="next">Следующий шаг</button></div>
         </div>
       </div>
     </section>`
@@ -275,7 +278,7 @@ function practice(panel, s, update) {
   const pinNote = find('.calc .notice')
   const pins = find('.pins')
   function showUnits() {
-    unit.innerHTML = Object.keys(facts(s)[quantity.value][2]).map(u => `<option>${u}</option>`).join('')
+    unit.innerHTML = Object.keys(facts(s)[quantity.value][2]).map(u => `<option value="${u}">${unitName(u)}</option>`).join('')
     amount.value = ''
     notice(pinNote)
   }
@@ -293,18 +296,18 @@ function practice(panel, s, update) {
     } else amount.focus()
   })
   function drawPins() {
-    find('.count').textContent = s.pins.length + ' checked'
+    find('.count').textContent = 'Проверено · ' + s.pins.length
     find('.calc fieldset').disabled = trip && !s.distance
     pins.innerHTML = s.pins.length ? `
-      ${trip ? `<small>Each pin compares ${s.distance} km and ${2*s.distance} km each way.</small>` : ''}
+      ${trip ? `<small>В каждой записи сравниваются поездки на ${s.distance} км и ${2*s.distance} км в одну сторону.</small>` : ''}
       <ol>${s.pins.map((p, i) => `<li>
-        <div><small>✓ ${p.name}</small><strong>${p.result}</strong>${trip ? `<span class="double">Twice as far · ${p.double}</span>` : ''}</div>
+        <div><small>✓ ${p.name}</small><strong>${p.result}</strong>${trip ? `<span class="double">Вдвое дальше · ${p.double}</span>` : ''}</div>
         <div class="actions">
-          ${i ? `<button type="button" data-top="${i}" aria-label="Move ${p.name} to the top" title="Move to top">↑</button>` : ''}
-          <button type="button" data-remove="${i}" aria-label="Remove ${p.name}" title="Remove pin">×</button>
+          ${i ? `<button type="button" data-top="${i}" aria-label="Поднять «${p.name}» на первое место" title="Поднять на первое место">↑</button>` : ''}
+          <button type="button" data-remove="${i}" aria-label="Удалить «${p.name}»" title="Удалить запись">×</button>
         </div>
       </li>`).join('')}</ol>` :
-      `<div class="empty">${trip && !s.distance ? 'Set a distance to start pinning.' : 'Only checked results appear here.'}</div>`
+      `<div class="empty">${trip && !s.distance ? 'Чтобы закрепить результат, задай расстояние.' : 'Здесь появятся проверенные результаты.'}</div>`
   }
   drawPins()
   pins.addEventListener('click', e => {
@@ -315,7 +318,7 @@ function practice(panel, s, update) {
     const name = s.pins[index].name
     movePin(s, index, remove)
     drawPins()
-    notice(pinNote, ok(name + (remove ? ' removed.' : ' moved to the top.')))
+    notice(pinNote, ok('«' + name + (remove ? '» — запись удалена.' : '» — теперь на первом месте.')))
     const buttons = pins.querySelectorAll('[data-remove]')
     const focusTarget = remove ? buttons[Math.min(index, buttons.length - 1)] : pins.querySelector('li strong')
     if (focusTarget && !remove) focusTarget.tabIndex = -1
@@ -328,27 +331,27 @@ function practice(panel, s, update) {
   const answer = find('.answer')
   const replay = find('.replay')
   const next = find('.continue')
-  next.textContent = trip ? 'Final challenge →' : 'Try the round trip →'
+  next.textContent = trip ? 'Самопроверка →' : 'Туда и обратно →'
   next.addEventListener('click', () => update(s.caseId + 1, true))
   function showSteps() {
     const visible = s.step >= 0
     find('.walk').hidden = !visible
-    replay.textContent = visible ? 'Close replay' : 'Worked replay'
+    replay.textContent = visible ? 'Закрыть разбор' : 'Разбор решения'
     replay.setAttribute('aria-expanded', String(visible))
     if (!visible) return
     const list = steps(s)
     const [heading, text] = list[s.step]
-    find('.explanation').innerHTML = `<small>Step ${s.step + 1} of ${list.length}</small><h4>${heading}</h4><p>${text}</p>${trip ? comparison(s.distance || 24) : ''}`
+    find('.explanation').innerHTML = `<small>Шаг ${s.step + 1} из ${list.length}</small><h4>${heading}</h4><p>${text}</p>${trip ? comparison(s.distance || 24) : ''}`
     find('.previous').disabled = s.step === 0
-    find('.next').textContent = s.step === list.length - 1 ? 'Back to question' : 'Next step'
+    find('.next').textContent = s.step === list.length - 1 ? 'К вопросу' : 'Следующий шаг'
   }
   function showGoal() {
     find('.inside').hidden = !s.open
     find('.goal').classList.toggle('covered', !s.open)
     reveal.setAttribute('aria-expanded', String(s.open))
-    reveal.textContent = s.open ? 'Cover again' : 'Reveal question'
-    prompt.textContent = !s.open ? 'Question covered' : trip ?
-      'What is the average speed for the entire round trip?' : 'What percentage of the electrical energy heats the water?'
+    reveal.textContent = s.open ? 'Скрыть вопрос' : 'Открыть вопрос'
+    prompt.textContent = !s.open ? 'Вопрос скрыт' : trip ?
+      'Какова средняя скорость за всю поездку туда и обратно?' : 'Сколько процентов затраченной электроэнергии пошло на нагрев воды?'
     showSteps()
   }
   showGoal()
@@ -416,12 +419,12 @@ function challenge(panel, s, update) {
   const p = problems[s.problem]
   const find = selector => panel.querySelector(selector)
   panel.innerHTML = `<section class="challenge">
-    <small>Independent check · ${s.problem + 1} of 2</small>
+    <small>Самопроверка · ${s.problem + 1} из 2</small>
     <h3 tabindex="-1">${p.name}</h3>
     <p>${p.text}</p>
     <form>
       <p><strong>${p.ask}</strong></p>
-      <div class="row">${field('Your answer', p.unit, 'answer')}<button class="primary">Check value</button></div>
+      <div class="row">${field('Твой ответ', p.unit, 'answer')}<button class="primary">Проверить число</button></div>
       <div class="reason"></div>
       ${statusLine}
     </form>
@@ -444,16 +447,16 @@ function challenge(panel, s, update) {
       find('.row button').hidden = true
       find('.reason').innerHTML = `<fieldset><legend>${p.why}</legend>
         ${p.options.map((o, i) => `<label><input type="radio" name="reason" value="${i}"><span>${o}</span></label>`).join('')}
-        </fieldset><button class="primary">Check reason</button>`
+        </fieldset><button class="primary">Проверить объяснение</button>`
       find('.reason input').focus()
       return
     }
     find('fieldset').disabled = true
     find('.reason button').hidden = true
     const outcome = find('.outcome')
-    outcome.innerHTML = `<h4 tabindex="-1">${s.problem ? 'Both checks complete' : 'Ice check complete'}</h4>
-      ${s.results.map((first, i) => `<p>${problems[i].name} · ${first ? 'Value and reason correct on first try' : 'Correct after retry'}</p>`).join('')}
-      ${s.problem ? '' : '<button type="button" class="primary">Next check →</button>'}`
+    outcome.innerHTML = `<h4 tabindex="-1">${s.problem ? 'Обе задачи решены' : 'Задача про лёд решена'}</h4>
+      ${s.results.map((first, i) => `<p>${problems[i].name} · ${first ? 'Число и объяснение верны с первой попытки' : 'Верно после повторной попытки'}</p>`).join('')}
+      ${s.problem ? '' : '<button type="button" class="primary">Следующая задача →</button>'}`
     find('.outcome h4').focus()
     if (!s.problem) find('.outcome button').addEventListener('click', () => {
       if (nextProblem(s)) {
@@ -469,11 +472,11 @@ export async function mount(root, ctx) {
   if (ctx.signal.aborted) return
   const states = titles.map((_, i) => start(i))
   root.innerHTML = `<div class="module">
-    <div class="switches" role="group" aria-label="Choose an activity">
+    <div class="switches" role="group" aria-label="Выбери задание">
       ${titles.map(() => '<button type="button"></button>').join('')}
     </div>
     ${titles.map(() => '<div class="panel" hidden></div>').join('')}
-    <div class="foot spread"><small></small><button type="button">Restart activity</button></div>
+    <div class="foot spread"><small></small><button type="button">Начать заново</button></div>
   </div>`
   const container = root.querySelector('.module')
   const buttons = container.querySelectorAll('.switches button')
@@ -492,8 +495,8 @@ export async function mount(root, ctx) {
     }
     const s = states[current]
     container.querySelector('.foot small').textContent = current === 2 ?
-      s.results.length + ' of 2 checks complete' : s.solved ?
-        (s.usedReplay ? 'Solved after opening replay' : 'Solved') : 'Reveal whenever you like.'
+      'Решено задач · ' + s.results.length + ' из 2' : s.solved ?
+        (s.usedReplay ? 'Решено с разбором' : 'Решено') : 'Вопрос можно открыть в любой момент.'
     buttons.forEach((b, i) => {
       const completed = states[i].solved || states[i].results.length === 2
       b.innerHTML = `<span>0${i + 1}</span> ${titles[i]}${completed ? ' ✓' : ''}`

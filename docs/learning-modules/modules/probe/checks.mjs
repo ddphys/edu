@@ -77,22 +77,22 @@ test('ambiguous evidence blocks a lucky guess even at the reading limit', () => 
   assert.deepEqual(fits(state), [2, 3])
   assert.equal(remaining(state), 0)
   assert.ok(measure(state, [2, 3]).error)
-  assert.match(decide(state, '2', 'zero').error, /Several/)
+  assert.match(decide(state, '2', 'zero').error, /Подходят несколько/)
   assert.equal(start().records.length, 0)
 })
 
 test('a contradicted model gets a specific reading and wrong explanations can be retried', () => {
   const state = log(log(start(), [0, 2]), [2, 3])
   assert.deepEqual(state.records.map(r => r.reading), [0, 12])
-  assert.match(decide(state, '3', 'zero').error, /predicts 0 V.*showed 12 V/)
+  assert.match(decide(state, '3', 'zero').error, /даёт 0 В.*показал 12 В/)
   for (const [choice, reason] of [['', 'zero'], ['8', 'zero'], ['2', 'none'], ['2', 'equal'], ['2', ''], ['2', 'unknown']]) {
     assert.ok(decide(state, choice, reason).error)
   }
-  assert.match(decide(state, '2', 'zero').message, /I = 0 A/)
+  assert.match(decide(state, '2', 'zero').message, /I = 0 А/)
 })
 
 test('decimal point and comma work, blank and malformed input differ from zero', () => {
-  for (const input of ['', ' ', null, undefined, '0 V', '1e1', 'Infinity', '-1', '3,4.0', '2.', 'NaN']) {
+  for (const input of ['', ' ', null, undefined, '0 В', '1e1', 'Infinity', '-1', '3,4.0', '2.', 'NaN']) {
     assert.equal(parseVolts(input), null)
   }
   assert.equal(parseVolts(' 0 '), 0)
@@ -117,7 +117,7 @@ test('6 V models agree on B and on the source but separate across A', () => {
   assert.deepEqual(fits(distinct), [1])
   assert.ok(decide(distinct, '1', 'sum').error)
   assert.ok(decide(distinct, '1', 'series').error)
-  assert.match(decide(distinct, '1', 'parallel').message, /each resistor drops 3 V/)
+  assert.match(decide(distinct, '1', 'parallel').message, /на каждом резисторе падает 3 В/)
   assert.deepEqual(start('load'), state)
 })
 
@@ -126,8 +126,8 @@ test('9 V transfer gives 3 V twice, with 6 V simultaneously on the other resisto
   assert.deepEqual(state.records.map(row => row.reading), [3, 3])
   assert.deepEqual(state.records[1].expected, [6, 3])
   const result = decide(state, '1', 'parallel')
-  assert.match(result.message, /4.5 V/)
-  assert.match(result.message, /other resistor drops 6 V/)
+  assert.match(result.message, /4\.5 В/)
+  assert.match(result.message, /другом резисторе падает 6 В/)
 })
 
 test('every unequal short span except the whole chain separates all three faults', () => {
@@ -185,13 +185,13 @@ test('mount handles keyboard, reset, new case, mode change, submission and abort
   dispatch('keydown', { node: '2' }, ' ')
   dispatch('keydown', { node: '0' }, 'Enter')
   dispatch('keydown', { action: 'measure' }, 'Enter')
-  assert.equal(get('.pr-digits').textContent, '0 V')
+  assert.equal(get('.pr-digits').textContent, '0 В')
   dispatch('click', { action: 'reset' })
-  assert.equal(get('.pr-budget').textContent, '2 readings left')
+  assert.equal(get('.pr-budget').textContent, '2 замера в запасе')
   dispatch('click', { action: 'new' })
   assert.match(get('.pr-body').innerHTML, /data-node="6"/)
   dispatch('click', { mode: '1' })
-  assert.equal(get('.pr-digits').textContent, '2 V')
+  assert.equal(get('.pr-digits').textContent, '2 В')
   dispatch('click', { node: '0' })
   dispatch('click', { node: '1' })
   assert.equal(get('.pr-forecast').hidden, false)
@@ -202,10 +202,10 @@ test('mount handles keyboard, reset, new case, mode change, submission and abort
   get('.pr-choice').value = '1'
   get('.pr-reason input:checked').value = 'parallel'
   dispatch('submit')
-  assert.equal(get('.pr-budget').textContent, 'Solved')
+  assert.equal(get('.pr-budget').textContent, 'Решено')
   dispatch('click', { action: 'retry' })
   assert.equal(get('.pr-answer').hidden, true)
-  assert.equal(get('.pr-budget').textContent, '1 reading left')
+  assert.equal(get('.pr-budget').textContent, '1 замер в запасе')
   controller.abort()
   assert.equal(events.size, 0)
 })

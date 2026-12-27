@@ -11,3 +11,7 @@
 .spectra .sp-plot svg{min-width:0}
 .spectra .sp-kicker{margin:16px 0;color:var(--accent);font-weight:bold}
 .spectra [hidden]{display:none}
+.spectra .sp-instrument svg text{fill:currentColor;font-size:13px}
+.spectra .sp-readout{display:flex;flex-wrap:wrap;gap:4px 16px}
+.spectra .sp-atoms>div{min-width:0}
+.spectra .sp-atoms span{font-size:.9em}

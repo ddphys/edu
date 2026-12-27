@@ -1,137 +1,137 @@
 // Each pair shares a situation. The learner judges one line at a time.
 const topics = {
   box: {
-    title: "Floating box",
-    setup: "A sealed, upright 2 L box of mass 1 kg floats at rest in water (1 kg/L). Its sides are vertical. Ignore air buoyancy.",
-    challenge: "Does the reason for the waterline hold up?",
-    fix: "Keep the original 1 L. Which rule also predicts the volume displaced if the total mass rises to 1.5 kg?",
+    title: "Плавающий ящик",
+    setup: "Герметичный ящик объёмом 2 л и массой 1 кг неподвижно плавает в воде плотностью 1 кг/л. Его стенки вертикальны. Пренебреги выталкивающей силой воздуха.",
+    challenge: "Верно ли объяснили, почему ящик погружён именно на такую глубину?",
+    fix: "Оставь исходный ответ 1 л. Какое правило позволит найти объём вытесненной воды и при увеличении общей массы до 1,5 кг?",
     choices: [
-      ["All boxes displace 1 L in water, even with the load.", "The load increases weight. What would increase the upward force?"],
-      ["Displaced water matches the total mass. With the load, that takes 1.5 L.", ""],
-      ["A sealed box always displaces its full 2 L.", "Only the submerged part excludes water. This box has room to sink deeper."]
+      ["Все ящики вытесняют 1 л воды даже с грузом.", "Груз увеличивает силу тяжести. За счёт чего вырастет выталкивающая сила?"],
+      ["Масса вытесненной воды равна общей массе ящика с грузом. Значит, с грузом ящик вытеснит 1,5 л.", ""],
+      ["Герметичный ящик всегда вытесняет все 2 л.", "Воду вытесняет только погружённая часть ящика. Он ещё может погрузиться глубже."]
     ],
-    replacement: "At rest, buoyancy balances weight, so displaced water has the same mass as the box.",
-    reveal: "Both get 1 L. Only the mass balance works with a load. At 1.5 kg, the box displaces 1.5 L of water and sits three quarters under.",
-    prompt: "What changes if I put a weight on the lid?",
+    replacement: "В покое сила Архимеда уравновешивает силу тяжести, поэтому масса вытесненной воды равна массе ящика.",
+    reveal: "Оба рассуждения дают 1 л. С грузом работает только правило равенства масс. При массе 1,5 кг ящик вытесняет 1,5 л воды и погружается на три четверти.",
+    prompt: "Что изменится, если положить на крышку груз?",
     transfer: {
-      title: "Change the liquid",
-      setup: "The original 1 kg, 2 L box floats freely at rest in oil of density 0.8 kg/L. Ignore air buoyancy.",
-      field: "Volume of oil displaced (L)", max: 2, answer: 1.25,
-      wrong: "Use mass = density × volume. How many litres of oil give the displaced mass you need?",
-      question: "Why does the waterline move?",
+      title: "Заменим жидкость",
+      setup: "Тот же ящик массой 1 кг и объёмом 2 л свободно плавает в масле плотностью 0,8 кг/л и остаётся в покое. Пренебреги выталкивающей силой воздуха.",
+      field: "Объём вытесненного масла (л)", max: 2, answer: 1.25,
+      wrong: "Масса равна произведению плотности на объём. Сколько литров масла дадут нужную массу?",
+      question: "Почему изменилась глубина погружения?",
       options: [
-        ["Less dense oil needs more volume to supply the same displaced mass.", ""],
-        ["The box loses mass in oil, so it rises.", "Changing liquid does not remove any material from the box."],
-        ["Half the box stays submerged in any liquid.", "One litre of this oil weighs less than a kilogram of water. Would it balance the box?"]
+        ["Плотность масла меньше, поэтому для той же массы нужен больший объём.", ""],
+        ["В масле ящик теряет массу и всплывает выше.", "При замене жидкости ящик не теряет вещество."],
+        ["В любой жидкости ящик погружается наполовину.", "Литр этого масла легче килограмма воды. Хватит ли выталкивающей силы, чтобы удержать ящик?"]
       ],
-      solution: "The oil displaced must still have mass 1 kg. Dividing 1 kg by 0.8 kg/L gives 1.25 L, or 62.5% of the box."
+      solution: "Масса вытесненного масла по-прежнему должна быть 1 кг. Делим 1 кг на 0,8 кг/л и получаем 1,25 л, или 62,5 % объёма ящика."
     }
   },
   throw: {
-    title: "At the peak",
-    setup: "A ball is thrown straight up near Earth. After release it touches nothing. Ignore air resistance and buoyancy. Take g = 9.8 m/s².",
-    challenge: "Which fact determines acceleration at the very top?",
-    fix: "Replace only the link between the observation and the acceleration.",
+    title: "В верхней точке",
+    setup: "У поверхности Земли мяч бросили вертикально вверх. После броска мяч ни с чем не соприкасается. Пренебреги сопротивлением и выталкивающей силой воздуха. Прими g = 9,8 м/с².",
+    challenge: "От чего зависит ускорение в самой верхней точке?",
+    fix: "Исправь только объяснение того, как из наблюдения получить ускорение.",
     choices: [
-      ["A pause in motion switches off gravity.", "Gravity also acts on objects at rest. What would cancel it here?"],
-      ["The upward push from the hand still acts.", "The hand lost contact at release. Identify a force acting now."],
-      ["Gravity is the only force, so the net force determines the acceleration.", ""]
+      ["На миг мяч останавливается, и сила тяжести исчезает.", "Сила тяжести действует и на неподвижные тела. Что могло бы её уравновесить здесь?"],
+      ["Рука по-прежнему толкает мяч вверх.", "Мяч уже оторвался от руки. Какая сила действует сейчас?"],
+      ["Действует только сила тяжести. Она и есть равнодействующая, которая определяет ускорение.", ""]
     ],
-    replacement: "Only gravity acts. By F = ma the acceleration follows the net force.",
-    reveal: "Both predict 9.8 m/s² downward. Only gravity supplies a force here. A ball held still also has zero speed, but the hand balances gravity, giving zero acceleration.",
-    prompt: "How is the top of the flight different from resting in your hand?",
+    replacement: "Действует только сила тяжести. Согласно F = ma ускорение направлено так же, как равнодействующая сил.",
+    reveal: "Оба получили 9,8 м/с² вниз. Здесь действует только сила тяжести. У мяча, который держат неподвижно, скорость тоже равна нулю, но рука уравновешивает силу тяжести, поэтому ускорение нулевое.",
+    prompt: "Чем мяч в верхней точке полёта отличается от мяча, который неподвижно лежит на ладони?",
     transfer: {
-      title: "Around a bend",
-      setup: "A car follows a level circular track at constant speed. At the rightmost point it travels straight up the map. The centre is to its left.",
-      question: "What is its acceleration at this instant?",
+      title: "На повороте",
+      setup: "Машина едет по горизонтальной окружности с постоянной по модулю скоростью. В крайней правой точке она движется по карте строго вверх. Центр окружности слева.",
+      question: "Каково ускорение машины в этот момент?",
       options: [
-        ["Zero, because the speed is steady.", "Compare the directions of travel just before and just after this point."],
-        ["Left, because the velocity turns towards the centre.", ""],
-        ["Up the map, because that is where the car is moving.", "Acceleration along the motion would increase speed. Which part of velocity changes?"],
-        ["Right, because the car tends to fly out.", "An outward change of velocity would bend the path away from the centre."]
+        ["Нулевое, ведь модуль скорости постоянен.", "Сравни направления движения прямо перед этой точкой и сразу после неё."],
+        ["Влево, ведь вектор скорости поворачивается к центру.", ""],
+        ["Вверх по карте, куда едет машина.", "Ускорение вдоль движения увеличивало бы модуль скорости. Что меняется в векторе скорости?"],
+        ["Вправо, ведь машину выносит наружу.", "Если бы изменение скорости было направлено наружу, траектория отклонялась бы от центра."]
       ],
-      solution: "The speed stays fixed while the velocity changes direction. The acceleration points inward, to the left on this map."
+      solution: "Модуль скорости постоянен, а её направление меняется. Ускорение направлено к центру, на этой карте — влево."
     }
   },
   cart: {
-    title: "Returning cart",
-    setup: "From 0 m a cart moves at 2 m/s to +4 m in 2 s. It reverses instantly and returns at the same speed by 4 s. Take outward as positive.",
-    challenge: "Check the segment after the turn against the chosen vertical axis.",
-    fix: "Keep the first segment. Choose the return segment on the position graph.",
+    title: "Тележка возвращается",
+    setup: "Тележка едет от отметки 0 м со скоростью 2 м/с и за 2 с достигает отметки +4 м. Она мгновенно разворачивается и с той же по модулю скоростью возвращается к моменту 4 с. Считай начальное направление положительным.",
+    challenge: "Проверь участок после разворота. Учти, что отложено по вертикальной оси.",
+    fix: "Оставь первый отрезок. Выбери, как изобразить обратную поездку на графике координаты.",
     choices: [
-      ["Slope down from 4 m to 0 m as the cart returns.", ""],
-      ["Stay flat at 4 m because the speed stays constant.", "A flat position graph means zero velocity. Is the cart parked?"],
-      ["Climb to 8 m because the wheels keep turning.", "That counts all travel. Where is the cart relative to the start?"]
+      ["Провести отрезок вниз от 4 м до 0 м по мере возвращения тележки.", ""],
+      ["Провести горизонталь на уровне 4 м, ведь модуль скорости не меняется.", "Горизонтальный участок графика координаты означает нулевую скорость. Тележка стоит?"],
+      ["Продолжить подъём до 8 м, ведь колёса всё ещё крутятся.", "Так мы учитываем весь путь. А где тележка относительно старта?"]
     ],
-    replacement: "Position falls by 2 m each second on the way back, ending at 0 m.",
-    reveal: "The second rise belongs on the distance graph. The cart covers 8 m in all, yet its final position is 0 m. The outward segments match.",
-    prompt: "Where is the cart at 4 s, and how far have its wheels rolled?",
+    replacement: "На обратном пути координата каждую секунду уменьшается на 2 м и в конце равна 0 м.",
+    reveal: "Второй подъём нужен на графике пути. Всего тележка проехала 8 м, а её конечная координата равна 0 м. До разворота графики совпадают.",
+    prompt: "Где тележка в момент 4 с и какой путь она проделала?",
     transfer: {
-      title: "Back to the ground",
-      setup: "A ball rises vertically from ground level to a height of 5 m, then drops straight back. Stop just before it touches the ground.",
-      field: "Total distance for the full flight (m)", max: null, answer: 10,
-      wrong: "Count the length of each leg, including the climb.",
-      question: "After the peak, what happens to the two graphs against time?",
+      title: "Обратно на землю",
+      setup: "Мяч поднялся вертикально с земли на высоту 5 м и упал обратно. Рассмотри полёт до самого касания земли.",
+      field: "Весь путь за время полёта (м)", max: null, answer: 10,
+      wrong: "Сложи длины всех участков, включая подъём.",
+      question: "Как изменятся графики высоты и пути с течением времени после верхней точки?",
       options: [
-        ["Both fall because the ball descends.", "A downward step adds path length. Can it erase an earlier step?"],
-        ["Both rise because the ball speeds up.", "Height measures how far above ground the ball is."],
-        ["Height falls while total distance rises.", ""]
+        ["Оба пойдут вниз, ведь мяч падает.", "Движение вниз добавляет путь. Может ли оно отменить уже пройденный участок?"],
+        ["Оба пойдут вверх, ведь мяч разгоняется.", "Высота показывает, как далеко мяч от земли по вертикали."],
+        ["Высота уменьшится, а путь увеличится.", ""]
       ],
-      solution: "Height returns to 0 m. Distance grows throughout the descent and reaches 5 m + 5 m = 10 m at landing."
+      solution: "Высота снова станет равна 0 м. Путь растёт всё время спуска и при приземлении составит 5 м + 5 м = 10 м."
     }
   }
 };
 
 export const scripts = [
   {
-    topic: "box", name: "Liv", bad: 1, claim: 1,
-    lines: ["This box displaces 1 L of water.", "That’s because every floating box sits halfway under.", "Half of this box’s 2 L is 1 L."],
-    hints: ["The 1 L prediction is accurate. Listen for the reason.", "", "The arithmetic is valid for this particular box."],
-    miss: "Half fits this box by coincidence. Floating imposes a force balance.",
-    other: "Sam", argument: "The weight of displaced water must balance the box’s weight.", valid: true,
-    contrast: "Archimedes’ principle gives the upward force. At rest it balances the weight."
+    topic: "box", name: "Лив", bad: 1, claim: 1,
+    lines: ["Ящик вытесняет 1 л воды.", "Ведь любой плавающий ящик погружается ровно наполовину.", "Половина от 2 л — это 1 л."],
+    hints: ["Ответ 1 л верен. Прислушайся к объяснению.", "", "Для этого ящика расчёт верен."],
+    miss: "Этот ящик погрузился наполовину случайно. Чтобы он плавал в покое, силы должны уравновешивать друг друга.",
+    other: "Сэм", argument: "Вес вытесненной воды должен быть равен весу ящика.", valid: true,
+    contrast: "Закон Архимеда даёт выталкивающую силу. В покое она уравновешивает силу тяжести."
   },
   {
-    topic: "throw", name: "Sam", bad: -1, claim: 2,
-    lines: ["The ball has zero speed at the peak.", "The hand is no longer touching it.", "Only gravity acts, so its force determines the acceleration."],
-    hints: ["In a vertical throw the velocity passes through zero as it reverses.", "The hand can push only during contact.", "With air effects excluded, no other force acts."],
-    other: "Liv", argument: "Zero speed at the peak is enough to determine the acceleration.", valid: false,
-    contrast: "Zero speed alone tells us nothing about the net force."
+    topic: "throw", name: "Сэм", bad: -1, claim: 2,
+    lines: ["В верхней точке скорость мяча равна нулю.", "Рука уже не касается мяча.", "Действует только сила тяжести, поэтому она и определяет ускорение мяча."],
+    hints: ["При вертикальном броске скорость в момент смены направления проходит через ноль.", "Рука может толкать мяч только при контакте.", "Влиянием воздуха пренебрегаем, других сил нет."],
+    other: "Лив", argument: "Чтобы определить ускорение, достаточно знать, что в верхней точке скорость равна нулю.", valid: false,
+    contrast: "По одной лишь нулевой скорости нельзя судить о равнодействующей сил."
   },
   {
-    topic: "cart", name: "Liv", axis: "Position", bad: 2, claim: 2,
-    lines: ["I’m plotting position against time.", "The first segment rises from 0 m to 4 m.", "I keep drawing upward to 8 m because the cart keeps moving."],
-    hints: ["Position is measured from the start, outward positive.", "The cart reaches +4 m at 2 s.", ""],
-    miss: "The rising segment counts the return trip as positive displacement.",
-    other: "Sam", argument: "On a distance graph I add the return leg, so the line rises to 8 m.", valid: true,
-    contrast: "Distance adds the lengths of both legs, regardless of direction."
+    topic: "cart", name: "Лив", axis: "Координата", bad: 2, claim: 2,
+    lines: ["Строю график зависимости координаты от времени.", "Первый отрезок идёт вверх от 0 м до 4 м.", "Веду линию дальше вверх до 8 м, ведь тележка продолжает ехать."],
+    hints: ["Координату отсчитываем от старта. Начальное направление положительное.", "За 2 с тележка достигает отметки +4 м.", ""],
+    miss: "Восходящий отрезок означал бы, что и на обратном пути проекция перемещения положительна.",
+    other: "Сэм", argument: "На графике пути я прибавляю обратный участок, поэтому линия поднимается до 8 м.", valid: true,
+    contrast: "Путь — сумма длин обоих участков независимо от направления."
   },
   {
-    topic: "box", name: "Sam", bad: -1, claim: 1,
-    lines: ["The box stays at rest.", "Buoyancy balances weight, so the displaced water has mass 1 kg.", "At 1 kg/L that takes 1 L of water."],
-    hints: ["The setup states the box floats at rest.", "Buoyancy equals the weight of the displaced liquid. Both masses experience the same g.", "Divide 1 kg by 1 kg/L to get 1 L."],
-    other: "Liv", argument: "Every floating box must sit halfway under.", valid: false,
-    contrast: "The fraction depends on the box’s average density relative to the liquid."
+    topic: "box", name: "Сэм", bad: -1, claim: 1,
+    lines: ["Ящик остаётся в покое.", "Сила Архимеда уравновешивает силу тяжести, значит, масса вытесненной воды равна 1 кг.", "При плотности 1 кг/л это 1 л воды."],
+    hints: ["По условию ящик плавает неподвижно.", "Сила Архимеда равна весу вытесненной жидкости. Для ящика и воды значение g одинаково.", "Раздели 1 кг на 1 кг/л и получишь 1 л."],
+    other: "Лив", argument: "Любой плавающий ящик должен погружаться наполовину.", valid: false,
+    contrast: "Доля погружённого объёма зависит от отношения средней плотности ящика к плотности жидкости."
   },
   {
-    topic: "throw", name: "Liv", bad: 2, claim: 2,
-    lines: ["The ball reverses direction at the top.", "Its instantaneous speed there is zero.", "That zero speed alone determines its acceleration."],
-    hints: ["Gravity turns the ascent into a descent.", "The vertical velocity must pass through zero at the turn.", ""],
-    miss: "The speed at one instant cannot tell us how fast velocity changes.",
-    other: "Sam", argument: "With only gravity acting, the net force sets the acceleration.", valid: true,
-    contrast: "After release there is no support force. Use the force that remains."
+    topic: "throw", name: "Лив", bad: 2, claim: 2,
+    lines: ["В верхней точке мяч меняет направление движения.", "Его мгновенная скорость там равна нулю.", "Одной этой нулевой скорости достаточно, чтобы определить ускорение."],
+    hints: ["Из-за силы тяжести подъём сменяется падением.", "При смене направления вертикальная скорость должна пройти через ноль.", ""],
+    miss: "Скорость в один момент времени не показывает, как быстро она меняется.",
+    other: "Сэм", argument: "Действует только сила тяжести, поэтому она и есть равнодействующая, определяющая ускорение.", valid: true,
+    contrast: "После броска опора исчезает. Учти оставшуюся силу."
   },
   {
-    topic: "cart", name: "Sam", axis: "Distance", bad: -1, claim: 2,
-    lines: ["I’m plotting total distance against time.", "The first segment rises from 0 m to 4 m.", "I add the return leg too, so the graph rises to 8 m."],
-    hints: ["Total distance tracks the whole path travelled.", "The outward leg is 4 m long.", "Returning adds another 4 m to the path."],
-    other: "Liv", argument: "On a position graph I add the return leg too, so the line rises to 8 m.", valid: false,
-    contrast: "Return velocity is negative. Position decreases back to the origin."
+    topic: "cart", name: "Сэм", axis: "Путь", bad: -1, claim: 2,
+    lines: ["Строю график зависимости пути от времени.", "Первый отрезок идёт вверх от 0 м до 4 м.", "Прибавляю и обратный участок, поэтому график поднимается до 8 м."],
+    hints: ["Путь учитывает всю длину пройденной траектории.", "До разворота тележка проехала 4 м.", "Возвращение добавляет к пути ещё 4 м."],
+    other: "Лив", argument: "На графике координаты я тоже прибавляю обратный участок, поэтому линия поднимается до 8 м.", valid: false,
+    contrast: "На обратном пути проекция скорости отрицательна. Координата уменьшается до нуля."
   }
 ];
 
 export function start(index = 0, paired = false) {
-  if (!Number.isInteger(index) || !scripts[index]) throw new RangeError("Unknown script");
+  if (!Number.isInteger(index) || !scripts[index]) throw new RangeError("Неизвестный сценарий");
   return { index, paired: paired === true, stage: "write", line: 0, fixed: false,
     early: [], missed: false, note: "", tone: "" };
 }
@@ -146,15 +146,15 @@ export function readNumber(raw) {
 
 export function checkTransfer(topic, choice, raw) {
   const test = topics[topic]?.transfer;
-  if (!test) return "Choose a case.";
+  if (!test) return "Выбери задачу.";
   if (test.field) {
     const n = readNumber(raw);
-    if (n === null) return "Enter one number. Use a point or comma for decimals.";
-    if (n < 0) return "A volume or path length cannot be negative.";
-    if (test.max && n > test.max) return "The box can displace at most its full 2 L.";
+    if (n === null) return "Введи одно число. Дробную часть отдели точкой или запятой.";
+    if (n < 0) return "Объём и путь не могут быть отрицательными.";
+    if (test.max && n > test.max) return "Ящик может вытеснить не больше своего объёма — 2 л.";
     if (n !== test.answer) return test.wrong;
   }
-  return Number.isInteger(choice) && test.options[choice] ? test.options[choice][1] : "Choose one explanation.";
+  return Number.isInteger(choice) && test.options[choice] ? test.options[choice][1] : "Выбери одно объяснение.";
 }
 
 export function step(state, action, choice, raw) {
@@ -174,12 +174,12 @@ export function step(state, action, choice, raw) {
     }
     if (next.missed && !fixed && (action === "stop" || line === script.lines.length - 1)) {
       return { ...next, stage: "miss", tone: "retry",
-        note: (action === "stop" ? "The break came earlier. " : "") +
-          "You passed line " + (script.bad + 1) + ". " + script.miss };
+        note: (action === "stop" ? "Ошибка была раньше. " : "") +
+          "Пропущена ошибка в строке " + (script.bad + 1) + ". " + script.miss };
     }
     if (action === "stop") {
       if (!next.early.includes(line)) next.early = [...next.early, line];
-      return error("Line " + (line + 1) + " holds. " + script.hints[line]);
+      return error("Строка " + (line + 1) + " верна. " + script.hints[line]);
     }
     return advance();
   }
@@ -187,14 +187,14 @@ export function step(state, action, choice, raw) {
     return { ...next, line: script.bad, stage: "repair" };
   if (stage === "repair" && action === "replace") {
     const item = Number.isInteger(choice) && topic.choices[choice];
-    if (!item) return error("Choose a replacement first.");
+    if (!item) return error("Сначала выбери замену.");
     if (item[1]) return error(item[1]);
-    return { ...advance(), fixed: true, tone: "ok", note: "Line " + (line + 1) + " repaired. The other lines stay as written." };
+    return { ...advance(), fixed: true, tone: "ok", note: "Строка " + (line + 1) + " исправлена. Остальные строки оставляем как есть." };
   }
   if (stage === "compare" && action === "judge") {
     if (typeof choice !== "boolean") return state;
-    if (choice !== script.valid) return error("Look again. " + script.contrast);
-    return { ...next, stage: "reveal", tone: "ok", note: script.other + "’s reason " + (choice ? "works. " : "breaks. ") + script.contrast };
+    if (choice !== script.valid) return error("Проверь ещё раз. " + script.contrast);
+    return { ...next, stage: "reveal", tone: "ok", note: script.other + " рассуждает " + (choice ? "верно. " : "неверно. ") + script.contrast };
   }
   if (stage === "reveal" && action === "try") return { ...next, stage: "transfer" };
   if (stage === "transfer" && action === "check") {
@@ -213,14 +213,14 @@ export async function mount(root,ctx){
  const btn=(k,label,n='')=>`<button data-action="${k}" value="${n}">${label}</button>`
  const picks=(k,o)=>o.map(([text],i)=>btn(k,text,i)).join('')
  const board=a.lines.slice(0,s.line+1).map((line,i)=>`<li>${i===a.bad&&s.fixed?t.replacement:line}</li>`).join('')
- root.innerHTML=`<label>Scene <select>${scripts.map((v,i)=>`<option value="${i}" ${i===s.index?'selected':''}>${i+1} · ${topics[v.topic].title} / ${v.name}</option>`).join('')}</select></label>${btn('pair',s.paired?'Switch to solo':'Work in pairs')}<h3>${a.name} · ${t.title} ${a.axis||''}</h3><p>${t.setup}</p><p>${t.challenge}</p>${s.paired?`<p>Reader, pause after each line. Partner, explain your decision. ${t.prompt}</p>`:''}<ol>${board}</ol>`+({
- write:btn('pass','Accept line')+btn('stop','Stop the pencil'),
- repair:`<p>${t.fix}</p>`+picks('replace',t.choices),miss:btn('rewind','Return to the first error'),
- compare:`<p>${a.other} says “${a.argument}” Does the reasoning work?</p>`+btn('judge','Yes',1)+btn('judge','No',0),
- reveal:`<p>${t.reveal}</p>`+btn('try','Try a different case'),
+ root.innerHTML=`<label>Сцена <select>${scripts.map((v,i)=>`<option value="${i}" ${i===s.index?'selected':''}>${i+1} · ${topics[v.topic].title} / ${v.name}</option>`).join('')}</select></label>${btn('pair',s.paired?'Решать самостоятельно':'Работать в паре')}<h3>${a.name} · ${t.title}${a.axis?' · '+a.axis:''}</h3><p>${t.setup}</p><p>${t.challenge}</p>${s.paired?`<p>Если читаешь вслух, делай паузу после каждой строки. Если слушаешь, объясняй своё решение. ${t.prompt}</p>`:''}<ol>${board}</ol>`+({
+ write:btn('pass','Принять строку')+btn('stop','Остановить карандаш'),
+ repair:`<p>${t.fix}</p>`+picks('replace',t.choices),miss:btn('rewind','К первой ошибке'),
+ compare:`<p>${a.other} говорит</p><blockquote>${a.argument}</blockquote><p>Верно ли это рассуждение?</p>`+btn('judge','Да',1)+btn('judge','Нет',0),
+ reveal:`<p>${t.reveal}</p>`+btn('try','Решить похожую задачу'),
  transfer:`<h4>${x.title}</h4><p>${x.setup}</p>${x.field?`<label>${x.field} <input inputmode="decimal"></label>`:''}<p>${x.question}</p>`+picks('check',x.options),
- done:`<p>Early stops ${s.early.length} · missed error ${s.missed?'yes':'no'}</p>`+btn('next','Next scene')
- })[s.stage]+`<p role="status">${s.note}</p>`+btn('reset','Restart')
+ done:`<p>Преждевременных остановок — ${s.early.length} · ошибка пропущена — ${s.missed?'да':'нет'}</p>`+btn('next','Следующая сцена')
+ })[s.stage]+`<p role="status">${s.note}</p>`+btn('reset','Начать заново')
  }
  root.onchange=e=>{if(e.target.tagName==='SELECT'){s=start(+e.target.value,s.paired);show()}}
  root.onclick=e=>{

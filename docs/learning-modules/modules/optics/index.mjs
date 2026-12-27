@@ -1,6 +1,6 @@
 // All bench distances are in cm. The screen position D is measured from the lamp.
 function requireNumber(value, low, high) {
-  if (!Number.isFinite(value) || value < low || value > high) throw new RangeError("Outside the instrument range");
+  if (!Number.isFinite(value) || value < low || value > high) throw new RangeError("Значение вне диапазона прибора");
 }
 
 export function readNumber(raw) {
@@ -33,7 +33,7 @@ export function bench(f = 20, u = 30, D = 60) {
 }
 
 export function adjust(b, key, value) {
-  if (!["u", "D", "f"].includes(key) || !Number.isInteger(value)) throw new RangeError("Use a whole slider mark");
+  if (!["u", "D", "f"].includes(key) || !Number.isInteger(value)) throw new RangeError("Выбери целую отметку шкалы");
   const next = { ...b, [key]: value };
   if (key === "D") next.u = Math.min(next.u, value - 5);
   return bench(next.f, next.u, next.D);
@@ -70,7 +70,7 @@ export function transferCheck(caseName, first, reason, second) {
     if (a !== 4 || b !== 4) return "spots";
     return reason === "opposite" ? "passed" : "reason";
   }
-  throw new RangeError("Unknown problem");
+  throw new RangeError("Неизвестная задача");
 }
 
 export function spot(f, distance) {
@@ -80,7 +80,7 @@ export function spot(f, distance) {
 }
 
 export function newFilm(secret) {
-  if (![10, 15].includes(secret)) throw new RangeError("Unknown lens");
+  if (![10, 15].includes(secret)) throw new RangeError("Неизвестная линза");
   return { secret, distance: 12, diameter: null, solved: false };
 }
 
@@ -100,7 +100,7 @@ function fmt(x, digits = 2) {
   if (x !== 0 && Math.abs(x) < 0.5 * 10 ** -digits) return "<0.01";
   return String(+x.toFixed(digits)).replace("-", "−");
 }
-const cm = x => fmt(x) + " cm";
+const cm = x => fmt(x) + " см";
 
 function line(x, y, X, Y, cls) {
   return `<line class="${cls}" x1="${x}" y1="${y}" x2="${X}" y2="${Y}"/>`;
@@ -158,13 +158,13 @@ export function diagram(b, width) {
     line(S, Y(rayHeight(b, -1, D)), S, Y(rayHeight(b, 1, D)), "spot");
   const projected = visible ? arrow(X(image), mid, Y(-v / u), virtual ? "ghost" : "image-arrow") : "";
   const off = visible || kind === "parallel" ? "" :
-    label(virtual ? 8 : w-8, mid-14, virtual ? "← Image" : "Image →", "outside", virtual ? "start" : "end");
+    label(virtual ? 8 : w-8, mid-14, virtual ? "← Изображение" : "Изображение →", "outside", virtual ? "start" : "end");
   const svg = grid(w,h) + line(0,mid,w,mid,"axis") +
     `<svg x="0" y="30" width="${w}" height="${h-60}" viewBox="0 30 ${w} ${h-60}" overflow="hidden">${screen}${rays}${lens(L,mid,sy+8)}${arrow(A,mid,Y(1),"lamp")}${projected}${marks}${off}</svg>` +
-    label(A,20,"Lamp","warm") + label(S,20,"Screen") +
+    label(A,20,"Лампа","warm") + label(S,20,"Экран") +
     line(20,h-27,w-20,h-27,"tick") + ticks +
     `<path class="cursor" d="M${L} ${h-27}l-5 -7h10Z"/>` +
-    label(L,h-39,"Lens","cool");
+    label(L,h-39,"Линза","cool");
   return { svg, h, visible };
 }
 
@@ -189,13 +189,13 @@ function filmDrawing(film, w) {
     const size = f ? spot(f,distance) : diameter;
     svg += line(X(distance),y-r-10,X(distance),y+r+10,"screen");
     if (!f) svg += label((start + X(distance))/2,y+5,"?","warm");
-    svg += label(start, y-r-15, f ? cm(f) : "Lens", "cool");
+    svg += label(start, y-r-15, f ? cm(f) : "Линза", "cool");
     svg += label(X(distance),y-r-15,cm(distance),"");
     const cx = w*0.83;
     svg += `<circle class="film-ring" cx="${cx}" cy="${y}" r="${r+5}"/>`;
     if (size === null) svg += label(cx,y+5,"?");
     else svg += `<circle class="disk" cx="${cx}" cy="${y}" r="${Math.max(1.8,r*size/12)}"/>`;
-    svg += label(cx,y+r+20,size === null ? "Unexposed" : size === 0 ? "Point" : fmt(size)+" mm","warm");
+    svg += label(cx,y+r+20,size === null ? "Нет снимка" : size === 0 ? "Точка" : fmt(size)+" мм","warm");
   });
   return {svg, h};
 }
@@ -216,154 +216,154 @@ function display(key) {
 
 function layout() {
   return `<div class="instrument">
-    <div class="modes" role="group" aria-label="Activity">
-      <button data-mode="bench" aria-pressed="true">1 · Focus</button>
-      <button data-mode="proof" aria-pressed="false">2 · Prove</button>
-      <button data-mode="film" aria-pressed="false">3 · One exposure</button>
+    <div class="modes" role="group" aria-label="Задание">
+      <button data-mode="bench" aria-pressed="true">1 · Фокус</button>
+      <button data-mode="proof" aria-pressed="false">2 · Вывод</button>
+      <button data-mode="film" aria-pressed="false">3 · Один кадр</button>
     </div>
     <section data-panel="bench">
       <div class="lead">
-        <h3>Can you focus the lamp?</h3>
-        <button data-act="reset-bench">Reset bench</button>
+        <h3>Сможешь получить резкое изображение лампы?</h3>
+        <button data-act="reset-bench">Сбросить настройки</button>
       </div>
-      <p>Pick a lamp-to-screen distance. Slide the converging lens until the rays from the lamp tip meet on the screen. Keep the focal length fixed for each attempt.</p>
-      <div class="presets" role="group" aria-label="Bench presets with a 20 cm lens">
-        <span>Set the rail</span>
-        ${[60,90,80].map(d => `<button data-rail="${d}">${d} cm</button>`).join("")}
+      <p>Выбери расстояние от лампы до экрана. Двигай собирающую линзу, пока лучи от верхушки лампы не сойдутся на экране. В пределах одной попытки не меняй фокусное расстояние.</p>
+      <div class="presets" role="group" aria-label="Готовые настройки для линзы с фокусным расстоянием 20 см">
+        <span>Длина скамьи</span>
+        ${[60,90,80].map(d => `<button data-rail="${d}">${d} см</button>`).join("")}
       </div>
       <div class="view">
         ${display("bench")}
         <div class="meters">
-          <div>Image <b data-val="kind"></b></div>
-          <div>From lens · v <b data-val="v"></b></div>
-          <div>Tip blur Ø <b data-val="blur"></b></div>
+          <div>Изображение <b data-val="kind"></b></div>
+          <div>От линзы · v <b data-val="v"></b></div>
+          <div>Ø пятна <b data-val="blur"></b></div>
         </div>
       </div>
       <p class="caption" data-val="description"></p>
       <div class="controls">
-        ${slider("u","Lens position u",5,55)}
-        ${slider("f","Focal length f",5,30)}
-        ${slider("D","Screen position D",40,120)}
+        ${slider("u","Положение линзы u",5,55)}
+        ${slider("f","Фокусное расстояние f",5,30)}
+        ${slider("D","Положение экрана D",40,120)}
       </div>
       <div class="actions">
-        <button class="primary" data-act="focus">Check focus</button>
-        <button data-act="impossible">No position works</button>
-        <button data-mode="proof">Prove the limit →</button>
+        <button class="primary" data-act="focus">Проверить фокус</button>
+        <button data-act="impossible">Решения нет</button>
+        <button data-mode="proof">Доказать условие →</button>
       </div>
       ${notice("bench")}
       <div class="actions exact" hidden>
-        <button data-root="0">Set exact position</button><button data-root="1">Set second position</button>
+        <button data-root="0">Точное положение</button><button data-root="1">Второе положение</button>
       </div>
       <details>
-        <summary>Read the diagram and measurements</summary>
-        <p>Horizontal marks are in cm from the lamp. The blue lens has two focal points F. Heights are enlarged. The gold arrow is the lamp and the pale arrow marks its image. A dashed arrow means a virtual image. Dotted lines trace rays backward or continue them with the screen removed.</p>
-        <p>For a 1 cm lamp and a 2 cm aperture, the bright strip shows the diameter of the lamp tip’s spot. The view clips large spots. The thin-lens rule is 1/f = 1/u + 1/v. Positive v points right. The screen is D − u from the lens. Sharp focus requires v = D − u.</p>
-        <p>Sliders move in 1 cm steps and keep the lens at least 5 cm from each end. Shortening the rail may move the lens. Exact positions use the full calculation. Their slider thumb sits on the nearest mark. Readouts round to two decimals. The view expands left for virtual images.</p>
+        <summary>Как читать схему и показания</summary>
+        <p>Горизонтальная шкала показывает расстояние от лампы в сантиметрах. У синей линзы два фокуса F. Масштаб по вертикали увеличен. Золотая стрелка — лампа, светлая — её изображение. Штриховая стрелка обозначает мнимое изображение. Пунктирные линии продолжают лучи назад или вперёд за убранный экран.</p>
+        <p>Высота лампы 1 см, диаметр отверстия линзы 2 см. Яркая полоска показывает диаметр пятна от верхушки лампы. Крупные пятна видны не целиком. Формула тонкой линзы 1/f = 1/u + 1/v. Положительное направление v — вправо. От линзы до экрана D − u. Для резкости нужно v = D − u.</p>
+        <p>Шаг ползунков 1 см. Линза всегда не ближе 5 см к краям. При уменьшении длины скамьи линза может сдвинуться. Точные положения рассчитываются без округления, а ползунок встаёт на ближайшую отметку. Показания округлены до двух знаков после запятой. Для мнимых изображений схема расширяется влево.</p>
       </details>
     </section>
     <section data-panel="proof" hidden>
-      <div class="lead"><h3>Rule out every lens position</h3><button data-act="reset-proof">Retry proof</button></div>
-      <p>The lamp and screen are 60 cm apart. The focal length is 20 cm. Could a position between slider marks work?</p>
+      <div class="lead"><h3>Докажи, что подходящего положения нет</h3><button data-act="reset-proof">Попробовать снова</button></div>
+      <p>От лампы до экрана 60 см. Фокусное расстояние 20 см. Может ли решение лежать между делениями шкалы?</p>
       <div class="equation">
-        <span>At real focus, u and v are positive and D = u + v.</span>
+        <span>Для действительного изображения на экране u и v положительны, D = u + v.</span>
         <strong>1/u + 1/v = 1/f <span>⇒</span> uv = fD</strong>
-        <span>Compare the required product with what fits on the rail.</span>
+        <span>Сравни нужное произведение с наибольшим возможным на этой скамье.</span>
         <strong>D² − 4uv = (u − v)² ≥ 0</strong>
       </div>
       <div class="questions">
-        <label>What does the square prove?
+        <label>Что следует из неотрицательности квадрата?
           <select name="bound">
-            <option value="">Choose a bound</option>
-            <option value="minimum">uv ≥ D²/4, least at u = v</option>
-            <option value="maximum">uv ≤ D²/4, greatest at u = v</option>
-            <option value="strict">uv &lt; D²/4, always strictly less</option>
+            <option value="">Выбери неравенство</option>
+            <option value="minimum">uv ≥ D²/4, минимум при u = v</option>
+            <option value="maximum">uv ≤ D²/4, максимум при u = v</option>
+            <option value="strict">uv &lt; D²/4, всегда строго меньше</option>
           </select>
         </label>
-        ${decimal("minimum","Shortest rail for f = 20 cm","cm")}
+        ${decimal("minimum","Минимальная длина скамьи при f = 20 см","см")}
       </div>
-      <button class="primary" data-act="prove">Check proof</button>
+      <button class="primary" data-act="prove">Проверить доказательство</button>
       ${notice("proof")}
       <div data-unlock="proof" hidden>
-        <p>At 60 cm the lens needs uv = 1,200 cm². The best split gives only 30 × 30 = 900 cm². Finer steps cannot help. At 80 cm, u = v = 40 cm works. On a longer rail the product rises from zero past fD and falls back to zero, giving two solutions.</p>
+        <p>При длине 60 см нужно uv = 1200 см². Но максимум равен всего 30 × 30 = 900 см². Уменьшение шага не поможет. При длине 80 см подходит u = v = 40 см. На более длинной скамье произведение растёт от нуля, превышает fD и снова падает до нуля. Получаются два решения.</p>
         <div class="comparison">
-          <div>60 cm rail <span>900 / 1,200 cm²</span></div><div class="track"><span></span></div>
-          <div>80 cm rail <span>1,600 / 1,600 cm²</span></div><div class="track full"><span></span></div>
-          <small>Greatest possible product / required product</small>
+          <div>Скамья 60 см <span>900 / 1200 см²</span></div><div class="track"><span></span></div>
+          <div>Скамья 80 см <span>1600 / 1600 см²</span></div><div class="track full"><span></span></div>
+          <small>Максимальное произведение / нужное произведение</small>
         </div>
-        <h3>Now use a 1 m rail</h3>
-        <p>Choose the longest focal length that still produces a sharp real image. Why is your limit attainable?</p>
+        <h3>Теперь длина скамьи 1 м</h3>
+        <p>Найди наибольшее фокусное расстояние, при котором ещё можно получить резкое действительное изображение. Почему эта граница достижима?</p>
         <div class="questions">
-          ${decimal("longest","Greatest focal length","cm")}
-          <label>Justification
+          ${decimal("longest","Наибольшее фокусное расстояние","см")}
+          <label>Обоснование
             <select name="why">
-              <option value="">Choose a reason</option>
-              <option value="single">The screen must be one f away</option>
-              <option value="equal">u = v = 2f reaches the product bound</option>
-              <option value="near">Move the lamp very close to the lens</option>
+              <option value="">Выбери причину</option>
+              <option value="single">Экран нужно поставить на расстоянии f от линзы</option>
+              <option value="equal">При u = v = 2f произведение максимально</option>
+              <option value="near">Поднести лампу вплотную к линзе</option>
             </select>
           </label>
         </div>
-        <button class="primary" data-act="apply">Check the 1 m case</button>
+        <button class="primary" data-act="apply">Проверить для 1 м</button>
         ${notice("apply")}
-        <button data-mode="film">Try one exposure →</button>
+        <button data-mode="film">Перейти к съёмке →</button>
       </div>
     </section>
     <section data-panel="film" hidden>
-      <div class="lead"><h3>Identify the hidden lens</h3><button data-act="reset-film">New film</button></div>
-      <p>A parallel beam 12 mm across fills a converging lens with f = 10 or 15 cm. Place one sheet behind it. The film records only spot diameter. Which position lets you tell the lenses apart?</p>
+      <div class="lead"><h3>Определи, какая линза установлена</h3><button data-act="reset-film">Новая плёнка</button></div>
+      <p>Параллельный пучок диаметром 12 мм заполняет собирающую линзу с f = 10 или 15 см. Поставь за ней один лист фотоплёнки. Плёнка фиксирует только диаметр пятна. Где её поставить, чтобы различить линзы?</p>
       <div class="view">${display("film")}</div>
-      <div class="presets" role="group" aria-label="Film distance behind lens">
-        <span>Film distance</span>
-        ${[10,12,15].map(d => `<button data-distance="${d}">${d} cm</button>`).join("")}
+      <div class="presets" role="group" aria-label="Расстояние от линзы до плёнки за ней">
+        <span>До плёнки</span>
+        ${[10,12,15].map(d => `<button data-distance="${d}">${d} см</button>`).join("")}
       </div>
-      <button class="primary" data-act="expose">Expose film</button>
+      <button class="primary" data-act="expose">Сделать снимок</button>
       ${notice("exposure")}
       <div data-unlock="identify" hidden>
-        <label>What can the spot establish?
+        <label>Что можно узнать по пятну?
           <select name="identity">
-            <option value="">Choose a conclusion</option>
-            <option value="10">Only the 10 cm lens fits</option>
-            <option value="15">Only the 15 cm lens fits</option>
-            <option value="either">Either lens fits</option>
+            <option value="">Выбери вывод</option>
+            <option value="10">Подходит только линза с f = 10 см</option>
+            <option value="15">Подходит только линза с f = 15 см</option>
+            <option value="either">Подходят обе линзы</option>
           </select>
         </label>
-        <button class="primary" data-act="identify">Check conclusion</button>
+        <button class="primary" data-act="identify">Проверить вывод</button>
         ${notice("identity")}
       </div>
       <div data-unlock="film" hidden>
         <div class="equation">
-          <span>Similar triangles give the spot diameter at distance d.</span>
-          <strong>Diameter = 12 mm × |1 − d/f|</strong>
-          <span>At 12 cm one beam has crossed its focus and the other is still converging. Both give 2.4 mm. Film at 10 or 15 cm gives a point for just one lens.</span>
+          <span>Из подобия треугольников найдём диаметр пятна на расстоянии d.</span>
+          <strong>Диаметр = 12 мм × |1 − d/f|</strong>
+          <span>На расстоянии 12 см один пучок уже прошёл фокус, а другой ещё сходится. Оба дают пятно диаметром 2,4 мм. На расстоянии 10 или 15 см только одна линза даст точку.</span>
         </div>
-        <h3>Swap the lens for a concave mirror</h3>
-        <p>A 12 mm parallel beam reflects back toward a detector 16 cm in front of the mirror. It samples the reflected beam without blocking the incoming light. Use the same triangle rule along the reflected path.</p>
+        <h3>Замени линзу вогнутым зеркалом</h3>
+        <p>Параллельный пучок диаметром 12 мм отражается к датчику в 16 см перед зеркалом. Датчик измеряет отражённый пучок, не перекрывая падающий свет. Примени то же правило подобия вдоль пути отражённых лучей.</p>
         <div class="questions pair">
-          ${decimal("short","Spot for f = 12 cm","mm")}
-          ${decimal("long","Spot for f = 24 cm","mm")}
+          ${decimal("short","Ø пятна при f = 12 см","мм")}
+          ${decimal("long","Ø пятна при f = 24 см","мм")}
         </div>
-        <label>Can one diameter identify the mirror?
+        <label>Можно ли определить зеркало по одному диаметру?
           <select name="direction">
-            <option value="">Choose a reason</option>
-            <option value="different">Yes, different focal lengths always give different sizes</option>
-            <option value="opposite">No, equal widths occur on opposite sides of focus</option>
-            <option value="point">No, the detector sees two point images</option>
+            <option value="">Выбери причину</option>
+            <option value="different">Да, при разных f диаметры всегда разные</option>
+            <option value="opposite">Нет, по обе стороны фокуса возможен один диаметр</option>
+            <option value="point">Нет, датчик видит две точки</option>
           </select>
         </label>
-        <button class="primary" data-act="mirror">Check mirror prediction</button>
+        <button class="primary" data-act="mirror">Проверить прогноз для зеркала</button>
         ${notice("mirror")}
       </div>
-      <p class="caption">Ideal paraxial optics. Ignore diffraction, aberrations and detector thickness. The circle outlines the incoming beam. A dot represents a point.</p>
+      <p class="caption">Идеальная модель для лучей вблизи оптической оси. Пренебреги дифракцией, аберрациями и толщиной датчика. Окружность показывает границу падающего пучка. Точка обозначает точечное изображение.</p>
     </section>
   </div>`;
 }
 
 function describe(b) {
-  if (b.kind === "parallel") return "u = f. The outgoing rays are parallel. The image is at infinity, so no finite screen can catch it.";
-  if (b.kind === "virtual") return "u < f. Only the backward extensions meet. The upright virtual image cannot be projected.";
-  if (b.sharp) return "Sharp. The inverted image lands on the screen, " + cm(b.s) + " behind the lens.";
-  return "The inverted image forms " + cm(Math.abs(b.v - b.s)) +
-    (b.v > b.s ? " beyond the screen if you remove it." : " before the screen. The rays have crossed.");
+  if (b.kind === "parallel") return "u = f. После линзы лучи параллельны. Изображение бесконечно далеко, поэтому ни на каком конечном расстоянии экран его не поймает.";
+  if (b.kind === "virtual") return "u < f. Пересекаются только продолжения лучей назад. Прямое мнимое изображение нельзя получить на экране.";
+  if (b.sharp) return "Изображение резкое и перевёрнутое. Экран находится в " + cm(b.s) + " за линзой.";
+  return "Перевёрнутое изображение получается в " + cm(Math.abs(b.v - b.s)) +
+    (b.v > b.s ? " за экраном, если его убрать." : " перед экраном. Лучи уже пересеклись.");
 }
 
 export async function mount(root, ctx) {
@@ -390,10 +390,10 @@ export async function mount(root, ctx) {
     const w = Math.max(280, Math.min(1100, Math.round(plot.clientWidth || root.clientWidth || 320)));
     const pic = mode === "bench" ? diagram(b, w) : filmDrawing(film, w);
     const alt = mode === "bench" ?
-      `Lamp at zero, lens at ${cm(b.u)}, focal length ${cm(b.f)}, screen at ${cm(b.D)}. ${describe(b)} Tip blur diameter ${cm(b.blur)}.` :
-      `Film ${cm(film.distance)} behind the lens. ` + (film.diameter === null ? "Unexposed." :
-        film.solved ? `For the 10 and 15 cm lenses, diameters are ${fmt(spot(10,film.distance))} and ${fmt(spot(15,film.distance))} mm respectively.` :
-          `Diameter ${fmt(film.diameter)} mm.`);
+      `Лампа на нулевой отметке, линза на отметке ${cm(b.u)}, фокусное расстояние ${cm(b.f)}, экран на отметке ${cm(b.D)}. ${describe(b)} Диаметр пятна от верхушки лампы ${cm(b.blur)}.` :
+      `Плёнка в ${cm(film.distance)} за линзой. ` + (film.diameter === null ? "Снимка пока нет." :
+        film.solved ? `Для линз с фокусным расстоянием 10 и 15 см диаметры равны ${fmt(spot(10,film.distance))} и ${fmt(spot(15,film.distance))} мм соответственно.` :
+          `Диаметр ${fmt(film.diameter)} мм.`);
     plot.setAttribute("viewBox", `0 0 ${w} ${pic.h}`);
     plot.setAttribute("aria-label", alt);
     plot.innerHTML = pic.svg;
@@ -410,7 +410,7 @@ export async function mount(root, ctx) {
     for (const btn of all("[data-rail]")) {
       btn.setAttribute("aria-pressed", String(+btn.dataset.rail === b.D && b.f === 20));
     }
-    setText("kind", b.kind === "parallel" ? "At infinity" : b.kind === "virtual" ? "Virtual" : b.sharp ? "Sharp" : "Real");
+    setText("kind", b.kind === "parallel" ? "На бесконечности" : b.kind === "virtual" ? "Мнимое" : b.sharp ? "Резкое" : "Действительное");
     setText("v", b.v === Infinity ? "∞" : cm(b.v));
     setText("blur", cm(b.blur));
     setText("description", describe(b));
@@ -421,19 +421,19 @@ export async function mount(root, ctx) {
 
   function checkBench(action) {
     if (claim(b, action)) {
-      if (action === "impossible") say("bench", "Correct. No lens position works here. Prove why in step 2, or try a longer rail.", true);
-      else say("bench", b.roots.length === 1 ? "Focused. This midpoint is the only solution. Can you prove why?" :
-        "Focused. Swap the object and image distances to find a second position.", true);
+      if (action === "impossible") say("bench", "Верно. Здесь ни одно положение не подойдёт. Докажи это на шаге 2 или попробуй более длинную скамью.", true);
+      else say("bench", b.roots.length === 1 ? "Изображение резкое. Единственное решение — середина скамьи. Сможешь это доказать?" :
+        "Изображение резкое. Поменяй местами расстояния от линзы до предмета и до изображения, чтобы найти второе положение.", true);
     } else if (b.roots.length === 0) {
-      say("bench", "The spot still has width. Try moving the lens, or decide whether any position can work.");
+      say("bench", "У пятна ещё есть ширина. Сдвинь линзу или реши, возможно ли здесь получить резкое изображение.");
     } else {
       const between = !Number.isInteger(b.roots[0]);
-      const intro = action === "impossible" ? "A position does work." : "The rays miss their target.";
-      say("bench", intro + (between ? " The solutions fall between slider marks. Set an exact position below." :
-        " Look for u × (D − u) = f × D. Try the midpoint first."));
+      const intro = action === "impossible" ? "Подходящее положение есть." : "Лучи не сходятся на экране.";
+      say("bench", intro + (between ? " Решения лежат между делениями. Выбери точное положение ниже." :
+        " Ищи u × (D − u) = f × D. Сначала проверь середину."));
       if (between) {
         get(".exact").hidden = false;
-        for (const btn of all("[data-root]")) btn.textContent = "Set u ≈ " + cm(b.roots[+btn.dataset.root]);
+        for (const btn of all("[data-root]")) btn.textContent = "Задать u ≈ " + cm(b.roots[+btn.dataset.root]);
       }
     }
   }
@@ -446,10 +446,10 @@ export async function mount(root, ctx) {
     }
     const shutter = get('[data-act="expose"]');
     shutter.disabled = exposed;
-    shutter.textContent = exposed ? "Film used" : "Expose film";
+    shutter.textContent = exposed ? "Плёнка использована" : "Сделать снимок";
     show("identify", exposed);
     show("film", film.solved);
-    say("exposure", exposed ? `At ${cm(film.distance)} the film recorded ${film.diameter === 0 ? "a point (0 mm)" : "a " + fmt(film.diameter) + " mm spot"}.` : "", true);
+    say("exposure", exposed ? `На расстоянии ${cm(film.distance)} плёнка зафиксировала ${film.diameter === 0 ? "точку (0 мм)" : "пятно диаметром " + fmt(film.diameter) + " мм"}.` : "", true);
     field("identity").disabled = film.solved;
     get('[data-act="identify"]').disabled = film.solved;
     draw();
@@ -472,10 +472,10 @@ export async function mount(root, ctx) {
   function checkProof() {
     const result = proofCheck(answer("bound"), answer("minimum"));
     const messages = {
-      missing: "Choose an inequality and enter a distance in cm.",
-      bound: "Subtract the nonnegative square from D². What remains is 4uv. The square can be zero.",
-      distance: "Substitute fD for uv in uv ≤ D²/4, then divide by positive D. Use f = 20 cm.",
-      proved: "Correct. fD ≤ D²/4 gives D ≥ 4f. Equality requires u = v = 2f. The shortest rail is 80 cm."
+      missing: "Выбери неравенство и введи расстояние в см.",
+      bound: "Вычти неотрицательный квадрат из D². Останется 4uv. Квадрат может быть равен нулю.",
+      distance: "Подставь fD вместо uv в uv ≤ D²/4 и раздели на положительное D. Возьми f = 20 см.",
+      proved: "Верно. Из fD ≤ D²/4 следует D ≥ 4f. Равенство достигается при u = v = 2f. Минимальная длина скамьи 80 см."
     };
     show("proof", result === "proved");
     say("proof", messages[result], result === "proved");
@@ -486,13 +486,13 @@ export async function mount(root, ctx) {
       transferCheck("mirror", answer("short"), answer("direction"), answer("long")) :
       transferCheck("bench", answer("longest"), answer("why"));
     const messages = {
-      missing: "Complete every measurement and choose a reason. Use numbers without units.",
-      length: "Convert 1 m to 100 cm. Solve 100 cm ≥ 4f for the largest f.",
-      spots: "Use 16 cm for d in both ratios. Multiply each absolute difference from 1 by 12 mm.",
-      reason: mirror ? "Compare the signs of 1 − 16/12 and 1 − 16/24 before taking absolute values." :
-        "The limiting rail makes (u − v)² zero. Which split does that require?",
-      passed: mirror ? "Correct. The signed ratios are −⅓ and +⅓. Both spots span 4 mm, so diameter alone cannot identify the mirror." :
-        "Correct. With f = 25 cm the lens sits 50 cm from each end. Any longer focal length would need more than 1 m."
+      missing: "Заполни все поля и выбери обоснование. Вводи числа без единиц измерения.",
+      length: "Переведи 1 м в 100 см. Из неравенства 100 см ≥ 4f найди наибольшее f.",
+      spots: "В обоих отношениях возьми d = 16 см. Умножь модуль разности между 1 и каждым отношением на 12 мм.",
+      reason: mirror ? "Сравни знаки выражений 1 − 16/12 и 1 − 16/24 до вычисления модулей." :
+        "При минимальной длине скамьи (u − v)² = 0. Как тогда соотносятся u и v?",
+      passed: mirror ? "Верно. До взятия модуля получаются −⅓ и +⅓. У обоих пятен диаметр 4 мм. По одному диаметру зеркало не определить." :
+        "Верно. При f = 25 см от линзы до каждого края по 50 см. При большем фокусном расстоянии понадобится скамья длиннее 1 м."
     };
     say(mirror ? "mirror" : "apply", messages[result], result === "passed");
   }
@@ -544,13 +544,13 @@ export async function mount(root, ctx) {
       film = filmStep(film, "identify", answer("identity"));
       if (film.solved) {
         updateFilm();
-        say("identity", film.distance === 12 ? "Correct. The measurement is ambiguous. Try a new film at a more revealing distance or tackle the mirror below." :
-          "Correct. The other lens would produce a different diameter. Compare the two paths above.", true);
+        say("identity", film.distance === 12 ? "Верно. Измерение не даёт однозначного ответа. Возьми новую плёнку и выбери другое расстояние или переходи к задаче с зеркалом." :
+          "Верно. С другой линзой диаметр отличался бы. Сравни пути лучей на схемах выше.", true);
         field("short").focus();
       } else {
-        say("identity", !answer("identity") ? "Choose an inference first." : film.distance === 12 ?
-          "Test both possibilities. Compare |1 − 12/10| with |1 − 12/15|. Can a diameter reveal which way the rays travel across the axis?" :
-          "At d = f the rays meet at a point. A nonzero diameter rules that focal length out.");
+        say("identity", !answer("identity") ? "Сначала выбери вывод." : film.distance === 12 ?
+          "Проверь обе возможности. Сравни |1 − 12/10| и |1 − 12/15|. Можно ли по диаметру понять, в какую сторону лучи пересекают ось?" :
+          "При d = f лучи сходятся в точке. Ненулевой диаметр исключает это фокусное расстояние.");
       }
     }
   }

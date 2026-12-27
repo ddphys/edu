@@ -8,7 +8,7 @@ function number(value) {
 }
 
 function volts(value) {
-  return number(value) + ' V'
+  return number(value) + ' В'
 }
 
 function spanName([a, b]) {
@@ -24,36 +24,36 @@ export function start(mode = 'open', extra = false) {
   if (mode === 'load') {
     const a = extra ? 2 : 1
     const models = [
-      model([a, a / 2], Infinity, 'I · Ideal meter', 'B = ' + a / 2 + ' kΩ'),
-      model([a, a], a, 'II · ' + a + ' kΩ meter', 'B = ' + a + ' kΩ')
+      model([a, a / 2], Infinity, 'I · Идеальный прибор', 'B = ' + a / 2 + ' кОм'),
+      model([a, a], a, 'II · ' + a + ' кОм', 'B = ' + a + ' кОм')
     ]
     Object.assign(state, {
-      supply: extra ? 9 : 6, actual: 1, models, budget: 1, labels: [a + ' kΩ', '? kΩ'],
-      title: 'Which meter explains the readings?',
-      task: 'Both models fit the reading across B. Choose one more span and predict both readings before testing it.',
-      conditions: 'A = ' + a + ' kΩ. The same meter moves between spans. Its input resistance is infinite in I and ' + a + ' kΩ in II.'
+      supply: extra ? 9 : 6, actual: 1, models, budget: 1, labels: [a + ' кОм', '? кОм'],
+      title: 'Какой вольтметр даёт такие показания?',
+      task: 'Для резистора B обе модели дают одинаковые показания. Выбери ещё один участок и предскажи напряжение для каждой модели до измерения.',
+      conditions: 'A = ' + a + ' кОм. Вольтметр переносят с участка на участок. Его входное сопротивление в модели I бесконечно, а в модели II равно ' + a + ' кОм.'
     })
     state.records.push(observe(state, [1, 2]))
     return state
   }
-  if (mode !== 'open' && mode !== 'short') throw new RangeError('Unknown investigation')
+  if (mode !== 'open' && mode !== 'short') throw new RangeError('Неизвестный опыт')
   const open = mode === 'open'
   const values = open ? Array(extra ? 6 : 4).fill(1000) : (extra ? [20, 20, 20] : [10, 20, 30])
   const models = values.map((_, fault) => model(
     values.map((r, i) => i === fault ? (open ? Infinity : 0) : r / 1000),
-    Infinity, (open ? 'Open ' : 'Short ') + letter(fault)
+    Infinity, (open ? 'Обрыв ' : 'КЗ ') + letter(fault)
   ))
   const proof = !open && extra
   const budget = open ? (extra ? 3 : 2) : 1
   return Object.assign(state, {
     supply: open && extra ? 18 : 12, models, budget, proof, actual: extra ? 1 : 2,
-    labels: values.map(v => v === 1000 ? '1 kΩ' : v + ' Ω'),
-    title: open ? 'Find the open in ' + budget + ' readings or fewer.'
-      : proof ? 'Can one reading always locate the short?' : 'Locate the short with one reading.',
-    task: open ? 'One resistor has infinite resistance. Choose a span that splits the suspects.'
-      : proof ? 'Test one span. Decide whether any pair of nodes can distinguish all three faults.'
-        : 'One resistor has become a perfect short. Choose a span that gives a different voltage for every possible fault.',
-    conditions: 'The labels show healthy values. Exactly one ' + (open ? 'open (∞ Ω)' : 'short (0 Ω)') + '. Ideal meter (∞ Ω).'
+    labels: values.map(v => v === 1000 ? '1 кОм' : v + ' Ом'),
+    title: open ? 'Найди обрыв максимум за ' + budget + ' измерения.'
+      : proof ? 'Всегда ли одного измерения хватает, чтобы найти короткое замыкание?' : 'Найди короткое замыкание за одно измерение.',
+    task: open ? 'Сопротивление одного резистора бесконечно. Выбери участок, который разделит возможные места обрыва на две группы.'
+      : proof ? 'Проверь один участок. Реши, есть ли пара узлов, позволяющая различить все три неисправности.'
+        : 'Один резистор замкнут накоротко. Выбери участок, на котором при каждой из трёх неисправностей напряжение будет разным.',
+    conditions: 'Подписаны сопротивления исправных резисторов. В цепи ровно одно повреждение — ' + (open ? 'обрыв (∞ Ом)' : 'короткое замыкание (0 Ом)') + '. Вольтметр идеальный (∞ Ом).'
   })
 }
 
@@ -64,7 +64,7 @@ function validSpan(state, pair) {
 
 export function predict(state, candidate, pair) {
   if (!validSpan(state, pair) || !Number.isInteger(candidate) || !state.models[candidate]) {
-    throw new RangeError('Choose a model and two distinct nodes in source order.')
+    throw new RangeError('Выбери модель и два разных узла по порядку от плюса источника.')
   }
   const { r, meter } = state.models[candidate]
   const [a, b] = pair
@@ -115,56 +115,56 @@ export function chooseNode(pair, index) {
 
 // Failed attempts leave the evidence and allowance intact.
 export function measure(state, pair, guesses = []) {
-  if (state.done || remaining(state) <= 0) return { error: 'No readings left. Review the evidence or retry this case.' }
-  if (!validSpan(state, pair)) return { error: 'Select two different numbered nodes.' }
+  if (state.done || remaining(state) <= 0) return { error: 'Измерения закончились. Изучи результаты или попробуй ещё раз.' }
+  if (!validSpan(state, pair)) return { error: 'Выбери два разных узла по номерам.' }
   if (state.records.some(row => row.pair[0] === pair[0] && row.pair[1] === pair[1])) {
-    return { error: 'This reading is already in the table. Choose another span.' }
+    return { error: 'Это измерение уже есть в таблице. Выбери другой участок.' }
   }
   const record = observe(state, pair)
   if (state.mode === 'load') {
     const values = [0, 1].map(i => parseVolts(guesses[i]))
     if (values.some(v => v === null || v > state.supply)) {
-      return { error: 'Enter two voltages from 0 to ' + volts(state.supply) + '. Use a point or comma for decimals.' }
+      return { error: 'Введи два значения напряжения от 0 до ' + volts(state.supply) + '. Дробную часть отдели точкой или запятой.' }
     }
     if (!same(values[0], record.expected[0])) {
-      return { error: 'Recheck I. The ideal meter draws no current. Use the fraction of total series resistance inside the span.' }
+      return { error: 'Проверь модель I. Через идеальный вольтметр ток не течёт. Найди долю сопротивления выбранного участка в общем сопротивлении цепи.' }
     }
     if (!same(values[1], record.expected[1])) {
       return { error: pair[1] - pair[0] === 2
-        ? 'Recheck II. The ideal source keeps its voltage across the full chain, even under load.'
-        : 'Recheck II. The meter and A are equal resistances in parallel. Halve A before using the divider.' }
+        ? 'Проверь модель II. Идеальный источник поддерживает напряжение на всей цепи даже под нагрузкой.'
+        : 'Проверь модель II. Вольтметр и A соединены параллельно, их сопротивления равны. Перед расчётом делителя раздели сопротивление A пополам.' }
     }
   }
   const next = { ...state, records: [...state.records, record] }
   const left = fits(next).length
-  let message = spanName(pair) + ' reads ' + volts(record.reading) + '. '
-  if (next.proof) message += 'Check whether two predictions coincide, even if the actual fault is clear.'
-  else if (left === 1) message += 'One model fits. Identify it and explain why.'
-  else if (!remaining(next)) message += left + ' models still fit. Retry with a span that separates them.'
-  else message += left + ' models still fit. Test a span containing some of those suspects.'
+  let message = spanName(pair) + ' — ' + volts(record.reading) + '. '
+  if (next.proof) message += 'Даже если неисправность очевидна, проверь, нет ли двух одинаковых прогнозов.'
+  else if (left === 1) message += 'Подходит одна модель. Укажи её и объясни почему.'
+  else if (!remaining(next)) message += 'Подходящих моделей — ' + left + '. Попробуй снова на участке, который позволит их различить.'
+  else message += 'Подходящих моделей — ' + left + '. Выбери участок, где возможна лишь часть этих неисправностей.'
   return { state: next, message }
 }
 
 function reasoning(state) {
   if (state.mode === 'open') return [
-    ['equal', 'The source voltage divides equally among all resistors.', 'Equal drops require equal finite resistances. One path here is broken.'],
-    ['zero', 'The open stops current, so intact resistors drop 0 V. Only a span crossing the open gets the source voltage.', ''],
-    ['none', 'Zero current makes every pair of nodes read 0 V.', 'The source still fixes a voltage between its terminals. Which part can sustain that voltage?']
+    ['equal', 'Напряжение источника делится поровну между всеми резисторами.', 'Равные падения напряжения требуют равных конечных сопротивлений. Здесь есть обрыв.'],
+    ['zero', 'Из-за обрыва ток не течёт, поэтому на исправных резисторах напряжение равно 0 В. Только на участке с обрывом оно равно напряжению источника.', ''],
+    ['none', 'При нулевом токе между любыми узлами будет 0 В.', 'Напряжение на клеммах источника сохраняется. На какой части цепи оно может падать?']
   ]
   if (state.mode === 'load') return [
-    ['parallel', 'The meter shunts the selected resistor. Moving it creates a different divider.', ''],
-    ['sum', 'The two readings must add to the supply, even when the meter moves.', 'The loop rule uses simultaneous drops. Does the same resistor stay in parallel with the meter?'],
-    ['series', 'The meter adds its resistance in series with the entire chain.', 'The meter shares both endpoints of the span. Which connection shares the same voltage?']
+    ['parallel', 'Вольтметр подключён параллельно выбранному резистору. Если перенести прибор, получится другой делитель напряжения.', ''],
+    ['sum', 'Сумма двух показаний должна равняться напряжению источника, даже если прибор переносили.', 'Правило для замкнутого контура относится к одновременным падениям напряжения. Прибор всё время подключён параллельно одному резистору?'],
+    ['series', 'Сопротивление прибора прибавляется последовательно ко всей цепи.', 'Прибор подключён к обоим концам участка. При каком соединении напряжение одинаково?']
   ]
   if (state.proof) return [
-    ['zero', 'A zero reading always singles out the short, so every test works.', 'A guarantee must cover the nonzero readings too. Compare the other two faults.'],
-    ['middle', 'The middle resistor is unique because it has two neighbours.', 'Series order cannot change the current. Compare the two outer faults.'],
-    ['tie', 'Two possible faults always lie on the same side of the inside/outside split. Equal resistors make their readings identical.', '']
+    ['zero', 'Нулевое показание всегда указывает на короткое замыкание, поэтому подойдёт любая проверка.', 'Гарантия должна распространяться и на ненулевые показания. Сравни две другие неисправности.'],
+    ['middle', 'Средний резистор особенный, ведь у него два соседа.', 'Порядок последовательного соединения не влияет на ток. Сравни замыкания двух крайних резисторов.'],
+    ['tie', 'Хотя бы два возможных места замыкания окажутся либо внутри участка, либо вне его. При равных сопротивлениях показания совпадут.', '']
   ]
   return [
-    ['same', 'Shorting any resistor leaves the same two-resistor total.', 'The healthy resistances differ. Subtract each possible shorted value from the total.'],
-    ['ratio', 'The short drops 0 V. Each other drop depends on its share of the remaining series resistance.', ''],
-    ['stop', 'A short stops current everywhere in the loop.', 'A short provides a zero-resistance path. The other two resistors still limit the current.']
+    ['same', 'При замыкании любого резистора общее сопротивление двух оставшихся одинаково.', 'У исправных резисторов разные сопротивления. По очереди вычти из суммы сопротивление каждого возможного замкнутого резистора.'],
+    ['ratio', 'На замкнутом резисторе напряжение равно 0 В. На каждом из остальных оно зависит от его доли в оставшемся сопротивлении цепи.', ''],
+    ['stop', 'Короткое замыкание прекращает ток во всей цепи.', 'При замыкании появляется путь с нулевым сопротивлением. Два других резистора по-прежнему ограничивают ток.']
   ]
 }
 
@@ -173,38 +173,38 @@ function explanation(state) {
   if (state.mode === 'load') {
     const v = state.supply
     const r = state.models[1].meter
-    return 'Model II fits. With no meter, each resistor drops ' + volts(v / 2) + '. The meter reduces the tested branch to ' +
-      number(r / 2) + ' kΩ, so it reads ' + volts(v / 3) + ' and the other resistor drops ' + volts(2 * v / 3) +
-      '. Moving the meter swaps these drops. The two ' + volts(v / 3) + ' readings belong to separate circuits.'
+    return 'Подходит модель II. Без прибора на каждом резисторе падает ' + volts(v / 2) + '. Прибор снижает сопротивление измеряемого участка до ' +
+      number(r / 2) + ' кОм и показывает ' + volts(v / 3) + ', а на другом резисторе падает ' + volts(2 * v / 3) +
+      '. При переносе прибора напряжения меняются местами. Оба показания по ' + volts(v / 3) + ' получены в разных схемах.'
   }
-  if (state.proof) return 'No single span guarantees it. Each intact resistor drops 6 V. One resistor can read 0 or 6 V, two can read 6 or 12 V, and all three always read 12 V. Three faults cannot give distinct results.'
+  if (state.proof) return 'Ни один участок не даёт гарантии. На каждом исправном резисторе падает 6 В. На одном резисторе можно получить 0 или 6 В, на двух — 6 или 12 В, а на всех трёх всегда 12 В. Различить все три неисправности нельзя.'
   const name = state.models[state.actual].name
   if (state.mode === 'open') {
-    const spans = state.records.map(row => spanName(row.pair) + ' ' + (row.reading ? 'includes' : 'excludes') + ' the break')
-    return name + ' is the only fit. ' + spans.join('. ') + '. With no closed path, I = 0 A and each intact drop IR = 0 V.'
+    const spans = state.records.map(row => spanName(row.pair) + ' ' + (row.reading ? 'содержит' : 'не содержит') + ' обрыв')
+    return name + ' — единственный вариант. ' + spans.join('. ') + '. Цепь разомкнута, поэтому I = 0 А. На каждом исправном резисторе IR = 0 В.'
   }
   const r = state.models[state.actual].r
   const ohms = list => Math.round(1000 * list.reduce((sum, v) => sum + v, 0))
   const inside = ohms(r.slice(...record.pair))
-  return name + ' is the only fit. Across ' + spanName(record.pair) + ', 12 V × ' + inside + ' Ω / ' + ohms(r) +
-    ' Ω = ' + volts(record.reading) + '. The other shorts predict different voltages.'
+  return name + ' — единственный вариант. На участке ' + spanName(record.pair) + ' напряжение равно 12 В × ' + inside + ' Ом / ' + ohms(r) +
+    ' Ом = ' + volts(record.reading) + '. Другие места замыкания дали бы иное напряжение.'
 }
 
 export function decide(state, choice, reason) {
-  if (state.done) return { error: 'This case is complete.' }
-  if (remaining(state) === state.budget) return { error: 'Take a reading first.' }
+  if (state.done) return { error: 'Задача уже решена.' }
+  if (remaining(state) === state.budget) return { error: 'Сначала измерь напряжение.' }
   const possible = fits(state)
-  if (!state.proof && possible.length > 1) return { error: 'Several models fit. ' +
-    (remaining(state) ? 'Use another reading to separate them.' : 'Retry with a different span. A guess cannot establish the fault.') }
+  if (!state.proof && possible.length > 1) return { error: 'Подходят несколько моделей. ' +
+    (remaining(state) ? 'Сделай ещё одно измерение, чтобы их различить.' : 'Попробуй другой участок. Догадка не доказывает, где неисправность.') }
   const option = reasoning(state).find(row => row[0] === reason)
-  if (!option || !choice) return { error: 'Choose a conclusion and a reason.' }
-  if (state.proof && choice !== 'no') return { error: 'Test your guarantee against all three possible faults. How many different readings can one span produce?' }
+  if (!option || !choice) return { error: 'Выбери вывод и обоснование.' }
+  if (state.proof && choice !== 'no') return { error: 'Проверь вывод для всех трёх неисправностей. Сколько разных показаний можно получить на одном участке?' }
   if (!state.proof && choice !== String(possible[0])) {
     const i = state.models.findIndex((_, id) => String(id) === choice)
-    if (i < 0) return { error: 'Choose a model from the list.' }
+    if (i < 0) return { error: 'Выбери модель из списка.' }
     const row = state.records.find(item => !same(item.expected[i], item.reading))
-    return { error: state.models[i].name + ' predicts ' + volts(row.expected[i]) + ' across ' + spanName(row.pair) +
-      '. The meter showed ' + volts(row.reading) + '. Check the other rows.' }
+    return { error: state.models[i].name + ' даёт ' + volts(row.expected[i]) + ' на участке ' + spanName(row.pair) +
+      '. Прибор показал ' + volts(row.reading) + '. Проверь остальные строки.' }
   }
   if (option[2]) return { error: option[2] }
   return { state: { ...state, done: true }, message: explanation(state) }
@@ -226,26 +226,26 @@ function diagram(state) {
     </g>`
   }).join('')
   const nodes = Array.from({ length: count + 1 }, (_, i) =>
-    `<g role="button" tabindex="0" aria-label="Node ${i}" aria-pressed="false" data-node="${i}" transform="translate(${x(i)} 168)">
+    `<g role="button" tabindex="0" aria-label="Узел ${i}" aria-pressed="false" data-node="${i}" transform="translate(${x(i)} 168)">
        <circle r="30" class="pr-hit"/><circle r="21" class="pr-ring"/>
        <circle r="15" class="pr-port"/><text y="6">${i}</text>
      </g>`).join('')
   const grid = Array.from({ length: 19 }, (_, i) => 'M' + (i * 24) + ' 0v286M0 ' + (i * 24) + 'h432').join('')
-  return `<svg viewBox="0 0 432 286" role="group" aria-label="Virtual voltmeter. Select two numbered nodes, then take a reading.">
+  return `<svg viewBox="0 0 432 286" role="group" aria-label="Виртуальный вольтметр. Выбери два узла по номерам и измерь напряжение.">
     <path d="${grid}" class="pr-grid"/>
     <path d="M210 262H30V168H402V262H222M210 246V278M222 253V271" class="pr-wire"/>
     <text x="192" y="255" class="pr-mark">+</text>
     <text x="240" y="255" class="pr-mark">−</text>
-    <text x="320" y="254" class="pr-source">${volts(state.supply)} DC</text>
+    <text x="320" y="254" class="pr-source">${volts(state.supply)} ⎓</text>
     ${resistors}
     <path class="pr-lead pr-plus"/><path class="pr-lead pr-minus"/>
-    <g class="pr-meter" role="button" tabindex="0" data-action="measure" aria-label="Take a voltage reading">
+    <g class="pr-meter" role="button" tabindex="0" data-action="measure" aria-label="Измерить напряжение">
       <rect x="88" y="12" width="256" height="91" rx="18" class="pr-outer"/>
       <rect x="94" y="17" width="244" height="79" rx="14" class="pr-shell"/>
       <rect x="108" y="29" width="150" height="52" rx="7" class="pr-screen"/>
-      <text x="183" y="66" class="pr-digits">— V</text>
+      <text x="183" y="66" class="pr-digits">— В</text>
       <circle cx="298" cy="55" r="26" class="pr-dial"/>
-      <text x="298" y="61" class="pr-read">Read</text>
+      <text x="298" y="61" class="pr-read">Пуск</text>
       <circle cx="127" cy="96" r="11" class="pr-socket pr-plus"/>
       <circle cx="305" cy="96" r="11" class="pr-socket pr-minus"/>
       <text x="127" y="102" class="pr-symbol">+</text>
@@ -256,10 +256,10 @@ function diagram(state) {
 }
 
 function spanOptions(state) {
-  let html = '<option value="">Select two nodes</option>'
+  let html = '<option value="">Выбери два узла</option>'
   for (let a = 0; a < state.labels.length; a++) {
     for (let b = a + 1; b <= state.labels.length; b++) {
-      html += `<option value="${a}-${b}">${a} to ${b} · ${spanName([a, b])}</option>`
+      html += `<option value="${a}-${b}">${a} — ${b} · ${spanName([a, b])}</option>`
     }
   }
   return html
@@ -267,35 +267,35 @@ function spanOptions(state) {
 
 function evidence(state) {
   const headers = state.records.map((row, i) =>
-    `<th scope="col">${state.mode === 'load' && !i ? 'Given ' : ''}${spanName(row.pair)}<strong>${volts(row.reading)}</strong></th>`).join('')
+    `<th scope="col">${state.mode === 'load' && !i ? 'Дано ' : ''}${spanName(row.pair)}<strong>${volts(row.reading)}</strong></th>`).join('')
   const survivors = fits(state)
   const rows = state.models.map((item, i) => {
     const live = survivors.includes(i)
     const cells = state.records.map(row => {
       const match = same(row.expected[i], row.reading)
       return `<td class="${match ? 'pr-match' : 'pr-miss'}">${volts(row.expected[i])}
-        <span aria-hidden="true">${match ? '✓' : '×'}</span><span class="pr-sr">${match ? 'matches' : 'differs'}</span></td>`
+        <span aria-hidden="true">${match ? '✓' : '×'}</span><span class="pr-sr">${match ? 'совпадает' : 'не совпадает'}</span></td>`
     }).join('')
     return `<tr><th scope="row">${item.name}${item.detail ? '<small>' + item.detail + '</small>' : ''}</th>
-      ${cells}<td class="${live ? 'pr-possible' : 'pr-out'}">${live ? 'Fits' : 'Out'}</td></tr>`
+      ${cells}<td class="${live ? 'pr-possible' : 'pr-out'}">${live ? 'Да' : 'Нет'}</td></tr>`
   }).join('')
-  return `<table><caption class="pr-sr">Measured voltage by span in the column headings. Model predictions below.</caption>
-    <thead><tr><th scope="col">Model</th>${headers}<th scope="col">Fit</th></tr></thead>
+  return `<table><caption class="pr-sr">В заголовках столбцов указаны измеренные напряжения на участках. Ниже — прогнозы моделей.</caption>
+    <thead><tr><th scope="col">Модель</th>${headers}<th scope="col">Подходит</th></tr></thead>
     <tbody>${rows}</tbody></table>`
 }
 
 function verdict(state) {
-  const options = state.proof ? '<option value="yes">Yes, a pair exists</option><option value="no">No pair guarantees it</option>'
+  const options = state.proof ? '<option value="yes">Да, такая пара есть</option><option value="no">Нет, гарантии нет</option>'
     : state.models.map((item, i) => `<option value="${i}">${item.name}</option>`).join('')
   // The host can mount more than one lab. Each form owns its radio group.
   return `<form class="pr-answer" hidden>
-    <label>${state.proof ? 'Can one pair always identify the short?' : 'Which model fits all readings?'}
-      <select class="pr-choice"><option value="">Choose a conclusion</option>${options}</select>
+    <label>${state.proof ? 'Можно ли одной парой узлов всегда определить место замыкания?' : 'Какая модель объясняет все показания?'}
+      <select class="pr-choice"><option value="">Выбери вывод</option>${options}</select>
     </label>
-    <fieldset><legend>What explains it?</legend>
+    <fieldset><legend>Чем это объясняется?</legend>
       ${reasoning(state).map(([key, text]) => `<label class="pr-reason"><input type="radio" name="pr-reason" value="${key}"><span>${text}</span></label>`).join('')}
     </fieldset>
-    <button class="primary" type="submit">Check reasoning</button>
+    <button class="primary" type="submit">Проверить обоснование</button>
   </form>`
 }
 
@@ -305,34 +305,34 @@ function caseView(state) {
     <p>${state.task}</p>
   </div>
   <div class="pr-layout">
-    <section class="pr-instrument" aria-label="Circuit">
+    <section class="pr-instrument" aria-label="Цепь">
       <div class="pr-board">
         ${diagram(state)}
         <div class="pr-selection"></div>
       </div>
       <div class="pr-controls">
-        <label>Span<select class="pr-span">${spanOptions(state)}</select></label>
+        <label>Участок<select class="pr-span">${spanOptions(state)}</select></label>
         ${state.mode === 'load' ? `<fieldset class="pr-forecast">
-        <legend>Predict the selected span</legend>
-        <div><label>I · Ideal (V)<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" class="pr-ideal"></label>
-          <label>II · Loaded (V)<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" class="pr-loaded"></label></div>
-        <details><summary>Divider hint</summary>
-          <p>Use V = supply × R<sub>span</sub> / (R<sub>span</sub> + R<sub>outside</sub>). In II, replace the span resistance with its parallel combination with the meter. Two equal resistances in parallel give half of one.</p>
+        <legend>Предскажи напряжение на участке</legend>
+        <div><label>I · Идеальный (В)<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" class="pr-ideal"></label>
+          <label>II · С нагрузкой (В)<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" class="pr-loaded"></label></div>
+        <details><summary>Подсказка о делителе</summary>
+          <p>Используй V = напряжение источника × R<sub>уч</sub> / (R<sub>уч</sub> + R<sub>ост</sub>). В модели II вместо сопротивления участка возьми общее сопротивление участка и параллельно подключённого прибора. Если два одинаковых резистора соединены параллельно, общее сопротивление вдвое меньше сопротивления каждого.</p>
         </details></fieldset>` : ''}
-        <button type="button" class="primary" data-action="measure">Take reading</button>
+        <button type="button" class="primary" data-action="measure">Измерить</button>
       </div>
       <div class="pr-warning" role="status" aria-atomic="true"></div>
-      <p class="pr-givens">Virtual DC circuit · Ideal source and wires, steady state, exact readings. ${state.conditions}</p>
-      <p class="pr-sr">From positive to negative, ${volts(state.supply)} across
-        ${state.labels.map((v, i) => letter(i) + ' ' + (v.startsWith('?') ? 'unknown' : v) + ' between nodes ' + i + ' and ' + (i+1)).join(', ')} in series.</p>
+      <p class="pr-givens">Модель цепи постоянного тока · Источник и провода идеальны. Режим установившийся, показания точные. ${state.conditions}</p>
+      <p class="pr-sr">Напряжение источника ${volts(state.supply)}. От плюса к минусу последовательно соединены
+        ${state.labels.map((v, i) => letter(i) + ' ' + (v.startsWith('?') ? 'сопротивление неизвестно' : v) + ' между узлами ' + i + ' и ' + (i+1)).join(', ')}.</p>
     </section>
-    <section class="pr-log" aria-label="Evidence and conclusion">
-      <div class="pr-line"><h4>Evidence</h4><span class="pr-budget"></span></div>
+    <section class="pr-log" aria-label="Результаты и вывод">
+      <div class="pr-line"><h4>Результаты</h4><span class="pr-budget"></span></div>
       <div class="pr-table"></div>
       <p class="pr-key"></p>
       <div class="pr-message" role="status" aria-atomic="true"></div>
       ${verdict(state)}
-      <button type="button" data-action="retry" hidden>Retry case</button>
+      <button type="button" data-action="retry" hidden>Повторить</button>
     </section>
   </div>`
 }
@@ -346,12 +346,12 @@ export async function mount(root, ctx) {
   const find = selector => root.querySelector(selector)
   const each = (selector, fn) => root.querySelectorAll(selector).forEach(fn)
   root.innerHTML = `<div class="pr-toolbar">
-    <div role="group" aria-label="Investigation" class="pr-modes">
-      ${['Find the open', 'Meter load', 'One short'].map((name, i) =>
+    <div role="group" aria-label="Опыт" class="pr-modes">
+      ${['Где обрыв?', 'Влияние прибора', 'Одно КЗ'].map((name, i) =>
         `<button type="button" data-mode="${i}">${name}</button>`).join('')}
     </div>
-    <div class="pr-tools"><button type="button" data-action="reset">Reset</button>
-      <button type="button" data-action="new">New case</button></div>
+    <div class="pr-tools"><button type="button" data-action="reset">Сбросить</button>
+      <button type="button" data-action="new">Новая задача</button></div>
     </div><div class="pr-body"></div>`
 
   function notice(message, kind = '') {
@@ -375,12 +375,12 @@ export async function mount(root, ctx) {
     }
     lead('.pr-lead.pr-plus', 127, pair[0])
     lead('.pr-lead.pr-minus', 305, pair[1])
-    const digits = recorded ? volts(recorded.reading) : '— V'
+    const digits = recorded ? volts(recorded.reading) : '— В'
     find('.pr-digits').textContent = digits
-    find('.pr-meter').setAttribute('aria-label', recorded ? 'Recorded ' + digits + ' across ' + spanName(pair) : 'Take a voltage reading')
+    find('.pr-meter').setAttribute('aria-label', recorded ? 'Измерено ' + digits + ' на участке ' + spanName(pair) : 'Измерить напряжение')
     find('.pr-selection').textContent = ready
-      ? 'Nodes ' + pair[0] + ' to ' + pair[1] + ' · ' + spanName(pair) + (recorded ? ' · ' + digits : ' · Ready')
-      : pair.length ? 'Node ' + pair[0] + ' selected · Choose a second node' : 'Select two numbered nodes or use Span'
+      ? 'Узлы ' + pair[0] + ' и ' + pair[1] + ' · ' + spanName(pair) + (recorded ? ' · ' + digits : ' · Готово')
+      : pair.length ? 'Узел ' + pair[0] + ' выбран · Выбери второй узел' : 'Выбери два узла по номерам или открой список «Участок»'
     if (state.mode === 'load') {
       find('.pr-forecast').hidden = !ready || !!recorded || !remaining(state)
       find('.pr-ideal').value = ''
@@ -393,11 +393,11 @@ export async function mount(root, ctx) {
     const left = remaining(state)
     const locked = !left || state.done
     const canAnswer = !state.done && left < state.budget && (state.proof || fits(state).length === 1)
-    find('.pr-budget').textContent = state.done ? 'Solved' : left + (left === 1 ? ' reading left' : ' readings left')
+    find('.pr-budget').textContent = state.done ? 'Решено' : left + (left === 1 ? ' замер в запасе' : left ? ' замера в запасе' : ' замеров в запасе')
     find('.pr-table').innerHTML = evidence(state)
     find('.pr-key').textContent = state.records.length
-      ? 'Measured voltages above. Each row predicts the same spans. ✓ Match  × Mismatch'
-      : 'Each row is a possible fault. A reading adds a column of predictions.'
+      ? 'Сверху указаны результаты измерений, в строках — прогнозы для тех же участков. ✓ Совпадает  × Не совпадает'
+      : 'Каждая строка — возможная неисправность. Измерение добавляет столбец прогнозов.'
     each('[data-node], [data-action="measure"]', el => el.setAttribute('aria-disabled', String(locked)))
     find('.pr-span').disabled = locked
     find('.pr-answer').hidden = !canAnswer
@@ -407,13 +407,13 @@ export async function mount(root, ctx) {
   function render() {
     const state = current()
     each('[data-mode]', button => button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === tab)))
-    find('[data-action="new"]').textContent = state.extra ? 'Original case' : 'New case'
+    find('[data-action="new"]').textContent = state.extra ? 'Исходная задача' : 'Новая задача'
     find('.pr-body').innerHTML = caseView(state)
     select(state.records.at(-1)?.pair || [])
     refresh()
     notice(state.done ? explanation(state) : state.last || (state.mode === 'load'
-      ? 'B reads ' + volts(state.records[0].reading) + ' in both models. Which span could separate them?'
-      : state.proof ? 'The same pair must work for every fault.' : 'All ' + state.models.length + ' faults are possible.'), state.done ? 'success' : '')
+      ? 'На B получено ' + volts(state.records[0].reading) + ' в обеих моделях. Какой участок поможет их различить?'
+      : state.proof ? 'Одна и та же пара должна подходить для любой неисправности.' : 'Возможных неисправностей — ' + state.models.length + '.'), state.done ? 'success' : '')
   }
 
   function activate(el) {

@@ -5,7 +5,7 @@ const cases = [
 ];
 
 function ev(ticks) {
-  return String(ticks / 10);
+  return String(ticks / 10).replace('.', ',');
 }
 
 export function parseEnergy(raw) {
@@ -15,17 +15,17 @@ export function parseEnergy(raw) {
 
 export function lines(top, middle) {
   if (!Number.isSafeInteger(top) || !Number.isSafeInteger(middle) || middle <= 0 || middle >= top) {
-    throw new RangeError('The middle level must lie strictly between ground and top.');
+    throw new RangeError('Средний уровень должен быть строго между основным и верхним.');
   }
   return [...new Set([middle, top - middle, top])].sort((a, b) => a - b);
 }
 
 function list(values) {
-  return values.map(ev).join(', ') + ' eV';
+  return values.map(ev).join(' · ') + ' эВ';
 }
 
 export function startCase(id = 0) {
-  if (id !== 0 && id !== 1) throw new RangeError('Unknown case');
+  if (id !== 0 && id !== 1) throw new RangeError('Неизвестный опыт');
   return { id, middle: cases[id].start, stage: 'forge', note: '', outcome: '', shot: null };
 }
 
@@ -44,38 +44,38 @@ export function lockTwin(state) {
   if (state.stage !== 'forge') return state;
   const { top, fixed } = cases[state.id];
   const m = state.middle;
-  if (m === fixed) return retry(state, 'That copies A’s levels. Keep the lines but change the middle level.');
+  if (m === fixed) return retry(state, 'Получилась копия уровней A. Сохрани линии спектра, но измени средний уровень.');
   const a = lines(top, fixed);
   const b = lines(top, m);
   if (b.length < a.length) {
-    return retry(state, 'Both short drops release ' + ev(m) + ' eV. They overlap in one line. Try unequal gaps.');
+    return retry(state, 'При обоих переходах между соседними уровнями выделяется по ' + ev(m) + ' эВ. Линии сливаются в одну. Попробуй разные интервалы.');
   }
   const missing = a.filter(x => !b.includes(x));
   if (missing.length) {
-    return retry(state, 'Only the full drop matches. B still needs lines at ' + list(missing) + '. Compare the two shorter drops.');
+    return retry(state, 'Совпал только переход с верхнего уровня на основной. У B ещё нужны линии с энергиями ' + list(missing) + '. Сравни переходы между соседними уровнями.');
   }
-  return { ...state, stage: 'probe', outcome: 'ok', note: 'Same lines, different levels. The two shorter drops exchanged energies.', shot: null };
+  return { ...state, stage: 'probe', outcome: 'ok', note: 'Линии одинаковые, а уровни разные. Энергии переходов между соседними уровнями поменялись местами.', shot: null };
 }
 
 export function fire(state, raw, prediction) {
   if (state.stage !== 'probe') return state;
   const { top, fixed, laser } = cases[state.id];
-  if (typeof raw !== 'string' || !raw.trim()) return retry(state, 'Enter a photon energy before firing.');
+  if (typeof raw !== 'string' || !raw.trim()) return retry(state, 'Сначала введи энергию фотона.');
   const energy = parseEnergy(raw);
-  if (energy === null) return retry(state, 'Use a number in eV with at most one decimal place, such as 0.5 or 0,5.');
-  if (energy <= 0 || energy > laser) return retry(state, 'The laser range is 0.1 to ' + ev(laser) + ' eV.');
-  if (!['a', 'b', 'both', 'neither'].includes(prediction)) return retry(state, 'Predict which atoms can absorb this photon first.');
+  if (energy === null) return retry(state, 'Введи энергию в эВ с точностью до десятых, например 0.5 или 0,5.');
+  if (energy <= 0 || energy > laser) return retry(state, 'Диапазон лазера — от 0,1 до ' + ev(laser) + ' эВ.');
+  if (!['a', 'b', 'both', 'neither'].includes(prediction)) return retry(state, 'Сначала предскажи, какие атомы смогут поглотить фотон.');
   const a = energy === fixed || energy === top;
   const b = energy === state.middle || energy === top;
   const shot = { energy, a, b };
-  if (a && b) return retry(state, 'Both atoms can reach the same top level from 0 eV. Choose a photon that only one can absorb.', shot);
-  if (!a && !b) return retry(state, 'Neither atom has a level that far above ground. Choose a gap starting at 0 eV.', shot);
+  if (a && b) return retry(state, 'Оба атома могут перейти с 0 эВ на один и тот же верхний уровень. Выбери фотон, который поглотит только один из них.', shot);
+  if (!a && !b) return retry(state, 'Ни у одного атома нет уровня на таком расстоянии от основного. Выбери переход с 0 эВ.', shot);
   if (prediction !== (a ? 'a' : 'b')) {
-    return retry(state, 'This photon separates the atoms, but the prediction missed. Trace the upward jump from 0 eV and try again.', shot);
+    return retry(state, 'Этот фотон позволяет различить атомы, но прогноз неверен. Проследи переход вверх с 0 эВ и попробуй ещё раз.', shot);
   }
   return { ...state, stage: 'done', outcome: 'ok', shot,
-    note: 'Only ' + (a ? 'A' : 'B') + ' can jump from 0 to ' + ev(energy) + ' eV. In ' + (a ? 'B' : 'A') +
-      ', that emission line comes from the top dropping to the middle. Its reverse needs an atom already in the middle.' };
+    note: 'Только атом ' + (a ? 'A' : 'B') + ' может перейти с 0 на ' + ev(energy) + ' эВ. У атома ' + (a ? 'B' : 'A') +
+      ' эта линия возникает при переходе с верхнего уровня на средний. Для обратного перехода атом уже должен быть на среднем уровне.' };
 }
 
 export function startTransfer() {
@@ -85,22 +85,22 @@ export function startTransfer() {
 export function infer(state, first, second) {
   if (state.stage !== 'infer') return state;
   const pair = [first, second].map(parseEnergy);
-  if (pair.includes(null)) return retry(state, 'Enter two energies in eV. Use a point or comma for decimals.');
-  if (pair.some(x => x <= 0 || x >= 80)) return retry(state, 'Each middle level must be above 0 and below 8 eV.');
-  if (pair[0] === pair[1]) return retry(state, 'Give two distinct models. Try exchanging the adjacent gaps.');
+  if (pair.includes(null)) return retry(state, 'Введи две энергии в эВ. Дробную часть отдели точкой или запятой.');
+  if (pair.some(x => x <= 0 || x >= 80)) return retry(state, 'Каждый средний уровень должен быть выше 0 и ниже 8 эВ.');
+  if (pair[0] === pair[1]) return retry(state, 'Нужны две разные модели. Попробуй поменять местами интервалы между соседними уровнями.');
   if (pair.some(x => lines(80, x).join() !== '15,65,80')) {
-    return retry(state, 'For each candidate m, check both drops, m − 0 and 8 − m. Both must appear in the spectrum.');
+    return retry(state, 'Для каждого варианта m проверь обе разности энергий, m − 0 и 8 − m. Обе должны быть в спектре.');
   }
-  return { stage: 'identify', outcome: 'ok', note: 'Both models fit. Each also absorbs 8 eV from ground, so that extra clue cannot separate them.' };
+  return { stage: 'identify', outcome: 'ok', note: 'Подходят обе модели. В каждой атом с основного уровня поглощает фотон с энергией 8 эВ, поэтому эта подсказка не помогает их различить.' };
 }
 
 export function identify(state, choice) {
   if (state.stage !== 'identify') return state;
   if (choice === 'low') return { stage: 'done', outcome: 'ok',
-    note: 'The middle is 1.5 eV. Absorption from there needs 8 − 1.5 = 6.5 eV. From a 6.5 eV middle it would need only 1.5 eV.' };
-  if (choice === 'high') return retry(state, '6.5 eV is the jump size. The atom starts above ground. Subtract the jump from 8 eV.');
-  if (choice === 'either') return retry(state, 'The starting level changed. Compare the gaps from each possible middle to the top.');
-  return retry(state, 'Choose which middle level fits the new measurement.');
+    note: 'Средний уровень — 1,5 эВ. Для перехода с него вверх нужно 8 − 1,5 = 6,5 эВ. Со среднего уровня 6,5 эВ понадобилось бы всего 1,5 эВ.' };
+  if (choice === 'high') return retry(state, '6,5 эВ — энергия перехода. Атом уже находится выше основного уровня. Вычти энергию перехода из 8 эВ.');
+  if (choice === 'either') return retry(state, 'Начальный уровень изменился. Сравни расстояния от каждого возможного среднего уровня до верхнего.');
+  return retry(state, 'Выбери средний уровень, который согласуется с новым измерением.');
 }
 
 function levelY(value, top) {
@@ -129,8 +129,8 @@ function drawAtom(svg, top, mid, adjustable, shot, absorbs) {
        <path transform="translate(82 ${end})" d="${absorbs ? 'M-6 10L0 2 6 10' : 'M-5 -5L5 5M-5 5L5 -5'}" fill="none" stroke="white" stroke-width="2.5"/>`;
   }
   svg.innerHTML = levels + rays;
-  svg.setAttribute('aria-label', 'Levels ' + list([0, mid, top]) +
-    (shot ? (absorbs ? '. Photon absorbed.' : '. Photon passes.') : '. All downward transitions shown.'));
+  svg.setAttribute('aria-label', 'Уровни ' + list([0, mid, top]) +
+    (shot ? (absorbs ? '. Фотон поглощён.' : '. Фотон проходит насквозь.') : '. Показаны все переходы вниз.'));
 }
 
 // Separate lanes share one photon-energy axis. Line width carries no physical data.
@@ -151,7 +151,7 @@ function drawSpectrum(svg, top, rows) {
 
 function traceText(top, m) {
   return ev(top) + ' − ' + ev(m) + ' = ' + ev(top - m) + ' · ' + ev(m) + ' − 0 = ' + ev(m) +
-    ' · ' + ev(top) + ' − 0 = ' + ev(top) + ' eV';
+    ' · ' + ev(top) + ' − 0 = ' + ev(top) + ' эВ';
 }
 
 function atomPanel(letter, caption) {
@@ -164,47 +164,47 @@ function atomPanel(letter, caption) {
 
 function bench(id) {
   const { top, step, laser } = cases[id];
-  return `<section class="sp-layout" aria-label="Case ${id + 1}" hidden>
+  return `<section class="sp-layout" aria-label="Опыт ${id + 1}" hidden>
     <div class="sp-instrument">
-      <div class="sp-strip">Energy levels <span>eV</span></div>
-      <div class="sp-atoms">${atomPanel('a', 'Locked')}${atomPanel('b', 'Adjustable')}</div>
-      <div class="sp-strip">Emission lines <span>Photon energy · eV</span></div>
+      <div class="sp-strip">Уровни энергии <span>эВ</span></div>
+      <div class="sp-atoms">${atomPanel('a', 'Закреплён')}${atomPanel('b', 'Настраивается')}</div>
+      <div class="sp-strip">Линии излучения <span>Энергия фотона · эВ</span></div>
       <div class="sp-plot">
         <div aria-hidden="true"><b class="sp-a">A</b><b class="sp-b">B</b></div>
         <svg height="92" width="100%" aria-hidden="true"></svg>
       </div>
       <div class="sp-readout"><span class="sp-a"></span><span class="sp-b"></span></div>
-      <label class="sp-switch"><input type="checkbox"> Show which drops made the lines</label>
+      <label class="sp-switch"><input type="checkbox"> Показать, какие переходы дают эти линии</label>
       <div class="sp-drops" hidden><div class="sp-a"></div><div class="sp-b"></div></div>
     </div>
     <div class="sp-task">
       <div data-forge>
-        <div class="sp-kicker">01 / Emission</div>
-        <h3>Forge a twin</h3>
-        <p>Match A’s line positions with a different middle level in B. Drag the gold level or use the slider.</p>
+        <div class="sp-kicker">01 / Излучение</div>
+        <h3>Создай двойника</h3>
+        <p>Добейся, чтобы у B линии совпали с линиями A, но средний уровень отличался. Перетащи золотую линию или передвинь ползунок.</p>
         <label class="sp-tuning">
-          <span>B’s middle level <strong></strong></span>
-          <input type="range" min="${ev(step)}" max="${ev(top - step)}" step="${ev(step)}">
+          <span>Средний уровень B <strong></strong></span>
+          <input type="range" min="${step / 10}" max="${(top - step) / 10}" step="${step / 10}">
         </label>
-        <button type="button" class="primary" data-lock>Check &amp; lock twin</button>
+        <button type="button" class="primary" data-lock>Проверить и закрепить</button>
       </div>
       <form data-probe hidden>
-        <div class="sp-kicker">02 / Absorption</div>
-        <h3>Tell them apart</h3>
-        <p>Both atoms start at 0 eV. Send the same photon energy to each. Choose one that only one atom can absorb.</p>
-        <label>Photon energy (0.1–${ev(laser)} eV)
-          <input type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="Enter eV">
+        <div class="sp-kicker">02 / Поглощение</div>
+        <h3>Различи атомы</h3>
+        <p>Начальная энергия обоих атомов — 0 эВ. Направь на них фотоны одинаковой энергии. Подбери энергию так, чтобы фотон поглотил только один атом.</p>
+        <label>Энергия фотона (0,1–${ev(laser)} эВ)
+          <input type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="Введи энергию в эВ">
         </label>
-        <label>Which can absorb it?
-          <select><option value="">Predict first</option><option value="a">A only</option>
-            <option value="b">B only</option><option value="both">Both</option><option value="neither">Neither</option></select>
+        <label>Кто поглотит фотон?
+          <select><option value="">Сначала дай прогноз</option><option value="a">Только A</option>
+            <option value="b">Только B</option><option value="both">Оба</option><option value="neither">Ни один</option></select>
         </label>
-        <button class="primary" type="submit">Fire probe</button>
+        <button class="primary" type="submit">Направить фотоны</button>
       </form>
-      <div data-finish hidden><div class="sp-kicker">Case ${id + 1} complete</div><h3>Twins identified</h3></div>
+      <div data-finish hidden><div class="sp-kicker">Опыт ${id + 1} завершён</div><h3>Двойники опознаны</h3></div>
       <div class="sp-feedback" role="status" aria-atomic="true"></div>
       <button type="button" data-next class="primary" hidden></button>
-      <button type="button" data-reset>Reset case</button>
+      <button type="button" data-reset>Повторить опыт</button>
     </div>
   </section>`;
 }
@@ -213,8 +213,8 @@ function feedback(area, state) {
   const box = area.querySelector('.sp-feedback');
   box.dataset.outcome = state.outcome;
   const shot = state.shot;
-  const reading = shot ? ev(shot.energy) + ' eV · A ' + (shot.a ? 'absorbs' : 'passes') +
-    ' · B ' + (shot.b ? 'absorbs' : 'passes') + '. ' : '';
+  const reading = shot ? ev(shot.energy) + ' эВ · A ' + (shot.a ? 'поглощает' : 'пропускает') +
+    ' · B ' + (shot.b ? 'поглощает' : 'пропускает') + '. ' : '';
   box.textContent = reading + state.note;
 }
 
@@ -240,9 +240,9 @@ function connectBench(area, id, on, navigate, progress) {
     drawAtom(a, top, fixed, false, shot, shot?.a);
     drawAtom(b, top, middle, editing, shot, shot?.b);
     b.classList.toggle('sp-movable', editing);
-    get('.sp-b [data-name]').textContent = editing ? 'Adjustable' : 'Locked';
+    get('.sp-b [data-name]').textContent = editing ? 'Настраивается' : 'Закреплён';
     for (const key of ['a', 'b']) {
-      get('.sp-' + key + ' [data-result]').textContent = shot ? (shot[key] ? 'Absorbs' : 'Passes through') : '';
+      get('.sp-' + key + ' [data-result]').textContent = shot ? (shot[key] ? 'Поглощает' : 'Пропускает') : '';
     }
     drawSpectrum(get('.sp-plot svg'), top, [reference, candidate]);
     get('.sp-readout .sp-a').textContent = 'A  ' + list(reference);
@@ -254,9 +254,9 @@ function connectBench(area, id, on, navigate, progress) {
     probe.hidden = stage !== 'probe';
     get('[data-finish]').hidden = stage !== 'done';
     next.hidden = stage !== 'done';
-    slider.value = ev(middle);
-    slider.setAttribute('aria-valuetext', ev(middle) + ' eV. B emits at ' + list(candidate));
-    get('.sp-tuning strong').textContent = ev(middle) + ' eV';
+    slider.value = String(middle / 10);
+    slider.setAttribute('aria-valuetext', ev(middle) + ' эВ. Энергии излучения B — ' + list(candidate));
+    get('.sp-tuning strong').textContent = ev(middle) + ' эВ';
     feedback(area, state);
   }
 
@@ -318,43 +318,43 @@ function connectBench(area, id, on, navigate, progress) {
 }
 
 function transferPanel() {
-  return `<section class="sp-layout" aria-label="Transfer" hidden>
+  return `<section class="sp-layout" aria-label="Новый опыт" hidden>
     <div class="sp-instrument sp-mystery">
-      <div class="sp-strip">Unknown atom <span>Three levels</span></div>
-      <svg viewBox="0 0 280 160" role="img" aria-label="Ground 0 eV, unknown middle, top 8 eV.">
+      <div class="sp-strip">Неизвестный атом <span>Три уровня</span></div>
+      <svg viewBox="0 0 280 160" role="img" aria-label="Основной уровень 0 эВ, средний неизвестен, верхний 8 эВ.">
         <path d="M56 18H262M56 142H262" stroke="currentColor" stroke-width="2"/>
         <rect x="56" y="33" width="206" height="94" rx="8" stroke="currentColor" stroke-dasharray="3 5" fill="#192d41"/>
-        <text x="159" y="85" text-anchor="middle" font-size="16">Middle unknown</text>
-        <text x="5" y="23">8 eV</text><text x="5" y="147">0 eV</text>
+        <text x="159" y="85" text-anchor="middle" font-size="16">Средний уровень — ?</text>
+        <text x="5" y="23">8 эВ</text><text x="5" y="147">0 эВ</text>
       </svg>
-      <div class="sp-strip">Emission lines <span>Photon energy · eV</span></div>
+      <div class="sp-strip">Линии излучения <span>Энергия фотона · эВ</span></div>
       <svg class="sp-unknown" width="100%" height="92" aria-hidden="true"></svg>
-      <strong>1.5, 6.5, 8 eV</strong>
-      <p>Extra clue · Ground-state atoms absorb 8 eV.</p>
+      <strong>1,5 · 6,5 · 8 эВ</strong>
+      <p>Подсказка · В основном состоянии атомы поглощают фотоны с энергией 8 эВ.</p>
     </div>
     <div class="sp-task">
-      <div class="sp-kicker">Transfer / Blind sample</div>
+      <div class="sp-kicker">Новый опыт / Неизвестный образец</div>
       <form data-infer>
-        <h3>Recover both models</h3>
-        <p>Which two middle levels fit all the evidence? Enter one per model, in either order.</p>
+        <h3>Восстанови обе модели</h3>
+        <p>Какие два средних уровня согласуются со всеми данными? Введи по одному для каждой модели в любом порядке.</p>
         <div class="sp-pair">
-          <label>Model 1 (eV)<input type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-          <label>Model 2 (eV)<input type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+          <label>Модель 1 (эВ)<input type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+          <label>Модель 2 (эВ)<input type="text" inputmode="decimal" maxlength="10" autocomplete="off"></label>
         </div>
-        <button type="submit" class="primary">Check models</button>
+        <button type="submit" class="primary">Проверить модели</button>
       </form>
       <form data-identify hidden>
-        <h3>Change the starting level</h3>
-        <p>Prepare the atom on its <strong>middle level</strong>. It absorbs a 6.5 eV photon and reaches the top.</p>
-        <label>Which middle level fits?
-          <select><option value="">Choose a model</option><option value="low">1.5 eV</option>
-            <option value="high">6.5 eV</option><option value="either">Either still fits</option></select>
+        <h3>Измени начальный уровень</h3>
+        <p>Переведи атом на <strong>средний уровень</strong>. Он поглощает фотон с энергией 6,5 эВ и переходит на верхний уровень.</p>
+        <label>Какой средний уровень подходит?
+          <select><option value="">Выбери модель</option><option value="low">1,5 эВ</option>
+            <option value="high">6,5 эВ</option><option value="either">Пока подходят оба</option></select>
         </label>
-        <button type="submit" class="primary">Check inference</button>
+        <button type="submit" class="primary">Проверить вывод</button>
       </form>
-      <h3 data-finish hidden>Sample identified</h3>
+      <h3 data-finish hidden>Образец опознан</h3>
       <div class="sp-feedback" role="status" aria-atomic="true"></div>
-      <button type="button" data-reset>Reset transfer</button>
+      <button type="button" data-reset>Начать опыт заново</button>
     </div>
   </section>`;
 }
@@ -401,19 +401,19 @@ function connectTransfer(area, on, progress) {
 export async function mount(root, ctx) {
   const on = (el, type, fn) => el.addEventListener(type, fn, { signal: ctx.signal });
   root.innerHTML = `<div class="sp-wrap">
-    <div class="sp-nav" role="group" aria-label="Experiments">
-      <button type="button">Case 1</button><button type="button">Case 2</button><button type="button">Transfer</button>
+    <div class="sp-nav" role="group" aria-label="Опыты">
+      <button type="button">Опыт 1</button><button type="button">Опыт 2</button><button type="button">Новый опыт</button>
       <span></span>
     </div>
     ${bench(0)}${bench(1)}${transferPanel()}
-    <p class="sp-foot"><strong>Ideal toy model</strong> · All downward transitions occur across the sample.
-    A photon carries the exact level difference. Absorption requires an upward gap of that energy from the prepared level.
-    Lines mark energies only. Colours identify samples. Intensities and real selection rules are outside this model.</p>
+    <p class="sp-foot"><strong>Упрощённая модель</strong> · В образце происходят все возможные переходы вниз.
+    Энергия фотона точно равна разности энергий уровней. Для поглощения нужен переход с начального уровня вверх на эту энергию.
+    Линии показывают только энергии. Цветом обозначены образцы. Модель не учитывает интенсивности и реальные правила отбора.</p>
   </div>`;
   const tabs = [...root.querySelectorAll('.sp-nav button')];
   const panels = [...root.querySelectorAll('.sp-layout')];
   const complete = [false, false, false];
-  const labels = ['Case 1', 'Case 2', 'Transfer'];
+  const labels = ['Опыт 1', 'Опыт 2', 'Новый опыт'];
   function navigate(index, focus = true) {
     panels.forEach((panel, i) => {
       panel.hidden = i !== index;
@@ -424,13 +424,13 @@ export async function mount(root, ctx) {
   function progress(index, done) {
     complete[index] = done;
     tabs[index].textContent = labels[index] + (done ? ' ✓' : '');
-    tabs[index].setAttribute('aria-label', labels[index] + (done ? ', complete' : ''));
-    root.querySelector('.sp-nav span').textContent = complete.filter(Boolean).length + ' / 3 complete';
+    tabs[index].setAttribute('aria-label', labels[index] + (done ? ', завершено' : ''));
+    root.querySelector('.sp-nav span').textContent = complete.filter(Boolean).length + ' из 3 завершено';
     panels.slice(0, 2).forEach((panel, i) => {
       const next = panel.querySelector('[data-next]');
       const destination = complete[1 - i] ? 2 : 1 - i;
       next.dataset.destination = String(destination);
-      next.textContent = 'Open ' + labels[destination] + ' →';
+      next.textContent = 'Открыть · ' + labels[destination] + ' →';
     });
   }
   tabs.forEach((button, i) => on(button, 'click', () => navigate(i)));
