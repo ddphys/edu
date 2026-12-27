@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `ae85b7c`. PR #37 proposes a separate status update.
+Current as of 2026-12-27, `main` at `fe30647`. PR #37 proposes a separate status update.
 
 ## Workstreams
 
@@ -13,7 +13,7 @@ Current as of 2026-12-27, `main` at `ae85b7c`. PR #37 proposes a separate status
 | Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
-| Server and database | awaiting decision | Owner reviews the PR, then rents a server. Teacher screens wait for the new design. | [Guide](server/README.md) |
+| Server and database | awaiting external input | Push access for `rullina`, then a PR for owner review. No server is rented yet. | [Guide](server/README.md) |
 
 ## Open Git work
 
@@ -21,7 +21,7 @@ Current as of 2026-12-27, `main` at `ae85b7c`. PR #37 proposes a separate status
 - [PR #37](https://github.com/ddphys/edu/pull/37), `work/general-review-20261211` — project audit, readiness and first pilot plan.
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot with Opus fixes.
 - [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — deferred ChatGPT implementation, included in full in PR #32.
-- `claude/project-thread-1rncub` — PostgreSQL server for the current site, for owner review.
+- `claude/project-thread-1rncub` — PostgreSQL server for the current site, awaiting a PR and owner review.
 - `claude/bold-edison-x641p9`, `claude/brave-ramanujan-ld2prl` — old sign-in and VPS drafts, replaced by the server branch.
 
 ## Owner decisions pending
