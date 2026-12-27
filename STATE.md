@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `e4631f8`. PR #37 proposes a separate status update.
+Current as of 2026-12-27, `main` at `ae85b7c`. PR #37 proposes a separate status update.
 
 ## Workstreams
 
@@ -8,6 +8,7 @@ Current as of 2026-12-27, `main` at `e4631f8`. PR #37 proposes a separate status
 | --- | --- | --- | --- |
 | Friction trainer | in progress | Proceed to levels 3–4 after teacher review of levels 1–2. | [Plan](docs/trainer-friction-impl.md) |
 | Formula reference | awaiting decision | Review three demo cards and approve the example layout. | [Status](docs/formuly/STATE.md) |
+| Design refresh | awaiting decision | Choose a mockup. Recommended: А with the current blue. | [Proposals](docs/design/README.md) |
 | Mistake review | awaiting external input | Resume log transfer when the server is available. | [Plan](docs/work-on-errors.md) |
 | Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
