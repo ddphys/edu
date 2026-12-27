@@ -12,7 +12,7 @@ Teachers will create courses, add recordings and edit lessons in the browser. Th
 
 Legacy links such as `#/lesson/l1` still open the original course.
 
-Everything runs in the browser. Without a server, technically skilled students can inspect answers and solutions in site files. An editor password would offer no protection. Edits affect only your browser draft until you add the exported archive contents to the repository.
+On Vercel everything runs in the browser. A [server with a database](server/README.md) is ready to install but none is rented yet. Without a server, technically skilled students can inspect answers and solutions in site files. An editor password would offer no protection. Edits affect only your browser draft until you add the exported archive contents to the repository.
 
 ## AI commands
 
@@ -34,6 +34,7 @@ Point new assistants to [AGENTS.md](AGENTS.md). Include the working PR link or s
 | [Trainers](docs/guides/trainers.md) | Friction trainer internals and adding situations or levels. |
 | [Design](docs/guides/design.md) | Colors, headers, homework cover, problem list, lesson results, dark theme and link previews. |
 | [Developer guide](docs/guides/developer.md) | Content format, code map, new problem types and server migration. |
+| [Server and database](server/README.md) | Installing on a server, accounts, backups, database tables and API. |
 
 Plans and resources in `docs/` include
 

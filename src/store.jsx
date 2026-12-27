@@ -8,7 +8,8 @@ export const useStore = () => useContext(StoreContext)
 const key = (courseId, taskId) => `${courseId}/${taskId}`
 
 // Reload state when another tab changes these localStorage keys.
-const SHARED_KEYS = ['edu-progress-v2', 'edu-progress-v1', 'edu-settings-v1']
+// edu-sync: the network implementation marks that progress changed on the server
+const SHARED_KEYS = ['edu-progress-v2', 'edu-progress-v1', 'edu-settings-v1', 'edu-sync']
 
 export function StoreProvider({ api, children }) {
   const [data, setData] = useState({ status: 'loading' })

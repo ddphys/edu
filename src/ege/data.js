@@ -163,6 +163,12 @@ export function serialize(s, now = new Date()) {
   return JSON.stringify({ app: APP, version: 1, savedAt: now.toISOString(), students: s.students, exams: s.exams, deleted: s.deleted, conflicts: s.conflicts ?? {} }, null, 1)
 }
 
+// The content without the save time and key order: equal copies give equal strings
+export function canonical(s) {
+  const sorted = (v) => (isObj(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v)
+  return JSON.stringify(sorted({ students: s.students, exams: s.exams, deleted: s.deleted, conflicts: s.conflicts ?? {} }))
+}
+
 // Parse file text. Return null for an empty file and throw SyntaxError for unrelated data.
 export function parseText(text) {
   if (!String(text ?? '').trim()) return null

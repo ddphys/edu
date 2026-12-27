@@ -56,6 +56,6 @@ Register one line in `src/types/index.js` and add three files in `src/types/<typ
 
 Pages use async `src/api/index.js` methods for content, progress, settings (`getSettings`, `saveSettings`), hints, submissions, giving up, video responses, solution photos and attempt logs. They access neither answers nor progress storage directly. Action results include `stored` for write success. `getStorage()`, `subscribeStorage()`, `retrySave()` and `exportData()` expose failures, retries and backups.
 
-Replace `src/api/local.js` in `src/api/index.js` with a network implementation of the same methods. Run browser-independent grading (`src/api/engine.js`, `src/types/*/index.js`, `src/lib.js`) unchanged on the server. `getViewer()` controls subscription access to solution photos and currently allows everyone.
+`VITE_BACKEND=server` replaces `src/api/local.js` with `src/api/remote.js`, a network implementation of the same methods. The [server](../../server/README.md) runs browser-independent grading (`src/api/engine.js`, `src/types/*/index.js`, `src/lib.js`) unchanged. A new `api` method needs both implementations and a server route. `getViewer()` controls access to solution photos: everyone locally, signed-in students on a server.
 
 Dependencies include `react`, `katex` for formulas and editor-only `fflate` for ZIP. Development uses `vite` and `vitest`.

@@ -37,5 +37,11 @@ import { httpSource } from '../content/load.js'
 import { idbFiles } from './files.js'
 import { createLocalApi } from './local.js'
 import { browserKv } from './progress.js'
+import { createRemoteApi } from './remote.js'
 
-export const api = createLocalApi({ source: httpSource, kv: browserKv, files: idbFiles() })
+// A build with VITE_BACKEND=server (for an own server, see server/README.md) uses the network
+// implementation (remote.js). Without the variable everything runs in the browser.
+export const api =
+  import.meta.env?.VITE_BACKEND === 'server'
+    ? createRemoteApi()
+    : createLocalApi({ source: httpSource, kv: browserKv, files: idbFiles() })

@@ -9,7 +9,7 @@ import { emptyCourseProgress, readProgress, writeProgress } from './progress.js'
 import { normalizeSettings, readSettings, writeSettings } from './settings.js'
 
 // Task outcomes recorded in the attempt log
-const LOGGED = { wrong: 'wrong', correct: 'correct', invalid: 'invalid', hint: 'hint', skipped: 'skip' }
+export const LOGGED = { wrong: 'wrong', correct: 'correct', invalid: 'invalid', hint: 'hint', skipped: 'skip' }
 
 // Prevent tabs from overwriting each other's work (D02). Reread progress and the log before each
 // action, change only its task or question and save immediately. Never overwrite newer changes
