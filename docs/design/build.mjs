@@ -12,5 +12,5 @@ for (const id of VARIANTS) {
   const v = (await import(`./variants/${id}.mjs`)).default
   const file = join(out, `${id}.html`)
   writeFileSync(file, page({ title: `${v.name} · макет ddphys`, fonts: v.fonts, css: v.css, body: v.body, script: v.script }))
-  console.log(id, Math.round(statSync(file).size / 1024), 'КБ')
+  console.log(id, Math.round(statSync(file).size / 1024), 'KiB')
 }
