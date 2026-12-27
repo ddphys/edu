@@ -161,10 +161,11 @@ test('upgrading a populated schema preserves progress and photo bytes across rep
         VALUES (1, 'fixture', 'one', 'fixture.jpg', 'image/jpeg', decode('ffd8ffe0', 'hex'))`)
     const single = { connect: async () => ({ query: client.query.bind(client), release() {} }) }
     const applied = []
+    const migrations = ['001_init.sql', '002_homework.sql', '003_assigned.sql', '004_materials.sql', '005_submission_requests.sql']
     for (let pass = 0; pass < 2; pass++) {
       await migrate(single, line => applied.push(line))
       const ledger = await client.query('SELECT name FROM schema_migrations ORDER BY name')
-      assert.deepEqual(ledger.rows.map(r => r.name), ['001_init.sql', '002_homework.sql'])
+      assert.deepEqual(ledger.rows.map(r => r.name), migrations)
       for (const name of ['homework_assignments', 'homework_submissions', 'homework_reviews']) {
         assert.equal((await client.query('SELECT * FROM ' + name)).rowCount, 0)
       }
@@ -172,7 +173,7 @@ test('upgrading a populated schema preserves progress and photo bytes across rep
         FROM task_state JOIN attachments USING(user_id, course_id, task_id)`)
       assert.deepEqual(rows, [{ xp: 8, photo: 'ffd8ffe0' }])
     }
-    assert.equal(applied.length, 1)
+    assert.equal(applied.length, migrations.length - 1)
   } finally {
     client.release(true)
   }

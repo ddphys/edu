@@ -1,0 +1,81 @@
+import {room_bench} from './room-bench.js'
+import './room-bench.css'
+import {room_cut} from './room-cut.js'
+import './room-cut.css'
+import {room_wall} from './room-wall.js'
+import './room-wall.css'
+import {room_case} from './room-case.js'
+import './room-case.css'
+import {room_dispatch} from './room-dispatch.js'
+import './room-dispatch.css'
+import {room_air} from './room-air.js'
+import './room-air.css'
+import './room-hub.css'
+
+const roomRegistry = {
+  bench:['Верстак','Собери решение по строкам','M4 5h30v24H4z M10 5v24 M16 12h11 M16 17h6 M16 22h9 M37 28l6-21-4-1-6 21 1 5z',room_bench],
+  cut:['Монтажная','Поймай момент движения','M2 5h40v24H2z M2 10h40 M2 24h40 M10 5v5m8-5v5m8-5v5m8-5v5 M10 24v5m8-5v5m8-5v5m8-5v5 M19 13l6 4-6 4z',room_cut],
+  wall:['Скалодром','Проложи путь по зацепам','M5 27l13-15 4 10L37 5 M3 28l4-5 3 5z M15 10l4-3 4 4-5 3z M20 23l4-5 4 5z M33 7l3-5 5 1-1 5z',room_wall],
+  case:['Бюро','Свяжи данные и гипотезу','M2 3h13v11H2z M29 20h13v11H29z M30 4h11v8H30z M15 8h15 M35 12v8 M8 14l7 11h14 M7 22a5 5 0 1 0 .1 0',room_case],
+  dispatch:['Диспетчерская','Выбери время и силы','M1 4h42v26H1z M1 13h42 M1 21h42 M12 4v26 M6 8h2 M6 17h2 M6 25h2 M17 8h10 M17 17h17 M17 25h6',room_dispatch],
+  air:['Эфир','Найди слабый сигнал','M1 17h6l3-7 4 14 4-22 5 30 5-24 4 17 4-10 2 2h5',room_air]
+}
+const roomMemory = new Map()
+let roomCurrent
+function roomShelf() {
+  return `<section class="rm-shelf"><h2>Как решать домашнюю работу?</h2><nav aria-label="Сценарии решения">${
+    Object.entries(roomRegistry).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
+  }</nav></section>`
+}
+function roomHtml(key,c) {
+  const storeKey=JSON.stringify([c.owner,c.assignment,key,c.tasks.map(t=>t.id)])
+  if(!roomMemory.has(storeKey))roomMemory.set(storeKey,{})
+  c.mem=roomMemory.get(storeKey)
+  roomCurrent=c
+  const section=roomRegistry[key][3](c)
+  return `<div class="room-live hwpage" data-room-host="${key}">
+    <nav class="rm-bar" aria-label="Переходы между сценариями">
+      <button class="link" data-room-close>← ${c.back}</button>
+      <select data-room-switch aria-label="Сценарий решения">${Object.entries(roomRegistry).map(([k,[label]])=>`<option value="${k}" ${key===k?'selected':''}>${label}</option>`).join('')}</select>
+      <select data-room-jump aria-label="Открыть задачу"><option value="-1">Обзор</option>${c.tasks.map((t,i)=>`<option value="${i}" ${i===c.index?'selected':''}>${i+1} · ${c.esc(t.title)}</option>`).join('')}</select>
+      <button class="link" data-room-result>${c.xp} / ${c.max} XP ↗</button>${c.theme||''}
+    </nav>
+    <div class="rm-stage">${section}</div>
+    <div class="rm-caption">Ход решения и XP общие для всех сценариев. Черновики, рисунки и маршрут остаются до обновления страницы.</div>
+  </div>`
+}
+function finishRoom(root) {
+  const stage=root.querySelector('.rm-stage')
+  if(!stage){roomCurrent=null;return}
+  const primary=stage.querySelector('.verdict :is([data-h="next"],[data-next])')
+  const route=stage.querySelector('.rm-wall .w-forward,.rm-dispatch .rd-work .rd-go')
+  if(primary && route) {
+    if(route.hasAttribute('data-room-result'))primary.setAttribute('data-room-result','')
+    else primary.dataset.roomPick=route.dataset.roomPick
+    primary.textContent=route.textContent
+    if(route.classList.contains('w-forward'))route.remove()
+  }
+  roomCurrent?.after?.(stage)
+}
+function roomEvents(event) {
+  const c=roomCurrent,el=event.target
+  if(!c||!el.closest('[data-room-host]'))return
+  if(event.type==='click'){
+    const b=el.closest('button')
+    if(!b || b.disabled)return
+    const d=b.dataset
+    if('roomClose' in d)c.close()
+    else if('roomResult' in d)c.summary()
+    else if(!b.closest('.problem,.rm-bar') && c.click?.(b,event)){}
+    else if('roomPick' in d)c.open(Number(d.roomPick))
+    else return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }else if(event.type==='change' && el.matches('[data-room-switch],[data-room-jump]')){
+    event.stopImmediatePropagation()
+    if(el.hasAttribute('data-room-switch'))c.switch(el.value)
+    else c.open(Number(el.value))
+  }else if(!el.closest('.problem,.rm-bar'))c.input?.(el,event)
+}
+for (const kind of ['click','input','change']) document.addEventListener(kind,roomEvents,true)
+export { roomHtml, roomShelf, roomRegistry, finishRoom }

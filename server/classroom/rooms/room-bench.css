@@ -1,0 +1,75 @@
+.rm-bench{--bn:#103e79;--edge:#80bcf844;--gold:#ffdb70;--mono:ui-monospace,Consolas,monospace;background:var(--soft);color:var(--ink);min-height:90vh;padding:clamp(12px,2.7vw,48px)}
+html[data-theme=dark] .rm-bench{--bn:#09274e;--edge:#83bcf337;--gold:#ffdb80}
+.rm-bench :is(.bn-index,.bn-desk){max-width:1540px;margin:auto}
+.rm-bench :is(.bn-index,.bn-index nav,.bn-tools,.bn-strip){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rm-bench .bn-index{gap:12px 24px;margin-bottom:20px}
+.rm-bench .bn-index>div{flex:1 1 300px}
+.rm-bench .bn-index h1{font-size:clamp(22px,2vw,34px);margin-top:4px}
+.rm-bench .bn-index small,.rm-bench .bn-strip{font:13px/1.4 var(--mono);letter-spacing:.045em}
+.rm-bench .bn-index small{color:var(--muted)}
+.rm-bench .bn-index nav{gap:0}
+.rm-bench .bn-index button{min-height:42px;font:bold 15px var(--mono)}
+.rm-bench .bn-index nav button{padding:0 10px;border:1px solid var(--line);background:var(--paper);min-width:42px}
+.rm-bench .bn-index nav button:is(:hover,[aria-current]){background:var(--bn);color:white;border-color:var(--bn);box-shadow:inset 0 -4px var(--gold)}
+.rm-bench .bn-desk{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);box-shadow:0 14px 30px #001c4812;background:var(--paper)}
+.rm-bench .bn-source,.rm-bench .bn-book{min-width:0;padding:clamp(18px,2.3vw,38px)}
+.rm-bench .bn-source{border:1px solid var(--line);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10px) top left/100% 9px no-repeat}
+.rm-bench .bn-strip{justify-content:space-between}
+.rm-bench .bn-source>.bn-strip{color:var(--blue);border-bottom:2px solid;padding:10px 0;margin-bottom:24px}
+.rm-bench .bn-source h2{font-size:clamp(23px,2.1vw,34px);margin:0 0 14px}
+.rm-bench .bn-source :is(.problemhead,.help,.verdict,.response){flex-wrap:wrap;max-width:100%}
+.rm-bench .bn-source :is(.splitwork,.workcol,.problem){display:block;min-width:0;width:100%;margin:0;padding:0;border:0}
+.rm-bench .bn-source .rich{overflow-x:auto;font-size:17px}
+.rm-bench .bn-source .rich img{max-width:100%;height:auto}
+.rm-bench:not(.bn-open) .bn-source :is(.workcol> :not(.prompt),.response,.feedback,.help,.verdict,.worked,.photo-panel,#photo){display:none}
+.rm-bench .bn-answer{display:block;width:100%;padding:15px;margin-top:24px;background:var(--bn);color:white;font-weight:700}
+.rm-bench.bn-open .bn-answer{background:var(--soft);color:var(--blue)}
+.rm-bench .bn-book{background:var(--bn);color:white;position:relative;box-shadow:inset 6px 0 12px #00153624}
+.rm-bench .bn-book>.bn-strip{color:#c5e6ff}
+.rm-bench .bn-tools{margin:12px 0;gap:4px}
+.rm-bench .bn-tools button{padding:0 12px;border:1px solid var(--edge);min-height:42px;font-size:14px}
+.rm-bench .bn-tools button[aria-pressed=true]{color:#072e56;background:#e5f6ff;font-weight:600}
+.rm-bench .bn-tools button:not(:disabled):hover{border-color:var(--gold)}
+.rm-bench .bn-grid{position:relative;background-color:#ffffff06;background-image:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px),linear-gradient(#b0d6ff18 1px,transparent 1px),linear-gradient(90deg,#b0d6ff18 1px,transparent 1px);background-size:10% 20%,10% 20%,2% 4%,2% 4%;outline:1px solid #9ecafa}
+.rm-bench .bn-grid:before,.rm-bench .bn-grid:after{position:absolute;pointer-events:none;color:#bbdeff;font:12px var(--mono);top:4px;left:6px;content:"0"}
+.rm-bench .bn-grid:after{content:"100";right:6px;left:auto}
+.rm-bench .bn-pad{display:block;width:100%;height:auto;touch-action:none}
+.rm-bench .bn-marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;pointer-events:none;border:2px solid var(--gold);border-radius:50%;display:none}
+.rm-bench .bn-pad:focus-visible+.bn-marker{display:block}
+.rm-bench .bn-down{background:var(--gold)}
+.rm-bench .bn-rule:not([hidden]){position:absolute;display:flex;transform:translateY(-50%);background:var(--gold);color:#282410;box-shadow:0 6px 8px #00112842}
+.rm-bench .bn-rule:before{content:"";position:absolute;inset:0 0 auto;height:8px;pointer-events:none;background:repeating-linear-gradient(90deg,#674500 0 1px,transparent 1px var(--tick))}
+.rm-bench .bn-rule button{touch-action:none;cursor:ew-resize;min-height:40px;width:28px;font:bold 14px var(--mono);padding-top:6px;user-select:none}
+.rm-bench .bn-rule button:nth-child(2){flex:1;cursor:move;white-space:nowrap;font-size:12px}
+.rm-bench .bn-guide,.rm-bench .bn-notes small{display:block;font-size:13px;line-height:1.4;margin:12px 0;color:#c5e6ff}
+.rm-bench .bn-notes{background:var(--paper);color:var(--ink);padding:6px 16px 1px;border-top:4px solid var(--gold);margin-top:18px}
+.rm-bench .bn-notes .bn-strip{border-bottom:2px solid;color:var(--blue)}
+.rm-bench .bn-notes button{min-height:42px;min-width:34px;font-weight:700}
+.rm-bench .bn-row{display:grid;grid-template-columns:36px 110px minmax(0,1fr) 36px;align-items:center;border-bottom:1px solid var(--line)}
+.rm-bench .bn-row :is(input[data-note],select[data-kind]){border:0;border-radius:0;background:transparent;width:100%;padding:12px 6px;font:16px var(--mono)}
+.rm-bench .bn-row select[data-kind]{color:var(--blue);font:bold 14px var(--body);background-color:var(--paper);border-right:1px solid var(--line)}
+.rm-bench .bn-row button{font-size:20px;color:var(--muted)}
+.rm-bench [data-bn=move]{touch-action:none;cursor:grab}
+.rm-bench .bn-target{box-shadow:inset 0 -3px var(--blue)}
+.rm-bench .bn-notes small{color:var(--muted)}
+.rm-bench :focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.rm-bench :is(.bn-tools button,.bn-pad,.bn-answer,.bn-index nav button):focus-visible{outline:3px solid #ef8510}
+@media(max-width:970px){
+ .rm-bench .bn-desk{grid-template-columns:minmax(0,1fr)}
+ .rm-bench .bn-index{gap:10px}
+ .rm-bench .bn-index>div{flex-basis:100%}
+ .rm-bench .bn-index nav button{min-width:38px;padding:0 6px}
+}
+@media(max-width:540px){
+ .rm-bench{padding:12px 0}
+ .rm-bench .bn-index{padding:0 14px;margin-bottom:12px}
+ .rm-bench .bn-book,.rm-bench .bn-source{padding:16px 14px}
+ .rm-bench .bn-tools button{font-size:13px;padding:0 6px;flex:auto}
+ .rm-bench .bn-notes{padding-inline:6px}
+ .rm-bench .bn-row{grid-template-columns:30px 98px minmax(0,1fr) 30px}
+ .rm-bench .bn-row select[data-kind]{font-size:13px;padding-inline:3px}
+ .rm-bench .bn-row input[data-note]{font-size:15px;padding-inline:5px}
+ .rm-bench .bn-rule button{width:21px}
+ .rm-bench .bn-rule button:nth-child(2){font-size:11px}
+ .rm-bench .bn-strip{font-size:12px}
+}

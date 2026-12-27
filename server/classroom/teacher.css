@@ -1,0 +1,123 @@
+.tt { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.tt :is(h2,h3) { letter-spacing: -.025em }
+.tt :is(button,summary) { min-height: 44px; max-width: 100%; cursor: pointer }
+.tt :is(button,summary,input,textarea,select):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+.tt .muted, .tt small { color: var(--muted); font-size: .89rem; font-weight: 400; line-height: 1.5 }
+.tt .tt-ok { color: var(--good) }
+.tt .tt-bad { color: var(--bad) }
+.tt .tt-accent { color: var(--blue) }
+.tt-head, .tt-tools, .tt-presets, .tt-actions, .tt-invites > div { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px }
+.tt-head, .tt-tools, .tt-invites > div { justify-content: space-between }
+.tt-head { padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--line) }
+.tt label:not(.tt-task) { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; font-size: .9rem; font-weight: 600 }
+.tt :is(input:not([type=checkbox],[type=radio]),textarea,select) { width: 100%; min-height: 47px; font: 400 1rem/1.4 var(--body) }
+.tt textarea { resize: vertical }
+.tt select { text-overflow: ellipsis }
+.tt summary { color: var(--blue); padding: 10px 0; font-size: .92rem; font-weight: 550 }
+
+/* Group filters and invitation */
+.tt-invite, .tt-copy, .tt-filters, .tt-coordinates { display: grid; grid-template-columns: minmax(0,1fr) 136px auto; align-items: end; gap: 14px }
+.tt-invite + p, .tt-copy + p, .tt-filters + p, .tt-table + p { margin-top: 9px }
+.tt-copy, .tt-filters { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line) }
+.tt-copy { grid-template-columns: minmax(0,1fr) auto }
+.tt-filters { grid-template-columns: minmax(0,1fr) minmax(0,2fr) auto }
+.tt-invites { margin-top: 8px }
+.tt-invites > div { padding: 6px 0; font-size: .9rem }
+.tt-materials { margin-top: 6px; max-width: 740px }
+.tt-materials form { padding: 10px 0 20px; border-bottom: 1px solid var(--line) }
+.tt-materials .tt-tools { margin: 0; justify-content: flex-start }
+.tt-materials output { font-size: .92rem }
+.groups-register { margin-top: 24px }
+.tt-counts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; margin: 24px 0 }
+.tt-counts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px }
+.tt-counts dt { font-size: .88rem; color: var(--muted) }
+.tt-counts dd { margin: 0; font: 800 clamp(28px,3vw,40px)/1.1 var(--display) }
+.tt-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left }
+.tt-table tr { border-bottom: 1px solid var(--line) }
+.tt-table :is(td,th) { padding: 12px 10px 12px 0; text-align: left }
+.tt-table :is(th,td):last-child { padding-right: 0; text-align: right }
+.tt-table thead th { color: var(--muted); font-size: .86rem; font-weight: 500 }
+.tt-table small { display: block }
+.tt-table th:nth-child(2) { width: 16% }
+
+/* Select tasks within one lesson */
+.tt-editor { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px clamp(28px,6vw,80px) }
+.tt-fields { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-content: start }
+.tt-presets { gap: 0 16px; margin-bottom: 5px }
+.tt-presets button { font-size: .88rem }
+.tt-task { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 50px; padding-block: 10px; border-top: 1px solid var(--line); cursor: pointer }
+.tt-task:hover, .tt-task:focus-within { background: var(--soft) }
+.tt-task input { width: 19px; height: 19px; margin: 0 }
+.tt-task > span:last-child { color: var(--muted); font-size: .9rem }
+.tt .editor-total { display: block; border-top: 1px solid var(--line); padding-top: 14px; font-weight: 600 }
+.tt-actions { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px }
+
+/* Review queue */
+.tt-queue, .tt-review { display: grid; gap: clamp(22px,3vw,36px); grid-template-columns: minmax(190px,21%) minmax(0,1fr); align-items: start }
+.tt .tt-toggle { display: none }
+#review-list h3 { color: var(--muted); margin: 0 0 10px }
+#review-list h3:not(:first-child) { margin-top: 24px }
+.tt .review-row { display: grid; width: 100%; padding: 14px 10px; text-align: left; gap: 3px; border-top: 1px solid var(--line); font-size: .92rem; line-height: 1.35 }
+.tt .review-row:hover { background: var(--soft) }
+.tt .review-row[aria-current] { color: var(--blue); background: var(--tint) }
+.tt .review-work h2 { margin: 7px 0; font-size: clamp(24px,2.4vw,32px) }
+.tt-review { grid-template-columns: minmax(0,1fr) minmax(275px,36%); margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; gap: 24px }
+.tt-tools { margin-top: -10px }
+.tt-canvas { padding: 18px 9px }
+.tt-large { max-height: 72vh; padding: 22px; background: var(--soft); overflow: auto }
+.tt-large .tt-photo { width: 200% }
+.tt-photo { position: relative }
+.tt-photo [data-review-place], .tt-photo img { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; min-height: 0 }
+.tt-photo img { background: white; color: #172137 }
+.tt-photo [data-review-place] { cursor: crosshair }
+.tt-marks { position: absolute; inset: 0; pointer-events: none }
+.tt .review-pin { display: grid; place-items: center; position: absolute; transform: translate(-50%,-50%); width: 44px; height: 44px; pointer-events: auto; border-radius: 50% }
+.tt .review-pin span { display: grid; place-items: center; min-width: 30px; height: 30px; border: 2px solid #fff; background: var(--brand); color: white; border-radius: 50%; font-size: .88rem; font-weight: 700 }
+.tt button.review-pin:is(:hover,:focus-visible) { z-index: 1 }
+.tt button.review-pin:is(:hover,:focus-visible) span { background: var(--bad); color: var(--paper) }
+.tt-coordinates { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px }
+.tt-feedback fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.tt-feedback :is(legend,h3,label[for]), .tt-tools h3 { display: block; padding: 0; font: 700 1.04rem/1.4 var(--display); letter-spacing: -.015em }
+.tt .review-scores, .tt .review-quick { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin: 9px 0 20px }
+.tt .review-scores label { position: relative; cursor: pointer }
+.tt .review-scores input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+.tt .review-scores span { display: grid; place-items: center; min-height: 46px; background: var(--soft); border-radius: 6px; font-size: 1.1rem }
+.tt .review-scores input:checked + span { background: var(--brand); color: white }
+.tt .review-scores input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px }
+.tt .review-quick { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.tt .review-quick button { font-size: .84rem; padding: 8px 6px; font-weight: 500 }
+.tt-feedback textarea { display: block; margin: 8px 0 16px }
+.tt-feedback > button { width: 100% }
+.tt-feedback > .muted { margin-top: 8px }
+.tt .review-result { margin: 4px 0 18px; color: var(--blue); font: 800 2rem/1.2 var(--display) }
+.tt .review-comment { white-space: pre-wrap; margin: 6px 0 20px }
+@media (max-width: 1000px) {
+  .tt-queue { grid-template-columns: minmax(0,1fr) }
+  .tt .tt-toggle { display: flex; width: 100% }
+  .tt-toggle[aria-expanded="false"] + #review-list { display: none }
+  #review-list { padding: 14px 3px; max-height: 54vh; overflow-y: auto }
+}
+@media (max-width: 790px) {
+  .tt-editor, .tt-review { grid-template-columns: minmax(0,1fr) }
+  .tt-review { gap: 16px }
+  .tt-feedback { border-top: 1px solid var(--line); padding-top: 16px }
+  .tt-invite, .tt-filters, .tt-copy { grid-template-columns: minmax(0,1fr) auto }
+  .tt-invite label:nth-of-type(2) { width: 110px }
+  .tt-invite button, .tt-filters label:nth-of-type(2) { grid-column: 1 / -1; grid-row: 2 }
+  .tt-copy { grid-template-columns: minmax(0,1fr); gap: 4px }
+  .tt-counts { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .tt-table, .tt-table tbody { display: block }
+  .tt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .tt-table tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,42%); align-items: center; gap: 6px 10px; padding: 12px 0 }
+  .tt-table tr:first-child { border-top: 1px solid var(--line) }
+  .tt-table :is(th,td) { padding: 0 }
+  .tt-table td:nth-child(2) { text-align: right }
+  .tt-table td:nth-child(3) { text-align: left; font-size: .91rem }
+  .tt-table button { font-size: .88rem }
+}
+@media (max-width: 500px) {
+  .tt-head { margin-bottom: 18px; padding-bottom: 16px }
+  .tt-head .primary, .tt-actions button { width: 100% }
+  .tt-coordinates { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .tt-coordinates button { grid-column: 1 / -1 }
+}

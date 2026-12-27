@@ -10,7 +10,16 @@ import { readConfig, ROOT } from '../src/config.js'
 import { importContent } from '../src/content.js'
 import { createDb, migrate } from '../src/db.js'
 
+let portOffset = 0
 const ADMIN_URL = process.env.TEST_DATABASE_URL || 'postgres://edu:edu@127.0.0.1:5432/edu'
+
+export function requireLocalTestDatabase() {
+  const url = new URL(ADMIN_URL)
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
+      !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.search || url.hash) {
+    throw new Error('Use local PostgreSQL without connection overrides')
+  }
+}
 
 async function admin(sql) {
   const client = new pg.Client({ connectionString: ADMIN_URL })
@@ -23,6 +32,11 @@ async function admin(sql) {
 }
 
 export async function startServer({ env = {}, distDir } = {}) {
+  // Reject invalid test ports before creating a disposable database.
+  const base = Number(process.env.TEST_HTTP_BASE || 0)
+  if (process.env.TEST_HTTP_BASE && (!Number.isInteger(base) || base < 1024 || base > 64000)) {
+    throw new Error('Invalid TEST_HTTP_BASE')
+  }
   const name = `edu_check_${process.pid}_${Math.random().toString(36).slice(2, 8)}`
   await admin(`CREATE DATABASE ${name}`)
   const url = new URL(ADMIN_URL)
@@ -40,6 +54,7 @@ export async function startServer({ env = {}, distDir } = {}) {
   const config = readConfig({ DATABASE_URL: url.href, DIST_DIR: distDir ?? tmp, ...env })
 
   const server = { config, url: url.href }
+  if (base) server.port = base + portOffset++
   server.start = async () => {
     server.pool = createDb(config.databaseUrl)
     await migrate(server.pool, () => {})

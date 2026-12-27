@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `fda805b`.
+Current as of 2026-12-27, `main` at `fda805b`, local classroom based on #55 at `a9ae860`.
 
 ## Workstreams
 
@@ -14,11 +14,14 @@ Current as of 2026-12-27, `main` at `fda805b`.
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
 | Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
-| Server and database | awaiting decision | Owner reviews and merges PR #55, then rents a server. | [Guide](server/README.md) |
+| Server and database | awaiting decision | Review the local two-account flow and choose pilot access and retention rules. Keep deployment and merges on hold. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
 
 ## Open Git work
 
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
+- [PR #56](https://github.com/ddphys/edu/pull/56), `proto/homework-design` — offline homework comparison.
+- [PR #57](https://github.com/ddphys/edu/pull/57), `proto/platform` — offline platform and workflow experiments.
+- [PR #58](https://github.com/ddphys/edu/pull/58), `proto/platform-db` — local classroom, atomic photo review and recovery tests on #55.
 - [PR #55](https://github.com/ddphys/edu/pull/55), `claude/project-thread-1rncub` — PostgreSQL server for the current site, for owner review.
 - `claude/bold-edison-x641p9`, `claude/brave-ramanujan-ld2prl` — old sign-in and VPS drafts, replaced by the server branch.
 
