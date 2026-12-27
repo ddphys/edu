@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `fe30647`. PR #37 proposes a separate status update.
+Current as of 2026-12-27, `main` at `4e985ea`.
 
 ## Workstreams
 
@@ -13,16 +13,20 @@ Current as of 2026-12-27, `main` at `fe30647`. PR #37 proposes a separate status
 | Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
+| Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
 | Backend and VPS deployment | deferred | Resume on owner decision. | Branches below. |
 
 ## Open Git work
 
-- `rnd/ddfizz-lab-20261227` — local DDFizz pilot. Leave unmerged for owner review.
-- [PR #37](https://github.com/ddphys/edu/pull/37), `work/general-review-20261211` — project audit, readiness and first pilot plan.
-- [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot with Opus fixes.
-- [PR #30](https://github.com/ddphys/edu/pull/30), `work/formula-input` — deferred ChatGPT implementation, included in full in PR #32.
+- [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
 - `claude/bold-edison-x641p9` — deferred sign-in, roles and invitations.
 - `claude/brave-ramanujan-ld2prl` — deferred automatic VPS deployment.
+
+Closed without merge on 2026-12-27, branches kept as idea sources:
+
+- [PR #46](https://github.com/ddphys/edu/pull/46) — DDFizz local pilot in `lab/`.
+- [PR #49](https://github.com/ddphys/edu/pull/49) — 18 offline activities and module ideas.
+- [PR #37](https://github.com/ddphys/edu/pull/37) — audit of 2026-12-11 and pilot plan.
 
 ## Owner decisions pending
 
