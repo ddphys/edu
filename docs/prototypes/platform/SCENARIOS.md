@@ -1,4 +1,8 @@
-# Nine homework workflows
+# Ten homework workflows
+
+## Lesson workspace
+
+[Open school](index.html#school). Choose a point on the trajectory, predict the velocity direction, then check it against the arrow. Open the slope to predict sliding friction. Neither exercise changes XP. Find the theory for lesson one, start a problem, check the price of a hint and resume from the numbered list. Open the photo row for problem six, submit a solution, review it as a teacher, then find the mark from the same list. Measure wrong turns separately for finding a problem and locating feedback. Narrow screens fold only the lesson list. See [the public guides](FOXFORD.md) and [the multi-step patterns](AWARDS.md).
 
 ## Three ways to work
 

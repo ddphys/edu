@@ -1,10 +1,14 @@
 # ddphys · Physics classroom
 
-[Open the prototype](index.html) · [Design and references](DESIGN.md) · [Room workflows and tests](SCENARIOS.md) · [Physics ideas](IDEAS.md)
+[Open the prototype](index.html) · [Lesson research](FOXFORD.md) · [Award winners and peers](AWARDS.md) · [Design and references](DESIGN.md) · [Room workflows and tests](SCENARIOS.md) · [Physics ideas](IDEAS.md)
 
 Open `index.html` in Chrome or Edge. Student and teacher roles share data in one browser profile. The file runs offline without a build, server, account, API, or network fonts. Use fictional data. If the browser blocks storage, changes last for the session. **«Сбросить данные»** clears this prototype's data.
 
+Open [the lesson view](index.html#school) directly or select **«Открыть занятия и домашние задания»**. Choose a lesson in the left list, or use **«Все занятия»** on a phone. Switch between lesson, homework and theory. Select **«Все варианты»** for the other workflows.
+
 Student home offers **«Экспедиция»**, **«Самиздат»** and **«Оптика»** above the six previous tools. See [three interaction studies](SCENARIOS.md#three-ways-to-work). The first lets students defer a task, the second keeps a note alongside the solution, and the third has a rotary selector and reading guide.
+
+[Phone lesson](evidence/390-light-school-cover.png) · [Desktop vector exercise](evidence/1440-light-school-lab.png)
 
 ## Assignment to teacher feedback
 
@@ -14,11 +18,11 @@ Student home offers **«Экспедиция»**, **«Самиздат»** and *
 4. Switch to the student and reopen the work through **«Последние комментарии учителя»** on the home page. Check the score, marker, comment and **11 XP**. Submit a corrected photo to put it back in the queue.
 5. In **«Занятия»**, find the topic and open a recording chapter. In **«Опыты»**, compare two throws without grading.
 
-## Four visual choices and nine homework workflows
+## Four visual choices and ten homework workflows
 
 The visual selector offers **«Студия»** (blue diagram poster), **«Плакат»** (bold orange and diagonals), **«Волна»** (green and thin diagram lines) and **«Резонанс»** (Lissajous display with **«2 ∶ 3»** and **«Фаза»** controls). All four use the same homework workflow.
 
-Open an assignment and use the room shelf to change how you work through the same tasks. All nine rooms share the standard answer, hint, XP and photo-review flow.
+Open an assignment and use the room shelf to change how you work through the same tasks. All ten rooms share the standard answer, hint, XP and photo-review flow.
 
 | Room | What it changes |
 | --- | --- |
@@ -75,6 +79,6 @@ Progress keys on the course task ID. Reusing a task in another assignment earns 
 ## Verification
 
 - **812 offline checks passed in both Chrome and Edge.** The suite covered 35 screens and 203 checks in each of four viewport/theme configurations at 1440 × 900 and 390 × 844. It checked assignment navigation, exact photo marker placement, comments and XP persistence after reload. It also covered both lessons, invitations, search, the class poll, recording links and seeking, retry practice, both experiments, «Атлас», «Траектория» and «Баллистика». The main path loaded its images and showed no horizontal overflow, unexpected HTTP requests or console errors.
-- **128 additional Edge inspections** covered the current platform file at 1440 px and 390 px in light and dark themes. Each run included all nine room, problem and photo views. The expedition's wrong answer, the booklet's hint and the optical dial's correction yielded 11 XP on one task. These checks verify browser behavior. The room study and each pedagogical test are proposed. Real-phone use, external video, simultaneous users and server deployment remain unverified.
+- **152 additional Edge inspections** covered the current platform file at 1440 px and 390 px in light and dark themes. Each run included ten workflows, task and photo views, a direction-of-motion exercise, sliding friction and progress after reload. The expedition's wrong answer, the booklet's hint and the optical dial's correction yielded 11 XP on one task. These checks verify browser behavior. The room study and each pedagogical test are proposed. Real-phone use, external video, simultaneous users and server deployment remain unverified.
 
 [Student home](evidence/home-1440.png) · [Teacher review](evidence/review-390.png) · [Student feedback](evidence/feedback-390.png) · [Experiment](evidence/experiment-1440.png)

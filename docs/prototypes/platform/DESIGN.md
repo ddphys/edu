@@ -1,8 +1,10 @@
 # Physics homework design
 
-[Open the prototype](index.html) · [Demo and verification](README.md) · [Nine room workflows](SCENARIOS.md) · [Physics ideas](IDEAS.md)
+[Open the prototype](index.html) · [Demo and verification](README.md) · [Ten homework workflows](SCENARIOS.md) · [Physics ideas](IDEAS.md)
 
-Start with [three new interactions](SCENARIOS.md#three-ways-to-work). Compare the four visual choices and the six earlier tools using the same task. Visual choices change presentation. Rooms change how students plan, sketch, navigate, or revisit tasks. Both use the same grading flow.
+The [lesson workspace](index.html#school) uses a linked course list and three lesson tabs. The [Foxford walkthroughs](FOXFORD.md) explain the hierarchy. The [design comparisons](AWARDS.md) explain why solving a problem and checking written work have independent controls. The prototype implements the course hierarchy and status links. The remaining ideas are research proposals.
+
+Compare [three other interactions](SCENARIOS.md#three-ways-to-work). Compare the four visual choices and the six earlier tools using the same task. Visual choices change presentation. Rooms change how students plan, sketch, navigate, or revisit tasks. Both use the same grading flow.
 
 [«Плакат» desktop](evidence/poster-1440.png) · [«Волна» narrow view](evidence/wave-390.png) · [«Резонанс» narrow view](evidence/resonance-390.png) · [Task map](evidence/map-1440.png) · [Ballistics](evidence/experiment-1440.png)
 
