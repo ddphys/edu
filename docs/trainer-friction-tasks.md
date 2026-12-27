@@ -1,6 +1,6 @@
 # Friction trainer situations and answers
 
-The teaching specialist verified the physics in this key. **Use only these situations and never change the answers during implementation.** Report suspected errors to the teacher. Preserve the source tables below. Tests compare their wording with the trainer.
+The teaching specialist verified the physics in this key. **Use only these situations and never change the answers during implementation.** Report suspected errors to the teacher. Preserve the source tables below. For levels 1 and 2, tests check situation IDs, friction types, directions and reasons against the tables. They do not compare the situation descriptions.
 
 ## Reading the tables
 
@@ -9,7 +9,7 @@ The teaching specialist verified the physics in this key. **Use only these situa
 - Always use this question template for the force on the body from the support — «Сила трения на **<тело>** со стороны **<опоры>**».
 - The reason gives the key step of the plan's explanation algorithm. Show it as a hint after a wrong answer.
 - The trap identifies a common error for logging and ordering.
-- Mirror left/right and slope orientation together with the answer. Never reverse vertical up/down.
+- You may mirror horizontal directions and slopes. If you do, mirror the answer too. Never reverse vertical directions.
 - Draw blue velocity `v` arrows and dark acceleration `a` and applied force `F` arrows. Add friction only during feedback.
 
 Directions below assume the original diagram described in the situation column.
