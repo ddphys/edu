@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-// Салют из цветных бумажек поверх страницы — когда ученик ответил на последнюю задачу урока.
-// Два залпа из нижних углов, бумажки летят к середине и падают. Сам убирается через три секунды.
-// amount — сила салюта: 1 — полный, меньше — скромнее (когда решена только часть задач).
-// Если на устройстве отключены анимации, салюта нет.
+// Overlay confetti when the student answers the last remaining task.
+// Two bursts fly from the bottom corners toward the center and fall. Remove after three seconds.
+// amount sets intensity. Use 1 for full intensity and less for partial success.
+// Skip confetti when the device disables animations.
 const COLORS = ['#2f54eb', '#08824a', '#ffc83d', '#ff5a5f', '#8fb0ff', '#3fcf8e']
 const SECONDS = 3.2
 
@@ -27,7 +27,7 @@ export default function Confetti({ amount = 1, onDone }) {
     const power = Math.sqrt(H) * 46
     const parts = Array.from({ length: count }, (_, i) => {
       const left = i % 2 === 0
-      // Угол вылета: вверх и к середине экрана
+      // Launch upward toward the center.
       const angle = (left ? -Math.PI / 2 + 0.2 : -Math.PI / 2 - 0.2) + (Math.random() - 0.5) * 1.1
       const speed = power * (0.55 + Math.random() * 0.6)
       return {

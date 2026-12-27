@@ -2,11 +2,11 @@ import { courseTasks, plural } from '../lib.js'
 import { href } from '../routes.js'
 import Poster from './Poster.jsx'
 
-// Каталог курсов: карточки с обложкой, описанием и прогрессом ученика.
-//   imageUrl(курс, имя файла) — адрес картинки; links: false — карточки не ведут никуда (предпросмотр)
-//   failed — сколько курсов не загрузилось из-за связи, onRetry — запросить их снова
+// Course catalog cards show covers, descriptions and student progress.
+// imageUrl(course, filename) resolves the image. links: false disables card navigation in preview.
+// failed counts courses unavailable due to connection issues. onRetry requests them again.
 export default function Catalog({ site, courses, progress, imageUrl, links = true, hideXp = false, failed = 0, onRetry }) {
-  // Итог по всем курсам — числами в шапке
+  // Show totals across courses in the header.
   const savedOf = (course) => progress?.courses?.[course.id]?.tasks ?? {}
   const everything = courses.flatMap((course) => courseTasks(course).map((t) => savedOf(course)[t.id]))
   const solvedAll = everything.filter((s) => s?.status === 'correct').length

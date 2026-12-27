@@ -1,14 +1,14 @@
-// Геометрия схем тренажёра. Чистые функции без React: их проверяют тесты.
+// Pure geometry functions run in tests without React.
 //
-// Все рисунки строятся в «местных» координатах опоры:
-//   x — вдоль опоры (вправо по столу, вверх по склону, вверх по стене),
-//   y — от опоры вниз (тело стоит выше: у него y < 0; к опоре — к большим y).
-// Рамка (frame) переводит местные координаты в координаты экрана: поворачивает склон,
-// ставит стену вертикально и, если нужно, отражает рисунок зеркально (слева направо).
-// Подписи рисуются в экранных координатах, поэтому при зеркале и повороте остаются прямыми.
+// Each diagram uses coordinates local to the supporting surface.
+//   Positive x points right along the table, up the incline or up the wall.
+//   The block lies at y < 0. Increasing y moves toward the surface at y = 0.
+// The frame maps local points to the screen. It rotates the incline,
+// sets the wall upright and optionally flips the diagram horizontally.
+// Screen coordinates keep labels upright through rotation and reflection.
 export const W = 400
 export const H = 200
-// У стола рисунок ниже: над телом места нужно меньше, чем у склона и стены
+// The table needs less space above the block than the incline or wall.
 export const heightOf = (surface) => (surface === 'table' ? 160 : H)
 
 const SURFACES = {
@@ -22,7 +22,7 @@ export const lengthOf = (surface) => SURFACES[surface].length
 
 const clean = (v) => Math.round(v * 1e6) / 1e6
 
-// Рамка: матрица SVG (a b c d e f) и функция P(x, y) → точка на экране
+// The frame provides the SVG matrix (a b c d e f) and the screen point P(x, y).
 export function makeFrame({ surface, angle, mirror = false }) {
   const s = SURFACES[surface]
   const rad = ((angle ?? s.angle) * Math.PI) / 180
@@ -33,7 +33,7 @@ export function makeFrame({ surface, angle, mirror = false }) {
     matrix: [a, b, c, d, e, f],
     a,
     P: (x, y) => [clean(a * x + c * y + e), clean(b * x + d * y + f)],
-    // куда на экране смотрит направление «вдоль опоры в положительную сторону»
+    // Screen direction of the positive local x axis
     along: [a, b],
   }
 }
@@ -43,8 +43,8 @@ export const signOf = (dir) => SIGN[dir]
 
 const ARROW_LEN = 56
 
-// Стрелки схемы в местных координатах. Для каждой — отрезки (seg), стрелочная голова на конце
-// последнего отрезка, цвет и подпись (место подписи — в местных координатах).
+// Define arrows in local coordinates. Each has segments, a head at the end
+// of the last segment, a color and a label with a local position.
 export function arrowsOf(figure, surface) {
   const { w, h } = bodyOf(surface)
   const out = []
@@ -60,16 +60,16 @@ export function arrowsOf(figure, surface) {
       const y = -(h + 16)
       out.push({ kind: 'v', color: 'vel', segs: [{ x1: cx - (s * l) / 2, y1: y, x2: cx + (s * l) / 2, y2: y }], label: { ...item.label, x: cx, y: y - 12 } })
     } else if (item.kind === 'F' && item.dir === 'press') {
-      // Прижимающая сила: к опоре, на высоте верхней половины тела
+      // The force pressing the block against the surface acts on its upper half.
       const x = 16
       out.push({ kind: 'F', color: 'ink', segs: [{ x1: x, y1: -(h + 70), x2: x, y2: -h }], label: { ...item.label, x: x + 16, y: -(h + 35) } })
     } else if (item.kind === 'F') {
       const pull = item.mode !== 'push'
       const [x1, x2] = pull ? [s * (w / 2), s * (w / 2 + len)] : [-s * (w / 2 + len), -s * (w / 2)]
-      out.push({ kind: 'F', color: 'ink', dash, segs: [{ x1, y1: mid, x2, y2: mid, dash }], // Подпись с числом («F₁ = 5 Н») длинная — ставим её над телом, чтобы не наезжала на него
+      out.push({ kind: 'F', color: 'ink', dash, segs: [{ x1, y1: mid, x2, y2: mid, dash }], // Put long labels such as «F₁ = 5 N» above the block to avoid overlap.
         label: { ...item.label, x: (x1 + x2) / 2, y: item.label.suffix ? -(h + 6) : mid - 13 } })
     } else if (item.kind === 'thread') {
-      // Нить, натянутая под углом к опоре: тонкая линия от тела и дальше — стрелка силы
+      // Draw the angled string as a thin line from the block, then add the force arrow.
       const rad = (item.angle * Math.PI) / 180
       const ux = s * Math.cos(rad)
       const uy = -Math.sin(rad)
@@ -89,7 +89,7 @@ export function arrowsOf(figure, surface) {
   return out
 }
 
-// Стрелка силы трения (рисуется только в разборе): вдоль опоры у самой поверхности, выходит за край тела
+// In the review, the friction arrow runs along the surface past the edge of the block.
 export function frictionOf(dir, surface) {
   const { w } = bodyOf(surface)
   const s = signOf(dir)

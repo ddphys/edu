@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-// Сколько времени блок был у ученика перед глазами: вкладка открыта и блок виден на экране.
-// Возвращает функцию take(): отдаёт накопленные миллисекунды и начинает счёт заново.
-// Это оценка «сколько думал над задачей» для журнала попыток, а не точный секундомер:
-// ученик мог решать на бумаге или отойти от экрана.
+// Measure time while the tab is active and the student can see the block.
+// Return take(), which reports elapsed milliseconds and resets the counter.
+// Use this estimate of thinking time in the attempt log.
+// The student may be working on paper or away from the screen.
 export function useActiveTime(ref, enabled = true) {
   const total = useRef(0)
-  const since = useRef(null) // когда блок стал виден; null — сейчас не виден
+  const since = useRef(null) // Time when the block became visible, or null while hidden
 
   const flush = useCallback(() => {
     if (since.current === null) return
@@ -27,7 +27,7 @@ export function useActiveTime(ref, enabled = true) {
         since.current = null
       }
     }
-    // Виден — значит на экране хотя бы половина блока или блок занимает половину экрана
+    // Count the block as visible if at least half of it is on screen or it fills half the viewport.
     const io = new IntersectionObserver(
       ([entry]) => {
         const seen = entry.intersectionRect.height

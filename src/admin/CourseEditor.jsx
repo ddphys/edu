@@ -1,7 +1,7 @@
 import { Area, Check, Field, Num, Select, Text, useAdmin } from './fields.jsx'
 import { shift } from './model.js'
 
-// Настройки курса: название, описание, преподаватель, цены по уровням, штрафы
+// Course settings include title, description, teacher, XP by level and penalties.
 export function CourseEditor({ ci }) {
   const { content, update, courseImages } = useAdmin()
   const course = content.courses[ci]
@@ -80,7 +80,7 @@ export function CourseEditor({ ci }) {
   )
 }
 
-// Сайт целиком: название, список курсов и их порядок в каталоге
+// Site title, courses and catalog order
 export function SiteEditor({ onOpenCourse, onAddCourse }) {
   const { content, update } = useAdmin()
   const { site, courses } = content

@@ -1,6 +1,5 @@
-// Черновик редактора хранится в браузере того, кто его открыл, в IndexedDB:
-// текст курса — одной записью, картинки — отдельными записями (в localStorage они не поместятся).
-// Ключ картинки — «<_key курса>/<имя файла>».
+// Store drafts in the editor user's IndexedDB. Keep course text in one record and images in
+// separate records keyed by <course._key>/<filename>. Images exceed localStorage capacity.
 import { mergeCourse } from '../content/format.js'
 import { httpSource } from '../content/load.js'
 import { openDb } from '../idb.js'
@@ -22,14 +21,14 @@ export const saveContent = (content) => db.put('kv', { content, savedAt: Date.no
 export const putImage = (key, record) => db.put('images', record, key)
 export const deleteImage = (key) => db.delete('images', key)
 
-// Заменить черновик целиком (первое открытие, загрузка архива, сброс)
+// Replace the whole draft on first open, archive import or reset.
 export async function replaceDraft(content, images) {
   await db.clear('images')
   for (const [key, record] of Object.entries(images)) await db.put('images', record, key)
   await saveContent(content)
 }
 
-// То, что сейчас опубликовано на сайте: с него начинается черновик
+// Start drafts from the published site.
 export async function loadPublished() {
   const { site, courses } = await httpSource.loadPublic()
   const full = await Promise.all(courses.map(async (c) => mergeCourse(c, await httpSource.loadPrivate(c.id))))
@@ -55,7 +54,7 @@ export async function loadPublished() {
   return { content, images, missing }
 }
 
-// Архив → черновик
+// Archive to draft
 export function fromArchive({ content, images }) {
   const decorated = decorate(content)
   const out = {}

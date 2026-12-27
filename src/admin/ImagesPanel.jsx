@@ -5,7 +5,7 @@ import { fmtBytes } from '../images.js'
 import { Issues, imageFiles, useAdmin } from './fields.jsx'
 import { imageUsage } from './model.js'
 
-// Картинки курса: добавить с компьютера, заменить, удалить, посмотреть вес и где используется
+// Add, replace or delete course images. Show file sizes and usage.
 export default function ImagesPanel({ ci }) {
   const { content, courseImages, addImage, removeImage, replaceImage, useOriginal } = useAdmin()
   const course = content.courses[ci]

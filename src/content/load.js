@@ -1,5 +1,5 @@
-// Загрузка контента запросом при открытии страницы (см. объяснение в README, «Как устроен формат»).
-// Адреса относительные — сайт работает и в подпапке GitHub Pages, и локально.
+// Fetch content on page load (see README). Relative URLs work locally and under GitHub Pages
+// subpaths.
 import { paths } from './format.js'
 
 const BASE = 'content/'
@@ -16,10 +16,10 @@ async function getJson(path) {
   return response.json()
 }
 
-// Источник контента для страницы ученика. У редактора свой источник — черновик.
+// Student pages use this source. The editor uses its draft.
 export const httpSource = {
-  // Открытая часть: сайт и все курсы. Курс, который не загрузился, не ломает остальные:
-  // он попадает в failed, а каталог и другие курсы открываются как обычно.
+  // Load the public site and all courses. List unavailable course IDs in failed while keeping the
+  // catalog and other courses accessible.
   async loadPublic() {
     const site = await getJson(paths.site)
     const ids = site.courses ?? []
@@ -28,7 +28,7 @@ export const httpSource = {
     const failed = ids.filter((id, i) => results[i].status === 'rejected')
     return failed.length ? { site, courses, failed } : { site, courses }
   },
-  // Закрытая часть курса. Нужна только локальной проверке ответов; с сервером этот запрос исчезнет.
+  // Only the local grader needs private course data. Remove this request when grading moves to the server.
   loadPrivate: (courseId) => getJson(paths.answers(courseId)),
   imageUrl: (courseId, name) => `${BASE}${paths.image(courseId, name)}`,
 }

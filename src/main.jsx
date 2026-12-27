@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import 'katex/dist/katex.min.css'
-// Шрифт заголовков лежит в сборке сайта: с чужих серверов ничего не грузится
+// Bundle the heading font locally to avoid requests to third-party servers.
 import '@fontsource-variable/unbounded/wght.css'
 import './styles.css'
 import App from './App.jsx'

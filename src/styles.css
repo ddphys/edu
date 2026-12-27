@@ -1,5 +1,5 @@
 :root {
-  /* Палитра. Чтобы поменять тон всего сайта, достаточно поправить эти значения */
+  /* Edit these palette values to change the site colors. */
   --bg: #f6f7fb;
   --card: #fff;
   --text: #2a2c35;
@@ -11,7 +11,7 @@
   --accent-hover: #3f5fc2;
   --accent-soft: #eef2fd;
   --accent-line: #d3dcf5;
-  /* Зелёный и красный: -text для надписей, -bg для подложек, основной — для линий и отметок */
+  /* Green and red use -text for labels, -bg for fills and the base color for lines and marks. */
   --green: #6bb586;
   --green-text: #2e7d4f;
   --green-bg: #eef8f1;
@@ -22,17 +22,17 @@
   --red-line: #f3cdc7;
   --amber-text: #946a14;
   --amber-bg: #fff9ea;
-  /* Полосы прогресса: сочный зелёный на странице и светлее — на синей шапке и обложке ДЗ */
+  /* Progress bars use vivid green on the page and a lighter shade on blue headers and homework covers. */
   --progress: #1fb262;
   --progress-poster: #5df2a1;
-  /* Поля ввода, варианты ответа и светлые кнопки; тихие подложки; надпись на синей кнопке */
+  /* Inputs, answer choices, light buttons, subtle backgrounds and text on blue buttons. */
   --field: #fff;
   --soft: #f3f4f8;
   --hover: #eceef4;
   --mark: #c9ccd8;
   --on-accent: #fff;
   --radius: 16px;
-  /* Шапка сайта; плакатная шапка курса и урока; шрифт заголовков (подключён в src/main.jsx) */
+  /* Site header, course and lesson posters, and the heading font loaded in src/main.jsx. */
   --bar: #fff;
   --poster: #2f54eb;
   --poster-done: #08824a;
@@ -40,9 +40,7 @@
   --display: 'Unbounded Variable', 'Arial Black', system-ui, sans-serif;
   color-scheme: light;
 }
-/* Страницы ученика (каталог, курс, урок) — белый лист с плоскими плашками, синий плотнее.
-   Какая страница открыта, записано в <html data-page> (см. src/App.jsx).
-   Лист для печати, редактор и бланк ЕГЭ остаются на общей палитре. */
+/* Student pages use a white sheet, flat panels and a stronger blue. src/App.jsx sets <html data-page> for the catalog, course and lesson. Print, editor and EGE views use the shared palette. */
 @media screen {
   :root:is([data-page='catalog'], [data-page='course'], [data-page='lesson'], [data-page='unknown'], [data-page='legacy-lesson']):not([data-theme='dark']) {
     --bg: #fff;
@@ -62,8 +60,7 @@
   }
   :root:is([data-page='catalog'], [data-page='course'], [data-page='lesson'], [data-page='unknown'], [data-page='legacy-lesson']) { --radius: 12px; }
 }
-/* Тёмная тема. Какая тема включена, записано в <html data-theme> (см. src/theme.js):
-   по умолчанию как на устройстве, кнопка в шапке меняет её вручную. На бумаге — всегда светлая. */
+/* src/theme.js sets <html data-theme>. Follow the device until the header button overrides it. Always print in light mode. */
 @media screen {
   :root[data-theme='dark'] {
     --bg: #111318;
@@ -96,7 +93,7 @@
     --bar: #1a1d24;
     color-scheme: dark;
   }
-  /* Чертежи рисуют тёмным по прозрачному — в тёмной теме им нужна светлая подложка */
+  /* Dark strokes on transparent diagrams need a light background in dark mode. */
   :root[data-theme='dark'] .figure img { background: #fff; }
 }
 * { box-sizing: border-box; }
@@ -133,7 +130,7 @@ a { color: inherit; text-decoration: none; }
 .teacher__photo { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 600; overflow: hidden; }
 button.xp { border: 0; cursor: pointer; font-family: inherit; }
 .xp__q { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 11px; margin-left: 4px; }
-/* Правила опыта: плашка под кнопкой XP, лежит поверх страницы и не сдвигает её */
+/* Overlay XP rules below the XP button without shifting the page. */
 .topbar__in--pop { position: relative; padding-top: 0; padding-bottom: 0; }
 .rules { position: absolute; top: 8px; right: 24px; width: min(420px, calc(100vw - 32px)); padding: 22px 24px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bar); box-shadow: 0 16px 40px rgba(15, 25, 60, .16); }
 .rules__title { font: 700 17px/1.2 var(--display); letter-spacing: -.015em; }
@@ -144,13 +141,13 @@ button.xp { border: 0; cursor: pointer; font-family: inherit; }
 .rules__list { margin: 16px 0 0; padding: 0; list-style: none; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .rules__list li { position: relative; padding-left: 22px; margin-top: 7px; }
 .rules__list li::before { content: '—'; position: absolute; left: 0; color: var(--muted); }
-/* Всплывающая панель настроек в шапке */
+/* Header settings popover. */
 .settings-pop { width: min(260px, calc(100vw - 32px)); }
 .settings-pop__item { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; cursor: pointer; user-select: none; }
 .settings-pop__item input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .teacher__photo img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Каталог курсов */
+/* Course catalog. */
 .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .course-card { max-width: 440px; display: flex; flex-direction: column; background: var(--card); border-radius: var(--radius); overflow: hidden; transition: background .15s; }
 a.course-card:hover { background: var(--hover); }
@@ -168,24 +165,23 @@ a.course-card:hover { background: var(--hover); }
 .notfound .btn { display: inline-block; margin-top: 20px; }
 @media (prefers-reduced-motion: reduce) { .course-card, .lesson-row, .lesson-row__arrow { transition: none; } }
 
-/* Плакатная шапка каталога, курса и урока (Poster.jsx). Размеры считаются от ширины блока (cqi):
-   в окне это ширина экрана, в предпросмотре редактора — ширина его колонки. */
+/* Poster.jsx sizes catalog, course and lesson headers in cqi. Use the viewport width on the page and the preview column width in the editor. */
 .poster { position: relative; overflow: hidden; margin-bottom: 44px; padding: 22px 24px 28px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); }
-/* На самой странице цвет уходит до краёв окна: рамка-картинка закрашивает поля и не даёт прокрутки вбок */
+/* Extend the background to the viewport edges with a border image to avoid horizontal scrolling. */
 .page--poster .poster { padding: 20px 0 36px; border-radius: 0; border-image: conic-gradient(var(--poster) 0 0) fill 0 / 0 / 0 100vw; }
-/* Всё решено — шапка зелёная */
+/* Turn the header green when all problems are solved. */
 .poster--done { --poster: var(--poster-done); }
 .poster > * { position: relative; }
 .poster__head :focus-visible { outline-color: var(--poster-text); }
-/* Верхняя строка: слева путь назад, справа — что это за страница */
+/* Top row with back navigation on the left and page type on the right. */
 .poster__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 26px; }
-/* Назад к списку — заметной плашкой, в которую легко попасть пальцем */
+/* Make the back link easy to spot and tap. */
 .poster__back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: -9px 0; padding: 8px 16px 8px 13px; border-radius: 999px; background: rgba(255, 255, 255, .17); font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background .15s; }
 .poster__back:hover { background: rgba(255, 255, 255, .3); }
 .poster__label { font: 600 14px/1.3 var(--display); opacity: .9; }
 .poster__title { margin: 0; padding-top: 4px; font-family: var(--display); font-weight: 800; font-size: clamp(25px, 7.2vw, 54px); font-size: clamp(25px, 7.2cqi, 54px); line-height: 1.08; letter-spacing: -.025em; overflow-wrap: break-word; text-wrap: balance; }
 .poster__title--long { font-size: clamp(23px, 6vw, 46px); font-size: clamp(23px, 6cqi, 46px); }
-/* Под заголовком: слева текст и числа, справа — обложка курса, если она есть */
+/* Place text and counts under the title on the left and the optional course cover on the right. */
 .poster__body--aside { display: grid; grid-template-columns: minmax(0, 1fr) min(320px, 38%); gap: 20px 36px; align-items: end; }
 .poster__cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); }
 .poster__list, .poster__about { max-width: 640px; margin: 18px 0 0; padding: 0; font-size: 17px; line-height: 1.5; opacity: .92; }
@@ -199,14 +195,14 @@ a.course-card:hover { background: var(--hover); }
 .poster__fact { display: flex; flex-direction: column-reverse; }
 .poster__fact dd { margin: 0; font: 700 34px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .poster__fact dt { margin-top: 9px; opacity: .85; }
-/* Мелкие подписи — прописными с разрядкой */
+/* Use spaced capitals for small labels. */
 .poster__fact dt, .teacher__role, .group-title, .hint__title, .solution__title, .lesson-nav small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-/* Номер урока — огромным знаком на фоне, срезан нижним краем блока. У пройденного урока вместо номера галочка */
+/* Crop the oversized lesson number at the bottom. Replace it with a checkmark on completion. */
 .poster > .poster__mark { position: absolute; right: -.03em; bottom: -.17em; font-family: var(--display); font-weight: 900; font-size: clamp(150px, 42vw, 380px); font-size: clamp(150px, 42cqi, 380px); line-height: .8; letter-spacing: -.06em; color: var(--poster-text); opacity: .13; pointer-events: none; user-select: none; }
 .poster > .poster__mark--check { right: 0; bottom: -4%; width: clamp(150px, 38cqi, 330px); height: auto; opacity: .16; }
 
 .list-title { font: 700 26px/1.15 var(--display); letter-spacing: -.02em; margin-bottom: 20px; }
-/* Список уроков — одна таблица: плоские ячейки вплотную, скруглены только внешние углы */
+/* Keep lesson rows flush and round only the outer corners of the table. */
 .lessons { display: grid; gap: 2px; border-radius: var(--radius); overflow: hidden; }
 .lesson-row { display: grid; grid-template-columns: 52px 1fr 150px 20px; gap: 20px; align-items: center; background: var(--card); padding: 24px 28px; transition: background .15s; }
 a.lesson-row[href]:hover { background: var(--hover); }
@@ -237,7 +233,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 
 .poster + .section { margin-top: 0; }
 .video { border-radius: var(--radius); overflow: hidden; background: #111; }
-/* Видео и вопрос лежат в одной ячейке сетки: если вопрос выше видео (на телефоне), блок растягивается */
+/* Share a grid cell so the container can grow when the question is taller than the video on phones. */
 .video__stage { display: grid; }
 .video__stage > * { grid-area: 1 / 1; min-width: 0; }
 .video__frame { position: relative; aspect-ratio: 16/9; align-self: start; }
@@ -251,7 +247,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .video__bar button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: none; border: 0; border-radius: 8px; color: #fff; font-size: 14px; }
 .video__bar button:hover { background: rgba(255, 255, 255, .12); }
 
-/* Наш полноэкранный режим: разворачивается весь блок, поэтому вопрос виден поверх видео */
+/* Expand the whole block in fullscreen mode to keep questions over the video. */
 .video.is-fs { position: fixed; inset: 0; z-index: 100; max-width: none; margin: 0; border-radius: 0; display: flex; flex-direction: column; }
 .video.is-fs .video__stage { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .video.is-fs .video__frame { aspect-ratio: auto; align-self: stretch; }
@@ -274,7 +270,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .quiz__actions { margin-top: 20px; }
 .quiz__actions .link-btn { margin-top: 0; padding: 8px 0; }
 
-/* Телефон в альбомной ориентации: мало высоты — варианты в два столбца, всё плотнее */
+/* Use two compact columns for choices on landscape phones with limited height. */
 @media (orientation: landscape) and (max-height: 520px) {
   .video__quiz { padding: 10px; place-items: start center; }
   .quiz { max-width: 720px; padding: 14px 18px; }
@@ -297,28 +293,28 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .print-link:hover { color: var(--accent); }
 .hw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .group-title { color: var(--muted); margin-bottom: 18px; }
-/* Задачи группы идут подряд в одной карточке и разделены линией */
+/* Separate consecutive problems in a group with lines inside one card. */
 .hw-sub + .hw-sub { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--line); }
 .hw-sub--row + .hw-sub--row { margin-top: 6px; padding-top: 6px; }
 .hw-sub--row .task-row { padding: 8px 0; }
 .hw-sub--row > .task { padding: 14px 0 4px; }
 
-/* Зелёная полоса прогресса (Progress.jsx). Заливка плавно дорастает — с лёгким «телеграмовским» замедлением */
+/* Progress.jsx animates the green fill with gentle deceleration. */
 .pbar { position: relative; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
-/* Заливка — полоса во всю ширину, сдвинутая влево: двигаем её transform, это дёшево (без пересчёта раскладки) */
+/* Slide a full-width fill from the left using transform to avoid layout recalculation. */
 .pbar__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--progress); transform: translateX(calc((var(--p, 0) - 1) * 100%)); transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
 .pbar--v { width: 6px; height: auto; }
 .pbar--v .pbar__fill { transform: translateY(calc((var(--p, 0) - 1) * 100%)); }
-/* На синей шапке урока и обложке ДЗ — светлая дорожка и яркий зелёный; на зелёной (всё решено) — белый */
+/* Use a light track and bright green on blue lesson headers and homework covers. Switch to white on completed green headers. */
 .pbar--poster { background: rgba(255, 255, 255, .22); }
 .pbar--poster .pbar__fill { background: var(--progress-poster); }
 .poster--done .pbar--poster .pbar__fill, .hw-cover--done .pbar--poster .pbar__fill { background: var(--poster-text); }
 .poster__progress { max-width: 420px; margin-top: 24px; }
 .poster__progress--thin { display: none; }
 
-/* Домашнее задание до старта — обложка-плакат в цвет шапки урока: объём списком и одна большая кнопка */
+/* Before homework starts, match the cover to the lesson header and show a list and one large start button. */
 .hw-cover { position: relative; overflow: hidden; padding: 36px 40px 40px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); transition: opacity .17s ease, transform .17s cubic-bezier(.4, 0, .2, 1); }
-/* «Приступить»: обложка тает, на её месте проявляются задачи (экран не прокручивается) */
+/* Fade from the cover to the problems without scrolling. */
 .hw-cover.is-leaving { opacity: 0; transform: translateY(-8px) scale(.95); }
 .hw-cover--done { --poster: var(--poster-done); }
 .hw-cover__mark { position: absolute; right: .12em; bottom: -.13em; font: 900 clamp(96px, 19vw, 170px)/.8 var(--display); font-size: clamp(96px, 19cqi, 170px); letter-spacing: -.04em; opacity: .12; pointer-events: none; user-select: none; }
@@ -327,10 +323,10 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-cover__sum { margin: 12px 0 0; font: 600 17px/1.3 var(--display); letter-spacing: -.01em; opacity: .9; }
 .hw-cover__bar { max-width: 420px; margin-top: 16px; }
 .hw-cover__list { list-style: none; max-width: 760px; margin: 26px 0 0; padding: 0; }
-/* Много задач — в две колонки, нумерация идёт сверху вниз */
+/* Number long lists down each of two columns. */
 .hw-cover__list--cols { columns: 2; column-gap: 36px; }
 .hw-cover__item { border-top: 1px solid rgba(255, 255, 255, .2); break-inside: avoid; }
-/* Строка списка — кнопка: щелчок сразу открывает задачу. Подсветка выходит за край строки на 8px */
+/* Each row opens its problem. Extend the highlight 8px beyond the row. */
 .hw-cover__pick { display: flex; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 7px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; transition: background .15s; }
 .hw-cover__pick:hover { background: rgba(255, 255, 255, .12); }
 .hw-cover__pick:focus-visible { outline: 2px solid var(--poster-text); outline-offset: -2px; }
@@ -351,11 +347,10 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-cover__print:focus-visible { outline-color: var(--poster-text); }
 @media (prefers-reduced-motion: reduce) { .hw-cover__go { transition: none; } .hw-cover__go:hover { transform: none; } }
 
-/* Задачи во время решения. Узкий экран — полоса сегментов под шапкой сайта, пока виден раздел ДЗ.
-   --hw-top — высота шапки сайта (её меряет Lesson.jsx) */
+/* During homework on narrow screens, show segments below the header while homework is visible. Lesson.jsx measures header height for --hw-top. */
 .hw-body { position: relative; }
 .hw-toc { display: none; }
-/* Полоса сегментов, как в сторис: сегмент — задача. Полупрозрачная, с размытием того, что под ней */
+/* Use one segment per problem on a translucent strip with background blur. */
 .hw-bar { position: sticky; top: var(--hw-top, 63px); z-index: 8; margin: 0 -24px 16px; padding: 6px 24px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hw-bar { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(16px); backdrop-filter: saturate(1.8) blur(16px); }
@@ -364,9 +359,9 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-bar__now { font: 700 14px/1.2 var(--display); letter-spacing: -.01em; }
 .hw-bar__solved { display: inline-flex; align-items: center; gap: 4px; color: var(--green-text); font-size: 13px; font-weight: 600; }
 .hw-bar__segs { display: flex; gap: 4px; margin-top: 2px; }
-/* Кнопка выше видимой полоски — чтобы попадать пальцем */
+/* Make the tap target taller than the visible strip. */
 .hw-bar__seg { flex: 1 1 0; min-width: 0; margin: -8px 0; padding: 8px 0; border: 0; background: none; }
-/* Задач много — вся полоса одна кнопка (открывает список), отдельные сегменты не нажимаются */
+/* For long assignments the whole strip opens the list. Disable individual segment clicks. */
 .hw-bar__segs--all { width: 100%; margin: -6px 0 -8px; padding: 8px 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .hw-bar__segs--all .hw-bar__seg { display: block; margin: 0; padding: 0; }
 .hw-bar__seg span { display: block; height: 6px; border-radius: 999px; background: var(--line); transition: background-color .45s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
@@ -376,11 +371,10 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-bar__seg--gray.is-current span { background: var(--accent); }
 .hw-bar__seg.is-pop span { animation: hw-seg-pop .7s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes hw-seg-pop { 40% { transform: scaleY(2.6); } }
-/* Прокрутка к задаче останавливается под шапкой и полосой, а не за ними */
+/* Stop scrolling with the problem below the header and strip. */
 .hw-anchor { scroll-margin-top: calc(var(--hw-top, 63px) + 70px); }
 
-/* Широкий экран — список задач колонкой слева от ленты. Колонка встаёт на пустое поле слева;
-   где поля не хватает, лента уступает ему немного места (на 1280px — около 35px, на 1440px — нисколько) */
+/* On wide screens, use the left margin for the problem list. Shrink the feed only as needed, by about 35px at 1280px and zero at 1440px. */
 @media screen and (min-width: 1240px) {
   .hw-body { --toc-w: clamp(196px, (100vw - 872px) / 2 - 60px, 240px); display: grid; grid-template-columns: var(--toc-w) minmax(0, 1fr); column-gap: 28px; margin-left: calc(-1 * min(var(--toc-w) + 28px, max(0px, (100vw - 872px) / 2 - 16px))); }
   .hw-toc { display: block; }
@@ -390,13 +384,13 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-toc__in { position: sticky; top: calc(var(--hw-top, 63px) + 24px); }
 .hw-toc__title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; padding: 0 8px 0 16px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .hw-toc__count { color: var(--green-text); font-size: 13px; letter-spacing: 0; text-transform: none; }
-/* Слева от пунктов — вертикальная полоса прогресса: сколько задач решено */
+/* Show solved progress in a vertical bar to the left of the items. */
 .hw-toc__body { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 10px; }
 .hw-toc__list { display: grid; align-content: start; gap: 3px; max-height: calc(100vh - var(--hw-top, 63px) - 150px); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .hw-toc__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font-size: 14px; line-height: 1.3; text-align: left; transition: background-color .3s ease, color .3s ease, box-shadow .2s ease; }
 .hw-toc__item:hover { background: var(--hover); color: var(--text); }
 .hw-toc__num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--card); color: var(--text-2); font: 700 13px/1 var(--display); transition: background-color .3s ease, color .3s ease; }
-/* Решённая задача — вся строка зелёная, номер сменяется галочкой */
+/* Turn solved rows green and replace numbers with checkmarks. */
 .hw-toc__item--green, .hw-toc__item--green:hover { background: var(--green-bg); color: var(--green-text); }
 .hw-toc__item--green .hw-toc__num { background: var(--progress); color: #fff; font-size: 15px; }
 .hw-toc__item--red .hw-toc__num { background: var(--red-bg); color: var(--red-text); }
@@ -404,14 +398,14 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .hw-toc__mark { flex: none; min-width: 14px; font-size: 12px; font-weight: 600; text-align: right; }
 .hw-toc__item--green .hw-toc__mark { color: var(--green-text); }
 .hw-toc__item--red .hw-toc__mark { color: var(--red-text); }
-/* Текущая задача — синяя рамка поверх цвета статуса */
+/* Outline the current problem in blue over its status color. */
 .hw-toc__item.is-current { box-shadow: inset 0 0 0 2px var(--accent); color: var(--text); font-weight: 600; }
 .hw-toc__item--gray.is-current { background: var(--accent-soft); }
 .hw-toc__item.is-pop .hw-toc__num { animation: hw-pop .7s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes hw-pop { 35% { transform: scale(1.3) rotate(-6deg); } }
 .hw-toc__sum { margin: 14px 0 0 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
-/* Шторка со списком задач (телефон): выезжает снизу, фон затемняется */
+/* Slide the mobile problem list up from the bottom and dim the background. */
 .hw-sheet { position: fixed; inset: 0; z-index: 60; }
 .hw-sheet__dim { position: absolute; inset: 0; background: rgba(8, 12, 28, .45); animation: hw-fade .25s ease both; }
 .hw-sheet__panel { position: absolute; right: 0; bottom: 0; left: 0; width: min(560px, 100%); max-height: 82vh; margin: 0 auto; padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; border-radius: 20px 20px 0 0; background: var(--bar); box-shadow: 0 -12px 40px rgba(8, 12, 28, .22); animation: hw-sheet-in .45s cubic-bezier(.22, 1, .36, 1) both; }
@@ -430,8 +424,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 @keyframes hw-fade { from { opacity: 0; } }
 @keyframes hw-fade-out { to { opacity: 0; } }
 
-/* Задачи проявляются на месте обложки: выезжают снизу одна за другой; пункты списка — слева,
-   сегменты полосы заполняются по очереди. Только opacity и transform — это дёшево для браузера */
+/* Reveal problems from below and list items from the left in sequence as the cover disappears. Fill segments in order. Animate only opacity and transform. */
 .hw-enter .hw-rise { animation: hw-rise .62s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
 .hw-enter .hw-toc__list li { animation: hw-slide .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
 .hw-enter .hw-bar { animation: hw-fade .3s ease both; }
@@ -446,7 +439,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 }
 
 .task { min-width: 0; }
-/* Решённая раньше задача — одной строкой, раскрывается по щелчку */
+/* Collapse previously solved problems into a single expandable row. */
 .card.card--row { padding: 0; }
 .task-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 24px; border: 0; background: none; text-align: left; color: var(--text-2); font-size: 15px; border-radius: var(--radius); }
 .task-row:hover { color: var(--text); }
@@ -458,13 +451,13 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .card--row > .task { padding: 4px 36px 28px; }
 .task__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; }
 .task__title { font-size: 21px; font-weight: 700; }
-/* Цена задачи — тихой подписью, а не плашкой */
+/* Show the problem value as a subtle caption. */
 .xp-pill { position: relative; flex: none; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .xp-pill__delta { position: absolute; right: 0; top: -6px; color: var(--red-text); font-weight: 600; pointer-events: none; animation: xp-drop 1.4s ease-out forwards; }
 @keyframes xp-drop { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; transform: translateY(-10px); } 100% { opacity: 0; transform: translateY(-22px); } }
 .task__text { font-size: 17px; line-height: 1.6; }
 .task__text p { margin: 0 0 14px; }
-/* Поле ответа и кнопка: одно поле — в строку с кнопкой, варианты и несколько полей — кнопка под ними */
+/* Place the button beside a single input and below multiple fields or choices. */
 .answer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 24px 0 14px; }
 .answer--stack { flex-direction: column; align-items: flex-start; gap: 16px; }
 .answer--stack > :first-child { width: 100%; }
@@ -477,7 +470,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .answers input.ok { background: var(--green-bg); border-color: var(--green); color: var(--green-text); font-weight: 500; }
 .answers input.bad { background: var(--red-bg); border-color: var(--red-line); color: var(--red-text); }
 .answers input.bad::placeholder { color: var(--red); opacity: .6; }
-/* Второстепенные действия — тихими ссылками под полем ответа */
+/* Use subtle links for secondary actions below the answer. */
 .task__more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-bottom: 4px; }
 .quiet { border: 0; background: none; padding: 6px 0; color: var(--muted); font-size: 14px; cursor: pointer; }
 .quiet:hover:not(:disabled) { color: var(--accent); }
@@ -485,7 +478,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .quiet--nudge { color: var(--accent); }
 .task__more + .hint, .task__more + .solution, .msg + .hint { margin-top: 14px; }
 
-/* Сообщения об ошибке — спокойной плашкой, а не красным текстом */
+/* Use a muted panel for errors instead of red text. */
 .msg { color: var(--red-text); background: var(--red-bg); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 15px; }
 .msg--pause { color: var(--text-2); background: var(--soft); }
 
@@ -509,7 +502,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .skip-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 4px 0 14px; background: var(--soft); border-radius: 12px; padding: 14px 18px; font-size: 15px; color: var(--text-2); }
 .skip-banner__btns { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 
-/* Итог задачи: светлая плашка с тёмным текстом */
+/* Show the result in dark text on a light panel. */
 .result { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 12px; border: 1px solid transparent; margin-top: 20px; }
 .result--ok { background: var(--green-bg); border-color: var(--green-line); color: var(--green-text); }
 .result--bad { background: var(--red-bg); border-color: var(--red-line); color: var(--red-text); }
@@ -517,12 +510,12 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .result__right { display: flex; align-items: center; gap: 16px; }
 .result__xp { font-weight: 600; font-size: 16px; white-space: nowrap; }
 
-/* Длинная формула прокручивается внутри своего блока и не растягивает страницу */
+/* Scroll long equations inside their containers to preserve the page width. */
 .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .math { min-width: 0; }
 
-/* Картинка в тексте. Ширина и высота известны заранее, поэтому место занято до загрузки */
-/* --fig-w — ширина картинки, её задаёт Math.jsx */
+/* Reserve space for inline images before loading using known dimensions. */
+/* Math.jsx sets --fig-w to the image width. */
 .figure { margin: 18px auto; max-width: min(100%, var(--fig-w, 640px)); }
 .figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .figure figcaption { margin-top: 8px; text-align: center; font-size: 14px; color: var(--muted); }
@@ -530,7 +523,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .math > :first-child { margin-top: 0; }
 .math > .figure:last-child { margin-bottom: 0; }
 
-/* Выбор варианта */
+/* Answer selection. */
 .choice { display: grid; gap: 8px; max-width: 640px; }
 .choice__note { font-size: 14px; color: var(--muted); }
 .option { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; text-align: left; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
@@ -550,7 +543,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .option.is-wrong { background: var(--red-bg); border-color: var(--red-line); }
 .option.is-wrong .option__mark { border-color: var(--red); background: var(--red); box-shadow: inset 0 0 0 3px var(--field); }
 
-/* Фото своего решения: пока фото нет — одна тихая ссылка в ряду с «Подсказкой» и «Я не знаю» */
+/* Before a photo is attached, show one subtle upload link beside the hint and give-up actions. */
 .attach { display: contents; }
 .attach--filled { display: block; flex-basis: 100%; order: 2; margin-top: 6px; }
 .attach.is-over .attach__add { color: var(--accent); }
@@ -565,14 +558,14 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .attach__add input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .attach__add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Итог урока: появляется, когда на все задачи дан ответ. Все решены верно — зелёный и крупный */
+/* Show the lesson summary once every problem has an answer. Use large green text for a perfect result. */
 .done { position: relative; overflow: hidden; margin-top: 20px; padding: 28px 36px 30px; border-radius: var(--radius); background: var(--card); }
 .done__title { font: 800 28px/1.1 var(--display); letter-spacing: -.02em; }
 .done__text { margin: 10px 0 0; font-size: 17px; color: var(--text-2); }
 .done--ok { padding: 40px 36px 42px; background: var(--poster-done); color: var(--poster-text); }
 .done--ok .done__title { font-size: clamp(34px, 9cqi, 72px); line-height: 1; letter-spacing: -.03em; }
 .done--ok .done__text { margin-top: 16px; color: inherit; opacity: .92; }
-/* Решена часть задач — тоже хвалим, но спокойнее */
+/* Acknowledge partial completion more subtly. */
 .done--fine { background: var(--accent-soft); }
 .done--fine .done__title { font-size: clamp(26px, 6cqi, 44px); color: var(--accent); }
 .done--fine .done__text { color: var(--text); }
@@ -583,12 +576,12 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .lesson-nav a { background: var(--card); border-radius: var(--radius); padding: 20px 24px; font: 700 16px/1.3 var(--display); letter-spacing: -.01em; transition: background .15s; }
 .lesson-nav a:hover { background: var(--hover); }
 .lesson-nav small { display: block; color: var(--muted); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.4; margin-bottom: 10px; }
-/* Следующий урок — главное действие в конце страницы: сплошная синяя полоса */
+/* Use a solid blue bar for the primary next-lesson action at the bottom. */
 .lesson-nav a.lesson-nav__next { background: var(--poster); color: var(--poster-text); }
 .lesson-nav a.lesson-nav__next:hover { background: var(--accent-hover); }
 .lesson-nav__next small { color: inherit; opacity: .8; }
 .lesson-nav__next { text-align: right; }
-/* Под соседними уроками — явная кнопка к списку уроков курса */
+/* Show an explicit link to the course lesson list below adjacent lessons. */
 .lesson-nav a.lesson-nav__list { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 14px 24px; border: 2px solid var(--accent-line); background: none; color: var(--accent); font-size: 16px; }
 .lesson-nav a.lesson-nav__list:hover { background: var(--accent-soft); border-color: var(--accent); }
 
@@ -599,8 +592,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .page--poster { padding-top: 0; }
   .card { padding: 20px; }
   .section { margin-top: 40px; }
-  /* От плаката остаётся узкая цветная полоса с названием. Описание и преподаватель — под ней на белом,
-     список тем, числа, обложка и знак на фоне не показываются */
+  /* Reduce the poster to a narrow colored title strip. Show the description and teacher on white below. Hide topics, counts, cover and background symbol. */
   .poster { margin-bottom: 24px; padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; }
   .page--poster .poster { padding: 0; border-image-source: none; }
   .poster__head { padding: 12px 16px 16px; border-radius: var(--radius); background: var(--poster); color: var(--poster-text); }
@@ -658,8 +650,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .lesson-nav span:empty { display: none; }
   .topbar__title a:not(:first-child), .topbar__sep { display: none; }
   .catalog { grid-template-columns: 1fr; }
-  /* Постоянная высота двух рядов: название сайта и управление сверху, разделы снизу.
-     Компактная шапка оставляет место первой задаче при выходе с обложки ДЗ. */
+  /* Keep two fixed-height rows with site title and controls above the navigation. The compact header leaves room for the first problem after the cover closes. */
   .topbar__in:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: 34px 30px; gap: 0 8px; padding-block: 4px; }
   .topbar__right { display: contents; }
   .topbar__links { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; gap: 0; }
@@ -667,9 +658,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
   .xp { white-space: nowrap; }
 }
 
-/* Телефон: шапка сайта уходит вверх при прокрутке вниз и возвращается от движения вверх (src/topbarHide.js).
-   Сдвиг через transform не меняет раскладку — текст страницы не прыгает. Полоса задач ДЗ одновременно
-   поднимается на место шапки, чтобы между ней и краем экрана не оставалось пустой полосы */
+/* On phones, src/topbarHide.js hides the header on downward scroll and restores it on upward movement. Use transform to avoid reflow. Move the homework strip with the header to prevent a gap. */
 @media (max-width: 700px) {
   .topbar { transition: transform .2s ease; }
   :root[data-topbar='hidden'] .topbar { transform: translateY(-100%); }
@@ -696,7 +685,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .parts input.bad::placeholder { color: var(--red); opacity: .6; }
 @media (max-width: 700px) { .part { grid-template-columns: 1fr; gap: 4px; } }
 
-/* Версия урока для печати: на экране — предпросмотр листа, на бумаге — только сам лист */
+/* Preview the printable lesson on screen. Print only the sheet. */
 .sheet { max-width: 780px; margin: 0 auto; }
 .sheet__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 .sheet__bar .back { margin: 0; }
@@ -708,7 +697,7 @@ a.lesson-row[href]:hover .lesson-row__arrow { color: var(--accent); transform: t
 .sheet-task { margin-bottom: 16px; break-inside: avoid; }
 .sheet-task h3 { font-size: 15px; margin-bottom: 4px; }
 .sheet-task p { margin: 0 0 6px; }
-/* На листе картинки мельче, чем на экране: так на страницу входит больше задач */
+/* Use smaller images in print so more problems fit per page. */
 .sheet-task .figure { margin: 8px auto; max-width: min(100%, calc(var(--fig-w, 640px) * .62)); }
 .sheet-task .figure figcaption { margin-top: 4px; font-size: 12px; color: var(--text-2); }
 .sheet-task__note { color: var(--text-2); font-size: 13px; margin-top: 4px; }

@@ -1,8 +1,8 @@
 import { Check, Field, Num, RowTools, Text } from '../../admin/fields.jsx'
 import { shift } from '../../admin/model.js'
 
-// Форма типа «Число» в редакторе.
-//   task — задача, change(fn) — изменить её, path — адрес задачи для замечаний
+// Edit a numeric question.
+//   task holds the question, change(fn) updates it and path locates it in validation reports.
 export default function NumberEditor({ task, change, path }) {
   const multi = Array.isArray(task.parts)
 

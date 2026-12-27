@@ -1,15 +1,13 @@
-// Проверка корректности контента. Работает с «полным» контентом { site, courses }
-// и возвращает список замечаний:
+// Validate full content { site, courses } and return issues.
 //   { level: 'error' | 'warn', path, where, message }
-// path — адрес поля внутри контента («courses/0/lessons/1/tasks/2/answer»): по нему редактор
-// показывает замечание рядом с полем. where — то же словами, для сообщения при сборке.
-// Ошибка (error) останавливает сборку сайта и выгрузку из редактора, предупреждение (warn) — нет.
+// path identifies the field in the editor, e.g. courses/0/lessons/1/tasks/2/answer. where
+// describes it in build messages. Only errors block site builds and editor exports.
 import katex from 'katex'
 import { isGroup, parseVideo } from '../lib.js'
 import { DEFAULT_TYPE, typeOf, types } from '../types/index.js'
 import { IMAGE_NAME, textFormulas, textImages } from './text.js'
 
-// id попадает в адрес страницы и в имя папки: латиница, цифры, дефис, подчёркивание
+// IDs appear in URLs and folder names. Allow Latin letters, digits, hyphens and underscores.
 export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/
 const ID_HINT = 'только латинские буквы, цифры, дефис и подчёркивание, без пробелов'
 
@@ -41,7 +39,7 @@ export function validateContent(content) {
     const cPath = `courses/${ci}`
     const cWhere = `Курс «${short(course.title || course.id || ci + 1)}»`
 
-    // ----- сам курс -----
+    // Course
     if (!filled(course.id)) error(`${cPath}/id`, cWhere, 'У курса нет id')
     else if (!ID_PATTERN.test(course.id)) error(`${cPath}/id`, cWhere, `id курса «${course.id}»: ${ID_HINT}`)
     else if (courseIds.has(course.id)) error(`${cPath}/id`, cWhere, `id курса «${course.id}» повторяется`)
@@ -51,7 +49,7 @@ export function validateContent(content) {
     if (!filled(course.teacher?.name)) warn(`${cPath}/teacher/name`, cWhere, 'Не указан преподаватель')
     checkXpRules(course, cPath, cWhere, error)
 
-    // ----- картинки курса -----
+    // Course images
     const images = course.images ?? {}
     const usedImages = new Set()
     for (const [name, info] of Object.entries(images)) {
@@ -67,7 +65,7 @@ export function validateContent(content) {
     if (course.cover) useImage(course.cover, `${cPath}/cover`, cWhere)
     if (course.teacher?.photo && !/^https?:\/\//.test(course.teacher.photo)) useImage(course.teacher.photo, `${cPath}/teacher/photo`, cWhere)
 
-    // Текст с разметкой: формулы и картинки
+    // Formulas and images in rich text
     const checkText = (text, path, where, what) => {
       if (typeof text !== 'string') return
       for (const name of textImages(text)) useImage(name, path, where)
@@ -82,7 +80,7 @@ export function validateContent(content) {
       if (strayDollar) warn(path, where, `${what}: знак $ без пары — формула не отрисуется`)
     }
 
-    // ----- уроки -----
+    // Lessons
     const lessonIds = new Set()
     const taskIds = new Map()
     ;(course.lessons ?? []).forEach((lesson, li) => {
@@ -102,7 +100,7 @@ export function validateContent(content) {
       if (hasVideo && !parseVideo(lesson.videoUrl))
         error(`${lPath}/videoUrl`, lWhere, 'Ссылка на видео не распознана: подходят YouTube, Rutube, Kinescope или прямая ссылка на mp4/webm')
 
-      // ----- вопросы по ходу видео -----
+      // In-video questions
       const quiz = lesson.quiz ?? []
       if (quiz.length && !hasVideo) warn(`${lPath}/videoUrl`, lWhere, 'У урока есть вопросы по ходу видео, но нет видео — вопросы не появятся')
       const times = new Set()
@@ -126,7 +124,7 @@ export function validateContent(content) {
         checkText(q.explain, `${qPath}/explain`, qWhere, 'Пояснение')
       })
 
-      // ----- задачи -----
+      // Tasks
       const checkTask = (task, tPath, number) => {
         const tWhere = `${lWhere} → задача ${number} «${short(task.id || task.title || '')}»`
         if (!filled(task.id)) error(`${tPath}/id`, tWhere, 'У задачи нет id')
@@ -205,7 +203,7 @@ function checkXpRules(course, cPath, cWhere, error) {
 export const errorsOnly = (issues) => issues.filter((i) => i.level === 'error')
 export const warningsOnly = (issues) => issues.filter((i) => i.level === 'warn')
 
-// Список замечаний текстом — для сообщения при сборке
+// Format issues as text for build messages.
 export function formatIssues(issues) {
   return issues.map((i) => `  ${i.level === 'error' ? '✗' : '!'} ${i.where}: ${i.message}`).join('\n')
 }

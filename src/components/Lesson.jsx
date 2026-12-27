@@ -20,8 +20,8 @@ const MARK = { pending: '', correct: '✓', wrong: '✗', skipped: '–' }
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Задачи урока по ячейкам ленты: отдельная задача или группа (её задачи идут подряд в одной карточке).
-// Номера сквозные по всему уроку. У каждой задачи своё место на странице: #hw-<id задачи>.
+// Each feed item holds one task or a group of consecutive tasks in a shared card.
+// Number tasks across the lesson. Each task has an anchor at #hw-<task ID>.
 function layoutOf(lesson) {
   const items = []
   let count = 0
@@ -38,9 +38,9 @@ function layoutOf(lesson) {
   return items
 }
 
-// Одна задача ленты. Решённая в прошлый раз свёрнута в строку и раскрывается по щелчку
-// (или из списка задач — тогда open приходит от урока); решённая только что остаётся открытой.
-// Отдельная задача — своя карточка, задача из группы — часть карточки группы.
+// Collapse previously solved tasks to one row. Expand on click or from the task list
+// via the lesson’s open prop. Keep newly solved tasks expanded.
+// Standalone tasks get their own card. Grouped tasks share one.
 function TaskItem({ props, number, open, onToggle, hasNext, onNext, inGroup }) {
   const { task, state } = props
   const [wasDone] = useState(state.status !== 'pending')
@@ -77,9 +77,9 @@ const PrintIcon = () => (
   </svg>
 )
 
-// Обложка домашнего задания: весь объём списком, полоса прогресса и одна большая кнопка.
-// Пока ДЗ не начато — «Приступить к ДЗ»; начато — статусы задач и «Продолжить ДЗ» (откроется первая нерешённая);
-// на всё дан ответ — «Посмотреть решения». Щелчок по задаче в списке сразу открывает её.
+// The homework cover shows all tasks, a progress bar and one primary action.
+// Offer Start before the first attempt. Then show task statuses and Resume at the first unsolved task.
+// Once all tasks have answers, offer View solutions. Clicking any task opens it directly.
 function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, hideXp, printHref, onStart, leaving }) {
   const n = entries.length
   const sum = begun
@@ -127,7 +127,7 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, hi
         <div className="hw-cover__actions">
           <button type="button" className="hw-cover__go" onClick={() => onStart()}>
             {go}
-            {/* Неразрывный пробел: стрелка не уходит на отдельную строку */}
+            {/* A nonbreaking space keeps the arrow on the same line. */}
             <span aria-hidden="true">{' →'}</span>
           </button>
           {printHref && (
@@ -142,8 +142,8 @@ function HwCover({ entries, begun, finished, passed, solved, xpEarned, xpMax, hi
   )
 }
 
-// Список задач во время решения. На широком экране — закреплённая колонка слева от ленты
-// с вертикальной полосой прогресса; на узком — полоса сегментов под шапкой сайта. Какая видна, решает CSS.
+// During homework, wide screens show a sticky task list with vertical progress to the left of the feed.
+// On narrow screens CSS shows a segmented bar below the site header instead.
 function HwToc({ entries, current, onGo, solved, xpEarned, hideXp, pops }) {
   return (
     <nav className="hw-toc" aria-label="Задачи домашнего задания">
@@ -190,10 +190,10 @@ function HwToc({ entries, current, onGo, solved, xpEarned, hideXp, pops }) {
   )
 }
 
-// Телефон: полоса сегментов, как в сторис. Сегмент — задача, цвет — её статус, текущая выделена.
-// Подпись сверху открывает шторку со списком задач. Пока задач немного, по сегменту можно перейти
-// к задаче; когда их больше SEG_TAP_MAX, сегменты слишком узкие для пальца — тогда вся полоса
-// работает как одна кнопка и открывает ту же шторку.
+// On phones, each segment represents a task. Color shows status. Highlight the current task.
+// Tap the caption to open the task list. Tapping a segment opens its task
+// unless the task count exceeds SEG_TAP_MAX. At that point the segments are too narrow,
+// so tapping anywhere on the bar opens the list.
 const SEG_TAP_MAX = 10
 
 function HwBar({ entries, current, onGo, onList, solved, pops }) {
@@ -242,7 +242,7 @@ function HwBar({ entries, current, onGo, onList, solved, pops }) {
   )
 }
 
-// Шторка со списком задач (телефон): выезжает снизу, закрывается щелчком мимо, крестиком или Esc
+// On phones, slide the task list up from the bottom. Dismiss by tapping outside, closing it or pressing Esc.
 function HwSheet({ entries, current, solved, xpEarned, hideXp, onGo, onClose }) {
   const [closing, setClosing] = useState(false)
   const close = (then) => {
@@ -258,7 +258,7 @@ function HwSheet({ entries, current, solved, xpEarned, hideXp, onGo, onClose }) 
     const onKey = (e) => e.key === 'Escape' && close()
     document.addEventListener('keydown', onKey)
     panel.current?.querySelector('[aria-current]')?.focus({ preventScroll: true })
-    // Страница под шторкой не прокручивается
+    // Lock background scrolling while the sheet is open.
     const html = document.documentElement
     const prev = html.style.overflow
     html.style.overflow = 'hidden'
@@ -313,8 +313,8 @@ function HwSheet({ entries, current, solved, xpEarned, hideXp, onGo, onClose }) 
   )
 }
 
-// course и lesson — открытая часть контента; прогресс и действия берутся из общего состояния
-// links: false — без переходов между страницами (предпросмотр в редакторе)
+// course and lesson hold public content. Shared state provides progress and actions.
+// links: false disables page navigation in the editor preview.
 export default function Lesson({ course, lesson, number, prev, next, links = true }) {
   const { progress, actions, revealedOf, viewer, hideXp } = useStore()
   const saved = progress.courses[course.id]
@@ -323,12 +323,12 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
   const xpEarned = tasks.reduce((s, t) => s + (st(t).xp || 0), 0)
   const solved = tasks.filter((t) => st(t).status === 'correct').length
   const xpMax = tasks.reduce((s, t) => s + (taskMaxXp(t, course) || 0), 0)
-  // Урок завершён, когда не осталось задач без ответа; пройден — когда все решены верно
+  // A lesson is complete when every task has an answer. Passing requires all answers to be correct.
   const finished = tasks.length > 0 && tasks.every((t) => st(t).status !== 'pending')
   const passed = finished && solved === tasks.length
   const perfect = passed && xpEarned === xpMax
-  // Салют — только в ту минуту, когда дан ответ на последнюю задачу, а не при каждом заходе на пройденный урок.
-  // Все задачи решены — салют в полную силу; решена часть — поскромнее; не решено ничего — без салюта.
+  // Show confetti only when the final answer arrives. Skip it on subsequent visits.
+  // Use full intensity for all correct answers, reduced intensity for some and none for zero.
   const wasFinished = useRef(finished)
   const [salute, setSalute] = useState(0)
   useEffect(() => {
@@ -345,7 +345,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
         ]
       : []
 
-  // Открытые подсказки и разборы уже начатых задач приходят отдельным запросом
+  // Fetch unlocked hints and explanations for started tasks separately.
   const [ready, setReady] = useState(false)
   useEffect(() => {
     let alive = true
@@ -372,7 +372,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     },
   })
 
-  // ---------- обложка и список задач ДЗ ----------
+  // Homework cover and task list
   const items = useMemo(() => layoutOf(lesson), [lesson])
   const entries = items.flatMap((it) =>
     it.tasks.map((t, i) => {
@@ -381,25 +381,25 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     }),
   )
   const order = entries.map((e) => e.task.id)
-  // «Приступить» уже нажимали в этом уроке. В предпросмотре редактора отметку не храним
+  // Track whether the student started this lesson. Skip persistence in editor preview.
   const [started, setStarted] = useState(() => links && wasStarted(course.id, lesson.id))
   const begun = started || entries.some((e) => e.status !== 'pending')
   const resume = entries.find((e) => e.status === 'pending') ?? entries[0]
-  // Обложка закрыта — задачи на экране (только на этот заход: при новом заходе снова обложка).
-  // leaving — обложка тает; entering — задачи проявляются на её месте
+  // Show tasks after dismissing the cover. Restore the cover on the next visit.
+  // leaving fades the cover out. entering fades the tasks in.
   const [open, setOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [entering, setEntering] = useState(false)
   const [sheet, setSheet] = useState(false)
-  // Свёрнутые строки, раскрытые учеником или из списка задач
+  // Collapsed rows expanded manually or from the task list
   const [expanded, setExpanded] = useState({})
-  // Задача, которая сейчас на экране, и куда прокрутить
+  // Track the visible task and the scroll target.
   const [current, setCurrent] = useState(null)
   const [jump, setJump] = useState(null)
   const lockUntil = useRef(0)
   const rootRef = useRef(null)
 
-  // Только что получен ответ на задачу — её пункт в списке на миг «вспыхивает»
+  // Briefly highlight the task list entry when an answer arrives.
   const [pops, setPops] = useState({})
   const statusKey = entries.map((e) => e.status).join()
   const prevStatus = useRef(null)
@@ -415,7 +415,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     return () => clearTimeout(t)
   }, [statusKey])
 
-  // Высота закреплённой шапки над уроком: под ней встаёт полоса задач и останавливается прокрутка
+  // The fixed header height sets the task bar position and scroll offset.
   const [barH, setBarH] = useState(0)
   useLayoutEffect(() => {
     const root = rootRef.current
@@ -429,13 +429,13 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     return () => ro.disconnect()
   }, [links])
 
-  // Переход к задаче: раскрыли свёрнутую строку и прокрутили к ней.
-  // smooth — плавно (щелчок по списку); иначе мгновенно, пока задачи ещё не проявились
+  // Expand the target row and scroll to it.
+  // Use smooth scrolling for list clicks and instant scrolling before tasks appear.
   function goTo(taskId, smooth = true) {
     if (!order.includes(taskId)) return
     setExpanded((x) => ({ ...x, [taskId]: true }))
     lockUntil.current = Date.now() + 900
-    // Переход к задаче — программная прокрутка: шапка сайта не должна от неё прятаться или мигать
+    // Programmatic scrolling must keep the site header visible without flicker.
     holdTopbar()
     setCurrent(taskId)
     setJump({ id: taskId, smooth, at: Date.now() })
@@ -445,19 +445,19 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     if (!jump) return
     const el = document.getElementById(`hw-${jump.id}`)
     if (!el) return
-    // Ничего не возвращаем: в новых браузерах scrollIntoView отдаёт Promise, а React ждёт от эффекта функцию
+    // Return nothing. Newer browsers return a Promise from scrollIntoView, but React expects a cleanup function.
     if (jump.smooth) {
       el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' })
       return
     }
-    // После обложки экран не прыгает: задачи проявляются там, где была обложка. Решённые раньше задачи
-    // свёрнуты в строки, поэтому и «Продолжить ДЗ» (первая нерешённая) почти всегда уже на виду. Двигаем страницу,
-    // только если задачи совсем не видно, и то плавно и ровно настолько, чтобы она показалась
+    // Fade tasks in where the cover was to avoid a jump. Previously solved tasks collapse,
+    // so the first unsolved task targeted by Resume is usually visible.
+    // Scroll only if the task is completely outside the viewport, smoothly and just enough to reveal it.
     const box = el.closest('.adm-preview')
     const view = box?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight }
     const strip = rootRef.current?.querySelector('.hw-bar')
     const top = view.top + barH + (strip && strip.offsetParent !== null ? strip.offsetHeight : 0)
-    // Пока задачи проявляются, они сдвинуты вниз (hw-rise) — берём их место без этого сдвига
+    // Measure the final position without the downward offset from hw-rise.
     const rise = el.closest('.hw-rise')
     const shift = rise ? new DOMMatrixReadOnly(getComputedStyle(rise).transform).m42 : 0
     const y = el.getBoundingClientRect().top - shift
@@ -469,12 +469,12 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     else window.scrollBy({ top: by, behavior })
   }, [jump, barH])
 
-  // target — задача, к которой перейти; без него — первая нерешённая (или первая, если всё решено)
+  // Use target, otherwise the first unsolved task or the first task if all are solved.
   function start(target) {
     if (leaving) return
     if (links) markStarted(course.id, lesson.id)
     const id = target ?? (finished ? entries[0] : resume).task.id
-    // Отметку «начато» ставим, когда обложка уже растаяла: иначе надпись на кнопке успеет смениться
+    // Mark homework started only after the fade so the button label stays stable.
     const show = () => {
       setStarted(true)
       setLeaving(false)
@@ -488,7 +488,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     setTimeout(show, 170)
   }
 
-  // Какая задача сейчас на экране: верхняя из попавших в полосу под шапкой
+  // The topmost task in the band below the header is current.
   const [vw, setVw] = useState(0)
   useEffect(() => {
     let t
@@ -508,7 +508,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
     const bar = rootRef.current?.querySelector('.hw-bar')
     const barOwn = bar && bar.offsetParent !== null ? bar.offsetHeight : 0
     const root = links ? null : rootRef.current?.closest('.adm-preview')
-    // Полоса под шапкой (и под полосой сегментов), в которой задача считается текущей
+    // The active band starts below the header and segment bar.
     const top = barH + barOwn + 8
     const ids = orderKey.split(',')
     const seen = new Map()
@@ -654,7 +654,7 @@ export default function Lesson({ course, lesson, number, prev, next, links = tru
       )}
       {salute > 0 && <Confetti amount={salute} onDone={() => setSalute(0)} />}
 
-      {/* Под ДЗ, а в уроке без задач — если есть вопросы к видео: их ответы тоже хранятся в браузере */}
+      {/* Show below homework, or for video questions in lessons without tasks. The browser also stores those answers. */}
       {links && (tasks.length > 0 ? ready : lesson.quiz?.length > 0) && <p className="muted storage-note">{STORAGE_NOTE}</p>}
 
       {links && (

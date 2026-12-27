@@ -1,6 +1,6 @@
-// Маленькая обёртка над IndexedDB — хранилищем браузера, куда помещаются файлы
-// (в localStorage картинки не влезают). Используется для фото решений ученика
-// и для черновика с картинками в редакторе.
+// IndexedDB stores files too large for localStorage.
+// Use it for student solution photos
+// and editor drafts with images.
 
 export const hasIndexedDb = () => typeof indexedDB !== 'undefined'
 
@@ -10,7 +10,7 @@ const wrap = (request) =>
     request.onerror = () => reject(request.error)
   })
 
-// stores: { имя хранилища: параметры createObjectStore }
+// stores maps store names to createObjectStore options.
 export function openDb(name, stores) {
   let promise = null
   const open = () =>
@@ -24,7 +24,7 @@ export function openDb(name, stores) {
       request.onerror = () => reject(request.error)
     }))
 
-  // Одна операция над хранилищем: run получает objectStore и возвращает запрос
+  // Run one operation. The callback receives the object store and returns its request.
   const run = async (store, mode, fn) => {
     const db = await open()
     const tx = db.transaction(store, mode)

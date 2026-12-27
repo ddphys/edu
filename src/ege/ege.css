@@ -1,5 +1,5 @@
-/* Бланк ЕГЭ. Свой утверждённый вид (Onest, акцент #3A5BD9, тёмная тема), поэтому свои цвета.
-   Всё внутри .ege и с приставкой e-, чтобы не задевать стили сайта и не зависеть от них. */
+/* The approved EGE design uses Onest, #3A5BD9 accents and a dark theme.
+   Scope styles to .ege and prefix classes with e- to isolate them from site styles. */
 .ege {
   --bg: #F5F6F8; --surface: #FFFFFF; --ink: #16181D; --muted: #6B7280; --faint: #A3A9B5; --line: #E8EAEE; --soft: #F0F2F5;
   --accent: #3A5BD9; --accent-soft: #ECF0FD;
@@ -12,7 +12,7 @@
   font: 15px/1.45 var(--font); font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
 }
 body:has(.ege) { background: #F5F6F8; }
-/* Тёмная тема — та же, что у всего сайта: <html data-theme="dark"> (см. src/theme.js) */
+/* Use the site’s dark theme via <html data-theme="dark">. See src/theme.js. */
 @media screen {
   :root[data-theme='dark'] .ege {
     --bg: #101216; --surface: #181B21; --ink: #ECEEF2; --muted: #9AA1AE; --faint: #646B78; --line: #262A33; --soft: #21252C;
@@ -24,7 +24,7 @@ body:has(.ege) { background: #F5F6F8; }
   :root[data-theme='dark'] body:has(.ege) { background: #101216; }
 }
 .ege *, .ege *::before, .ege *::after { box-sizing: border-box; }
-/* :where — чтобы сброс не перебивал цвета кнопок, заданные одним классом (.e-btn--pri, .e-pt) */
+/* Use :where so single-class rules such as .e-btn--pri and .e-pt override the reset’s button colors. */
 :where(.ege) button, :where(.ege) input, :where(.ege) select { font: inherit; color: inherit; }
 .ege h1, .ege h2, .ege p, .ege ul { margin: 0; padding: 0; }
 .ege ul { list-style: none; }
@@ -32,7 +32,7 @@ body:has(.ege) { background: #F5F6F8; }
 .e-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .e-app { max-width: 1120px; margin-inline: auto; padding-block: 16px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-/* шапка */
+/* Header */
 .e-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
 .e-brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; flex-wrap: wrap; }
 .e-brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
@@ -77,7 +77,7 @@ body:has(.ege) { background: #F5F6F8; }
 .e-ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 6px; }
 .e-ch h2 { font-size: 15px; font-weight: 600; }
 
-/* проверка */
+/* Grading */
 .e-check { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .e-side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
 .e-exhead { display: flex; gap: 8px; align-items: center; padding: 14px 16px 4px; }
@@ -148,7 +148,7 @@ body:has(.ege) { background: #F5F6F8; }
 .e-empty h2 { font-size: 18px; font-weight: 600; }
 .e-empty p { color: var(--muted); max-width: 44ch; }
 
-/* история и ученики */
+/* History and students */
 .e-stack { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
 .e-histwrap { padding: 6px 16px 14px; }
 .e-list li + li { border-top: 1px solid var(--line); }
@@ -176,7 +176,7 @@ body:has(.ege) { background: #F5F6F8; }
 .e-storebody p { font-size: 14px; color: var(--muted); max-width: 60ch; }
 .e-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* графики */
+/* Charts */
 .e-chart { display: block; width: 100%; height: auto; overflow: visible; }
 .e-chart .e-tk { font-size: 11px; fill: var(--faint); }
 .e-chart .e-base { stroke: var(--line); stroke-width: 1; }
@@ -194,7 +194,7 @@ body:has(.ege) { background: #F5F6F8; }
 .e-chart .e-hv { font-size: 12px; font-weight: 600; fill: var(--ink); }
 .e-chart .e-hit { fill: transparent; cursor: pointer; }
 
-/* карточка и сообщения */
+/* Result card and notifications */
 .e-ov { position: fixed; inset: 0; z-index: 50; background: rgba(10, 12, 16, .55); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .e-dlg { background: var(--surface); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: min(460px, 100%); max-height: 100%; min-height: 0; }
 .e-dlg img { max-width: 100%; max-height: 66vh; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); min-height: 0; }

@@ -3,19 +3,19 @@ import MathText from '../components/Math.jsx'
 import { imageMarkup } from '../content/text.js'
 import { fmtNumber, parseNumber } from '../lib.js'
 
-// Общее состояние редактора: черновик, картинки, замечания (собирается в Admin.jsx)
+// Admin.jsx assembles shared editor state from the draft, images and issues.
 export const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
 
-// Как назвать картинку, вставленную из буфера обмена: у неё нет своего имени («image.png»),
-// поэтому берём id задачи или вопроса, в который её вставили.
+// Clipboard images have generic names such as image.png. Name them after the target task or
+// question ID.
 export const ImageHint = createContext('')
 const NAMELESS = /^(image|изображение|pasted[ _-]?image|без[ _]?названия|untitled)\b/i
 
-// Картинки из буфера обмена или из перетащенных файлов
+// Images from the clipboard or dropped files
 export const imageFiles = (dataTransfer) => [...(dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'))
 
-// Замечания проверки корректности, относящиеся к полю с адресом path
+// Validation issues for the field at path
 export function Issues({ path }) {
   const { issuesByPath, update } = useAdmin()
   const list = issuesByPath.get(path)
@@ -63,8 +63,8 @@ export function Area({ label, path, hint, value, onChange, placeholder, rows = 3
   )
 }
 
-// Поле, у которого набираемый текст и сохраняемое значение — разные вещи (число, список строк).
-// Пока человек печатает, показываем его текст; снаружи значение меняется — подхватываем.
+// Numeric and list fields store a different value from the text shown. Preserve raw input while
+// typing and sync external changes.
 function useDraftText(value, format) {
   const [text, setText] = useState(() => format(value))
   const committed = useRef(value)
@@ -79,9 +79,8 @@ function useDraftText(value, format) {
 
 const fmtNum = (v) => (v == null ? '' : typeof v === 'number' ? fmtNumber(v) : String(v))
 
-// Числовое поле. Понимает запятую и минус-тире, как поле ответа у ученика.
-// Пустое поле — undefined; не число — сохраняется как текст, и проверка корректности это покажет.
-// scale: 100 — значение-доля показывается в процентах.
+// Accept decimal commas and minus signs as in student answers. Store blanks as undefined and
+// invalid numbers as text for validation. Use scale: 100 to display fractions as percentages.
 export function Num({ label, path, hint, value, onChange, placeholder, scale = 1, suffix, className }) {
   const shown = typeof value === 'number' && scale !== 1 ? Math.round(value * scale * 1000) / 1000 : value
   const [text, setText, commit] = useDraftText(shown, fmtNum)
@@ -104,7 +103,7 @@ export function Num({ label, path, hint, value, onChange, placeholder, scale = 1
 
 const fmtLines = (v) => (v ?? []).join('\n')
 
-// Список строк: каждая строка поля — отдельный пункт
+// Each line is a separate list item.
 export function Lines({ label, path, hint, value, onChange, placeholder, rows = 3 }) {
   const [text, setText, commit] = useDraftText(value, fmtLines)
   const change = (t) => {
@@ -146,7 +145,7 @@ export function Select({ label, path, hint, value, onChange, options, className 
   )
 }
 
-// Кнопки «выше / ниже / удалить» у пункта списка
+// Move an item up or down, or delete it.
 export function RowTools({ onUp, onDown, onDelete, what }) {
   return (
     <span className="adm-tools">
@@ -169,9 +168,8 @@ export function RowTools({ onUp, onDown, onDelete, what }) {
   )
 }
 
-// Текст с разметкой: формулы, жирный, картинки. Картинку можно выбрать из картинок курса,
-// загрузить с компьютера или вставить из буфера обмена (Ctrl+V со снимком экрана).
-// compact — короткое поле (вариант ответа, подсказка): кнопки стоят справа от него.
+// Rich text supports formulas, bold and images. Pick a course image, upload a file or paste a
+// screenshot with Ctrl+V. In compact fields such as choices and hints, buttons sit on the right.
 export function Rich({ label, path, hint, value, onChange, rows = 3, placeholder, compact = false }) {
   const { courseImages, addImage } = useAdmin()
   const nameHint = useContext(ImageHint)
@@ -189,7 +187,7 @@ export function Rich({ label, path, hint, value, onChange, rows = 3, placeholder
     const at = el ? el.selectionStart : text.length
     const before = text.slice(0, at)
     const after = text.slice(el ? el.selectionEnd : at)
-    // Картинка — отдельный блок: отделяем её пустыми строками от текста вокруг
+    // Isolate each image block with blank lines.
     const pad = (s, edge) => (s.trim() === '' ? '' : edge)
     onChange(`${before.replace(/\s*$/, '')}${pad(before, '\n\n')}${markup}${pad(after, '\n\n')}${after.replace(/^\s*/, '')}`)
     setMenu(false)
@@ -214,7 +212,7 @@ export function Rich({ label, path, hint, value, onChange, rows = 3, placeholder
     }
   }
 
-  // Ctrl+V со снимком экрана или скопированной картинкой
+  // Paste a screenshot or copied image with Ctrl+V.
   const onPaste = (e) => {
     const images = imageFiles(e.clipboardData)
     if (!images.length) return
@@ -222,7 +220,7 @@ export function Rich({ label, path, hint, value, onChange, rows = 3, placeholder
     upload(images)
   }
 
-  // Файл с компьютера можно просто бросить на поле
+  // Drop a local file directly onto the field.
   const dragProps = {
     onDragOver: (e) => {
       if (![...e.dataTransfer.types].includes('Files')) return

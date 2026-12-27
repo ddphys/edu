@@ -1,9 +1,9 @@
-// Одно задание = ситуация-шаблон + случайные «обёртки»: зеркало и угол склона.
-// Здесь всё, что про смысл задания (верный ответ, тексты, кнопки); как оно рисуется — в draw/.
-// Чистые функции, без React: их проверяют тесты и автопроход.
+// Each task combines a scenario template with random mirroring and an incline angle.
+// Define answers, text and buttons here. Keep rendering in draw/.
+// Tests and the automated walkthrough use these functions without React.
 import { situationById } from './scenes/index.js'
 
-// Тип трения: то, что выбирают на шаге 1
+// Step 1 selects the friction type.
 export const TYPES = [
   { code: 'rest', label: 'Покоя', heading: 'это трение покоя' },
   { code: 'slide', label: 'Скольжения', heading: 'это трение скольжения' },
@@ -12,26 +12,26 @@ export const TYPES = [
 ]
 export const typeOf = (code) => TYPES.find((t) => t.code === code)
 
-// Углы склона; номер варианта выбирает движок. Угол только для вида: на ответ не влияет.
+// The engine selects the angle variant. It affects only the drawing.
 export const ANGLES = [22, 28, 34]
 
 const FLIP = { left: 'right', right: 'left' }
 export const flipDir = (dir) => FLIP[dir] ?? dir
 
-// Слова для текстов: в зеркальном варианте «вправо» и «влево» меняются местами
+// Swap left and right in mirrored text.
 const words = (mirror) => ({ right: mirror ? 'влево' : 'вправо', left: mirror ? 'вправо' : 'влево' })
 
-// Есть ли шаг 2 (направление): только у трения покоя и скольжения
+// Only static and sliding friction require step 2 (direction).
 export const needsDirection = (type) => type === 'rest' || type === 'slide'
 
-// Сколько у ситуации вариантов угла (у склона — несколько, у стола и стены — один)
+// Inclines have several angle variants. Tables and walls have one.
 export const variantsOf = (sit) => (sit.surface === 'incline' ? ANGLES.length : 1)
 
-// Ситуация можно отразить: у стола и стены меняются стороны, у склона — наклон.
-// Ответ при этом меняется только у «влево / вправо» (стол); «вверх / вниз» остаются.
+// Mirroring swaps sides for tables and walls and reverses the incline.
+// Only left and right answers on a table swap. Up and down stay the same.
 export const canMirror = () => true
 
-// Готовое задание: всё, что нужно показать и проверить
+// Complete task data for display and grading
 export function describe(sit, { mirror = false, variant = 0 } = {}) {
   const h = words(mirror)
   const dir = sit.surface === 'table' && mirror && sit.dir ? flipDir(sit.dir) : (sit.dir ?? null)
@@ -54,11 +54,11 @@ export function describe(sit, { mirror = false, variant = 0 } = {}) {
   }
 }
 
-// Задание по записи из серии: { id, mirror, variant }
+// Build a task from the series slot { id, mirror, variant }.
 export const instanceOf = (slot) => describe(situationById(slot.id), slot)
 
-// Кнопки шага 2: у стола — влево / вправо, у склона — вверх / вниз по склону, у стены — вверх / вниз.
-// Порядок кнопок всегда один и тот же, зеркало меняет только значок стрелки.
+// Step 2 offers left or right on a table, uphill or downhill on an incline and up or down on a wall.
+// Mirroring changes the arrow icon and preserves the button order.
 export function dirOptions(inst) {
   if (inst.surface === 'table')
     return [
@@ -78,17 +78,17 @@ export function dirOptions(inst) {
 
 export const dirWords = (inst, dir) => dirOptions(inst).find((o) => o.code === dir)?.words ?? ''
 
-// Проверка ответа. type — выбор на шаге 1, dir — на шаге 2 (если он был).
+// Check the student's type from step 1 and dir from step 2 when required.
 export function checkType(inst, type) {
   return type === inst.type
 }
 export function checkDir(inst, dir) {
   return dir === inst.dir
 }
-// Верный ответ целиком: { type, dir } (dir нет у «нет» и «?»)
+// The answer key returns { type, dir }. Omit dir for none and unknown.
 export const correctAnswer = (inst) => (needsDirection(inst.type) ? { type: inst.type, dir: inst.dir } : { type: inst.type })
 
-// Разбор по общему алгоритму (план, раздел «Алгоритм»): шаги для кнопки «Не понял».
+// Build the help steps using the shared algorithm in the trainer plan.
 export function explainSteps(inst) {
   const { body, support } = inst
   const Body = body[0].toUpperCase() + body.slice(1)
@@ -104,7 +104,7 @@ export function explainSteps(inst) {
   return steps
 }
 
-// Заголовок карточки разбора. stage — на каком шаге ошиблись: 'type' (тип) или 'dir' (направление)
+// The review heading reflects the failed stage, 'type' or 'dir'.
 export function reviewHeading(inst, { ok, stage = 'type' }) {
   const withDir = inst.dir !== null
   if (ok) return `Верно: ${withDir ? `${typeOf(inst.type).heading}, ${dirWords(inst, inst.dir)}` : typeOf(inst.type).heading}`

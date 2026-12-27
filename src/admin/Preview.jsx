@@ -5,7 +5,7 @@ import LessonList from '../components/LessonList.jsx'
 import { ImagesContext } from '../components/Math.jsx'
 import { StoreProvider, useStore } from '../store.jsx'
 
-// Если черновик заполнен наполовину, компонент ученика может не отрисоваться — редактор при этом должен жить
+// Keep the editor usable if an incomplete draft prevents the student component from rendering.
 class Boundary extends Component {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -22,10 +22,10 @@ class Boundary extends Component {
 
 function Inner({ api, version, courseId, lessonId, catalog }) {
   const { status, content, progress, actions } = useStore()
-  // «Начать заново» открывает урок с чистого листа — в том числе снова с обложкой домашнего задания
+  // Restart opens a fresh lesson, including the homework cover.
   const [round, setRound] = useState(0)
 
-  // Черновик изменился — предпросмотр перечитывает контент (без перезагрузки видео и сброса решённого)
+  // Reread edited content without reloading the video or losing solved tasks.
   useEffect(() => {
     api.invalidateContent()
     actions.reload()
@@ -78,8 +78,7 @@ function Inner({ api, version, courseId, lessonId, catalog }) {
   )
 }
 
-// Предпросмотр теми же компонентами, которые видит ученик.
-// api — локальная реализация интерфейса поверх черновика (собирается в Admin.jsx).
+// Reuse student components. Admin.jsx creates a local API backed by the draft.
 export default function Preview({ api, version, courseId, lessonId, catalog = false }) {
   return (
     <StoreProvider api={api}>

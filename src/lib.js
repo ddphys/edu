@@ -1,13 +1,13 @@
-// Чистые функции без обращения к контенту и хранилищу: их одинаково используют
-// страница ученика, редактор, проверка контента при сборке и (позже) сервер.
+// Pure functions shared by the student view, editor, build checks and future server.
+// Keep content access and storage outside these helpers.
 
-// ---------- Видео ----------
-// Принимает ссылку на видео и определяет платформу. Понимает:
+// Video
+// Identify the video provider from the URL.
 //   YouTube   — youtube.com/watch?v=…, youtu.be/…, /shorts/…, /embed/…, /live/…
-//   Rutube    — rutube.ru/video/…, rutube.ru/play/embed/… или просто id из 32 символов
-//   Kinescope — kinescope.io/… или kinescope.io/embed/…
-//   файл      — прямая ссылка на .mp4 / .webm / .m4v / .mov / .ogv
-// Возвращает { type, id, embed } для плееров и { type: 'file', src } для файла.
+//   Rutube    — rutube.ru/video/…, rutube.ru/play/embed/… or a bare 32-character ID
+//   Kinescope — kinescope.io/… or kinescope.io/embed/…
+//   File      — direct .mp4, .webm, .m4v, .mov or .ogv URL
+// Return { type, id, embed } for players or { type: 'file', src } for files.
 export function parseVideo(input) {
   const url = String(input ?? '').trim()
   if (!url) return null
@@ -23,7 +23,7 @@ export function parseVideo(input) {
   m = url.match(/[0-9a-f]{32}/i)
   if (m) {
     const id = m[0].toLowerCase()
-    // У видео «по ссылке» есть ключ доступа ?p=…
+    // Unlisted videos include the access key ?p=…
     const key = url.match(/[?&]p=([\w-]+)/)
     return { type: 'rutube', id, embed: `https://rutube.ru/play/embed/${id}${key ? `/?p=${key[1]}` : ''}` }
   }
@@ -32,12 +32,12 @@ export function parseVideo(input) {
 
 export const VIDEO_PLATFORMS = { youtube: 'YouTube', rutube: 'Rutube', kinescope: 'Kinescope', file: 'видеофайл' }
 
-// Максимальный скачок времени вперёд (в секундах), который считается обычным просмотром,
-// а не перемоткой. Нужен, чтобы на скорости 1,5–2× с редкими отметками времени вопрос не проскакивал.
+// Largest forward jump in seconds treated as playback instead of a seek.
+// Sparse timestamps at 1.5–2× speed must still trigger questions.
 export const VIDEO_QUIZ_MAX_STEP = 5
 
-// Возвращает индекс первого вопроса по ходу видео, который пора показать в момент t, или -1.
-//   prev — предыдущая отметка времени от плеера (null при первом вызове после загрузки)
+// Return the index of the first question due at t, or -1.
+// prev is the last player timestamp, initially null after loading.
 export function findDueQuiz(quiz, prev, t, { quizState = {}, skipped = new Set() } = {}) {
   const canShow = (k) => quizState[k]?.choice == null && !skipped.has(k)
   if (prev == null) return quiz.findIndex((q, k) => t >= q.time && t < q.time + 2 && canShow(k))
@@ -45,26 +45,26 @@ export function findDueQuiz(quiz, prev, t, { quizState = {}, skipped = new Set()
   return quiz.findIndex((q, k) => q.time > prev && q.time <= t && canShow(k))
 }
 
-// ---------- Задачи урока ----------
-// В списке задач урока могут стоять отдельные задачи и группы { title, tasks: [...] }.
+// Lesson problems
+// A lesson can mix individual problems and groups shaped as { title, tasks: [...] }.
 export const isGroup = (item) => Array.isArray(item?.tasks)
 
-// Все задачи урока одним плоским списком.
+// Flatten all problems in the lesson.
 export function allTasks(lesson) {
   return (lesson?.tasks ?? []).flatMap((t) => (isGroup(t) ? t.tasks : [t]))
 }
 
-// Все задачи курса одним плоским списком.
+// Flatten all problems in the course.
 export function courseTasks(course) {
   return (course?.lessons ?? []).flatMap(allTasks)
 }
 
-// ---------- Разбор числа ----------
-// Понимает число так, как его набирают люди:
-//   пробелы (в том числе неразрывные) не учитываются — « 1 000 », «- 6»;
-//   дефис, минус и тире — один и тот же знак: -6, −6, –6, —6;
-//   точка и запятая равнозначны: 2.5 и 2,5.
-// Всё, что не число («8 м/с», «abc», «1e3»), даёт null.
+// Number parsing
+// Accept common input formats.
+// Ignore spaces, including nonbreaking spaces, in inputs such as “ 1 000 ” or “- 6”.
+// Treat hyphens, minus signs and dashes alike in -6, −6, –6 and —6.
+// Accept both 2.5 and 2,5.
+// Return null for unsupported input such as “8 m/s”, “abc” or “1e3”.
 export function parseNumber(s) {
   const t = String(s ?? '')
     .replace(/\s/g, '')
@@ -74,36 +74,36 @@ export function parseNumber(s) {
   return Number(t)
 }
 
-// Число так, как его видит ученик: с запятой
+// Display a decimal comma to students.
 export const fmtNumber = (n) => String(n).replace('.', ',')
 
-// У цифровой клавиатуры на iOS и части клавиатур Android (например, Samsung) нет минуса,
-// поэтому для полей числового ответа на всех устройствах открываем обычную клавиатуру
+// Numeric keypads on iOS and some Android devices such as Samsung lack a minus key.
+// Use the standard keyboard for numeric answers on every device.
 export const answerInputMode = 'text'
 
-// Предупреждение о локальном хранении прогресса (показывается на странице курса и урока)
+// Local progress warning on course and lesson pages.
 export const STORAGE_NOTE =
   'Прогресс сохраняется только в этом браузере на этом устройстве. На другом телефоне или компьютере его не будет, а очистка данных браузера его сотрёт.'
 
 // ---------- XP ----------
-// Настройки XP лежат в курсе (course). Это значения по умолчанию для нового курса.
+// Courses store XP settings. These are the defaults for new courses.
 export const DEFAULT_XP_RULES = {
-  // Цена задачи по уровню сложности (level: 1 — очень простая … 5 — очень сложная)
+  // Problem value by level, from 1 (very easy) to 5 (very hard).
   levelXp: { 1: 5, 2: 10, 3: 20, 4: 35, 5: 50 },
   defaultLevel: 2,
-  // Штрафы — доля от цены задачи
+  // Penalties as fractions of the original value.
   errorPenalty: 0.2,
   hintPenalty: 0.25,
-  // Если ученик в итоге решил сам, он получает не меньше этой доли
+  // Students who solve the problem themselves earn at least this share.
   minShare: 0.25,
-  // Защита от перебора: начиная с этой ошибки после каждой неверной отправки — пауза
+  // Start a cooldown after each wrong submission from this error count onward.
   cooldownFromError: 3,
   cooldownSeconds: 20,
 }
 
-// Цена задачи зависит от уровня сложности. Каждая ошибка и каждая подсказка
-// снимают фиксированную часть цены (вычитание, а не умножение — легко посчитать в уме).
-// Решил сам — получаешь не меньше minShare от цены. «Я не знаю» — 0.
+// Difficulty sets the initial value. Each error and hint deducts a fixed
+// fraction of that value. The deductions add up without compounding.
+// Independent solutions earn at least minShare. Giving up earns zero.
 export function taskMaxXp(task, course) {
   return task.xp ?? course.levelXp[task.level ?? course.defaultLevel]
 }
@@ -117,30 +117,30 @@ export function calcXp(task, course, hintsUsed, errors) {
   return Math.max(minXp(task, course), raw)
 }
 
-// Пауза после неверной отправки: с cooldownFromError-й ошибки, каждый раз cooldownSeconds.
+// From error cooldownFromError onward, each wrong submission locks retries for cooldownSeconds.
 export function cooldownAfter(errors, course) {
   return errors >= course.cooldownFromError ? course.cooldownSeconds * 1000 : 0
 }
 
-// ---------- Состояние задачи ----------
+// Problem state
 export const emptyTaskState = {
   status: 'pending',
-  errors: 0, // сколько раз отправлен неверный ответ
-  lockUntil: 0, // до какого момента (ms) нельзя отправлять ответ — пауза от перебора
+  errors: 0, // Number of incorrect submissions.
+  lockUntil: 0, // Time in ms when submissions unlock after repeated errors.
   hintsUsed: 0,
-  answers: [], // введённые ответы (что именно здесь лежит — решает тип задачи)
-  okParts: [], // какие поля уже решены верно
+  answers: [], // Entered answers in the format defined by the problem type.
+  okParts: [], // Fields already answered correctly.
   xp: 0,
 }
 
-// Старые сохранения хранили attempts (с учётом верной попытки), новые — errors.
+// Legacy attempts included the correct submission. New saves count only errors.
 export function errorsOf(state) {
   if (state.errors != null) return state.errors
   return Math.max(0, (state.attempts || 0) - (state.status === 'correct' ? 1 : 0))
 }
 
-// Сохранённое состояние → полное: недостающие поля берутся из пустого состояния,
-// число ошибок — с учётом старых сохранений.
+// Fill missing fields from the empty state.
+// Convert legacy attempt counts to errors.
 export function normalizeState(state) {
   return { ...emptyTaskState, ...state, errors: errorsOf(state ?? {}) }
 }

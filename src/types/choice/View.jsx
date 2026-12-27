@@ -1,7 +1,7 @@
 import MathText from '../../components/Math.jsx'
 
-// Варианты ответа: кружки, если верный вариант один, и квадраты, если их может быть несколько.
-// input — номера отмеченных вариантов.
+// Use circles for single choice and squares for multiple choice.
+// input holds the selected option indices.
 export default function ChoiceView({ task, state, done, revealed, input, setInput }) {
   const options = task.options ?? []
   const multiple = Boolean(task.multiple)

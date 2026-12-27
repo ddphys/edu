@@ -1,41 +1,38 @@
-// Единственное место, через которое страница получает контент, хранит прогресс и проверяет ответы.
-// Компоненты не знают, что стоит за этими методами: сейчас это localStorage и проверка в браузере
-// (local.js), позже — запросы к серверу. Чтобы перейти на сервер, нужно написать вторую
-// реализацию с теми же методами и подставить её здесь; компоненты менять не придётся.
+// Use this API for content, progress and grading. local.js uses localStorage and grades answers in
+// the browser. To switch to a server, replace the implementation here with one exposing the same
+// methods. Components stay unchanged.
 //
-// Все методы асинхронные.
+// The methods below are asynchronous unless marked otherwise.
 //
-//   getContent()        → { site, courses, failed? }   открытая часть контента (без ответов и разборов);
-//                          failed — id курсов, которые не загрузились (остальные доступны).
-//                          Неудачная загрузка не запоминается: следующий вызов запросит заново
-//   getViewer()         → { features: { attachSolution } }   что доступно ученику (позже — по тарифу)
-//   getProgress()       → { version, courses: { [id курса]: { tasks: { [id]: состояние }, quiz } } }
-//   getSettings()       → { hideXp: boolean }   настройки ученика (по умолчанию hideXp: false)
-//   saveSettings(patch) → настройки после сохранения
+// getContent() → { site, courses, failed? } excludes answers and solutions. failed lists
+// unavailable course IDs. Other courses remain accessible. Retry failures on the next call.
+// getViewer() → { features: { attachSolution } } lists student features, eventually by plan.
+// getProgress() → { version, courses: { [courseId]: { tasks: { [id]: state }, quiz } } }
+// getSettings() → { hideXp: boolean } defaults to hideXp: false.
+// saveSettings(patch) → updated settings.
 //
-//   getRevealed(courseId, taskIds) → { [id задачи]: revealed }
-//       revealed = { hints: [открытые подсказки], solution, answer } — то, что ученику
-//       уже можно видеть: подсказки, которые он взял; после завершения — разбор и верный ответ
+// getRevealed(courseId, taskIds) → { [taskId]: revealed } where revealed = { hints, solution,
+// answer }. Show requested hints and, after completion, the solution and correct answer.
 //
 //   takeHint(courseId, taskId, meta?)             → { kind: 'hint' | 'noop', state, revealed }
 //   submitAnswer(courseId, taskId, input, meta?)  → { kind, state, revealed, message?, note?, xpLost? }
-//       kind: 'correct' | 'wrong' | 'invalid' (ввод не разобран, XP не снимается) | 'locked' | 'noop'
+// kind: 'correct' | 'wrong' | 'invalid' (unparseable input, no XP penalty) | 'locked' | 'noop'
 //   skipTask(courseId, taskId, meta?)             → { kind: 'skipped' | 'noop', state, revealed }
-//       meta = { ms } — сколько задача была на экране с прошлого действия; на проверку не влияет,
-//       вместе с самим ответом пишется в журнал попыток
-//   getAttempts() → { version, events }   журнал попыток (формат — в attempts.js)
-//   logAttempt({ course, task, kind, input?, ms? })  → дописать событие в журнал вне курсов:
-//       так пишут ответы тренажёры (course — 'trainer-friction', task — номер ситуации)
+// meta = { ms } tracks time on screen since the previous action. Log it with the answer without
+// affecting grading.
+// getAttempts() → { version, events } (see attempts.js).
+// logAttempt({ course, task, kind, input?, ms? }) logs events outside courses. The friction
+// trainer uses course 'trainer-friction' and the situation number as task.
 //
 //   answerQuiz(courseId, lessonId, index, choice, { retry }) → { saved, correct, explain }
 //   skipQuizRetry(courseId, lessonId, index)                 → { saved }
-//   resetProgress(courseId?)                                 → прогресс после сброса
+// resetProgress(courseId?) → progress after reset
 //
-//   imageUrl(courseId, name) → адрес картинки курса (синхронно)
+// imageUrl(courseId, name) → course image URL (synchronous)
 //
-//   listAttachments(courseId, taskId)       → [{ id, name, url, size }]   фото решений ученика
-//   addAttachment(courseId, taskId, file)   → обновлённый список
-//   removeAttachment(courseId, taskId, id)  → обновлённый список
+// listAttachments(courseId, taskId) → [{ id, name, url, size }] for solution photos.
+// addAttachment(courseId, taskId, file) → updated list.
+// removeAttachment(courseId, taskId, id) → updated list.
 import { httpSource } from '../content/load.js'
 import { idbFiles } from './files.js'
 import { createLocalApi } from './local.js'

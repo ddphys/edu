@@ -1,23 +1,23 @@
-// Хранилище бланка ЕГЭ, пока у сайта нет сервера.
+// Store EGE data locally until the site has a server.
 //
-// Интерфейс, с которым работают страницы (его же должна дать будущая серверная версия):
-//   subscribe(fn) → отписка;  getSnapshot() → { status, students, exams, file, notice }
-//   put(kind, record)  — сохранить ученика ('students') или пробник ('exams'), record.id обязателен
-//   remove(kind, id)   — удалить запись
-//   flush()            — дописать всё несохранённое прямо сейчас
-//   retry()            — ещё раз попробовать записать (после «не сохранилось»)
-//   resolve(kind, id, 'keep' | 'other') — разобрать конфликт: оставить текущую версию или взять другую
-//   В снимке conflicts — [{ kind, id, rows: [{ key, current, other }] }], см. data.js
-//   file               — только у локальной версии: файл данных, копии (на сервере его нет)
+// The future server adapter must support the same page interface.
+// subscribe(fn) returns an unsubscribe function. getSnapshot() returns { status, students, exams, file, notice }.
+// put(kind, record) saves a student ('students') or practice exam ('exams'). Require record.id.
+// remove(kind, id) deletes a record.
+// flush() writes pending changes immediately.
+// retry() retries a failed write.
+// resolve(kind, id, 'keep' | 'other') keeps the current version or selects the other copy.
+// The snapshot includes conflicts as [{ kind, id, rows: [{ key, current, other }] }]. See data.js.
+// file manages the local data file and backups. The server adapter omits it.
 //
-// Локальная версия: все данные в памяти, копия в localStorage пишется сразу после каждого изменения
-// (так последний балл переживает закрытие вкладки). Если подключён файл данных (Chrome / Edge
-// на компьютере, File System Access API), он перезаписывается через 350 мс после изменения
-// и сразу при уходе со страницы. Копии сливаются по полям записей (data.js).
+// Keep local data in memory. Write every change to localStorage immediately
+// so the latest score survives closing the tab. If a data file is connected
+// via the File System Access API in desktop Chrome or Edge, rewrite it 350 ms after a change
+// or immediately on page exit. Merge copies by record field via data.js.
 //
-// Состояние «сохранено» показывается, только когда запись действительно прошла: в файл, если он
-// подключён, иначе в браузер. Перед каждой записью в браузер и в файл берётся то, что там уже
-// лежит, и сливается с данными вкладки: вторая вкладка или второй компьютер не затирают чужие баллы.
+// Show saved status only after a successful write to the connected file
+// or to browser storage when no file is connected. Before writing to either destination,
+// merge its current data with this tab’s changes to preserve other tabs’ and computers’ scores.
 import { openDb } from '../idb.js'
 import { blank, conflictList, count, merge, norm, parseText, serialize, stamp, toLists } from './data.js'
 
@@ -25,7 +25,7 @@ export const LS_KEY = 'ege-blank-data-v1'
 const WRITE_DELAY = 350
 const TYPES = [{ description: 'Данные бланка', accept: { 'application/json': ['.json'] } }]
 
-// Метка вкладки для _vv: своя у каждой вкладки, переживает перезагрузку страницы
+// Give each tab a unique _vv identifier that survives page reloads.
 function tabId(win) {
   const make = () => 't' + Math.random().toString(36).slice(2, 10)
   try {
@@ -65,15 +65,15 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     for (const fn of [...listeners]) fn()
   }
 
-  // Записать копию в браузер, сперва влив то, что туда успела записать другая вкладка.
-  // Возвращает, удалась ли запись.
+  // Merge changes from other tabs before writing the browser copy.
+  // Return whether the write succeeded.
   function lsSave() {
     if (!storage) return (lsOk = false)
     try {
       const t = storage.getItem(LS_KEY)
       if (t) data = merge(data, norm(JSON.parse(t)))
     } catch {
-      /* битая копия: перепишем своей */
+      /* Replace the corrupt copy with ours. */
     }
     try {
       storage.setItem(LS_KEY, serialize(data))
@@ -94,11 +94,11 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
       const t = storage?.getItem(LS_KEY)
       if (t) data = merge(data, norm(JSON.parse(t)))
     } catch {
-      /* битая копия в браузере: начинаем с того, что есть */
+      /* Start with available data if the browser copy is corrupt. */
     }
   }
 
-  // Записать текущее состояние в файл. Записи идут строго по очереди.
+  // Write the current state to the file. Serialize all writes.
   function writeFile() {
     clearTimeout(timer)
     timer = null
@@ -107,12 +107,12 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     const p = chain
       .catch(() => {})
       .then(async () => {
-        // Файл мог изменить другой компьютер или вкладка: сначала вливаем его
+        // Merge file changes from other tabs or computers first.
         try {
           const inc = parseText(await (await h.getFile()).text())
           if (inc) data = merge(data, inc)
         } catch {
-          /* не прочитали: пишем то, что есть */
+          /* Read failed. Write available data. */
         }
         const w = await h.createWritable()
         await w.write(serialize(data))
@@ -153,8 +153,8 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     emit()
   }
 
-  // Прочитать файл, слить с тем, что уже есть в браузере, и записать объединение обратно.
-  // Так подключение файла не затирает баллы, введённые до него.
+  // Read the file, merge it with browser data and write the result back.
+  // This preserves scores entered before connecting the file.
   async function syncFrom() {
     const inc = parseText(await (await handle.getFile()).text())
     fileState = 'ready'
@@ -181,7 +181,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     try {
       await kv?.put('kv', h, 'handle')
     } catch {
-      /* не запомнили файл: в следующий раз его откроют вручную */
+      /* If the file handle cannot be saved, reopen the file manually next time. */
     }
     say(r === 'merged' ? 'Файл подключён, данные из него загружены' : 'Файл создан, данные записаны')
     emit()
@@ -193,7 +193,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     try {
       h = await kv.get('kv', 'handle')
     } catch {
-      /* нет сохранённого файла */
+      /* No saved file. */
     }
     if (!h) return
     handle = h
@@ -202,7 +202,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     try {
       perm = await h.queryPermission({ mode: 'readwrite' })
     } catch {
-      /* старый браузер */
+      /* Legacy browser. */
     }
     if (perm !== 'granted') {
       fileState = 'needsperm'
@@ -215,7 +215,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     }
   }
 
-  // Ошибки выбора файла: отмена молча, чужой файл не трогаем
+  // Ignore canceled selections. Leave unrelated files untouched.
   function fileError(e) {
     if (e?.name === 'AbortError') return
     say(e instanceof SyntaxError ? 'Это не файл данных бланка, он не тронут' : 'Не получилось подключить файл')
@@ -251,9 +251,9 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
         fileError(e)
       }
     },
-    // Текст резервной копии
+    // Backup text
     exportText: () => serialize(data),
-    // Влить копию из файла. Возвращает, сколько добавилось, или бросает ошибку с текстом для человека.
+    // Merge a backup file. Return the number of additions or throw a user-readable error.
     importText(text) {
       let inc
       try {
@@ -270,17 +270,17 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     },
   }
 
-  // Другая вкладка с бланком что-то сохранила: берём к себе
+  // Merge changes saved by another grading tab.
   win?.addEventListener?.('storage', (ev) => {
     if (ev.key !== LS_KEY || !ev.newValue) return
     try {
       data = merge(data, norm(JSON.parse(ev.newValue)))
       emit()
     } catch {
-      /* битая запись другой вкладки */
+      /* Ignore corrupt data from another tab. */
     }
   })
-  // Уход со страницы: файл дописывается сразу, без задержки
+  // Flush the file immediately on page exit.
   const flushNow = () => (timer ? writeFile() : chain.catch(() => {}))
   win?.addEventListener?.('pagehide', flushNow)
   win?.document?.addEventListener?.('visibilitychange', () => {
@@ -292,7 +292,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     try {
       await restore()
     } catch {
-      /* файл недоступен: работаем с браузером */
+      /* Use browser storage when the file is unavailable. */
     }
   })().then(() => {
     if (status === 'loading') status = 'ok'
@@ -324,7 +324,7 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
       const one = (rec) => toLists({ ...blank(), [kind]: { [id]: rec } })[kind][0]
       const next = one(old)
       if (choice === 'other') {
-        // В текущую версию переносятся значения спорных полей из другой копии
+        // Copy conflicting field values from the other version into the current record.
         const other = one(c.other)
         if (kind === 'exams') next.scores = { ...next.scores }
         for (const k of c.keys) {

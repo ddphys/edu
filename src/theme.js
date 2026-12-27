@@ -1,7 +1,7 @@
-// Светлая и тёмная тема. По умолчанию — как на устройстве; кнопка в шапке меняет её вручную,
-// выбор хранится в браузере (ключ edu-theme). Включённая тема записана в <html data-theme>,
-// по ней стили подставляют палитру (styles.css, admin.css, ege.css).
-// Первый раз атрибут ставит маленький скрипт в index.html — до отрисовки, чтобы страница не мигала.
+// Follow the device theme by default. The header button overrides it.
+// Persist the choice under edu-theme and set <html data-theme>.
+// The palette comes from styles.css, admin.css and ege.css.
+// The inline script in index.html sets the attribute before paint to prevent flashing.
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'edu-theme'
@@ -25,14 +25,14 @@ function apply() {
   document.documentElement.dataset.theme = currentTheme()
 }
 
-// Выбрать тему вручную. Если она совпала с темой устройства, выбор забывается:
-// сайт снова следует за устройством (например, темнеет вечером вместе с телефоном).
+// Clear the override if the selected theme matches the device.
+// This restores automatic changes such as switching to dark mode at night.
 export function chooseTheme(theme) {
   try {
     if (theme === deviceTheme()) localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, theme)
   } catch {
-    /* хранилище недоступно — тема сменится до перезагрузки страницы */
+    /* Without storage, the theme lasts until reload. */
     document.documentElement.dataset.theme = theme
     window.dispatchEvent(new Event(EVENT))
     return
@@ -46,7 +46,7 @@ function subscribe(onChange) {
     apply()
     onChange()
   }
-  // Тему могли сменить на устройстве или в соседней вкладке
+  // Watch for theme changes on the device or in another tab.
   media()?.addEventListener('change', update)
   window.addEventListener('storage', update)
   window.addEventListener(EVENT, onChange)
@@ -57,5 +57,5 @@ function subscribe(onChange) {
   }
 }
 
-// Тема, которая сейчас на экране: 'light' или 'dark'
+// Current theme on screen, either 'light' or 'dark'.
 export const useTheme = () => useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme ?? 'light')

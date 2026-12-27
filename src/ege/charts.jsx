@@ -1,10 +1,10 @@
-// Минималистичные графики бланка: без сетки и лишних осей.
+// Keep grading charts minimal. Omit grid lines and redundant axes.
 import { EGE } from './config.js'
 import { TOTAL, calc, dShort } from './calc.js'
 
 const f = (n) => +n.toFixed(1)
 
-// Кривая перевода первичных в тестовые: пройденный участок выделен, пунктиры порога и цели, точка «14 → 48»
+// Highlight progress along the raw-to-scaled curve. Mark the threshold and goal with dashed lines and label the score point, e.g. 14 → 48.
 export function ConvChart({ p, test, goal }) {
   const W = 320, H = 168, L = 4, R = 62, T = 14, B = 20
   const CONV = EGE.scale, MIN = EGE.minTest
@@ -49,7 +49,7 @@ export function ConvChart({ p, test, goal }) {
   )
 }
 
-// Тестовый балл по пробникам. Клик по точке открывает пробник.
+// Plot scaled scores across practice exams. Clicking a point opens that exam.
 export function HistoryChart({ exams, goal, selectedId, onPick }) {
   const W = 640, H = 200, L = 4, R = 56, T = 22, B = 24
   const MIN = EGE.minTest

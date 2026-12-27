@@ -6,12 +6,12 @@ import Poster from './Poster.jsx'
 
 const solvedOf = (l, tasks) => allTasks(l).filter((t) => tasks[t.id]?.status === 'correct').length
 
-// Страница курса: описание и список уроков. progress — сохранённый прогресс по этому курсу.
-// links: false — без переходов (предпросмотр в редакторе).
+// Course description and lesson list. progress holds saved course progress.
+// links: false disables navigation in the editor preview.
 export default function LessonList({ course, progress, onReset, links = true, hideXp = false }) {
   const lessons = course.lessons ?? []
   const tasks = progress?.tasks ?? {}
-  // Фото преподавателя — картинка курса или ссылка
+  // Use a course image or URL for the teacher photo.
   const image = useContext(ImagesContext)
   const photo = course.teacher?.photo
   const photoSrc = photo ? (/^https?:\/\//.test(photo) ? photo : image(photo)?.src) : null

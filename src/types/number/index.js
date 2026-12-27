@@ -1,13 +1,13 @@
-// Тип задачи «Число»: одно или несколько полей с числовым ответом.
+// Numeric questions accept one or more answer fields.
 //
-// Поля задачи:
-//   answer, tolerance                       — одно поле ответа
-//   parts: [{ label, answer, tolerance }]   — несколько полей (вместо answer)
-// Ученику до ответа отдаются только подписи полей; ответы и допуски — закрытая часть.
+// Question fields
+//   answer and tolerance define a single field.
+//   parts: [{ label, answer, tolerance }] replaces answer for multiple fields.
+// Before submission, expose only field labels. Keep answers and tolerances private.
 import { fmtNumber, parseNumber } from '../../lib.js'
 
-// У задачи может быть одно поле ответа (answer) или несколько (parts).
-// Внутри всё приводится к списку полей.
+// A question defines one field with answer or several with parts.
+// Normalize both formats to a list of fields.
 export function getParts(task) {
   return task.parts ?? [{ label: 'Ваш ответ', answer: task.answer, tolerance: task.tolerance }]
 }
@@ -25,19 +25,19 @@ export default {
   id: 'number',
   title: 'Число',
   hint: 'Ученик вводит число. Полей ответа может быть несколько.',
-  // Свои поля типа в задаче (при смене типа в редакторе они убираются)
+  // Remove these type-specific fields when the editor switches types.
   fields: ['answer', 'tolerance', 'parts'],
 
-  // Одно поле ответа встаёт в одну строку с кнопкой «Ответить»
+  // Place a single answer field alongside the submit button.
   inline: (task) => !task.parts,
 
-  // После неверного ответа введённое число остаётся в поле, чтобы была видна опечатка
+  // Keep incorrect entries visible so students can spot typos.
   keepInputOnWrong: true,
 
-  // Поля новой задачи в редакторе
+  // Default fields for a new question in the editor
   create: () => ({ answer: null }),
 
-  // Что из задачи можно отдать ученику до ответа (pub), а что нельзя (priv)
+  // Separate data available before submission (pub) from private data (priv).
   split(task) {
     if (task.parts)
       return {
@@ -52,7 +52,7 @@ export default {
     return drop({ answer: priv.answer, tolerance: priv.tolerance })
   },
 
-  // Правила корректности. issue(поле, сообщение, уровень = 'error')
+  // Report validation issues with issue(field, message, level = 'error').
   validate(task, issue) {
     const checkTolerance = (v, field) => {
       if (v !== undefined && v !== null && !(isNum(v) && v >= 0)) issue(field, 'Допуск — число не меньше нуля')
@@ -70,16 +70,16 @@ export default {
     checkTolerance(task.tolerance, 'tolerance')
   },
 
-  // Лист для печати: у задачи с несколькими полями — что именно нужно найти
+  // On printed worksheets, list the quantities to find for multi-field questions.
   sheet: (task) => (task.parts ? { title: 'Найдите:', items: task.parts.map((p) => p.label) } : null),
 
-  // Пустой ввод: по строке на каждое поле
+  // Start with one empty string per field.
   emptyInput: (task) => getParts(task).map(() => ''),
 
-  // Проверка отправленного ответа. Возвращает:
-  //   { invalid: 'сообщение' }             — ввод не разобран, это не ошибка, XP не снимается
-  //   { correct: true,  patch }            — верно; patch дописывается в состояние задачи
-  //   { correct: false, patch, note }      — неверно; note — что сказать ученику
+  // Check a submission and return one of these results.
+  //   { invalid: 'message' } means parsing failed. Count no mistake and deduct no XP.
+  //   { correct: true, patch } marks success. Apply patch to the task state.
+  //   { correct: false, patch, note } marks an error. Show note to the student.
   check(task, input, state) {
     const parts = getParts(task)
     const multi = parts.length > 1
@@ -88,7 +88,7 @@ export default {
     const open = parts.map((_, i) => i).filter((i) => !okParts[i])
 
     if (open.some((i) => !value(i).trim())) return { invalid: multi ? 'Заполните все поля ответа' : 'Введите ответ' }
-    // Не число — это опечатка, а не ошибка в решении
+    // Treat nonnumeric input as a typo without counting a solution error.
     if (open.some((i) => parseNumber(value(i)) === null))
       return {
         invalid: 'Ответ должен быть числом, например 12, −6 или 2,5 — без единиц измерения. XP за это не снимается.',
@@ -97,19 +97,19 @@ export default {
     const nowOk = parts.map((p, i) => Boolean(okParts[i]) || isCorrect(p, value(i)))
     if (nowOk.every(Boolean)) return { correct: true, patch: { answers: parts.map((p) => fmtNumber(p.answer)), okParts: nowOk } }
 
-    // Верные поля фиксируются; ошибка одна на отправку, сколько бы полей ни было неверно
+    // Lock correct fields. Count one mistake per submission regardless of how many fields are wrong.
     const wrongCount = nowOk.filter((v) => !v).length
     return { correct: false, patch: { okParts: nowOk }, note: multi ? `Неверных ответов: ${wrongCount}` : 'Неверно' }
   },
 
-  // «Я не знаю»: уже решённые поля остаются с верным ответом
+  // When a student gives up, retain the correct answers for fields already solved.
   onSkip(task, state) {
     const okParts = state.okParts || []
     return { answers: getParts(task).map((p, i) => (okParts[i] ? fmtNumber(p.answer) : '')) }
   },
 
-  // Что из ответа можно показать ученику при этом состоянии задачи:
-  // верные значения уже решённых полей, а после завершения — все.
+  // Reveal answers according to the current task state.
+  // Show only solved fields until the task ends, then show all correct values.
   reveal(task, state, done) {
     const okParts = state.okParts || []
     return { parts: getParts(task).map((p, i) => (done || okParts[i] ? fmtNumber(p.answer) : null)) }

@@ -1,14 +1,14 @@
-// Тип задачи «Выбор варианта»: один верный вариант или несколько.
+// Choice questions allow one or more correct options.
 //
-// Поля задачи:
-//   options: ['текст варианта', …]  — в вариантах работают формулы и картинки
-//   multiple: true                  — можно отметить несколько вариантов
-//   correct: [0, 2]                 — номера верных вариантов, считая с нуля
-// Ученику до ответа отдаются варианты и признак multiple; correct — закрытая часть.
+// Question fields
+//   options: ['option text', …] supports formulas and images.
+//   multiple: true allows more than one selection.
+//   correct: [0, 2] lists zero-based indices of correct options.
+// Before submission, expose options and multiple to the student. Keep correct private.
 //
-// Ввод ученика и state.answers — список номеров отмеченных вариантов.
-// При одном верном варианте уже проверенные неверные запоминаются в state.tried
-// и повторно не выбираются.
+// Student input and state.answers list the selected option indices.
+// For single choice, store rejected options in state.tried
+// and prevent the student from selecting them again.
 
 const isInt = Number.isInteger
 const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v))
@@ -54,10 +54,10 @@ export default {
       issue('correct', 'Отмечено несколько верных вариантов — включите «Несколько верных» или оставьте один')
   },
 
-  // Тексты с разметкой — проверка контента ищет в них битые формулы и картинки
+  // Check marked-up text for broken formulas and images.
   texts: (task) => (task.options ?? []).map((text, i) => ({ field: `options/${i}`, text, what: `Вариант ${i + 1}` })),
 
-  // Лист для печати: варианты на выбор
+  // Include options on the printed worksheet.
   sheet: (task) => ({
     title: task.multiple ? 'Отметьте все верные варианты:' : 'Выберите один вариант:',
     items: task.options ?? [],
@@ -75,12 +75,12 @@ export default {
       if (tried.includes(picked[0])) return { invalid: 'Этот вариант вы уже проверяли — выберите другой' }
     }
     if (sameSet(picked, task.correct ?? [])) return { correct: true, patch: { answers: picked } }
-    // При нескольких верных не говорим, какие именно отмечены неверно, — иначе ответ подбирается
+    // For multiple choice, hide which selections were wrong to prevent guessing by elimination.
     return { correct: false, patch: task.multiple ? {} : { tried: [...tried, picked[0]] }, note: 'Неверно' }
   },
 
   onSkip: () => ({ answers: [] }),
 
-  // Верные варианты показываются только после завершения задачи
+  // Reveal correct choices only after the task ends.
   reveal: (task, state, done) => (done ? { correct: [...(task.correct ?? [])] } : null),
 }

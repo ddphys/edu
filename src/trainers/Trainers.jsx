@@ -1,5 +1,5 @@
-// Тренажёры: список (#/trainers), карта уровней и сама тренировка.
-// Подгружается отдельным файлом (см. App.jsx): ученику, который не открыл тренажёр, его код не скачивается.
+// Trainer list (#/trainers), level map and practice session.
+// App.jsx loads this bundle only when the student opens a trainer.
 import './fonts.js'
 import './trainers.css'
 import { href } from '../routes.js'
@@ -9,7 +9,7 @@ import { LEVELS, levelOf } from './friction/levels.js'
 import Play from './friction/Play.jsx'
 import { situationById } from './friction/scenes/index.js'
 
-// Рисунок на карточке тренажёра: одна из ситуаций с разбором
+// Show one worked scenario on the trainer card.
 function Preview() {
   const inst = describe(situationById('1.4'))
   return (

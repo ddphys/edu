@@ -1,5 +1,5 @@
-// Замечания редактора: общая проверка корректности контента плюс то, что видно только в черновике —
-// смена id у уже опубликованного, потерянные и тяжёлые файлы картинок.
+// Combine content validation with draft-only checks for changed published IDs and missing or
+// oversized images.
 import { HEAVY_IMAGE_BYTES } from '../content/format.js'
 import { validateContent } from '../content/validate.js'
 import { isGroup } from '../lib.js'
@@ -30,7 +30,7 @@ export function draftIssues(content, images) {
         warn(`${cPath}/images/${name}`, cWhere, `Картинка «${name}» тяжёлая (${fmtBytes(record.blob.size)}) — страница будет грузиться дольше`)
     }
 
-    // Прежние id опубликованных задач: кому они принадлежали
+    // Original owners of published task IDs
     const published = new Map()
     const eachTask = (fn) =>
       (course.lessons ?? []).forEach((lesson, li) =>
@@ -83,7 +83,7 @@ export function indexIssues(issues) {
   return map
 }
 
-// Сколько ошибок и предупреждений внутри части контента
+// Count errors and warnings in a content subtree.
 export function countUnder(issues, prefix) {
   const inside = issues.filter((i) => i.path === prefix || i.path.startsWith(prefix + '/'))
   return { errors: inside.filter((i) => i.level === 'error').length, warns: inside.filter((i) => i.level === 'warn').length }

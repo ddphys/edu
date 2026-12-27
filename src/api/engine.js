@@ -1,15 +1,13 @@
-// Правила прохождения задачи — общие для всех типов: подсказка, отправка ответа, «Я не знаю».
-// Чистые функции: получают полную задачу (с ответами) и состояние, возвращают новое состояние.
-// Сейчас их вызывает локальная реализация интерфейса (local.js) прямо в браузере,
-// позже эти же функции будет вызывать сервер.
+// Apply shared hint, answer and skip rules to all task types. Pure functions take the full task
+// with answers and its state, then return the new state. The browser runs them via local.js now. A
+// future server will reuse them.
 import { calcXp, cooldownAfter, normalizeState } from '../lib.js'
 import { typeOf } from '../types/index.js'
 
 export const isDone = (state) => (state?.status ?? 'pending') !== 'pending'
 export const normalize = normalizeState
 
-// Что ученику можно показать при текущем состоянии задачи:
-// открытые подсказки, после завершения — разбор и верные ответы.
+// Reveal requested hints. Show the solution and correct answers only after completion.
 export function revealedFor(task, state) {
   const s = normalize(state)
   const done = isDone(s)
@@ -26,12 +24,9 @@ export function applyHint(task, state) {
   return { kind: 'hint', state: { ...s, hintsUsed: s.hintsUsed + 1 } }
 }
 
-// Результат отправки:
-//   noop    — задача уже завершена
-//   locked  — идёт пауза от перебора
-//   invalid — ввод не разобран (message); это не ошибка, XP не снимается
-//   correct — верно, в state.xp начисленный опыт
-//   wrong   — неверно: note — что сказать ученику, xpLost — на сколько упала награда
+// Return noop for a completed task or locked during a cooldown. Use invalid for unparseable input
+// (message, no XP penalty). Return correct with XP in state.xp or wrong with feedback in note and
+// the reward reduction in xpLost.
 export function applySubmit(course, task, state, input, now) {
   const s = normalize(state)
   if (isDone(s)) return { kind: 'noop', state: s }
@@ -56,14 +51,14 @@ export function applySubmit(course, task, state, input, now) {
   }
 }
 
-// «Я не знаю»: открывает ответ и разбор, XP за задачу — 0
+// Skipping reveals the answer and solution and awards zero XP.
 export function applySkip(task, state) {
   const s = normalize(state)
   if (isDone(s)) return { kind: 'noop', state: s }
   return { kind: 'skipped', state: { ...s, ...typeOf(task).onSkip(task, s), status: 'skipped', xp: 0, lockUntil: 0 } }
 }
 
-// Ответ на вопрос по ходу видео. saved — что уже сохранено по этому вопросу.
+// Answer an in-video question. saved holds its previous record.
 export function applyQuizAnswer(question, saved, choice, { retry = false } = {}) {
   const ok = choice === question.correct
   return retry ? { choice, ok, retried: true } : { ...saved, choice, ok }

@@ -1,25 +1,24 @@
-// Формат контента. Сайт, редактор и проверка при сборке работают с одними и теми же файлами:
+// The website, editor and build validator share one content format.
 //
 //   public/content/
-//     site.json                         — название сайта и порядок курсов
-//     courses/<id курса>/course.json    — ОТКРЫТАЯ часть: всё, что ученик может видеть до ответа
-//                                         (настройки курса, уроки, условия задач, варианты)
-//     courses/<id курса>/answers.json   — ЗАКРЫТАЯ часть: верные ответы, подсказки, разборы,
-//                                         критерии проверки, ответы на вопросы к видео
-//     courses/<id курса>/images/…       — картинки курса
+// site.json holds the site title and course order.
+// courses/<courseId>/course.json is public. It holds settings, lessons, problem statements and
+// choices visible before submission.
+// courses/<courseId>/answers.json is private. It holds correct answers, hints, solutions, grading
+// criteria and video quiz answers.
+// courses/<courseId>/images/ holds course images.
 //
-// Пока сервера нет, отдаются оба файла. Сервер будет отдавать ученику только course.json,
-// а answers.json оставит у себя: подсказки и разбор — по запросу, ответы — никогда.
+// Currently both files reach the browser. A future server will send only course.json and retain
+// answers.json. Return hints and solutions on request, never answers.
 //
-// Внутри программы (редактор, проверка корректности, проверка ответа) удобнее «полный» курс,
-// где у задачи все поля лежат вместе. splitCourse режет полный курс на две части,
-// mergeCourse собирает обратно.
+// The editor, validator and grader use full courses with each task's fields together. splitCourse
+// separates public and private data. mergeCourse recombines them.
 import { isGroup } from '../lib.js'
 import { DEFAULT_TYPE, typeOf } from '../types/index.js'
 
 export const FORMAT = 1
 
-// Картинка тяжелее этого считается тяжёлой: редактор сжимает её, проверка предупреждает
+// Above this size the editor compresses the image and validation warns.
 export const HEAVY_IMAGE_BYTES = 300 * 1024
 
 export const paths = {
@@ -30,7 +29,7 @@ export const paths = {
   image: (id, name) => `courses/${id}/images/${name}`,
 }
 
-// Убирает пустые поля и служебные поля редактора (они начинаются с «_»)
+// Remove empty fields and private editor fields starting with _.
 const isEmpty = (v) => v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && v.length === 0)
 function clean(obj, { keepFalse = [] } = {}) {
   const out = {}
@@ -42,7 +41,7 @@ function clean(obj, { keepFalse = [] } = {}) {
   return out
 }
 
-// ---------- Задача ----------
+// Task
 function splitTask(task) {
   const type = typeOf(task)
   const { pub = {}, priv = {} } = type ? type.split(task) : {}
@@ -55,8 +54,8 @@ function splitTask(task) {
       title: task.title,
       text: task.text,
       ...pub,
-      attach: task.attach, // можно приложить фото решения
-      hintCount: task.hints?.length || undefined, // сами подсказки — в закрытой части
+      attach: task.attach, // Allow solution photos.
+      hintCount: task.hints?.length || undefined, // Keep hint text private.
     }),
     priv: clean({ ...priv, hints: task.hints, solution: task.solution, rubric: task.rubric }),
   }
@@ -75,8 +74,7 @@ function mergeTask(pub, priv = {}) {
   })
 }
 
-// ---------- Курс ----------
-// Полный курс → { course: открытая часть, answers: закрытая часть }
+// Split a full course into public course and private answers.
 export function splitCourse(full) {
   const answers = { format: FORMAT, tasks: {}, quiz: {} }
 
@@ -102,7 +100,7 @@ export function splitCourse(full) {
   return { course: { format: FORMAT, ...clean({ ...full, format: undefined, lessons: undefined }), lessons }, answers }
 }
 
-// Открытая и закрытая части → полный курс. Без закрытой части получится курс без ответов.
+// Merge public and private data. Without private data, the course has no answers.
 export function mergeCourse(course, answers) {
   const privTasks = answers?.tasks ?? {}
   const privQuiz = answers?.quiz ?? {}
@@ -124,8 +122,8 @@ export function mergeCourse(course, answers) {
   return { ...rest, lessons }
 }
 
-// ---------- Весь контент ----------
-// Полный контент { site, courses } → файлы { 'site.json': объект, 'courses/…/course.json': объект, … }
+// Map full content { site, courses } to files such as { 'site.json': object,
+// 'courses/…/course.json': object }.
 export function contentToFiles(content) {
   const files = {}
   files[paths.site] = {
@@ -141,7 +139,7 @@ export function contentToFiles(content) {
   return files
 }
 
-// Файлы (уже разобранные из JSON) → полный контент. read(путь) возвращает объект или undefined.
+// Assemble full content from parsed JSON files. read(path) returns an object or undefined.
 export function filesToContent(read) {
   const site = read(paths.site)
   if (!site) throw new Error(`Нет файла ${paths.site}`)
@@ -154,5 +152,5 @@ export function filesToContent(read) {
   return { site: rest, courses }
 }
 
-// JSON так, как он лежит в репозитории: с отступами, чтобы изменения было видно построчно
+// Indent repository JSON so diffs show individual lines.
 export const toJson = (value) => JSON.stringify(value, null, 2) + '\n'

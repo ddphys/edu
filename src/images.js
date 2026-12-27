@@ -1,5 +1,5 @@
-// Работа с картинками в браузере: узнать размер, уменьшить и сжать.
-// Нужна и ученику (фото решения с телефона весит несколько мегабайт), и редактору.
+// Read dimensions, resize and compress images in the browser.
+// Use this for large phone photos of solutions and for editor uploads.
 
 function loadImage(blob) {
   return new Promise((resolve, reject) => {
@@ -14,7 +14,7 @@ function loadImage(blob) {
   })
 }
 
-// Размер картинки в пикселях
+// Image dimensions in pixels.
 export async function imageSize(blob) {
   const { img, release } = await loadImage(blob)
   const size = { w: img.naturalWidth, h: img.naturalHeight }
@@ -25,9 +25,9 @@ export async function imageSize(blob) {
 
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 
-// Уменьшает картинку до maxSide по большей стороне и сжимает.
-// Фотографии и всё без прозрачности — в JPEG; картинки с прозрачностью — в PNG.
-// Возвращает { blob, w, h, type }.
+// Limit the longer side to maxSide and compress the image.
+// Encode photos and opaque images as JPEG and transparent images as PNG.
+// Return { blob, w, h, type }.
 export async function compressImage(blob, { maxSide = 1600, quality = 0.85, forceJpeg = false } = {}) {
   const { img, release } = await loadImage(blob)
   try {
@@ -50,7 +50,7 @@ export async function compressImage(blob, { maxSide = 1600, quality = 0.85, forc
         }
     }
     if (!alpha) {
-      // У JPEG нет прозрачности: подкладываем белый фон
+      // JPEG lacks transparency. Fill the background with white.
       ctx.fillStyle = '#fff'
       ctx.fillRect(0, 0, w, h)
       ctx.drawImage(img, 0, 0, w, h)

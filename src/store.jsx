@@ -1,30 +1,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
-// Общее состояние страницы: контент, прогресс ученика и действия над задачами.
-// Всё идёт через интерфейс api (см. api/index.js) — компоненты не знают, что за ним стоит.
+// Shared content, student progress and problem actions.
+// Components access data only through api/index.js.
 const StoreContext = createContext(null)
 export const useStore = () => useContext(StoreContext)
 
 const key = (courseId, taskId) => `${courseId}/${taskId}`
 
-// Ключи localStorage, при изменении которых в другой вкладке страницу надо обновить
+// Reload state when another tab changes these localStorage keys.
 const SHARED_KEYS = ['edu-progress-v2', 'edu-progress-v1', 'edu-settings-v1']
 
 export function StoreProvider({ api, children }) {
   const [data, setData] = useState({ status: 'loading' })
   const [progress, setProgress] = useState(null)
   const [settings, setSettings] = useState({ hideXp: false })
-  // Что ученику уже можно видеть по задачам: открытые подсказки, разбор, верные ответы
+  // Hints, explanations and correct answers the student has unlocked.
   const [revealed, setRevealed] = useState({})
-  // Удалось ли записать прогресс в браузер: { ok, failing }. При ok: false страница предупреждает ученика.
+  // Browser persistence status { ok, failing }. Warn the student when ok is false.
   const [storage, setStorage] = useState(() => api.getStorage?.() ?? { ok: true, failing: [] })
   const revealedRef = useRef(revealed)
   revealedRef.current = revealed
 
   useEffect(() => api.subscribeStorage?.(setStorage), [api])
 
-  // Другая вкладка что-то записала: берём свежий прогресс и то, что по задачам уже открыто.
-  // Так вторая вкладка не показывает устаревшее состояние и не предлагает решить решённое.
+  // Refresh progress and unlocked content after another tab writes.
+  // Avoid showing stale state or asking students to repeat solved problems.
   const sync = useCallback(async () => {
     const [saved, savedSettings] = await Promise.all([api.getProgress(), api.getSettings ? api.getSettings() : null])
     setProgress(saved)
@@ -87,26 +87,26 @@ export function StoreProvider({ api, children }) {
     const taskAction = (method) => async (courseId, taskId, ...args) => {
       const result = await api[method](courseId, taskId, ...args)
       putTask(courseId, taskId, result)
-      // noop: задача уже завершена, например в другой вкладке — показываем сохранённое состояние
+      // noop means the problem is already complete, possibly in another tab. Show the saved state.
       if (result.kind === 'noop') setProgress(await api.getProgress())
       return result
     }
 
     return {
-      // «Повторить» после сбоя связи: забыть загруженное и запросить контент заново,
-      // не уходя со страницы. Прогресс и введённые ответы остаются на месте.
+      // Retry a failed network load by fetching fresh content in place.
+      // Keep progress and entered answers.
       async reload() {
         api.invalidateContent?.()
         await load()
       },
-      // Ещё раз записать то, что не записалось; вернёт { ok, failing }
+      // Retry failed writes and return { ok, failing }.
       async retrySave() {
         const next = await api.retrySave()
         setStorage(next)
         return next
       },
       exportData: () => api.exportData(),
-      // Загрузить для задач урока то, что по ним уже открыто
+      // Load unlocked content for all problems in the lesson.
       async loadRevealed(courseId, taskIds) {
         const map = await api.getRevealed(courseId, taskIds)
         setRevealed((r) => ({ ...r, ...Object.fromEntries(Object.entries(map).map(([id, v]) => [key(courseId, id), v])) }))

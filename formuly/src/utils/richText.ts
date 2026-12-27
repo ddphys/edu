@@ -1,5 +1,5 @@
-// Мини-разметка для определений, условий и примечаний:
-// абзацы, списки "- ...", **жирный**, $формулы$ (KaTeX), строки "Единица: ..."
+// Definitions, conditions and notes support paragraphs, "- ..." lists,
+// **bold**, $math$ (KaTeX) and unit lines recognized by UNIT_RE.
 
 import katex from 'katex'
 import { escapeHTML } from '../export/escape'

@@ -1,4 +1,4 @@
-// Картинка-карточка с результатом пробника для ученика: PNG 1080×1520, рисуется на canvas.
+// Draw the student’s practice exam result card on canvas as a 1080×1520 PNG.
 import { EGE } from './config.js'
 import { PART1_MAX, PART2_MAX, TASKS, TOPIC_OF, TOTAL, calc, dFull, kindOf, okDate, today } from './calc.js'
 import { asciiName } from './data.js'
@@ -43,7 +43,7 @@ export function drawCard(st, ex) {
   x.font = '400 28px ' + F
   x.fillText((ex.title || 'Пробник') + (okDate(ex.date) ? ' · ' + dFull(ex.date) : ''), P, 218)
 
-  // крупный балл
+  // Large score
   x.fillStyle = C.acc
   x.font = '600 200px ' + F
   const tw = x.measureText(String(c.test)).width
@@ -71,7 +71,7 @@ export function drawCard(st, ex) {
   x.font = '400 26px ' + F
   x.fillText('Часть 1: ' + c.p1 + ' из ' + PART1_MAX + '   ·   Часть 2: ' + c.p2 + ' из ' + PART2_MAX, P, 546)
 
-  // клетки заданий
+  // Task cells
   const g = 10, cols = Math.ceil(TASKS / 2), tw2 = (W - 2 * P - (cols - 1) * g) / cols
   EGE.maxes.forEach((m, i) => {
     const v = sc[i + 1], tx = P + (i % cols) * (tw2 + g), ty = 580 + Math.floor(i / cols) * (104 + g)
@@ -105,7 +105,7 @@ export function drawCard(st, ex) {
     x.textAlign = 'left'
   })
 
-  // по темам
+  // Scores by topic
   x.fillStyle = C.faint
   x.font = '500 24px ' + F
   x.fillText('По темам', P, 856)
@@ -130,7 +130,7 @@ export function drawCard(st, ex) {
     }
   })
 
-  // график перевода
+  // Score conversion chart
   const top = 1150, bot = 1390, l = P, r = W - P - 90
   const X = (p) => l + (p / TOTAL) * (r - l), Y = (t) => bot - (t / 100) * (bot - top)
   x.fillStyle = C.faint
@@ -207,12 +207,12 @@ export function drawCard(st, ex) {
   return cv
 }
 
-// Перед рисованием нужно дождаться шрифта, иначе canvas возьмёт запасной
+// Wait for the font before drawing so canvas does not use a fallback.
 export async function loadCardFonts() {
   try {
     await Promise.all(['400 20px "Onest"', '500 20px "Onest"', '600 40px "Onest"'].map((s) => document.fonts.load(s, 'Аб0')))
   } catch {
-    /* без Onest карточка нарисуется системным шрифтом */
+    /* Use the system font if Onest is unavailable. */
   }
 }
 

@@ -1,20 +1,20 @@
-// Настройки бланка ЕГЭ по физике (методические рекомендации ФИПИ 2026).
-// Шкала перевода и порог могут меняться по годам: правятся здесь, логика их только читает.
+// Physics EGE grading settings follow FIPI’s 2026 guidance.
+// Update the conversion scale and threshold here when they change. Scoring logic only reads them.
 
 export const EGE = {
   year: 2026,
-  // Максимальный балл за каждое задание 1..26 (всего 45)
+  // Maximum points for tasks 1..26 total 45.
   maxes: [1, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 1, 2, 2, 1, 2, 2, 1, 1, 3, 2, 2, 3, 3, 4],
-  // Часть 1: задания 1..part1, часть 2: остальные
+  // Part 1 covers tasks 1..part1. Part 2 covers the rest.
   part1: 20,
-  // Перевод первичных баллов в тестовые: индекс = первичный балл 0..45
+  // Index the scaled score table by raw score from 0 to 45.
   scale: [0, 5, 9, 14, 18, 23, 27, 32, 36, 39, 41, 43, 44, 46, 48, 49, 51, 53, 54, 56, 58, 59, 61, 62, 64, 65, 67, 68, 70, 71, 73, 74, 76, 77, 79, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100],
-  // Минимальный порог в тестовых баллах
+  // Minimum scaled score
   minTest: 36,
-  // Цель ученика по умолчанию и допустимые границы
+  // Default student target and allowed range
   defaultGoal: 80,
-  // Темы и их цвета утверждены преподавателем, менять нельзя.
-  // light / dark: цвет полоски темы в светлой и тёмной теме, card: цвет на картинке-карточке.
+  // The teacher approved the topics and colors. Do not change them.
+  // light and dark set the topic stripe color for each theme. card sets its color in the result image.
   topics: [
     { id: 'mech', name: 'Механика', short: 'Механика', tasks: [1, 2, 3, 4, 5, 6, 22, 26], light: '#3B82F6', dark: '#6EA8FF' },
     { id: 'mol', name: 'МКТ и термодинамика', short: 'МКТ и термодинамика', tasks: [7, 8, 9, 10, 23, 24], light: '#2FAE62', dark: '#5FD08A' },
@@ -23,7 +23,7 @@ export const EGE = {
     { id: 'meth', name: 'Методы познания', short: 'Методы', tasks: [19, 20], light: '#A3A9B5', dark: '#9AA3B2' },
     { id: 'mix', name: 'Сквозное (18)', short: 'Сквозное', tasks: [18], light: '#16181D', dark: '#ECEEF2' },
   ],
-  // Подсказки при наведении на номер задания
+  // Tooltips for task numbers
   notes: {
     13: 'Электродинамика: колебания и оптика',
     18: 'Сквозное: по всем разделам',

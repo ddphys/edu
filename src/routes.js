@@ -1,15 +1,15 @@
-// Адрес страницы хранится в хэше — так сайт работает на GitHub Pages в подпапке,
-// работает кнопка «Назад» и ссылку на урок можно переслать.
-//   #/                              — каталог курсов
-//   #/course/<курс>                 — страница курса со списком уроков
-//   #/course/<курс>/lesson/<урок>   — урок
-//   #/course/<курс>/lesson/<урок>/print — версия урока для печати
-//   #/trainers                      — список тренажёров
-//   #/trainers/friction             — тренажёр «Сила трения»: карта уровней
-//   #/trainers/friction/<уровень>   — серия заданий уровня (1–7)
-//   #/admin                         — редактор курса
-//   #/ege, #/ege/history, #/ege/students — бланк проверки ЕГЭ (страница преподавателя)
-//   #/lesson/<урок>                 — старая ссылка (когда курс был один): перенаправляется на новую
+// Hash routes support GitHub Pages subdirectories,
+// browser history and shareable lesson links.
+//   #/ — course catalog
+//   #/course/<course> — course and lesson list
+//   #/course/<course>/lesson/<lesson> — lesson
+//   #/course/<course>/lesson/<lesson>/print — printable lesson
+//   #/trainers — trainer list
+//   #/trainers/friction — friction level map
+//   #/trainers/friction/<level> — problem series for levels 1–7
+//   #/admin — course editor
+//   #/ege, #/ege/history, #/ege/students — teacher grading form
+//   #/lesson/<lesson> — redirect legacy single-course links
 
 const decode = (s) => {
   try {
@@ -20,8 +20,8 @@ const decode = (s) => {
 }
 
 const EGE_VIEWS = ['history', 'students']
-// Тренажёры и число уровней у каждого. Новый тренажёр добавляется строкой сюда
-// (сам код тренажёра сюда не подключается: он грузится отдельным файлом).
+// Register each trainer and its level count here.
+// Keep trainer code in its separate lazy-loaded bundle.
 export const TRAINERS = { friction: 7 }
 
 export function parseRoute(hash) {
@@ -63,8 +63,8 @@ export const href = {
   ege: (view = 'check') => (view === 'check' ? '#/ege' : `#/ege/${view}`),
 }
 
-// Куда ведёт старая ссылка #/lesson/<урок>. Сначала урок ищется в курсе, который был единственным
-// (site.legacyCourse), потом в остальных. Если такого урока нет нигде — null.
+// Resolve legacy #/lesson/<lesson> links in site.legacyCourse first,
+// then search the other courses. Return null if none has that lesson.
 export function legacyTarget(lessonId, content) {
   const courses = content?.courses ?? []
   const legacy = content?.site?.legacyCourse

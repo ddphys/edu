@@ -1,7 +1,7 @@
 import { Check, Field, Rich, RowTools } from '../../admin/fields.jsx'
 
-// Форма типа «Выбор варианта» в редакторе.
-// Номера верных вариантов (correct) при удалении и перестановке вариантов пересчитываются.
+// Edit a choice question.
+// Recalculate correct option indices after removing or reordering options.
 export default function ChoiceEditor({ task, change, path }) {
   const options = task.options ?? []
   const correct = task.correct ?? []

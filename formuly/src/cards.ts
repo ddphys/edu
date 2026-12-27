@@ -1,4 +1,4 @@
-// Каталог карточек: один Markdown-файл в src/examples на карточку, ID = имя файла.
+// Each Markdown file in src/examples defines one card. Its filename gives the card ID.
 
 import { parseContent } from './utils/parser'
 
