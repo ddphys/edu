@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "cli": "node src/cli.js",
-    "test": "node --test --test-concurrency=1 test/api.check.mjs"
+    "test": "node --test --test-concurrency=1 test/api.check.mjs test/homework.check.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

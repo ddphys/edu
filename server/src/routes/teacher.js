@@ -33,7 +33,12 @@ export default async function teacherRoutes(app) {
   app.delete('/teacher/students/:id', async (req) => {
     const user = await manageable(req)
     if (user.id === req.user.id) fail(400, 'Нельзя удалить себя')
-    await pool.query('DELETE FROM users WHERE id = $1', [user.id])
+    try {
+      await pool.query('DELETE FROM users WHERE id = $1', [user.id])
+    } catch (error) {
+      if (error.code === '23503' && isStaff(user)) fail(409, 'This account still owns homework assignments or reviews')
+      throw error
+    }
     return { ok: true }
   })
 
