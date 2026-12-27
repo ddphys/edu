@@ -2,7 +2,9 @@
 
 Double-click [index.html](index.html) to open the self-contained offline prototype.
 
-The file now opens on **«Экспедиция»**. Use **«Варианты 0–5»** to return to the [original comparison](index.html#classic).
+The file opens in [the lesson workspace](index.html#school). Choose the lesson, read the notes, start a problem and return to its photo status from the list. The lesson hierarchy follows [Foxford's public guide](https://foxford.ru/faq/faq_courses_class). Separate links for answer progress and teacher review apply the [GOV.UK task list pattern](https://design-system.service.gov.uk/patterns/complete-multiple-tasks/). **«Все варианты»** opens the other nine workflows. Use **«Варианты 0–5»** to return to the [original comparison](index.html#classic).
+
+[Desktop](evidence/1440-light-school-cover.png) · [Phone problem](evidence/390-dark-school-question.png) · [Flight](evidence/390-dark-school-lab.png) · [Slope](evidence/1440-dark-school-slope.png)
 
 ## Three ways to work
 
@@ -77,7 +79,7 @@ During review, the [demo course URL](https://ddphys.vercel.app/#/course/demo) op
 All six variants share the first demo lesson's six tasks, diagrams, answers, hints, solutions, and XP rules. The maximum is **75 XP**. Variant 0 reproduces the main flow and styling. The comparison controls, examples, and simulated grading are prototype features.
 
 - **24 offline combinations passed in both Chrome and Edge** across six variants, 1440 × 900 and 390 × 844, and both themes. Checks covered invalid format, wrong answers, two hints, minimum XP, locking a correct field, single and multiple selections, graphs, and worked solutions. Photo checks covered upload, pending status, sample teacher markup, and corrected resubmission. The recorded score was **3 + 16 + 4 + 10 + 10 + 20 = 63 XP**.
-- **132 Edge inspections passed** on the current comparison file at 1440 and 390 px in both themes. Each run covered the opening, overview, entry, work and photo views of all nine workflows. A wrong answer in the expedition, a hint in the booklet and a correction on the optical dial produced **11 XP** once.
+- **156 Edge inspections passed** on the current comparison file at 1440 and 390 px in both themes. Each run covered the opening, overview, entry, work and photo views of all ten workflows. It also checked the ungraded velocity and friction exercises and progress after reload. A wrong answer in the expedition, a hint in the booklet and a correction on the optical dial produced **11 XP** once.
 - All images loaded. No horizontal scrolling, external requests, or console errors were observed. Mobile testing used browser emulation. Physical phone and student testing remain open.
 
 Photos stay in the browser. Rankings and teacher reviews use sample data, and teacher accounts are unavailable. Use fictional data. **«Сбросить данные»** clears this prototype's data. The file includes answers and license information for the fonts and KaTeX.

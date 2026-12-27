@@ -429,6 +429,7 @@ main#main:has(>.room-live)>.identity{width:min(1120px,100% - 36px);margin:10px a
 .rm-bar [data-room-jump]{grid-column:2/-1;grid-row:2}
 }
 @media(max-width:360px){.rm-shelf strong{font-size:12px}.rm-bar{gap:4px 9px}}
+.rm-shelf .rm-school-start{display:inline-flex;margin:0 0 16px;padding:12px 20px;color:#fff;background:var(--brand);text-align:center}
 
 .rm-bench{--bn:#103e79;--edge:#80bcf844;--gold:#ffdb70;--mono:ui-monospace,Consolas,monospace;background:var(--soft);color:var(--ink);min-height:90vh;padding:clamp(12px,2.7vw,48px)}
 html[data-theme=dark] .rm-bench{--bn:#09274e;--edge:#83bcf337;--gold:#ffdb80}
@@ -1286,6 +1287,162 @@ html[data-theme=dark] .rm-press {
   .rm-press .problem .response {display:flex;flex-direction:column;align-items:stretch}
   .rm-press .problem .splitwork {display:block}
 }
+
+.rm-school{
+  --sc-bg:#f5f7fa;--sc-blue:#1062db;--sc-active:#1267e7;--sc-sel:#eaf3ff;--sc-complete:#e1f6f0;
+  background:var(--sc-bg);color:var(--ink);min-height:100vh;font:15px/1.48 var(--body);padding-bottom:52px
+}
+html[data-theme=dark] .rm-school{--sc-bg:#0a101b;--sc-blue:#99beff;--sc-sel:#19365e;--sc-complete:#14382f}
+.rm-school .sc-inner{width:min(1192px,100% - 64px);margin-inline:auto}
+.sc-header,.sc-side,.sc-summary,.sc-list,.sc-material,.sc-solve{background:var(--paper)}
+.sc-header{border-bottom:1px solid var(--line)}
+.sc-header nav,.sc-header button,.sc-course,.sc-pair,.sc-primary,.sc-link,.sc-tabs,.sc-steps,.sc-time,.sc-row,.sc-topic,.sc-grid [data-sc-menu]{display:flex;align-items:center;gap:8px}
+.sc-header nav{min-height:68px;gap:26px}
+.sc-header button,.sc-grid [data-sc-menu]{min-height:42px;font-size:15px;font-weight:550}
+.sc-header button:hover,.sc-tabs button:hover,.sc-link,.sc-time svg,.sc-steps button:hover,.sc-row:hover .sc-name{color:var(--sc-blue)}
+.sc-logo{margin-right:auto}
+.sc-logo b{font:760 23px/1 var(--cap);letter-spacing:-.065em;color:var(--sc-blue)}
+.sc-logo span{margin-left:14px;padding-left:22px;border-left:1px solid var(--line)}
+.sc-grid{display:grid;grid-template-columns:310px minmax(0,1fr);align-items:start;gap:clamp(24px,3.2vw,52px);padding-top:32px}
+.sc-grid [data-sc-menu]{display:none}
+.sc-side,.sc-summary,.sc-list,.sc-material,.sc-solve{border-radius:16px;box-shadow:0 2px 6px #1a366008}
+.sc-side{padding:20px 12px}
+.sc-course,.sc-pair{justify-content:space-between}
+.sc-course{padding:0 10px 18px;border-bottom:1px solid var(--line)}
+.sc-course span{font-weight:600;color:var(--sc-blue);background:var(--sc-sel);border-radius:7px;padding:3px 9px}
+.rm-school .sc-side h3,.sc-meta,.sc-topic small,.sc-name small,.sc-score,.sc-solve>.sc-pair>span,.sc-time,.sc-summary p{font:450 14px/1.45 var(--body);color:var(--muted);letter-spacing:0}
+.rm-school .sc-side h3{margin:18px 10px 12px}
+.sc-side nav{position:relative}
+.sc-topic{align-items:flex-start;text-align:left;width:100%;padding:16px 12px;gap:12px;border-radius:11px;position:relative}
+.sc-topic:not(:last-child):after{content:'';position:absolute;top:44px;bottom:-16px;left:25px;border-left:2px solid var(--line)}
+.sc-topic:hover,.sc-row:hover,.sc-steps button:hover{background:var(--soft)}
+.sc-topic[aria-current]{background:var(--sc-sel)}
+.sc-topic[aria-current] strong{color:var(--sc-blue)}
+.sc-topic strong,.sc-name{display:block;font:600 16px/1.4 var(--body)}
+.sc-topic small,.sc-name small{display:block;margin-top:4px}
+.sc-dot,.sc-num,.sc-steps button{display:grid;place-items:center;background:var(--soft);width:38px;height:38px;flex:none;border-radius:10px;font-weight:600}
+.sc-dot{width:28px;height:28px;border-radius:50%;font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.sc-topic[aria-current] .sc-dot,.sc-primary,.sc-steps button[aria-current]{color:white;background:var(--sc-active);box-shadow:none}
+.sc-main{min-width:0;padding-top:6px}
+.rm-school .sc-main>h1{font:750 clamp(27px,2.45vw,36px)/1.22 var(--display);letter-spacing:-.035em;margin:6px 0 14px;text-wrap:pretty;color:var(--ink)}
+.sc-tabs{gap:28px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.sc-tabs button{color:var(--muted);font:550 16px/1.35 var(--body);min-height:50px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sc-tabs button[aria-pressed=true]{color:var(--sc-blue);border-color:currentColor}
+.sc-summary,.sc-list,.sc-material,.sc-solve{padding:26px 32px}
+.sc-summary .sc-pair{margin-top:16px}
+.sc-summary b{color:var(--sc-blue);font-size:15px}
+.rm-school :is(.sc-course,.sc-summary,.sc-list,.sc-material) h2{font:750 22px/1.25 var(--display);letter-spacing:-.025em;color:var(--ink)}
+.sc-meter{display:flex;gap:5px;margin:14px 0 8px}
+.sc-meter i{background:var(--line);height:8px;flex:1;border-radius:8px}
+.sc-meter .sc-correct{background:#17b584}
+.sc-meter .sc-skipped{background:#f8af3f}
+.sc-primary{font:600 16px/1.35 var(--body);border-radius:10px;min-height:50px;padding:12px 24px;gap:16px;margin-top:24px;justify-content:center}
+.sc-primary:hover{background:#0757c6}
+.sc-primary:focus-visible{outline-color:var(--sc-blue)}
+.sc-list{margin-top:20px;padding-bottom:12px}
+.sc-list h2{margin-bottom:12px}
+.sc-row{width:100%;text-align:left;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.sc-name{flex:1;min-width:0}
+.sc-row>svg{color:var(--muted)}
+.sc-correct :is(.sc-num,small),.sc-steps .sc-correct{color:var(--good)}
+.sc-correct .sc-num,.sc-steps .sc-correct{background:var(--sc-complete)}
+.sc-skipped .sc-num,.sc-steps .sc-skipped{color:var(--tip);background:var(--shade)}
+.sc-solve .sc-steps [aria-current]{color:white;background:var(--sc-active)}
+.sc-link{min-height:42px;font-weight:550;text-align:left}
+.sc-link:hover{text-decoration:underline}
+.sc-steps{flex-wrap:wrap;margin:12px 0 22px}
+.sc-foot{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.sc-material{font-size:16px;line-height:1.65}
+.sc-material h3{margin:22px 0 12px}
+.sc-material p{margin:12px 0}
+.sc-notes{white-space:pre-wrap}
+.sc-equation{background:var(--sc-sel);border-radius:10px;padding:14px 20px;font-size:19px}
+.sc-solve .problem{margin:0;width:100%;padding:0;border:0;background:transparent;box-shadow:none}
+.sc-solve .splitwork{grid-template-columns:minmax(0,1fr)}
+.sc-solve :is(.problemhead,.help,.response,.verdict){flex-wrap:wrap}
+@media(max-width:1000px){
+  .rm-school .sc-inner{width:calc(100% - 36px)}
+  .sc-grid{grid-template-columns:252px minmax(0,1fr);gap:18px}
+  .sc-summary,.sc-material,.sc-solve,.sc-list{padding:20px}
+  .sc-tabs{gap:18px}
+  .sc-header nav{gap:14px}
+  .sc-logo span{display:none}
+}
+@media(max-width:800px){
+  .sc-grid{display:block;padding-top:8px}
+  .sc-grid [data-sc-menu]{display:flex;justify-content:flex-start;width:100%;color:var(--sc-blue)}
+  [data-sc-menu] svg:last-child{margin-left:auto;transform:rotate(90deg)}
+  [data-sc-menu][aria-expanded=true] svg:last-child{transform:rotate(-90deg)}
+  .sc-side{display:none}
+  .sc-side.sc-open{display:block;margin-bottom:14px}
+  .sc-header nav{min-height:58px}
+}
+@media(max-width:565px){
+  .rm-school .sc-inner{width:calc(100% - 28px)}
+  .sc-header nav{gap:9px}
+  .sc-header button{font-size:13px;gap:4px}
+  .sc-header button:is([data-room-result],[data-school-more]) svg{display:none}
+  .sc-header .tool{width:34px}
+  .sc-logo b{font-size:17px}
+  .sc-grid [data-sc-menu]{font-size:14px}
+  .rm-school .sc-main>h1{font-size:24px;margin:4px 0 8px}
+  .sc-tabs{gap:6px;justify-content:space-between;margin-bottom:14px}
+  .sc-tabs button{font-size:clamp(12px,3.65vw,15px);min-height:44px}
+  .sc-summary,.sc-list,.sc-material,.sc-solve{padding:17px 16px;border-radius:13px}
+  .sc-list{margin-top:14px;padding-bottom:4px}
+  .sc-summary .sc-pair{margin-top:12px}
+  .sc-primary{margin-top:18px;width:100%;padding:11px;font-size:15px;min-height:48px}
+  .rm-school :is(.sc-summary,.sc-list) h2{font-size:18px}
+  .sc-summary b,.sc-score,.sc-time,.sc-name small{font-size:13px}
+  .sc-row{padding:13px 0;gap:9px}
+  .sc-num{height:30px;width:30px}
+  .sc-name{font-size:15px}
+  .sc-steps{gap:6px}
+  .sc-pair{flex-wrap:wrap}
+  .sc-solve .problemhead h2{font-size:21px}
+}
+@media(max-width:365px){
+  .sc-header nav{gap:6px}
+  .sc-header button{font-size:12px}
+  .sc-logo b{font-size:15px}
+  .sc-header .tool{width:27px}
+  .sc-score{display:none}
+}
+.rm-school .sc-variants{padding:22px 0 0}.sc-variants .rm-shelf{margin-bottom:0}
+.sc-task{border-top:1px solid var(--line)}
+.sc-task .sc-row{border:0}
+.sc-photo{display:inline-flex;align-items:center;text-align:left;gap:4px;font-size:14px;font-weight:550;line-height:1.35;min-height:40px;padding:7px 10px;border-radius:9px;color:var(--sc-blue);background:var(--sc-sel)}
+.sc-photo:hover{text-decoration:underline}
+.sc-photo[data-photo-state=pending],.sc-photo[data-photo-state=draft]{background:var(--shade);color:var(--tip)}
+.sc-task .sc-photo{display:flex;margin:-6px 0 14px 54px;max-width:calc(100% - 54px)}
+.sc-photo-jump{margin:0 0 16px}
+.sc-solve :is(#photo,[data-photo-panel]) h3{scroll-margin-top:30px}
+@media(max-width:565px){.sc-task .sc-photo{margin-left:39px;max-width:calc(100% - 39px)}.sc-photo{font-size:13px}}
+.rm-school .sc-with-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,39%);gap:24px;padding:0;align-items:stretch;overflow:hidden}
+.sc-with-demo .sc-overview{padding:26px 0 26px 32px}
+.sc-demo,.sc-exhibit{display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:stretch;min-width:0;background:#144cc9;color:white;text-align:left}
+.sc-demo{padding:16px 18px 14px;transition:background .14s}
+.sc-demo:hover{background:#123fac}
+.sc-demo:focus-visible{outline:3px solid #ffca5b;outline-offset:-4px}
+.sc-demo>svg,.sc-exhibit>svg{width:100%;height:auto;display:block;max-height:212px}
+.sc-demo span{display:flex;justify-content:space-between;align-items:center;gap:8px;font:550 14px/1.35 var(--body)}
+.sc-demo span svg{flex:none}
+.sc-model{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin:16px 0 32px}
+.sc-exhibit{padding:18px;border-radius:14px}
+.sc-frames{display:flex;gap:5px}
+.sc-frames button,.sc-options button{font:520 14px/1.3 var(--body);padding:8px 10px;border-radius:8px;min-height:40px}
+.sc-frames button{flex:1 1 auto;color:white;padding-inline:4px}
+.sc-frames button[aria-pressed=true],.sc-frames button:hover{background:white;color:#1048bb}
+.sc-predict small{color:var(--muted);font-size:13px}
+.rm-school .sc-predict h3{margin:5px 0 14px;line-height:1.32;font-size:19px}
+.sc-options{display:flex;gap:6px;flex-wrap:wrap}
+.sc-options button{background:var(--sc-sel);color:var(--sc-blue)}
+.sc-options button[aria-pressed=true],.sc-options button:hover{background:var(--sc-active);color:white}
+.sc-predict p{font-size:15px;outline:none}
+.sc-predict .sc-link{font-size:14px}
+@media(max-width:1100px){.rm-school .sc-model{grid-template-columns:minmax(0,1fr);gap:12px}.sc-exhibit{padding:14px}.sc-with-demo .sc-overview{padding:20px 0 20px 20px}.sc-summary .sc-pair{flex-wrap:wrap}}
+@media(max-width:930px){.rm-school .sc-with-demo{grid-template-columns:1fr;gap:6px}.sc-with-demo .sc-overview{padding:18px 18px 12px}.sc-demo{flex-direction:row;align-items:center;gap:12px;padding:7px 16px}.sc-demo>svg{width:clamp(88px,32%,132px);flex:none}.sc-demo span{flex:1}}
+@media(max-width:565px){.sc-with-demo .sc-overview{padding:17px 16px 12px}.sc-demo span{font-size:13px}.sc-demo span svg{width:17px}.sc-frames button{font-size:13px}}
 
 .comphead{border-bottom:1px solid var(--line);background:var(--paper)}.compare,.compare nav,.comparemeta,.compactions{display:flex;align-items:center}.compare{justify-content:space-between;gap:18px;padding-block:15px}.compare nav{gap:3px}.compare nav button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;color:var(--muted);font-size:14px;font-weight:530;min-height:43px;border-radius:8px}.compare nav b{font-weight:600;font-size:12px;opacity:.8}.compare nav [aria-pressed=true]{background:var(--ink);color:var(--paper)}.compare nav [aria-pressed=false]:hover{background:var(--soft)}.compactions{gap:4px}.compare select,.comparemeta select{font-size:14px;max-width:165px;background:var(--soft);border:none;padding:10px 8px}.comparemeta{margin:22px auto 26px;gap:14px;justify-content:space-between}.comparemeta select{max-width:280px;color:var(--blue)}.comparepage{min-height:calc(100vh - 300px)}.comparemeta .hwplain{text-align:left;font-family:var(--body)}.comparemeta .xpbtn{flex:none}.comparepage .hwpage{min-height:300px}
 :is([data-style="0"],[data-style="1"],[data-style="2"]) .hwpage{--heading:var(--cap);--para:system-ui,'Segoe UI',sans-serif}
@@ -2368,6 +2525,7 @@ window.addEventListener('hashchange',inviteHash)
 
 const editions=['field','press','optic']
 const roomRegistry = {
+  school:['Школа','Занятия, домашнее задание и теория','M2 12l20-9 20 9-20 9z M9 16v10q13 8 26 0V16',room_school],
   field:['Экспедиция','Выбрать маршрут','M1 30l12-19 6 9L30 4l13 26z M26 10l5 4 3-4',room_field],
   press:['Самиздат','Читать и делать пометки','M3 5h38v25H3z M22 6v24 M7 11h11 M7 16h11 M26 11h11 M26 16h11',room_press],
   optic:['Оптика','Повернуть шкалу','M22 2a15 15 0 1 0 .1 0 M22 9a8 8 0 1 0 .1 0 M22 2v7',room_optic],
@@ -2380,18 +2538,20 @@ const roomRegistry = {
 }
 const roomMemory = new Map()
 let roomCurrent
-function roomShelf() {
-  return `<section class="rm-shelf"><h2>Как решать домашнюю работу?</h2><div class="editions-row">${editions.map(id=>`<button data-scenario="${id}"><strong>${roomRegistry[id][0]} <span>↗</span></strong><small>${roomRegistry[id][1]}</small></button>`).join('')}</div><nav aria-label="Сценарии решения">${
-    Object.entries(roomRegistry).filter(([id])=>!editions.includes(id)).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
+function roomShelf(showSchool=true) {
+  return `<section class="rm-shelf">${showSchool?'<button type="button" class="primary rm-school-start" data-scenario="school">Открыть занятия и домашние задания →</button>':''}<h2>Как решать домашнюю работу?</h2><div class="editions-row">${editions.map(id=>`<button data-scenario="${id}"><strong>${roomRegistry[id][0]} <span>↗</span></strong><small>${roomRegistry[id][1]}</small></button>`).join('')}</div><nav aria-label="Сценарии решения">${
+    Object.entries(roomRegistry).filter(([id])=>id!=='school'&&!editions.includes(id)).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
   }</nav></section>`
 }
 function roomHtml(key,c) {
   const storeKey=JSON.stringify([c.owner,c.assignment,key,c.tasks.map(t=>t.id)])
   if(!roomMemory.has(storeKey))roomMemory.set(storeKey,{})
   c.mem=roomMemory.get(storeKey)
+  c.shelf=roomShelf
   roomCurrent?.release?.()
   roomCurrent=c
   const section=roomRegistry[key][3](c)
+  if(key==='school')return `<div class="room-live hwpage rm-edition" data-room-host="school"><div class="rm-stage">${section}</div></div>`
   if(editions.includes(key))return `<div class="room-live hwpage rm-edition" data-room-host="${key}">
     <nav class="edition-bar" aria-label="Способ решения">
       <button data-room-close><b>ddphys</b><span>← ${c.back}</span></button>
@@ -2430,6 +2590,7 @@ function roomEvents(event) {
     if(!b || b.disabled)return
     const d=b.dataset
     if('roomClose' in d)c.close()
+    else if(d.scenario && Object.hasOwn(roomRegistry,d.scenario))c.switch(d.scenario)
     else if(editions.includes(d.edition))c.switch(d.edition)
     else if('roomResult' in d)c.summary()
     else if(!b.closest('.problem,.rm-bar') && c.click?.(b,event)){}
@@ -3671,6 +3832,210 @@ function room_press(c) {
   </section>`
 }
 
+function room_school(c) {
+  const {esc:e, mem:m, tasks, sessions, index:i} = c
+  const pos = sessions.findIndex(s => String(s.id) === String(c.assignment))
+  const session = sessions[pos] || {}
+  const n = tasks.length, solving = i >= 0
+  const next = tasks.findIndex(t => t.status === 'pending')
+  const correct = tasks.filter(t => t.status === 'correct').length
+  const skipped = tasks.filter(t => t.status === 'skipped').length
+  const done = correct + skipped
+  const resume = solving && tasks[i].status === 'pending' ? i : next
+  const tab = m.tab || 'homework'
+  const paths = {
+    back:'M20 12H4m7-7-7 7 7 7', forward:'M4 12h16m-7-7 7 7-7 7',
+    result:'M4 19v-6m7 6V5m7 14V9', list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+    check:'m4 12 5 5L20 6', right:'m9 5 7 7-7 7', calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h2m4 0h2m-8 3h2',
+    read:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+  }
+  const icon = name => `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+  const pick = (k,label,cls='') => `<button type="button" class="${cls}" data-room-pick="${k}">${label}</button>`
+  const status = t => t.status === 'correct' ? 'Решено' : t.status === 'skipped' ? 'Ответ открыт' : t.errors ? 'Попробуй ещё' : t.hints ? 'В процессе' : 'Не решено'
+  const action = resume < 0 ? `<button data-room-result class="sc-primary">Посмотреть итоги ${icon('forward')}</button>` :
+    pick(resume, (done || tasks.some(t=>t.hints || t.errors) || solving ? 'Продолжить решение' : 'Перейти к задачам') + icon('forward'),'sc-primary')
+  const lesson = sessions.map((s,k)=>`<button class="sc-topic" data-sc-session="${e(s.id)}" ${pos===k?'aria-current="true"':''}>
+    <span class="sc-dot">${s.solved===s.count && s.count ? icon('check') : k+1}</span>
+    <span><strong>${e(s.title)}</strong><small>${e(s.due)}</small><small>Решено ${s.solved} из ${s.count}</small></span></button>`).join('')
+  const tabs = [['homework','Домашнее задание'],['theory','Теория'],['lesson','Занятие']].map(([key,label]) =>
+    `<button data-sc-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')
+  const photoLink = (t,k) => {
+    const p=t.photo
+    if (!p) return ''
+    const graded=p.score!=null && p.maxScore!=null
+    const grade=graded ? e(p.score)+' из '+e(p.maxScore) : ''
+    const state=p.pending ? 'pending' : p.draft ? 'draft' : graded ? 'reviewed' : 'empty'
+    const label=p.pending ? (graded?'Исправление на проверке · ранее '+grade:'Фото на проверке') :
+      p.draft ? (graded?'Отправить исправление · ранее '+grade:'Фото не отправлено') :
+      graded ? 'Фото проверено · '+grade+(p.score<p.maxScore?' · К исправлению':' · Отзыв') : 'Приложить фото решения'
+    return `<button class="sc-photo" data-sc-photo="${k}" data-photo-state="${state}" aria-label="Задача ${k+1}. ${label}">${label} ${icon('right')}</button>`
+  }
+  const rows = tasks.map((t,k)=>'<div class="sc-task">'+pick(k,`<span class="sc-num">${k+1}</span><span class="sc-name">${e(t.title)}<small>${status(t)}</small></span><span class="sc-score">${t.status==='pending'?'до '+t.max:t.xp} XP</span>${icon('right')}`,'sc-row sc-'+t.status)+photoLink(t,k)+'</div>').join('')
+
+  const topic = String(c.assignment)
+  const flight = session.lessonId==='throw' || (!session.lessonId && topic==='flight')
+  const slope = session.lessonId==='incline' || (!session.lessonId && topic==='slope')
+  const hasModel = flight || slope
+  const moment = m.moment ?? 1
+  const choice = m.choice
+  const correctOption = flight ? moment : 0
+  const arrow = (x,y,angle,length,color)=>`<g transform="translate(${x} ${y}) rotate(${angle})" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none"><path d="M0 0 H${length}m-9 -6 9 6-9 6"/></g>`
+  function diagram(preview){
+    const frame = preview ? 1 : moment
+    const u = (frame+1)/4
+    const x = 30+280*u, y = 130-368*u*(1-u)
+    const k = 368*(2*u-1)/280
+    const a = Math.atan(k)*180/Math.PI
+    const show = !preview && choice!=null
+    const speed = arrow(x,y,a,58*Math.hypot(1,k),'#ffc442')
+    const dots=Array.from({length:17},(_,j)=>{
+      const f=j/16
+      return `<circle cx="${30+280*f}" cy="${130-368*f*(1-f)}" r="${j%4===0?4.2:2.3}" fill="#fff" opacity="${f>u ? .44 : 1}"/>`
+    }).join('')
+    const ball=`<circle cx="${x}" cy="${y}" r="17" stroke="#ffcf56" fill="#ffcf56" fill-opacity=".13"/><circle cx="${x}" cy="${y}" r="8" fill="#ffcf56" stroke="#fff4cc" stroke-width="2.5"/>`
+    const arc=`<path d="M30 130 Q170 -54 310 130" stroke="#fff" stroke-width="1.7" stroke-opacity=".48" fill="none"/>
+      <path d="M${x} ${y} V130" stroke="white" stroke-dasharray="4 4" opacity=".67"/>
+      ${dots}${show?speed:preview?`<g stroke-dasharray="5 4">${[-30,0,30].map(deg=>arrow(x,y,deg,54,"#ffcf56")).join("")}</g>`:""}${ball}
+      <path d="M12 130H329" stroke="#cee4ff" stroke-width="1.45"/>
+      ${show?`<text x="${x+33}" y="${y+k*33-8}" fill="#ffdc7d" font-family="Georgia,serif" font-size="20" font-style="italic">v</text>`:''}`
+    const block=`<path d="M42 17L282 137H42Z" fill="#aacfff" fill-opacity=".23" stroke="#cbeaff" stroke-width="1.7"/>
+      <path d="M46 19L282 137" stroke="white" stroke-width="3"/>
+      <g transform="translate(160 54) rotate(26.565)">
+        <rect x="-30" y="-18" width="60" height="36" rx="3" fill="#ffcd4f" stroke="white" stroke-width="2"/>
+        ${arrow(41,0,0,55,'#fff')}
+        ${show?arrow(-12,18,180,69,'#ffcd4f'):''}
+      </g>`
+    return `<svg viewBox="0 0 340 154" role="img" aria-label="${flight?['Подъём тела','Верхняя точка траектории','Падение тела'][frame]:'Брусок скользит вниз по склону'}">
+      <defs><pattern id="sc-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d7ecff" stroke-width=".85" stroke-opacity=".32"/></pattern></defs>
+      <path fill="url(#sc-grid)" d="M0 0H340V154H0Z"/>
+      ${flight?arc:block}</svg>`
+  }
+  const preview = !hasModel?'':`<button class="sc-demo" type="button" data-sc-tab="lesson">${diagram(true)}
+    <span>${flight?'Куда направлена скорость?':'Куда направлено трение?'}${icon('forward')}</span></button>`
+  function model() {
+    if(!hasModel)return ''
+    const opts=flight?['Вправо и вверх','Вправо','Вправо и вниз','Скорость равна нулю']:['Вверх по склону','Вниз по склону','Вертикально вниз']
+    const reason=flight?['При подъёме обе проекции скорости положительны.','В вершине равна нулю только вертикальная проекция. Горизонтальная скорость сохраняется.','При падении тело продолжает двигаться вправо, а вертикальная проекция скорости уже отрицательна.'][moment]:'Брусок скользит вниз. Трение скольжения направлено против движения вдоль поверхности.'
+    return `<section class="sc-model">
+      <div class="sc-exhibit">${diagram(false)}${flight?`<div class="sc-frames" role="group" aria-label="Момент полёта">${['Подъём','Вершина','Падение'].map((s,k)=>`<button data-sc-frame="${k}" aria-pressed="${k===moment}">${s}</button>`).join('')}</div>`:''}</div>
+      <div class="sc-predict"><small>Опыт без оценки · XP сохраняются</small>
+      <h3>${flight?'Куда направлена скорость в этой точке?':'Брусок скользит вниз. Куда направлена сила трения?'}</h3>
+      <div class="sc-options">${opts.map((s,k)=>`<button data-sc-guess="${k}" aria-pressed="${choice===k}">${s}</button>`).join('')}</div>
+      ${choice==null?'':`<p role="status"><b>${choice===correctOption?'Верно.':'Посмотри на жёлтую стрелку.'}</b> ${reason}</p><button class="sc-link" data-sc-again>Повторить опыт</button>`}</div>
+    </section>`
+  }
+  const overview = `<div class="sc-summary ${hasModel?'sc-with-demo':''}"><div class="sc-overview">
+    <div class="sc-time">${icon('calendar')} ${e(c.due)}</div>
+    <div class="sc-pair"><h2>Решено ${correct} из ${n}</h2><b>${c.xp} из ${c.max} XP</b></div>
+    <div class="sc-meter" aria-hidden="true">${tasks.map(t=>`<i class="sc-${t.status}"></i>`).join('')}</div>
+    ${skipped?`<p>С открытым ответом · ${skipped}</p>`:''}
+    ${action}</div>${preview}</div><div class="sc-list"><h2>Задачи</h2>${rows}</div>`
+  const taskView = () => {
+    const problem=c.solve()
+    return `<div class="sc-solve">
+    <div class="sc-pair">${pick(-1,icon('list')+'Все задачи','sc-link')}<span>Решено ${correct} из ${n}</span></div>
+    <nav class="sc-steps" aria-label="Номера задач">${tasks.map((t,k)=>`<button data-room-pick="${k}" class="sc-${t.status}" aria-label="${k+1}. ${e(t.title)}. ${status(t)}" ${i===k?'aria-current="step"':''}>${k+1}</button>`).join('')}</nav>
+    ${tasks[i].photo && /id="photo"|data-photo-panel/.test(problem) ? '<div class="sc-photo-jump">'+photoLink(tasks[i],i)+'</div>' : ''}
+    ${problem}
+    <div class="sc-pair sc-foot">${i ? pick(i-1,icon('back')+'Назад','sc-link') : '<span></span>'}
+    ${i+1<n ? pick(i+1,'Дальше'+icon('forward'),'sc-link') : next>=0 && next!==i ? pick(next,'К нерешённой'+icon('forward'),'sc-link') : '<button data-room-result class="sc-link">Итоги</button>'}</div></div>`
+  }
+  const theory = flight ? `<h3>Разложи скорость по осям</h3>
+    <p>Направь ось x горизонтально, а ось y вверх. Если угол α отсчитывают от горизонта, начальные скорости равны v₀ₓ = v₀ cos α и v₀ᵧ = v₀ sin α.</p>
+    <div class="sc-equation">x = v₀ₓ t<br>y = y₀ + v₀ᵧ t − gt²/2</div>
+    <p>Здесь x₀ = 0. Без сопротивления воздуха горизонтальная скорость постоянна. В верхней точке только вертикальная скорость обращается в ноль.</p>
+    <h3>Пример</h3><p>При v₀ᵧ = 15 м/с и g = 10 м/с² подъём длится 15 / 10 = 1,5 с.</p>` :
+    slope ? `<h3>Выбери оси вдоль и поперёк склона</h3><p>Пусть α — угол склона с горизонтом. Если кроме тяжести, реакции опоры и трения других сил нет, опора давит на брусок с силой N = mg cos α.</p>
+    <div class="sc-equation">ma = mg sin α − μN</div><p>Так записывают второй закон Ньютона вдоль склона при скольжении вниз. Трение направлено вверх.</p>
+    <h3>Пример</h3><p>На гладком склоне при α = 30° и g = 10 м/с² ускорение равно 10 · sin 30° = 5 м/с².</p>` :
+    session.notes ? '' : '<h3>Как начать решение</h3><p>Выпиши данные, переведи единицы в СИ и обозначь неизвестное. Запиши закон в общем виде, вырази искомую величину и проверь размерность.</p>'
+  let recording = ''
+  if (session.recording) {
+    try {
+      const url = new URL(session.recording)
+      if (url.protocol==='https:' && !url.username && !url.password && (!url.port) &&
+          (typeof editorVideo==='function' ? editorVideo(session.recording) : /^(?:www\.)?(?:youtube\.com|youtu\.be|rutube\.ru|vkvideo\.ru)$/.test(url.hostname)))
+        recording = `<a class="sc-link" href="${e(url.href)}" target="_blank" rel="noopener noreferrer">Открыть запись ↗</a>`
+    } catch {}
+  }
+  const material = tab==='theory' ? `<h2>Теория</h2>${session.notes?`<p class="sc-notes">${e(session.notes)}</p>`:''}${theory}` :
+    `<h2>Занятие ${pos+1}</h2><p>${recording || (session.recording?'Ссылка на запись недоступна.':'Записи занятия пока нет.')}</p>
+    ${model()}<h3>План работы</h3><button class="sc-link" data-sc-tab="theory">${icon('read')} Изучить теорию</button>
+    <button class="sc-link" data-sc-tab="homework">${icon('list')} Домашнее задание · ${done} из ${n} завершено</button>
+    <button class="sc-link" data-room-result>${icon('result')} Итоги · ${c.xp} из ${c.max} XP</button>`
+  c.click = b => {
+    const d=b.dataset
+    if ('scFrame' in d || 'scGuess' in d || 'scAgain' in d) {
+      if ('scFrame' in d) m.moment=Number(d.scFrame)
+      m.choice='scGuess' in d ? Number(d.scGuess) : null
+      c.update()
+      requestAnimationFrame(()=>{
+        const target='scGuess' in d ? '.sc-predict [role=status]' : 'scFrame' in d ? '.sc-frames [aria-pressed=true]' : '.sc-options button'
+        const el=document.querySelector('.rm-school '+target)
+        if(el){
+          if(el.matches('p')) el.tabIndex=-1
+          el.focus({preventScroll:true})
+          el.scrollIntoView({block:'nearest'})
+        }
+      })
+    } else if ('scPhoto' in d) {
+      const k=Number(d.scPhoto)
+      if (k!==i || !b.closest('.sc-solve')?.querySelector('#photo,[data-photo-panel]')) c.open(k)
+      requestAnimationFrame(()=>{
+        const heading=document.querySelector('.rm-school .sc-solve :is(#photo,[data-photo-panel]) h3')
+        if (!heading) return
+        heading.tabIndex=-1
+        heading.focus({preventScroll:true})
+        heading.scrollIntoView({block:'start'})
+      })
+    } else if ('schoolMore' in d) {
+      const panel=b.closest('.rm-school').querySelector('.sc-variants')
+      panel.hidden=!panel.hidden
+      b.setAttribute('aria-expanded',String(!panel.hidden))
+      if (!panel.hidden) panel.querySelector('button')?.focus()
+    } else if ('scDismiss' in d) {
+      const toggle=b.closest('.rm-school').querySelector('[data-school-more]')
+      toggle.click()
+      toggle.focus()
+    } else if ('scSession' in d) {
+      m.tab='homework'
+      m.menu=false
+      if (String(c.assignment)===d.scSession) c.open(-1)
+      else c.choose(d.scSession)
+    } else if ('scMenu' in d) {
+      m.menu=!m.menu
+      c.update()
+    } else if ('scTab' in d) {
+      m.tab=d.scTab
+      m.menu=false
+      c.update()
+    } else if ('roomPick' in d) {
+      m.tab='homework'
+      m.menu=false
+      c.open(Number(d.roomPick))
+    } else return false
+    return true
+  }
+  return `<section class="rm-school" lang="ru">
+    <header class="sc-header"><nav class="sc-inner" aria-label="Навигация">
+      <button data-room-close class="sc-logo">${icon('back')}<b>ddphys</b><span>${e(c.back)}</span></button>
+      <button data-room-result>${icon('result')}Итоги</button><button data-school-more aria-expanded="false" aria-controls="sc-variants">${icon('grid')}Все варианты</button>${c.theme||''}
+    </nav></header>
+    <div id="sc-variants" class="sc-variants sc-inner" hidden>${c.shelf(false)}<button data-sc-dismiss class="sc-link">${icon('back')}Вернуться к занятию</button></div>
+    <div class="sc-grid sc-inner">
+      <button data-sc-menu aria-expanded="${!!m.menu}">${icon('list')} Физика · Все занятия ${icon('right')}</button>
+      <aside class="sc-side ${m.menu?'sc-open':''}"><div class="sc-course"><h2>Физика</h2><span>${e(c.group)}</span></div>
+      <h3>Занятия и сроки сдачи</h3><nav aria-label="Занятия">${lesson}</nav></aside>
+      <div class="sc-main">
+        <div class="sc-meta">Занятие ${pos+1} из ${sessions.length}${session.example?' · Пример':''}</div>
+        <h1>${e(c.title)}</h1><nav class="sc-tabs" aria-label="Материалы занятия">${tabs}</nav>
+        ${tab==='homework' ? solving ? taskView() : overview : `<div class="sc-material">${material}${action}</div>`}
+      </div>
+    </div>
+  </section>`
+}
+
 
 let roomMode='', roomReturn=''
 function defaultRoomAssignment() {
@@ -3694,20 +4059,42 @@ document.addEventListener('click',event=>{
   if(b)enterLocalRoom(b.dataset.scenario,defaultRoomAssignment())
 })
 function renderRoomsLocal(root){
-  if(!roomMode)return false
+  if(!roomMode){
+    // The original comparison screen only knows the flight assignment.
+    if(!standalone || pageId==='flight' || view!=='hw')return false
+    const a=findA(pageId)
+    root.innerHTML=`<main id="main" class="wrap comparepage"><div class="controls">${step!==null?'<button class="link" data-scenario="school">← К занятиям</button>':''}${themeButton()}</div>${hwPage(a)}</main>${foot()}`
+    return true
+  }
   const a=findA(pageId), stats=stat(a)
   const index=a.tasks.indexOf(step)
   const html=roomHtml(roomMode,{
     assignment:a.id,owner:a.group,esc,title:assignmentTitle(a),group:a.group,
+    sessions:available().filter(v=>v.tasks.length).map(v=>({
+      id:String(v.id),lessonId:v.lesson,example:['flight','slope'].includes(v.id),
+      title:assignmentTitle(v),due:'До '+dateLabel(v.due),solved:stat(v).solved,count:v.tasks.length,
+      notes:v.notes||'',recording:v.recording||''
+    })),
+    choose:id=>{
+      const target=available().find(v=>String(v.id)===id)
+      if(target?.tasks.length)go('hw',target.id)
+    },
     due:'До '+dateLabel(a.due),xp:stats.xp,max:stats.max,index,
     tasks:a.tasks.map(k=>{
       const t=TASKS[k],s=taskState(a,k)
-      return {id:t.id,title:t.title,text:t.text,status:s.status,xp:s.xp,max:t.max,hints:s.hints,errors:s.errors,attach:!!t.attach}
+      // Offline submissions belong to the sole written task in the assignment.
+      const history=t.attach && k===5 ? photoHistory(a) : []
+      const review=history.find(r=>r.review)?.review
+      const photo=t.attach && k===5 ? {
+        pending:history.some(r=>!r.review),score:review?.score,maxScore:review?.maxScore,
+        draft:!!photoDrafts.get(a)?.src
+      } : null
+      return {photo,id:t.id,title:t.title,text:t.text,status:s.status,xp:s.xp,max:t.max,hints:s.hints,errors:s.errors,attach:!!t.attach}
     }),
     solve:()=>problem(a,step),
     open:i=>go('hw',a.id,a.tasks[i]??null),
     update:render,theme:themeButton(),back:standalone?'Варианты 0–5':roomReturn==='home'?'На главную':'К заданию',
-    close:()=>{roomMode='';go(roomReturn,roomReturn==='home'?'':a.id)},
+    close:()=>{roomMode='';go(roomReturn,standalone?'flight':roomReturn==='home'?'':a.id)},
     switch:key=>enterLocalRoom(key,a),
     summary:()=>go('hw',a.id,'summary')
   })
@@ -3788,11 +4175,11 @@ function render(){
  if(!standalone&&db.role==='teacher') view='groups'
  if(standalone||!inviteHash()){
    const hash=location.hash.slice(1)
-   const edition=editions.includes(hash)?hash:standalone&&!hash?'field':''
+   const edition=editions.includes(hash)||hash==='school'?hash:standalone&&!hash?'school':''
    if(edition&&db.role==='student'){
      roomReturn=view
      roomMode=edition
-     pageId='flight'
+     pageId=defaultRoomAssignment()?.id || 'flight'
      view='hw'
    }
    render()
