@@ -28,3 +28,29 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  # The build for an own server, against a real PostgreSQL. See server/README.md.
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: edu
+          POSTGRES_PASSWORD: edu
+          POSTGRES_DB: edu
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U edu" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npm test --prefix server
+      - run: VITE_BACKEND=server npm run build
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node server/test/browser.check.mjs

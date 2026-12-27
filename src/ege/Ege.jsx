@@ -6,14 +6,16 @@ import './ege.css'
 import { href } from '../routes.js'
 import { examsOf, sortStudents, today } from './calc.js'
 import { createLocalEgeStore } from './store.js'
+import { withServerSync } from './sync.js'
 import { useOnestFont } from './ui.jsx'
 import CheckView from './CheckView.jsx'
 import HistoryView from './HistoryView.jsx'
 import StudentsView from './StudentsView.jsx'
 
-// store.js currently stores data in the browser. A future server adapter must expose the same methods.
+// The data lives in the browser (store.js). A server build also keeps it in the database (sync.js).
 let storeInstance = null
-const getStore = () => (storeInstance ??= createLocalEgeStore())
+const getStore = () =>
+  (storeInstance ??= import.meta.env?.VITE_BACKEND === 'server' ? withServerSync(createLocalEgeStore()) : createLocalEgeStore())
 
 
 const SEL_KEY = 'ege-blank-sel'

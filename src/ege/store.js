@@ -19,7 +19,7 @@
 // or to browser storage when no file is connected. Before writing to either destination,
 // merge its current data with this tab’s changes to preserve other tabs’ and computers’ scores.
 import { openDb } from '../idb.js'
-import { blank, conflictList, count, merge, norm, parseText, serialize, stamp, toLists } from './data.js'
+import { blank, canonical, conflictList, count, merge, norm, parseText, serialize, stamp, toLists } from './data.js'
 
 export const LS_KEY = 'ege-blank-data-v1'
 const WRITE_DELAY = 350
@@ -253,6 +253,16 @@ export function createLocalEgeStore({ storage = globalThis.localStorage, win = g
     },
     // Backup text
     exportText: () => serialize(data),
+    // Merge in the server's copy (sync.js). Returns whether anything changed.
+    mergeRemote(text) {
+      const inc = parseText(text)
+      if (!inc) return false
+      const before = canonical(data)
+      data = merge(data, inc)
+      if (canonical(data) === before) return false
+      changed()
+      return true
+    },
     // Merge a backup file. Return the number of additions or throw a user-readable error.
     importText(text) {
       let inc

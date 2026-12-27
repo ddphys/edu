@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход</title>
+<!-- Служебная страница без оформления платформы: её заменит выбранный дизайн. -->
+<style>
+  :root { color-scheme: light dark; font: 16px/1.45 system-ui, sans-serif; }
+  body { max-width: 22rem; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; }
+  label { display: block; margin: .7rem 0; }
+  input:not([type=checkbox]) { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: .5rem; margin-top: .2rem; }
+  button { font: inherit; padding: .55rem 1.1rem; }
+  .note { font-size: .85rem; opacity: .75; }
+  #error { color: #c62828; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<p><a href="./">← К курсам</a></p>
+<p id="error" role="alert"></p>
+
+<section id="in" hidden>
+  <h1>Вы вошли</h1>
+  <p id="who"></p>
+  <p id="staff" hidden><a href="./#/admin">Редактор курса</a> · <a href="./#/ege">Бланк ЕГЭ</a></p>
+  <button id="logout">Выйти</button>
+</section>
+
+<section id="out" hidden>
+  <div id="register-box" hidden>
+    <h1>Регистрация по приглашению</h1>
+    <form id="register">
+      <label>Имя и фамилия <input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>Придумайте логин <input name="login" required minlength="3" maxlength="32" autocomplete="username"></label>
+      <label>Придумайте пароль (не короче 8 знаков) <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+      <label><input type="checkbox" name="keep" checked> Перенести то, что уже решено в этом браузере</label>
+      <p class="note">Сайт хранит имя, логин и ваши ответы. Их видит преподаватель.</p>
+      <button>Зарегистрироваться</button>
+    </form>
+    <p class="note">Уже есть аккаунт? <a href="#" id="to-login">Войти</a></p>
+  </div>
+  <div id="login-box">
+    <h1>Вход</h1>
+    <form id="login">
+      <label>Логин <input name="login" required maxlength="32" autocomplete="username"></label>
+      <label>Пароль <input name="password" type="password" required autocomplete="current-password"></label>
+      <label><input type="checkbox" name="keep" checked> Перенести то, что уже решено в этом браузере</label>
+      <button>Войти</button>
+    </form>
+    <p class="note">Забыли пароль? Преподаватель выдаст новый.</p>
+  </div>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  const invite = new URLSearchParams(location.hash.slice(1)).get('invite')
+
+  async function call(method, path, body) {
+    const response = await fetch('api/' + path, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'content-type': 'application/json', 'x-edu': '1' } : { 'x-edu': '1' },
+      body: body && JSON.stringify(body),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(data.error || 'Ошибка сервера')
+    return data
+  }
+
+  async function show() {
+    const { user } = await call('GET', 'me')
+    const signedIn = Boolean(user && !user.guest)
+    $('in').hidden = !signedIn
+    $('out').hidden = signedIn
+    $('register-box').hidden = !invite
+    $('login-box').hidden = Boolean(invite)
+    if (!signedIn) return
+    $('who').textContent = (user.name || user.login) + ' (' + user.login + ')'
+    $('staff').hidden = user.role === 'student'
+  }
+
+  async function run(action) {
+    $('error').textContent = ''
+    try {
+      await action()
+    } catch (e) {
+      $('error').textContent = e.message
+    }
+  }
+
+  for (const form of ['login', 'register'])
+    $(form).addEventListener('submit', (e) => {
+      e.preventDefault()
+      const body = Object.fromEntries(new FormData(e.target))
+      body.keep = e.target.keep.checked
+      if (form === 'register') body.invite = invite
+      run(async () => {
+        await call('POST', form, body)
+        location.href = './'
+      })
+    })
+  $('logout').addEventListener('click', () => run(async () => { await call('POST', 'logout'); await show() }))
+  $('to-login').addEventListener('click', (e) => {
+    e.preventDefault()
+    $('register-box').hidden = true
+    $('login-box').hidden = false
+  })
+  run(show)
+</script>
+</body>
+</html>

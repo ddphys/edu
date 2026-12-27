@@ -28,4 +28,6 @@ export default defineConfig({
   plugins: [contentCheck(), react()],
   // Include the build ID in content requests to avoid stale browser caches.
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
+  // VITE_BACKEND=server npm run dev: requests go to the local server (server/README.md).
+  server: process.env.VITE_BACKEND === 'server' ? { proxy: { '/api': 'http://127.0.0.1:3000', '/account': 'http://127.0.0.1:3000' } } : {},
 })
