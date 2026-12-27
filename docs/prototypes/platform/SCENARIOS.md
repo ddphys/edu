@@ -1,4 +1,18 @@
-# Six homework workflows
+# Nine homework workflows
+
+## Three ways to work
+
+Switch directly using the three names above the work. These are design experiments. Each opens the same six demo tasks and shares grading. Route choices, reading marks and the line guide stay in this tab until refresh. The references informed the interaction concepts. All artwork here is original code.
+
+| Opening | Student action | How to judge it |
+| --- | --- | --- |
+| [Экспедиция](index.html#field) | Preview one task against a changing landscape, set it aside without losing XP, open the complete route or work in the field journal. | Can students identify the next unsolved task and come back to a deferred one? The reference is the serialized climb in [Dawn Wall](https://awards.journalists.org/entries/dawn-wall/), an Online Journalism Awards finalist. |
+| [Самиздат](index.html#press) | Leaf through an illustrated publication, clip part of the text, annotate it, place one bookmark and bring the note into the solution. | Can students extract the relevant given and return to it without copying the whole question? See the illustrated narrative [The Boat](https://www.matthuynh.com/stories/theboat-9rw43). |
+| [Оптика](index.html#optic) | Rotate the dial, choose a numbered position directly or use the arrow keys, then move a reading guide over the working page. | Can students pick a task and track the line they were reading? The reference is the turning globe in [Radio Garden](https://www.dutchdesignawards.nl/en/gallery/radio-garden/), a Dutch Design Awards nominee. |
+
+Direct links select a starting view on page load. Switch with the top bar in an open file. The previous six tools remain available from the assignment overview.
+
+## Six earlier tools
 
 The six integrated rooms share assignment content and grading. The [design guide](DESIGN.md) covers the four visual choices. Learning benefits and study thresholds are hypotheses. See [browser verification](README.md#verification) and [further physics ideas](IDEAS.md).
 

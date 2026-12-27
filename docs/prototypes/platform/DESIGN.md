@@ -1,8 +1,8 @@
 # Physics homework design
 
-[Open the prototype](index.html) · [Demo and verification](README.md) · [Six room workflows](SCENARIOS.md) · [Physics ideas](IDEAS.md)
+[Open the prototype](index.html) · [Demo and verification](README.md) · [Nine room workflows](SCENARIOS.md) · [Physics ideas](IDEAS.md)
 
-Start with **«Студия»** and compare the four visual choices on the same task. Then compare the six integrated rooms. Visual choices change presentation. Rooms change how students plan, sketch, navigate, or revisit tasks. Both use the same grading flow.
+Start with [three new interactions](SCENARIOS.md#three-ways-to-work). Compare the four visual choices and the six earlier tools using the same task. Visual choices change presentation. Rooms change how students plan, sketch, navigate, or revisit tasks. Both use the same grading flow.
 
 [«Плакат» desktop](evidence/poster-1440.png) · [«Волна» narrow view](evidence/wave-390.png) · [«Резонанс» narrow view](evidence/resonance-390.png) · [Task map](evidence/map-1440.png) · [Ballistics](evidence/experiment-1440.png)
 
