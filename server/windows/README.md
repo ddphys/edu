@@ -8,9 +8,46 @@ These scripts target the pilot's fixed directory layout. Install the scripts out
 | `D:\Codex-work\DDPHYS-Backend-Runtime` | Private runtime using `@embedded-postgres/windows-x64@17.12.0-beta.19`, `node-win-x64@22.24.0`, an empty `backup-test` directory and [the drill](verify-total-loss.ps1) |
 | Runtime subdirectory `classroom` | Only the five [.ps1 files](classroom) for installation. Keep existing state, stamps, shortcuts and backups intact. |
 
-Use PowerShell 7 on NTFS. Run the commands below in the **installed** classroom directory. Use the same Windows profile throughout. The launcher binds PostgreSQL to loopback port 55437 and the classroom to 4317.
+Use PowerShell 7 on NTFS. Run the commands below in the **installed** classroom directory. The original database and cold-copy tools use the same Windows profile. The launcher binds PostgreSQL to loopback port 55437 and the classroom to 4317.
 
-## Make and check a copy
+## Automatic copy on physical disk C
+
+This pilot uses another physical NVMe device on the same PC. The original database stays on D. The emergency kit lives at `C:\ProgramData\DDPHYS-Recovery`, outside the checkout and user profile. A second partition on the same disk fails the installation check. The new workflow leaves manual cold copies in place.
+
+### Install once
+
+1. Use the fixed layout above. Build both dependency trees and the classroom as described in [HOMEWORK.md](../HOMEWORK.md). Initialize the installed classroom before enabling copies. Use the installed `classroom.ps1` from this revision. Preserve a UTF-8 BOM for launchers that also run in Windows PowerShell 5.1.
+2. From the repository root run `pwsh -NoProfile -File server/windows/prepare-portable.ps1`. It requires two distinct disks and at least 3 GiB free on C. It refuses an existing destination. Keep the Node 22 and PostgreSQL 17 runtime, built classroom, migration files and demo catalog in the kit. The kit includes no original PostgreSQL password. Never copy a checkout, runtime credentials, development secrets or student files into Git.
+3. After successful preparation create the empty file `portable.enabled` next to the installed launcher. Use `classroom.ps1 -Action Restart` during an idle window. Check **Группы** as teacher, or double-click **Проверить копию.cmd** on C. The check authenticates the newest file. A complete recovery drill separately verifies restored contents.
+4. After server changes, test a new kit in a drill directory before updating application files. Keep each schema-compatible kit with its snapshots. Never reinitialize a vault to update code. This revision accepts only migrations 001–006.
+
+### Timing and limits
+
+- The classroom starts a snapshot on launch, schedules a write about ten seconds after a successful mutation and retries every fifteen minutes while running. A write during capture schedules a follow-up. The installed stop and restart actions also request a final snapshot. Closing a browser leaves the server running. An abrupt power loss can lose changes newer than the last completed snapshot.
+- The [export](../src/portable-rows.js) reads one consistent PostgreSQL snapshot and checks all table definitions. Concurrent writes can leave gaps in sequences. See [transaction isolation](https://www.postgresql.org/docs/17/transaction-iso.html) and [sequence functions](https://www.postgresql.org/docs/17/functions-sequence.html).
+- A new compressed archive gets its own nonce and an authenticated filename. The writer syncs and verifies the file before publication. Identical content in the same UTC day reuses a verified copy. It keeps the newest 12 versions and one per day for seven distinct UTC days. If any candidate is unreadable, pruning pauses. Partial files are ignored. A compressed snapshot over 512 MiB or free space at or below 2.5 GiB blocks publication. A teacher can refresh to see a failed attempt. These are pilot defaults.
+- `keys\recovery.key` decrypts the archives independently of the original [Windows profile credential](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata). The installation grants access to the current user, local Administrators and SYSTEM. Anyone who obtains the whole folder has both key and ciphertext. Do not share this directory. A second local drive does not cover theft, malware or loss of the entire machine. Keep an additional protected offline copy before enrolling real students.
+
+### Recover without D or the old profile
+
+1. Preserve the **whole** recovery folder, including its original key, archive names and program files. If a Windows identity changes, a trusted local administrator must first grant the new account access to this folder and its children. Run recovery as that ordinary user. See [Windows access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/access-control).
+2. Open **Как восстановить класс.html** locally. Double-click **Восстановить класс.cmd**, choose the last reliable copy by number and confirm with 1. Use 0 to cancel. A failed authentication prevents import. Try an older snapshot if needed. The program creates a separate database in `restored` with a fresh password and serves only loopback on ports 55473 and 4318. Existing recovery data is never overwritten. Preserve incomplete state for diagnosis.
+3. Sign in to [the recovered class](http://127.0.0.1:4318/). The first start clears sessions and open invitations. Compare staff access, photo reviews and XP against trusted records. Check account and membership changes since the selected snapshot. A recovered populated school must never prompt for a new teacher.
+4. Press Enter in the launcher to stop cleanly. Running it again reopens the recovered class. This is an emergency instance on C. It cannot make independent copies until a replacement drive is available.
+
+### Repeat with synthetic records only
+
+Run the following from the repository root in PowerShell 7. Keep ports 55471, 55472, 48134 and 48139 free. The generated instance, application password and test profile under `backup-test\drive-<random>` are deleted after a verified copy. No path to a real database is accepted.
+
+```powershell
+$drill = & ./server/windows/prepare-portable.ps1 -Drill
+& 'D:\Codex-work\DDPHYS-Backend-Runtime\node_modules\node-win-x64\bin\node.exe' server/test/disk-loss.check.mjs $drill
+if ($LASTEXITCODE) { throw 'Recovery drill failed' }
+```
+
+Require an identical digest, rejection of previous access, distinct credentials, a second start and three new submissions. Run `npm run classroom:portable --prefix server` with a disposable TEST_DATABASE_URL to check corruption, retry and retention. The [test record](../VERIFICATION.md) explains what was simulated.
+
+## Manual cold copies on D
 
 1. Finish edits and wait for the website to confirm each submission. Run `.\classroom.ps1 -Action Stop`.
 2. Run `.\backup.ps1`. A complete copy has a UTC time, unique suffix and manifest. Leave any incomplete directories untouched.
@@ -27,7 +64,7 @@ This is a stopped, whole-cluster [PostgreSQL file-system backup](https://www.pos
 4. Run `.\classroom.ps1 -Action Start`. The restore marker invalidates saved sessions and disables unused and partially used invitations before the first request. Existing accounts keep the password hashes from the snapshot. Review access and reset any credentials changed or revoked since that copy before allowing use. Send new invitations only when needed.
 5. Sign in separately as teacher and student. Check the roster, assignment count, queue, photos, marks, grades, comments, attempts, rank and per-student XP. If prompted to create a teacher for an existing class, stop the app. Preserve the backup.
 
-Everything written after the chosen snapshot is outside its recovery window. The manual backup stays on the same drive. This drill does not establish recovery after losing the disk or Windows profile. There is no automated retention, off-device archive or continuous log backup. Those remain prerequisites for real enrollment.
+Everything written after the chosen snapshot is outside its recovery window. The manual backup stays on the same drive. This drill does not establish recovery after losing the disk or Windows profile. The separate C workflow adds local retention. There is no off-device archive or continuous log backup.
 
 ## Repeat the loss drill
 

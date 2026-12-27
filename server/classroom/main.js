@@ -59,7 +59,7 @@ function gate() {
 
 function shell() {
   const staff = teacher()
-  if (!staff && ui.view === 'hw' && ui.task !== 'summary' && editions.includes(ui.mode) &&
+  if (!staff && ui.view === 'hw' && ui.task !== 'summary' && (editions.includes(ui.mode) || ui.mode==='school') &&
       ui.assignments.some(a => a.id === ui.id)) {
     return `<main id="main">${studentPage(ui)}</main>
       <footer class="wrap foot">
@@ -100,10 +100,10 @@ async function refresh() {
   const {assignments} = await api('assignments')
   ui.assignments = assignments
   if(teacher()) {
-    const [students,invites,history,course] = await Promise.all([
+    const [students,invites,history,course,backup] = await Promise.all([
       api('teacher/students'),api('teacher/invites'),api('teacher/submissions'),
-      fetch('/content/courses/demo/course.json').then(r=>r.json())])
-    Object.assign(ui,{students:students.students,invites:invites.invites,history:history.submissions,
+      fetch('/content/courses/demo/course.json').then(r=>r.json()),api('classroom/backup')])
+    Object.assign(ui,{backup,students:students.students,invites:invites.invites,history:history.submissions,
       queue:history.submissions.filter(x=>!x.review).reverse(),course})
   } else await loadStudent(ui)
   render()

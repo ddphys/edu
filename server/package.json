@@ -16,6 +16,7 @@
     "classroom:test": "node test/classroom.check.mjs",
     "classroom:recovery": "node test/recovery.check.mjs",
     "classroom:loss": "node test/loss.check.mjs",
+    "classroom:portable": "node test/portable.check.mjs",
     "classroom:access": "node --test --test-concurrency=1 test/access.check.mjs"
   },
   "dependencies": {

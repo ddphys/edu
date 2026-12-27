@@ -74,6 +74,12 @@ export async function buildApp({ pool, config, logger = false }) {
     return { ok: true }
   })
 
+  if(config.localClassroom && config.afterWrite) {
+    app.addHook('onResponse', async (req,reply)=>{
+      if(req.url.startsWith('/api/') && !['GET','HEAD','OPTIONS'].includes(req.method) && reply.statusCode<400)
+        config.afterWrite()
+    })
+  }
   await app.register(accountRoutes, { prefix: '/api' })
   await app.register(studentRoutes, { prefix: '/api' })
   await app.register(teacherRoutes, { prefix: '/api' })

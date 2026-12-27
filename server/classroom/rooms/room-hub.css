@@ -71,3 +71,4 @@ main#main:has(>.room-live)>.identity{width:min(1120px,100% - 36px);margin:10px a
 .rm-bar [data-room-jump]{grid-column:2/-1;grid-row:2}
 }
 @media(max-width:360px){.rm-shelf strong{font-size:12px}.rm-bar{gap:4px 9px}}
+.rm-shelf .rm-school-start{display:inline-flex;margin:0 0 16px;padding:12px 20px;color:#fff;background:var(--brand);text-align:center}

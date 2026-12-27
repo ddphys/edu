@@ -3,4 +3,7 @@
 **/backup-test/
 **/.initialized
 **/*.dpapi
+**/portable.enabled
+**/*.ddphys
+**/recovery.key
 **/*.log

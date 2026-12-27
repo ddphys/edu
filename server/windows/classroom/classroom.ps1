@@ -20,6 +20,9 @@ $pgLog = Join-Path $state 'postgres.log'
 $pgPort = 55437
 $apiPort = 4317
 $sizeLimit = 120000000
+$vault = 'C:\ProgramData\DDPHYS-Recovery'
+$portable = $pgPort -eq 55437 -and $PSScriptRoot -eq 'D:\Codex-work\DDPHYS-Backend-Runtime\classroom' -and
+    (Test-Path -LiteralPath "$PSScriptRoot\portable.enabled" -PathType Leaf)
 
 function Assert-LocalPath([string]$Path) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
@@ -244,6 +247,30 @@ function Stop-Api {
     if (Test-Path -LiteralPath $apiStamp) { Remove-Item -LiteralPath $apiStamp -Force }
 }
 
+function Save-FinalCheckpoint {
+    if (-not $portable -or -not (Get-DatabaseProcess)) { return }
+    try {
+        $save = [Diagnostics.ProcessStartInfo]::new($node, 'server/portable-save.mjs')
+        $save.WorkingDirectory = $backend
+        $save.UseShellExecute = $false
+        $save.CreateNoWindow = $true
+        foreach ($key in @($save.EnvironmentVariables.Keys)) {
+            if ($key -like 'PG*' -or $key -in 'NODE_OPTIONS', 'NODE_PATH', 'NODE_USE_ENV_PROXY') {
+                $save.EnvironmentVariables.Remove($key)
+            }
+        }
+        $save.EnvironmentVariables['DATABASE_URL'] = Start-Db
+        $save.EnvironmentVariables['DDPHYS_VAULT'] = $vault
+        $process = [Diagnostics.Process]::Start($save)
+        try {
+            $process.WaitForExit()
+            if ($process.ExitCode -ne 0) { throw 'Checkpoint failed' }
+        } finally { $process.Dispose() }
+    } catch {
+        Write-Warning 'Последняя копия на диске C не подтверждена. Проверьте свободное место, ключ и права на папку восстановления.'
+    }
+}
+
 function Start-Classroom {
     if (-not (Test-Path -LiteralPath (Join-Path $backend $entry) -PathType Leaf)) {
         throw 'Файл запуска учебного сайта пока не установлен.'
@@ -268,6 +295,8 @@ function Start-Classroom {
                 $launch.EnvironmentVariables.Remove($key)
             }
         }
+        $launch.EnvironmentVariables.Remove('DDPHYS_VAULT')
+        if ($portable) { $launch.EnvironmentVariables['DDPHYS_VAULT'] = $vault }
         $pending = "$state\restore-pending"
         Assert-LocalPath $pending
         $restored = Test-Path -LiteralPath $pending
@@ -320,11 +349,13 @@ try {
         'Start' { Start-Classroom }
         'Stop' {
             Stop-Api
+            Save-FinalCheckpoint
             Stop-Db
             Write-Host 'Учебный сайт и база данных остановлены.'
         }
         'Restart' {
             Stop-Api
+            Save-FinalCheckpoint
             Stop-Db
             Start-Classroom
         }

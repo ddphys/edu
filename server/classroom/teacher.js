@@ -85,6 +85,14 @@ async function loadProgress(ui, students, a, registerId) {
 }
 
 let registerSerial = 0
+function backupStatus(info) {
+  if (!info || info.state==='off')return ''
+  const last = info.verified ? new Date(info.verified).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) : ''
+  if (info.state==='recovered')return '<p class="muted">Режим восстановления. Подключите отдельный диск для новых копий.</p>'
+  if (info.state==='failed')return '<p role="alert">Автокопия не прошла проверку. Проверьте свободное место и доступ к диску C.'+(last?' Последняя проверка — '+last:'')+'</p>'
+  return '<p class="muted">Автокопии на диске C · '+(info.state==='ok'?'Проверено '+last:'Создаётся копия…')+'</p>'
+}
+
 function groupPage(ui) {
   const { esc } = ui
   const names = groups(ui)
@@ -98,6 +106,7 @@ function groupPage(ui) {
   return `<section class="tt groups-page">
     <div class="tt-head"><h1>Группы и ученики</h1>
       ${group ? '<button class="primary" data-go="editor">Новое задание</button>' : ''}</div>
+    ${backupStatus(ui.backup)}
     <form id="teacher-invite" class="tt-invite" autocomplete="off" novalidate>
       <label>Группа<input name="group" list="tt-names" placeholder="Например, 10А" maxlength="80" value="${esc(group)}" required></label>
       <datalist id="tt-names">${options(ui, names.map(g => [g, g]))}</datalist>

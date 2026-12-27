@@ -103,8 +103,11 @@ function cover(ui,a) {
     <section class="toc3"><h2>Домашняя работа</h2><div class="hwcount">Решено ${s.solved} из ${s.count} · ${s.xp} из ${s.max} XP</div>${meter(s.solved,s.count)}
     ${taskRows(ui,a,'coverrows')}</section></div>${materials(a)}`
 }
+function writtenRecords(ui,a,t) {
+  return ui.history.filter(r=>String(r.assignmentId)===a.id && r.taskId===t.id)
+}
 function photoPanel(ui,a,t) {
-  const records=ui.history.filter(r=>String(r.assignmentId)===a.id && r.taskId===t.id)
+  const records=writtenRecords(ui,a,t)
   const pending=records.some(r=>!r.review)
   const renderRecord=r=>`<article id="review-${r.id}" class="student-review">
     <div class="mark-photo"><img src="/api/attachments/${r.attachmentId}" alt="Письменное решение">${(r.review?.marks||[]).map((m,i)=>`<span class="student-pin" style="left:${100*m.x}%;top:${100*m.y}%">${i+1}</span>`).join('')}</div>
@@ -178,15 +181,37 @@ function roomPage(ui,a,t,q) {
   }
   return roomHtml(ui.mode,{
     assignment:a.id,owner:ui.user.id,esc,title:a.title,group:ui.user.group,
+    sessions:ui.assignments.filter(v=>v.tasks.length).map(v=>({
+      id:String(v.id),lessonId:v.lessonId,title:v.title,due:due(v),solved:stats(ui,v).solved,count:v.tasks.length,
+      notes:v.notes || v.lesson?.description?.join(' · ') || '',recording:v.recording||''
+    })),
+    choose:id=>{
+      const target=ui.assignments.find(v=>String(v.id)===id)
+      if(target?.tasks.length)showTask(ui,target,null)
+    },
     due:due(a),xp:q.xp,max:q.max,index:a.tasks.indexOf(t),
     tasks:a.tasks.map(task=>{
       const s=state(ui,a,task)
-      return {id:task.id,title:task.title,text:rich(task.text,a.course),status:s.status,xp:s.xp,
+      const history=task.attach ? writtenRecords(ui,a,task) : []
+      const review=history.find(r=>r.review)?.review
+      const photo=task.attach ? {
+        pending:history.some(r=>!r.review),score:review?.score,maxScore:review?.maxScore,
+        draft:task.id===ui.task && !!ui.draft
+      } : null
+      return {photo,id:task.id,title:task.title,text:rich(task.text,a.course),status:s.status,xp:s.xp,
         max:taskMaxXp(task,a.course),hints:s.hintsUsed,errors:s.errors,attach:!!task.attach}
     }),
     solve:solved,open:i=>showTask(ui,a,a.tasks[i]?.id||null),
-    update:()=>{if(t&&$('#answer'))ui.draftInput=inputOf(t);ui.render();tick()},
-    theme:editions.includes(ui.mode)?ui.themeButton():'',
+    update:()=>{
+      if(t && $('#answer')){
+        ui.draftInput=inputOf(t)
+        if(!ui.practice && state(ui,a,t).status==='pending')
+          (ui.answerDrafts??=new Map()).set(JSON.stringify([a.id,t.id]),ui.draftInput)
+      }
+      ui.render()
+      tick()
+    },
+    theme:editions.includes(ui.mode)||ui.mode==='school'?ui.themeButton():'',
     back:ui.roomOrigin==='home'?'На главную':'К заданию',
     switch:key=>enterRoom(ui,a,key),
     close:()=>ui.go(ui.roomOrigin,ui.roomOrigin==='hw'?a.id:''),

@@ -1,3 +1,5 @@
+import {room_school} from './room-school.js'
+import './room-school.css'
 import {room_field} from './room-field.js'
 import './room-field.css'
 import {room_optic} from './room-optic.js'
@@ -20,6 +22,7 @@ import './room-hub.css'
 
 const editions=['field','press','optic']
 const roomRegistry = {
+  school:['Школа','Занятия, домашнее задание и теория','M2 12l20-9 20 9-20 9z M9 16v10q13 8 26 0V16',room_school],
   field:['Экспедиция','Выбрать маршрут','M1 30l12-19 6 9L30 4l13 26z M26 10l5 4 3-4',room_field],
   press:['Самиздат','Читать и делать пометки','M3 5h38v25H3z M22 6v24 M7 11h11 M7 16h11 M26 11h11 M26 16h11',room_press],
   optic:['Оптика','Повернуть шкалу','M22 2a15 15 0 1 0 .1 0 M22 9a8 8 0 1 0 .1 0 M22 2v7',room_optic],
@@ -32,18 +35,20 @@ const roomRegistry = {
 }
 const roomMemory = new Map()
 let roomCurrent
-function roomShelf() {
-  return `<section class="rm-shelf"><h2>Как решать домашнюю работу?</h2><div class="editions-row">${editions.map(id=>`<button data-scenario="${id}"><strong>${roomRegistry[id][0]} <span>↗</span></strong><small>${roomRegistry[id][1]}</small></button>`).join('')}</div><nav aria-label="Сценарии решения">${
-    Object.entries(roomRegistry).filter(([id])=>!editions.includes(id)).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
+function roomShelf(showSchool=true) {
+  return `<section class="rm-shelf">${showSchool?'<button type="button" class="primary rm-school-start" data-scenario="school">Открыть занятия и домашние задания →</button>':''}<h2>Как решать домашнюю работу?</h2><div class="editions-row">${editions.map(id=>`<button data-scenario="${id}"><strong>${roomRegistry[id][0]} <span>↗</span></strong><small>${roomRegistry[id][1]}</small></button>`).join('')}</div><nav aria-label="Сценарии решения">${
+    Object.entries(roomRegistry).filter(([id])=>id!=='school'&&!editions.includes(id)).map(([id,[label,desc,line]])=>`<button type="button" data-scenario="${id}"><svg aria-hidden="true" viewBox="0 0 44 34" width="44" height="34"><path d="${line}"/></svg><span><strong>${label}</strong><small>${desc}</small></span></button>`).join('')
   }</nav></section>`
 }
 function roomHtml(key,c) {
   const storeKey=JSON.stringify([c.owner,c.assignment,key,c.tasks.map(t=>t.id)])
   if(!roomMemory.has(storeKey))roomMemory.set(storeKey,{})
   c.mem=roomMemory.get(storeKey)
+  c.shelf=roomShelf
   roomCurrent?.release?.()
   roomCurrent=c
   const section=roomRegistry[key][3](c)
+  if(key==='school')return `<div class="room-live hwpage rm-edition" data-room-host="school"><div class="rm-stage">${section}</div></div>`
   if(editions.includes(key))return `<div class="room-live hwpage rm-edition" data-room-host="${key}">
     <nav class="edition-bar" aria-label="Способ решения">
       <button data-room-close><b>ddphys</b><span>← ${c.back}</span></button>
@@ -82,6 +87,7 @@ function roomEvents(event) {
     if(!b || b.disabled)return
     const d=b.dataset
     if('roomClose' in d)c.close()
+    else if(d.scenario && Object.hasOwn(roomRegistry,d.scenario))c.switch(d.scenario)
     else if(editions.includes(d.edition))c.switch(d.edition)
     else if('roomResult' in d)c.summary()
     else if(!b.closest('.problem,.rm-bar') && c.click?.(b,event)){}

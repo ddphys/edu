@@ -1,6 +1,6 @@
 # Local classroom verification
 
-Verified on Windows on 2026-12-27 against PostgreSQL 17.12. All accounts, images, replies,
+Verified on Windows on 2026-12-27 and 2026-12-28 against PostgreSQL 17.12. All accounts, images, replies,
 groups and schedules were synthetic. The earlier walkthrough used desktop Chrome.
 The expanded workflow passed in Microsoft Edge and Firefox with separate teacher
 and student contexts.
@@ -42,7 +42,7 @@ The suite runs serially. This option never changes the classroom listener or ret
 | [Isolation and rollback](test/resilience.check.mjs) | Tested group moves, overlapping teachers, constraint failure, duplicate delivery, changed payloads and two competing photos. A forced submission failure left no orphan photo or consumed retry ID. |
 | [Browser](test/classroom.check.mjs) | 1440 × 900 and 390 × 844 in light and dark. Separate teacher and student accounts. No page errors, console errors, unexpected network requests or horizontal page overflow recorded on the successful runs. |
 | [Lesson](test/classroom-extra.mjs) | Published six original tasks. Checked pinned answers, incremental hint costs, partial locks, choices, graphs, skipped answers, practice, rank and the stored result. The scripted path ended at 49/75 XP. |
-| [Alternative workflows](test/rooms.check.mjs) | Operated the expedition, illustrated booklet, optical dial, drawing pad, motion editor, climbing route, evidence notes, time planner and radio channels. Checked task switching and the photo panel in each. The example payment link rejected invalid amounts and malformed data. Its family view made no API requests. |
+| [Alternative workflows](test/rooms.check.mjs) | Operated the lesson list, theory, ungraded vector exercise, assignment-specific grade links, expedition, illustrated booklet, optical dial, drawing pad, motion editor, climbing route, evidence notes, time planner and radio channels. Checked task switching and the photo panel in each. The example payment link rejected invalid amounts and malformed data. Its family view made no API requests. |
 | [Recovery](test/recovery.check.mjs) | Logged in again after restoring both a cold cluster copy and a logical snapshot. Compared every table and sequence, attempts, XP, photo bytes, feedback, marks, upload replay and the next inserts. |
 
 The main browser exercise creates a teacher, invites a student, publishes a task, edits notes
@@ -60,6 +60,14 @@ application restart and fresh login. Written scores never add XP.
 - A 3 MiB upload exposed an 8 MiB PostgreSQL temporary-file limit while sorting serialized rows. The test now sorts intact PostgreSQL row strings outside the database. The classroom resource limit stayed unchanged. Both drills passed with the maximum-size image.
 - Fresh sessions matched photos byte for byte, comments, attempts, scores, group ranks and individual XP of 41, 20, 5 and 40 (106 total). Old sessions and unused invitation capacity were revoked. Another restart, a new review and three additional submissions passed.
 - The [recovery procedure](windows/README.md) covers the fixed local installation, snapshot boundary and loss of access after restore.
+
+## Simulated drive and profile loss
+
+1. [The portable checks](test/portable.check.mjs) used throwaway databases. A wrong key, a second initialization, a path outside the vault, an occupied target and six damaged archives were rejected. An intentional key mismatch surfaced an alarm. Restoring the key allowed a timer retry. A concurrent write did not enter an existing snapshot. Retention kept 12 good copies, ignored foreign and partial files and suspended pruning on damage.
+2. [The Windows drill](test/disk-loss.check.mjs) started a fresh PostgreSQL 17.12 cluster on physical disk 1 (D) and a private recovery kit on physical disk 0 (C). It verified startup and write-triggered backups, including a digest taken independently after all test writes. Only teachers saw the backup status. A signed-out request and a student request failed.
+3. The drill stopped and removed only its generated source cluster, password and profile folder. It started a [second process](test/rescue-child.mjs) using C's copy of Node 22.24, application files and PostgreSQL. The environment supplied a fresh profile, no original database URL and no developer PATH. The Node file allowlist rejected D and C's Users directory. The test allowed native child processes for PostgreSQL. This checks missing dependencies, not OS-level containment.
+4. The newest, deliberately truncated file failed before database creation. The previous complete snapshot restored successfully. The independent digest matched every table and counter before resetting access. The PostgreSQL password changed. The previous teacher cookie returned 401, the unused invitation failed and a new teacher login succeeded. All five photos, three grades, two pending reviews, six marks, four quiz answers and 106 XP matched. Another restart accepted a review and three new submissions. The interactive recovery command also started a populated classroom on 4318 and shut it down cleanly.
+5. The real pilot was empty during activation. Its separate copies passed integrity checks. All destructive drills used synthetic records and private test directories. No physical disk was disconnected, Windows was not reinstalled and no second Windows SID was tested.
 
 ## Cold restart drill
 
@@ -87,7 +95,8 @@ a damaged control checksum and a hard link. The incomplete copy stayed separate.
   #55 server still has shared staff functions. A backup retains the passwords and group
   memberships valid when it was taken. Review later revocations before reopening.
 - The manual copy remains on the same disk. Its saved credential depends on the Windows
-  profile. A disk or profile loss still needs an independent recovery plan.
+  profile. The portable kit has independent recovery material on C. Losing C and D
+  together, a fresh Windows identity and a system reinstall still need separate validation.
 - The owner must choose retention, deletion across backups, late-work behavior, review
   amendments, access after a transfer and progress rules when reusing a task ID.
 - The current payment example carries only synthetic fields in a URL fragment. It cannot

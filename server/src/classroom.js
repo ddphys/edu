@@ -10,6 +10,7 @@ import { createDb, migrate, tx } from './db.js'
 import { createSession, hashPassword } from './auth.js'
 import { checkLogin, checkPassword, publicUser } from './routes/account.js'
 import { str, fail } from './http.js'
+import { automaticBackup } from './classroom-backup.js'
 import { bootstrapGroups } from './classroom-groups.js'
 import { studentAssignment } from './assigned.js'
 import { applySubmit, normalize } from '../../src/api/engine.js'
@@ -75,7 +76,7 @@ async function classroomRoutes(app) {
   })
 }
 
-export async function startClassroom({ databaseUrl, port = 4317, afterRestore = false } = {}) {
+export async function startClassroom({ databaseUrl, port = 4317, afterRestore = false, backup = null, rescue = false } = {}) {
   if (!databaseUrl) throw new Error('Use a dedicated local classroom database')
   const url = new URL(databaseUrl)
   if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== '127.0.0.1' ||
@@ -113,10 +114,19 @@ export async function startClassroom({ databaseUrl, port = 4317, afterRestore = 
     }
     await bootstrapGroups(pool)
     await loadDemo(pool, config.contentDir)
+    const keeper=backup ? automaticBackup(pool,backup) : null
+    if(keeper)config.afterWrite=keeper.changed
     app = await buildApp({ config, pool })
+    app.get('/api/classroom/backup', async req=>{
+      if (!req.user || !['teacher','admin'].includes(req.user.role)) fail(403,'Только для преподавателя')
+      return keeper?.data() ?? {state:rescue?'recovered':'off'}
+    })
     await app.register(classroomRoutes)
     const address = await app.listen({ host: config.host, port: config.port })
-    return { app, pool, base: address + '/', async close() { await app.close(); await pool.end() } }
+    keeper?.start()
+    return { app, pool, base: address + '/', async close() {
+      try { await app.close(); await keeper?.stop() } finally { await pool.end() }
+    } }
   } catch (err) {
     await app?.close()
     await pool.end()

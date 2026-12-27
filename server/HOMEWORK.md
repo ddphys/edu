@@ -39,7 +39,13 @@ The [classroom launcher](src/classroom.js) includes first-run setup, a rank with
 names and read-only practice. The schedule, video hosting, calls and new problem authoring are
 outside this local classroom. There is no production deployment or remote phone access.
 
-On the student home and each assignment cover, nine workflows use the same graded tasks.
+On the student home and each assignment cover, ten workflows use the same graded tasks.
+Choose **Открыть занятия и домашние задания** for the lesson list, materials and task status.
+A short exercise about vectors leaves grading unchanged. The written work link opens the
+photo or feedback independently of automatic grading.
+
+The installed Windows classroom supports [automatic second-disk copies](windows/README.md).
+Teachers can see the latest check in **Группы**. See the [loss drill](VERIFICATION.md).
 The expedition route, booklet, optical dial, sketch pad, motion timeline, climbing route,
 evidence notes, time planner and radio log
 are session tools. Reloading clears these drafts. Saved answers, hints, errors, review
