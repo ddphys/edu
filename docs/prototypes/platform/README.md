@@ -1,58 +1,78 @@
-# ddphys classroom prototype
+# ddphys · Physics classroom
 
-Open [index.html](index.html) directly in Chrome or Edge. The student and teacher share one browser’s demo state. No build, server, account, API calls or external fonts are needed. Use fictional data only. Reset demo clears this file’s state. If storage is blocked, changes last for the session.
+[Open the prototype](index.html) · [Design and references](DESIGN.md) · [Room workflows and tests](SCENARIOS.md) · [Physics ideas](IDEAS.md)
 
-## A two-minute walkthrough
+Open `index.html` in Chrome or Edge. Student and teacher roles share data in one browser profile. The file runs offline without a build, server, account, API, or network fonts. Use fictional data. If the browser blocks storage, changes last for the session. **«Сбросить данные»** clears this prototype's data.
 
-1. Choose **Teacher → New lesson**. Give it a distinctive title, select group 10A and **Tower only**, choose a deadline and publish.
-2. Choose **Student**. Open that assignment and start. Try 3 seconds, open one hint, then enter 2.3. The demo awards 20 − 4 − 5 = 11 XP.
-3. Choose **Use sample → Send for review**. Switch to **Teacher**. Add a pin on the notebook, choose 2/3, add a comment and save. The next pending work opens automatically.
-4. Choose **Student → Latest feedback**. The score, pin, comment and unchanged 11 XP are visible. Submit a corrected photo to reopen the queue.
-5. Try **Classes** for search and chapter navigation, or **Experiments** for two unscored physics activities.
+## Assignment to teacher feedback
 
-## What exists
+1. Select **«Учитель» → «Новый урок»**. Give the lesson a recognizable name, choose group **10A** and **«Только задача про башню»**, set a deadline and select **«Опубликовать урок»**.
+2. Switch to **«Ученик»**, find the assignment, and select **«Начать работу»**. Submit **3** seconds, open one hint, then submit **2,3**. The attempt costs 4 XP and the hint costs 5 XP, leaving **20 − 4 − 5 = 11 XP**.
+3. Select **«Взять пример» → «Отправить на проверку»**. Switch back to the teacher. In **«Проверка работ»**, mark the notebook photo, choose **2 из 3**, enter a comment and save. The next submission opens automatically.
+4. Switch to the student and reopen the work through **«Последние комментарии учителя»** on the home page. Check the score, marker, comment and **11 XP**. Submit a corrected photo to put it back in the queue.
+5. In **«Занятия»**, find the topic and open a recording chapter. In **«Опыты»**, compare two throws without grading.
 
-[Current main](https://github.com/ddphys/edu/tree/fda805bbfb90a200378245febc5d7d45f091b1eb) has a course catalog, lesson lists, recordings, homework, automatic grading, hints, local progress, photos and a draft editor. [PR #55](https://github.com/ddphys/edu/pull/55) proposes invitation accounts, roles, PostgreSQL, content revisions, task state, a journal, attachments and teacher APIs. It leaves the default Vercel build on browser storage. This prototype is independent of that PR and contains no server credentials.
+## Four visual choices and six homework workflows
 
-| Area | Working in this file | Simulated or pending |
+The visual selector offers **«Студия»** (blue diagram poster), **«Плакат»** (bold orange and diagonals), **«Волна»** (green and thin diagram lines) and **«Резонанс»** (Lissajous display with **«2 ∶ 3»** and **«Фаза»** controls). All four use the same homework workflow.
+
+Open an assignment and use the room shelf to change how you work through the same tasks. The six integrated rooms share the standard answer, hint, XP and photo-review flow.
+
+| Room | What it changes |
+| --- | --- |
+| [«Верстак»](evidence/bench.png) | Sketch, measure on the sketch grid and reorder calculation steps. |
+| [«Монтажная»](evidence/cut.png) | Scrub a motion sketch, loop a segment and revisit a task with an error. |
+| [«Скалодром»](evidence/wall.png) | Choose and follow a route through tasks. |
+| [«Бюро»](evidence/case.png) | Link a given quantity to the unknown and record a hypothesis. |
+| [«Диспетчерская»](evidence/dispatch.png) | Plan a short task sequence around available time and energy. |
+| [«Эфир»](evidence/air.png) | Scan task status and return through an error log. |
+
+**«Атлас»** lists assignments, deadlines and progress. **«Траектория»** opens tasks from points on an arc or a text list. In **«Баллистика»**, change the angle and select **«Пуск»**. Dots in this experiment show positions at 0.2-second intervals. It uses *g* = 9.81 m/s². Use *g* = 10 m/s² for **«Бросок с башни»**, as specified in its problem statement.
+
+## Prototype scope
+
+| Area | Available in the demo | Scope |
 | --- | --- | --- |
-| Home | Next assignment, due dates, class and latest reviews | Relative dates and example class |
-| Course and lessons | Familiar blue poster, lesson order, notes, progress, recording and homework links | Two demo lessons and teacher-created sets |
-| Homework | Number, multipart and choice grading, progressive hints, cooldown, reveal, corrections and marked photos | Local answers and files. No private grading service |
-| Classes | Schedule, topic search, chapter seek, play/pause, classroom poll and exit | Teaching previews and live room. External recordings need a real URL and internet |
-| Progress | Topic feedback, next practice, earned XP, rank and rewards | Fictional comparison group. No cross-device history |
-| Groups | Add groups, generate and open a local invitation, view submission status | Invitation works in the same file and browser profile. No authentication or delivery |
-| Photo review | Queue, numbered pins, keyboard placement, score, comments, next and resubmission | Sample 0–3 scale and read-only saved reviews |
-| Editor | Title, notes, recording, assignment from eight existing tasks, group and deadline | No new problem authoring or production publication |
-| Experiments | Two interactive, independent investigations | No grades, telemetry or credit |
+| Home | Upcoming work, deadlines, class and teacher comments | Dates are relative to first launch. The class is fictional. |
+| Course | Lessons, notes, recording, progress and homework | Two demo lessons and teacher selections. |
+| Homework | Grade numeric, multipart and choice answers. Reveal hints, retry, read worked solutions, correct errors and attach photos. | Answers and files stay in the browser. The HTML includes answer keys. |
+| «Занятия» | Schedule, recording chapters, playback and polls | Simulated broadcast and recordings. External recordings require a URL and internet access. |
+| «Мои результаты» | Topic recommendations, practice, XP, rank and awards | Peers are fictional. Progress stays in one profile. |
+| «Группы» | Create a group, open an invitation and view work status | Invitations use the same file and profile. Delivery and authentication require a backend. |
+| «Проверка работ» | Queue, numbered photo markers by pointer or keyboard, scores, comments and revisions | The example scale is 0–3. Saved reviews are read-only. |
+| «Новый урок» | Title, note, recording link, group, deadline and selection from eight preset tasks | Task authoring and live publication are outside the demo. |
+| «Опыты» | Two projectile exercises and playback in «Баллистика» | Experiments award no grades or XP and collect no statistics. |
 
-The user brief supplied the platform requirements because the linked Claude artifact was unavailable. The deployed catalog omits the demo. Exercises, figures, hints, answers, tolerances and solutions come from the repository’s original demo course. The interface uses English and preserves source text in exercises. Font and KaTeX notices are embedded.
+## Ten course experiments
 
-## Ten experiments
+The first two are implemented. Students predict an outcome, change one condition and see where their prediction breaks. Experiment responses leave homework results unchanged. The other eight are proposals with preliminary effort estimates.
 
-| Idea | Student benefit | Effort | Inexpensive first check |
+| Experiment | Learning goal | Effort | Quick test |
 | --- | --- | --- | --- |
-| **1. Predict the landing** · built | Discover when complementary angles give equal ranges | Low | Commit to 30°, 60° or a tie, overlay both paths, then raise the launch point |
-| **2. Break the solution** · built | Find the assumption behind a shortcut | Low | Scrub a tower launch to twice the ascent time and compare height with ground level |
-| 3. Missing photograph | Infer acceleration from spacing | Low | Fill one gap in an equal-time sequence of positions |
-| 4. Freeze at the apex | Separate velocity from acceleration | Low | Place the two vectors before revealing them |
-| 5. Moving observer | Change reference frames mentally | Medium | Toggle between stationary and moving cameras on one launch |
-| 6. Two crossings | Interpret both roots of an equation | Low | Slide a height line and mark both crossing times |
-| 7. Gravity switch | Isolate the effect of gravity on a trajectory | Low | Compare the same launch at 5 and 10 m/s² |
-| 8. Energy detective | Test conservation of energy | Low | Identify an impossible frame from three pairs of energy bars |
-| 9. Reverse the launch | Reconstruct initial conditions | Medium | Infer the velocity vector from three timed positions |
-| 10. Clear the wall | Reason about competing height and range constraints | Medium | Adjust one launch angle to clear a barrier and hit a landing zone |
+| 1. «Предскажите дальность» | Identify when complementary launch angles give equal range. | Low | Choose 30°, 60° or a tie, compare trajectories, then repeat from the tower. |
+| 2. «Проверьте решение» | Find a hidden assumption in a short solution. | Low | Stop the tower throw at twice its ascent time and locate the ball relative to the ground. |
+| 3. Missing frame | Infer acceleration from marker spacing. | Low | Restore one missing position in a sequence sampled at equal intervals. |
+| 4. Pause at the apex | Distinguish velocity from acceleration. | Low | Draw both vectors before revealing them. |
+| 5. Moving observer | Change reference frame. | Medium | Show one throw from fixed and moving cameras. |
+| 6. Two crossings | Explain both equation roots. | Low | Move a height line and mark both crossing times. |
+| 7. Different gravity | Isolate the effect of gravitational acceleration. | Low | Compare the same throw at *g* = 5 and 10 m/s². |
+| 8. Where did the energy go? | Check conservation of energy. | Low | Find the impossible frame among three pairs of kinetic and potential energy bars. |
+| 9. Inverse problem | Recover initial conditions. | Medium | Infer the initial velocity vector from three timed positions. |
+| 10. Over the wall | Satisfy clearance and range constraints. | Medium | Choose an angle that clears a wall and lands in a target zone. |
 
-The first two let a student make a testable claim, observe the counterexample and change one condition. Their inputs are separate from the graded exercises.
+## Sources and pilot decisions
 
-## Development order and open decisions
+The source snapshot includes a catalog, lessons, recordings, homework, grading, hints, local progress, photos and a draft editor. The published catalog lacked the demo course when checked. The prototype uses the repository demo's statements, diagrams, hints, answers, tolerances and worked solutions. The owner's description supplied platform requirements because the linked Claude prototype was unavailable. Font and KaTeX license details are embedded in the HTML. [Source snapshot](https://github.com/ddphys/edu/tree/fda805bbfb90a200378245febc5d7d45f091b1eb)
 
-Start with the private, invitation-only assignment → upload → review loop against PostgreSQL. It tests group visibility, revision history, ownership, student feedback and repeat submissions before adding analytics. The prototype uses course task IDs for progress across assignments, so repeating a task cannot award XP twice. Photo marks and unscored corrections never alter XP.
+PR #55 proposes invite-based accounts, roles, PostgreSQL, content versions, task states, a journal, attachments and a teacher API. Vercel still uses browser storage by default in the reviewed proposal. The offline prototype is independent of the PR and carries no server credentials. [PR #55](https://github.com/ddphys/edu/pull/55)
 
-Decide whether to accept PR #55 and where to host private material, how to handle late work, photo retention and revised scores, and whether resets may affect the ranking. Choose a homework layout after trying the separate comparison. Neither the example score scale nor group ranks represent an approved school policy.
+For a pilot, first rehearse assigning work, submitting photos and reviewing them with a closed invited group on PostgreSQL. Before adding analytics, verify group boundaries, file access, version history, comment delivery and resubmission. Decide whether to adopt PR #55, where to host private material, photo retention, late work, review changes and how resets affect ranking. The score scale and class rank are demo values. The school still needs to approve its rules.
 
-## Checks
+Progress keys on the course task ID. Reusing a task in another assignment earns XP once. Photo scores and ungraded corrections leave task XP unchanged.
 
-Offline desktop Chrome at 1440 × 900 and 390 × 844, light and dark. The role walkthrough checked 35 screens per configuration, including automatic advancement, the exact feedback pin, unchanged XP and reload. Extra checks covered both lessons, invitations, search, the live-room poll, recording links and seeking, skipped-task practice, and both experiments. No horizontal page overflow, failed images, unexpected HTTP requests or console errors in the final walkthrough. Physical phones, real media providers, concurrent accounts and deployment remain untested.
+## Verification
+
+- **812 original offline Chrome checks passed.** The suite covered 35 screens and 203 checks in each of four viewport/theme configurations at 1440 × 900 and 390 × 844. It checked assignment navigation, exact photo marker placement, comments and XP persistence after reload. It also covered both lessons, invitations, search, the class poll, recording links and seeking, retry practice, both experiments, «Атлас», «Траектория» and «Баллистика». The main path loaded its images and showed no horizontal overflow, unexpected HTTP requests or console errors.
+- **84 additional offline room inspections per HTML** covered 1440 px and 390 px in light and dark themes. These checks verify browser behavior. The room study and each pedagogical test are proposed. Real-phone use, external video, simultaneous users and server deployment remain unverified.
 
 [Student home](evidence/home-1440.png) · [Teacher review](evidence/review-390.png) · [Student feedback](evidence/feedback-390.png) · [Experiment](evidence/experiment-1440.png)
