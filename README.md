@@ -40,6 +40,7 @@ Plans and resources in `docs/` include
 
 - Friction trainer [plan](docs/trainer-friction.md), [answer key checked by tests](docs/trainer-friction-tasks.md), [stages](docs/trainer-friction-impl.md) and [mockups](docs/trainer-friction-mockups/README.md).
 - [Mistake review](docs/work-on-errors.md).
+- [Design proposals](docs/design/README.md) with six interactive mockups.
 - [Formula reference](docs/formuly/STATE.md).
 - [AI prompts](docs/prompts/) and [completed specifications](docs/archive/README.md).
 

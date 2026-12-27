@@ -1,0 +1,14 @@
+{
+  "name": "ddphys-design-proposals",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fontsource-variable/golos-text": "^5",
+    "@fontsource-variable/literata": "^5",
+    "@fontsource-variable/jetbrains-mono": "^5",
+    "@fontsource-variable/onest": "^5",
+    "@fontsource-variable/unbounded": "^5",
+    "katex": "^0.19.1"
+  }
+}
