@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-28, `main` at `fda805b`.
+Current as of 2026-12-27, `main` at `4e985ea`.
 
 ## Workstreams
 
@@ -18,7 +18,7 @@ Current as of 2026-12-28, `main` at `fda805b`.
 
 ## Open Git work
 
-- `perf/verified-dec28` — stop the retry timer at expiry. Awaiting owner merge after checks.
+- [PR #63](https://github.com/ddphys/edu/pull/63), `perf/verified-dec28` — stop the retry timer at expiry. Checked against `b0d9aae` on 2026-12-28. Awaiting owner merge after checks.
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
 - `claude/bold-edison-x641p9` — deferred sign-in, roles and invitations.
 - `claude/brave-ramanujan-ld2prl` — deferred automatic VPS deployment.
