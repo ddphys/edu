@@ -18,7 +18,7 @@ This pilot uses another physical NVMe device on the same PC. The original databa
 
 1. Use the fixed layout above. Build both dependency trees and the classroom as described in [HOMEWORK.md](../HOMEWORK.md). Initialize the installed classroom before enabling copies. Use the installed `classroom.ps1` from this revision. Preserve a UTF-8 BOM for launchers that also run in Windows PowerShell 5.1.
 2. From the repository root run `pwsh -NoProfile -File server/windows/prepare-portable.ps1`. It requires two distinct disks and at least 3 GiB free on C. It refuses an existing destination. Keep the Node 22 and PostgreSQL 17 runtime, built classroom, migration files and demo catalog in the kit. The kit includes no original PostgreSQL password. Never copy a checkout, runtime credentials, development secrets or student files into Git.
-3. After successful preparation create the empty file `portable.enabled` next to the installed launcher. Use `classroom.ps1 -Action Restart` during an idle window. Check **Группы** as teacher, or double-click **Проверить копию.cmd** on C. The check authenticates the newest file. A complete recovery drill separately verifies restored contents.
+3. After successful preparation create the empty file `portable.enabled` next to the installed launcher. Use `classroom.ps1 -Action Restart` during an idle window. Check **Группы** as teacher, or double-click **Проверить копию.cmd** on C. The read-only check authenticates all recognized completed files. It returns a failing status for a damaged generation, including an older one. If the newest file fails, it identifies the freshest verified alternative by number, date and age. Keep every file for diagnosis. No unchecked item is selectable. Recovery requires an explicit choice and a second confirmation. A complete recovery drill separately verifies restored contents.
 4. After server changes, test a new kit in a drill directory before updating application files. Keep each schema-compatible kit with its snapshots. Never reinitialize a vault to update code. This revision accepts only migrations 001–006.
 
 ### Timing and limits
@@ -45,7 +45,7 @@ $drill = & ./server/windows/prepare-portable.ps1 -Drill
 if ($LASTEXITCODE) { throw 'Recovery drill failed' }
 ```
 
-Require an identical digest, rejection of previous access, distinct credentials, a second start and three new submissions. Run `npm run classroom:portable --prefix server` with a disposable TEST_DATABASE_URL to check corruption, retry and retention. The [test record](../VERIFICATION.md) explains what was simulated.
+Require an identical digest, rejection of previous access, distinct credentials, a second start and three new submissions. Run `node --test server/test/vault-inspection.check.mjs` for six isolated inspection cases. Run `npm run classroom:portable --prefix server` with a disposable TEST_DATABASE_URL to check corruption, retry and retention. The [test record](../VERIFICATION.md) explains what was simulated.
 
 ## Manual cold copies on D
 

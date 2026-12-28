@@ -7,7 +7,7 @@ import {createDb} from '../src/db.js'
 import {startCluster} from '../src/rescue-postgres.js'
 import {recover,serve} from '../rescue.mjs'
 import {snapshot,digest} from './recovery-helper.mjs'
-import {copies} from '../src/portable-archive.js'
+import {inspectVault,chooseArchive} from '../src/vault-inspection.js'
 import {once} from 'node:events'
 
 const root=process.cwd()
@@ -26,7 +26,15 @@ const target={state,bin:join(root,'kit','postgres','bin'),port:55472}
 const initial=process.argv[2]==='recover'
 const report={isolated:true}
 if(initial){
-  const [broken,name]=await copies(root)
+  const inspection=await inspectVault(root)
+  assert.equal(inspection.status,'fallback')
+  assert.equal(inspection.best,1)
+  const broken=inspection.entries[0].name
+  const confirm=(...answers)=>chooseArchive(root,inspection,{async question(){return answers.shift()}},()=>{})
+  assert.equal(await confirm('1'),undefined)
+  assert.equal(await confirm('2','0'),undefined)
+  const name=await confirm('2','1')
+  assert.equal(name,inspection.entries[1].name)
   await assert.rejects(recover(root,broken,target))
   await assert.rejects(realpath(state),{code:'ENOENT'})
   console.log('Newest truncated archive rejected before database creation. Retrying previous generation.')

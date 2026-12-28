@@ -4,7 +4,8 @@ import {readFile,writeFile,lstat,unlink} from 'node:fs/promises'
 import {createInterface} from 'node:readline/promises'
 import {createDb} from './src/db.js'
 import {startClassroom} from './src/classroom.js'
-import {verifyArchive, initVault, copies, safe, timeOf, readArchive} from './src/portable-archive.js'
+import {verifyArchive, initVault, safe, readArchive} from './src/portable-archive.js'
+import {inspectVault, reportVault, chooseArchive} from './src/vault-inspection.js'
 import {makeCluster,startCluster} from './src/rescue-postgres.js'
 
 const folder=dirname(fileURLToPath(import.meta.url))
@@ -58,29 +59,20 @@ async function menu() {
   try {
     if(process.argv[2]==='init'){await initVault(root);return}
     if(process.argv[2]==='check'){
-      const [name]=await copies(root)
-      if(!name)throw Error('Empty vault')
-      await verifyArchive(root,name)
-      console.log('Копия проверена. Время сохранения — '+new Date(timeOf(name)).toLocaleString('ru-RU'))
+      const result=await inspectVault(root)
+      reportVault(result)
+      if(result.status!=='ok')process.exitCode=1
       return
     }
     if(process.argv.length!==2)throw Error('Unknown command')
     console.log('ddphys · Аварийное восстановление учебного класса')
     if(!await exists(state)){
-      const list=await copies(root)
-      if(!list.length)throw Error('Empty vault')
-      console.log('Выберите снимок. Позднейших работ и изменений в нём нет.')
-      for(let i=0;i<list.length;i++){
-        const date=new Date(timeOf(list[i])).toLocaleString('ru-RU')
-        console.log(`${i+1}. ${date}`)
+      const inspection=await inspectVault(root)
+      const name=await chooseArchive(root,inspection,io)
+      if(!name){
+        if(!inspection.entries||inspection.best<0)process.exitCode=1
+        return
       }
-      const answer=(await io.question('Номер копии или 0 для отмены > ')).trim()
-      if(!/^[1-9]\d*$/.test(answer)||!list[Number(answer)-1])return
-      const name=list[Number(answer)-1]
-      await verifyArchive(root,name)
-      console.log('Выбрана проверенная копия от '+new Date(timeOf(name)).toLocaleString('ru-RU'))
-      console.log('Будет создан отдельный класс на диске C. Входы сбросятся, старые приглашения перестанут работать.')
-      if((await io.question('Введите 1 для восстановления > ')).trim()!=='1')return
       const result=await recover(root,name,options)
       console.log(`Восстановлены работы — ${result.counts.homework_submissions}, оценки — ${result.counts.homework_reviews}.`)
     }else{

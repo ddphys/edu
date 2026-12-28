@@ -69,6 +69,12 @@ application restart and fresh login. Written scores never add XP.
 4. The newest, deliberately truncated file failed before database creation. The previous complete snapshot restored successfully. The independent digest matched every table and counter before resetting access. The PostgreSQL password changed. The previous teacher cookie returned 401, the unused invitation failed and a new teacher login succeeded. All five photos, three grades, two pending reviews, six marks, four quiz answers and 106 XP matched. Another restart accepted a review and three new submissions. The interactive recovery command also started a populated classroom on 4318 and shut it down cleanly.
 5. The real pilot was empty during activation. Its separate copies passed integrity checks. All destructive drills used synthetic records and private test directories. No physical disk was disconnected, Windows was not reinstalled and no second Windows SID was tested.
 
+## Backup selection under loss
+
+Six [offline inspection tests](test/vault-inspection.check.mjs) cover partial files, multiple damaged copies, an older damaged generation, all copies failing, missing or mismatched keys, and a selection changed before confirmation. The inspection leaves the original archive bytes intact. It checks authentication, not application-level recoverability.
+
+The Windows drill repeated with the new selection logic. The newest file was truncated. The menu refused it and accepted cancellation of the fallback. Explicitly selecting and confirming the second file restored the complete fixture. All original row and sequence digests, grades, images, marks, XP, access resets and additional writes passed. A separate CLI check on the damaged drill directory returned exit code 1 and identified the intact second file without printing a path or credentials.
+
 ## Cold restart drill
 
 Run only against an isolated, disposable cluster with no other clients.
