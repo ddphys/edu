@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import Attach from './Attach.jsx'
 import MathText from './Math.jsx'
 import { useActiveTime } from './useActiveTime.js'
@@ -55,9 +55,17 @@ export default function Task({ course, task, index, state, revealed, actions, ca
   // Tick while the retry cooldown is active.
   const [now, setNow] = useState(Date.now)
   const lockLeft = Math.max(0, Math.ceil(((state.lockUntil || 0) - now) / 1000))
-  useEffect(() => {
-    if (!state.lockUntil || state.lockUntil <= Date.now()) return
-    const id = setInterval(() => setNow(Date.now()), 250)
+  // Refresh a reused task's clock before a new countdown becomes visible.
+  useLayoutEffect(() => {
+    if (!state.lockUntil) return
+    const time = Date.now()
+    if (time !== now) setNow(time)
+    if (state.lockUntil <= time) return
+    const id = setInterval(() => {
+      const time = Date.now()
+      setNow(time)
+      if (time >= state.lockUntil) clearInterval(id)
+    }, 250)
     return () => clearInterval(id)
   }, [state.lockUntil])
 
