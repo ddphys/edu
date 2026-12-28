@@ -1,5 +1,13 @@
 # edu physics platform agent instructions
 
+## Language · MIXED
+
+Accept any input language. Always use natural Russian for the owner, including questions, updates, approvals, answers, reports, HTML, infographic labels and captions, even in Git. Avoid duplicate translations.
+
+Write lessons, problems, grading rubrics, feedback, hints, teacher guides and teaching prompts in Russian. Keep student work and errors verbatim during review. Keep private work out of Git. Write platform, server, testing and build instructions in English. Target ddphys/edu as the canonical repository. Apply this split to research, searches, tools, agents, prompts, handoffs, docs, reviews and GitHub writing. Match each section to its subject. Use concise English for shared technical instructions and Git metadata.
+
+Keep local names, addresses and terms exactly as written in the source, including in searches, maps and GitHub text. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and product localization. Remove repetition while preserving permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules.
+
 <!-- Shared block. Keep identical across repositories. Change everywhere together. -->
 ## Scope
 

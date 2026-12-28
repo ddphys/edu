@@ -1,5 +1,7 @@
 # Project status
 
+Language policy checked against main at `fda805bb` on 2026-12-28. See [AGENTS.md](AGENTS.md) for the engineering and content split.
+
 Current as of 2026-12-27, `main` at `4e985ea`.
 
 ## Workstreams
