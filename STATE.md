@@ -1,8 +1,6 @@
 # Project status
 
-2026-12-29 · Tool guidance based on `6d77194a`. See [on-demand navigation](docs/NAV.md).
-
-Language and website access instructions checked against `b0d9aaef` on 2026-12-28. See [AGENTS.md](AGENTS.md).
+2026-12-29 — Checked [resume rules](AGENTS.md) and [tool guidance](docs/NAV.md) against `37257112`. Workstream dates below are unchanged.
 
 Current as of 2026-12-27, `main` at `4e985ea`.
 
@@ -21,6 +19,7 @@ Current as of 2026-12-27, `main` at `4e985ea`.
 | Backend and VPS deployment | deferred | Resume on owner decision. | Branches below. |
 
 ## Open Git work
+Other open PRs on 2026-12-29 — [#55](https://github.com/ddphys/edu/pull/55) server, [#61](https://github.com/ddphys/edu/pull/61) backup, [#62](https://github.com/ddphys/edu/pull/62) lesson workspace, [#63](https://github.com/ddphys/edu/pull/63) retry timer, [#64](https://github.com/ddphys/edu/pull/64) platform. Recheck before resuming.
 
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
 - `claude/bold-edison-x641p9` — deferred sign-in, roles and invitations.
