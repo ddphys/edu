@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Start', 'Stop', 'Restart', 'WithDb')]
+    [ValidateSet('Start', 'Stop', 'Restart', 'WithDb', 'Checkpoint')]
     [string]$Action = 'Start',
     [scriptblock]$Verify
 )
@@ -199,7 +199,7 @@ function Start-Db {
     $process = Get-DatabaseProcess
     if (-not $process) {
         if (Get-Listener $pgPort) { throw "Порт базы данных $pgPort уже занят." }
-        Clear-Content -LiteralPath $pgLog -ErrorAction SilentlyContinue
+        if ($Action -ne 'Checkpoint') { Clear-Content -LiteralPath $pgLog -ErrorAction SilentlyContinue }
         $result = Invoke-PgCommand "$bin\pg_ctl.exe" @('-D', $data, '-l', $pgLog, '-w', '-t', '30', 'start')
         if ($result -ne 0) { throw 'База данных не запустилась. Подробности в файле local-state\postgres.log.' }
         $process = Get-DatabaseProcess
@@ -248,7 +248,10 @@ function Stop-Api {
 }
 
 function Save-FinalCheckpoint {
-    if (-not $portable -or -not (Get-DatabaseProcess)) { return }
+    if (-not $portable -or -not (Get-DatabaseProcess)) {
+        if ($Action -eq 'Checkpoint') { throw 'Нет базы или второго диска для копирования.' }
+        return
+    }
     try {
         $save = [Diagnostics.ProcessStartInfo]::new($node, 'server/portable-save.mjs')
         $save.WorkingDirectory = $backend
@@ -267,6 +270,7 @@ function Save-FinalCheckpoint {
             if ($process.ExitCode -ne 0) { throw 'Checkpoint failed' }
         } finally { $process.Dispose() }
     } catch {
+        if ($Action -eq 'Checkpoint') { throw 'Фоновая копия базы не подтверждена.' }
         Write-Warning 'Последняя копия на диске C не подтверждена. Проверьте свободное место, ключ и права на папку восстановления.'
     }
 }
@@ -332,6 +336,34 @@ function Start-Classroom {
     }
 }
 
+function Invoke-IndependentCheckpoint {
+    # The caller holds launcher.lock. Never initialize a new database on this path.
+    foreach ($item in @($state,$data,$credential,"$data\.classroom","$data\global\pg_control","$PSScriptRoot\.initialized","$PSScriptRoot\portable.enabled",$vault,"$vault\vault.json")) {
+        Assert-LocalPath $item
+        if (-not (Test-Path -LiteralPath $item)) { throw 'Исходная база или хранилище недоступны.' }
+    }
+    if (-not $portable -or (Get-Content -LiteralPath "$data\.classroom") -cne 'DDPHYS classroom v1') { throw 'Неизвестный класс.' }
+    $previous = Get-DatabaseProcess
+    $startedHere = $null
+    try {
+        if (-not $previous) {
+            if ((Get-Listener $apiPort) -or (Get-ApiProcess)) { throw 'Проверьте запущенный класс.' }
+            $null = Start-Db
+            $startedHere = Get-DatabaseProcess
+            if (-not $startedHere) { throw 'Не удалось подтвердить запуск базы.' }
+        }
+        Save-FinalCheckpoint
+    } finally {
+        if ($startedHere) {
+            $owned = Get-DatabaseProcess
+            if ($owned -and $owned.Id -eq $startedHere.Id -and $owned.StartTime -eq $startedHere.StartTime -and
+                -not (Get-ApiProcess) -and -not (Get-Listener $apiPort)) { Stop-Db }
+        }
+    }
+}
+if ($Action -eq 'Checkpoint' -and (-not $portable -or -not (Test-Path -LiteralPath "$data\global\pg_control" -PathType Leaf))) {
+    throw 'Фоновая проверка не создаёт пустой класс. Проверьте доступ к исходной базе.'
+}
 if ($Action -eq 'WithDb' -and -not $Verify) { throw 'Для проверки передайте команду в параметре -Verify.' }
 if ($Action -eq 'Stop' -and -not (Test-Path -LiteralPath $state)) {
     Write-Host 'Учебный сайт и база данных остановлены.'
@@ -346,6 +378,20 @@ try {
 }
 try {
     switch ($Action) {
+        'Checkpoint' {
+            $cold = -not (Get-DatabaseProcess)
+            Invoke-IndependentCheckpoint
+            if ($cold -and -not (Test-Path -LiteralPath "$data\postmaster.pid")) {
+                # Capture both identities before releasing launcher.lock. A later
+                # start or user checkpoint invalidates this receipt.
+                $last=Get-Content -LiteralPath "$vault\last.json" -Raw | ConvertFrom-Json
+                $proof=@{day=[DateTime]::UtcNow.ToString('yyyy-MM-dd')
+                    control=(Get-FileHash -LiteralPath "$data\global\pg_control").Hash
+                    last=(Get-FileHash -LiteralPath "$vault\last.json").Hash
+                    name=$last.name}
+                Write-Output ($proof|ConvertTo-Json -Compress)
+            }
+        }
         'Start' { Start-Classroom }
         'Stop' {
             Stop-Api

@@ -10,6 +10,14 @@ These scripts target the pilot's fixed directory layout. Install the scripts out
 
 Use PowerShell 7 on NTFS. Run the commands below in the **installed** classroom directory. The original database and cold-copy tools use the same Windows profile. The launcher binds PostgreSQL to loopback port 55437 and the classroom to 4317.
 
+## Independent scheduled checkpoints
+
+The Windows task runs while the owner is logged in. It does not use browser sessions. The local API may be stopped. The source classroom must already be installed and initialized. Keep the classroom's existing five scripts in place. The companion installer copies the current launcher separately as `checkpoint.ps1`. It refuses a missing data directory. After a successful independent capture it stops only a database process it started and identified while holding the classroom lock.
+
+For the combined installation use [the platform draft](https://github.com/ddphys/edu/pull/64), docs/prototypes/platform/modules/windows/README.md. Run its installer, run the installed [worker](standby.ps1) once and use [enable-standby.ps1](enable-standby.ps1) with PowerShell 7. This creates a limited per-user task at login and every ten minutes. The local PowerShell copy avoids dependency on an app package path. Use Task Scheduler to suspend or remove “DDPHYS - резервные копии”. Keep both recovery folders. Do not place any secrets in task arguments or logs.
+
+Each pass [checks the current physical devices](disk-number.ps1) and handles each store independently. A cold database checkpoint issues a receipt inside the launch lock. The worker checks the control file, UTC day, last metadata and archive and verifies the kit even when the stopped cluster can be left offline. A running cluster still uses the normal snapshot lock. Concurrent capture may defer the scheduled pass. Use the private standby/status.json and the installed Russian diagnostic shortcut. No fresh module data exists until the browser has permission to stage files. Browser storage, photos, credentials and exports must stay outside Git.
+
 ## Automatic copy on physical disk C
 
 This pilot uses another physical NVMe device on the same PC. The original database stays on D. The emergency kit lives at `C:\ProgramData\DDPHYS-Recovery`, outside the checkout and user profile. A second partition on the same disk fails the installation check. The new workflow leaves manual cold copies in place.

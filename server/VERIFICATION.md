@@ -1,5 +1,13 @@
 # Local classroom verification
 
+## 2026-12-29 · independent Windows checkpoints
+
+The installed limited-user task completed a manual trigger and automatic timer runs with the website off. The worker produced a new encrypted C generation from the stopped D classroom, verified it and left the database stopped. A later idle pass rechecked existing copies. The separate modules source correctly reported waiting before its first browser grant. Actual reboot and account recreation remain untested.
+
+The [drive-loss drill](test/disk-loss.check.mjs) changed a test sequence after closing the HTTP application to distinguish the detached generation. It verified the new generation and same-day reuse, removed the disposable source, password and simulated profile, rejected a newer truncated archive and restored into the C-only kit. The full digest matched all 18 tables and six sequences before access reset. The synthetic fixture had four learners, five submissions with images, three grades, two pending reviews, six marks and 106 XP. Previous sessions and an unused invitation failed. Fresh logins, review of a pending photo and three new submissions passed. [Launcher guard tests](test/standby-guard.check.ps1) passed 40 checks with mocked commands. Run with PowerShell 7.
+
+This is a failure simulation with two physical disks. No real user profile or disk was erased. A different Windows account may need administrative access to the surviving folder. Copies do not cover changes after the newest completed generation or loss of both devices.
+
 Verified on Windows on 2026-12-27 and 2026-12-28 against PostgreSQL 17.12. All accounts, images, replies,
 groups and schedules were synthetic. The earlier walkthrough used desktop Chrome.
 The expanded workflow passed in Microsoft Edge and Firefox with separate teacher

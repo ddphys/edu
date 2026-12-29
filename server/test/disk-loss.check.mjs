@@ -8,7 +8,8 @@ import {join,resolve,dirname} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {startClassroom} from '../src/classroom.js'
 import {makeCluster,startCluster} from '../src/rescue-postgres.js'
-import {copies,verifyArchive} from '../src/portable-archive.js'
+import {copies,verifyArchive,writeArchive} from '../src/portable-archive.js'
+import {createDb} from '../src/db.js'
 import {captureRows} from '../src/portable-rows.js'
 import {client} from './helpers.mjs'
 import {digest,snapshot} from './recovery-helper.mjs'
@@ -76,6 +77,22 @@ try{
     before=digest(await snapshot(server.pool))
     console.log('Automatic startup and write snapshots verified. Teacher-only status passed.',JSON.stringify(expected.counts))
   }finally{await server.close()}
+  // Make the unattended generation distinguishable from the last in-app copy.
+  // This cluster belongs exclusively to this drill.
+  const detached=createDb(db.url)
+  try{
+    assert.equal(digest(await snapshot(detached)),before)
+    const prior=await last()
+    const seq=(await detached.query("SELECT sequencename AS name FROM pg_sequences WHERE schemaname='public' ORDER BY 1 LIMIT 1")).rows[0].name
+    await detached.query('SELECT nextval($1::regclass)',[seq])
+    before=digest(await snapshot(detached))
+    const offline=await writeArchive(root,detached)
+    assert.notEqual(offline.name,prior.name)
+    assert.notEqual(offline.fingerprint,prior.fingerprint)
+    await verifyArchive(root,offline.name)
+    assert.equal((await writeArchive(root,detached)).name,offline.name)
+    console.log('Independent checkpoint after HTTP shutdown verified. Repeated unchanged capture reused the same generation.')
+  }finally{await detached.end()}
 }finally{await db.stop()}
 assert.equal(dirname(folder),testDir)
 assert.equal(await realpath(folder),folder)
