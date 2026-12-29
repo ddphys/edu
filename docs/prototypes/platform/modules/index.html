@@ -243,6 +243,7 @@ dialog{color:var(--ink);background:var(--paper);border:1px solid var(--line);max
 @media (forced-colors: active) {
   #desktopBox button:focus-visible { outline-color: Highlight; }
 }
+#desktopBox[data-setup="true"] #desktopConnect{background:var(--accent);color:var(--paper);font-weight:700;min-height:48px}
 
 [data-module="sheets"] .sh-wrap {
   min-width: 0;
@@ -12238,7 +12239,12 @@ function controls(root){
  find('#restore').onclick=()=>{choose.value='';choose.click()}
  choose.onchange=()=>{if(choose.files[0])compare(false,choose.files[0])}
  if(recovery)find('#undoPreview').onclick=()=>compare(true)
- if(params?.backup){find('#storagePanel').focus();find('#storagePanel').scrollIntoView()}
+ if(params?.windows&&find('#desktopConnect')){
+  const panel=find('#desktopBox')
+  panel.setAttribute('data-setup','true')
+  find('#desktopConnect').focus({preventScroll:true})
+  panel.scrollIntoView({block:'center'})
+ }else if(params?.backup){find('#storagePanel').focus();find('#storagePanel').scrollIntoView()}
 }
 
 const accounts=[
@@ -12298,6 +12304,16 @@ const db=databaseLayer(catalog,accounts,()=>{
  }
  addEventListener('popstate',openHistory)
  addEventListener('hashchange',openHistory)
+ // A desktop shortcut to the demo role selector. The real folder grant
+ // always needs a separate click and the native browser confirmation.
+ if(location.hash==='#windows-backup'){
+  user=accounts.find(a=>a.id==='t1')
+  sessionStorage.setItem('studio.user',user.id)
+  const options={backup:true,windows:true}
+  history.replaceState(historyPoint('config',options),'','#config')
+  render('config',options)
+  return
+ }
  const start=location.hash.slice(1)||'home'
  const old=history.state
  render(start,old?.role===user.id&&old.section===start&&allowed(start)?old.p||{}:{})

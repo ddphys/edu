@@ -100,7 +100,7 @@ function verify(kit, source) {
       if (!bytes.equals(read(sourceFile))) errors.add(name + ':different')
     })
   }
-  for (const name of ['node.exe', 'Восстановить модули.cmd']) check(name, () => inspect(file(name)))
+  for (const name of ['node.exe', 'Восстановить модули.cmd','Проверить модули.cmd']) check(name, () => inspect(file(name)))
   check('recovery.key', () => {
     if (inspect(file('recovery.key')) !== 32) throw Error()
   })

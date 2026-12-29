@@ -1,6 +1,7 @@
 """Package tested runtime files only. Keep profiles and all test data local."""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+from hashlib import sha256
 import json
 
 root = Path(__file__).resolve().parent
@@ -49,6 +50,14 @@ def validate():
     print("Module tests:", sum(v[1] for v in suite.values()), "Screens:", len(smoke["results"]))
     drill = results("drive-loss")
     require(not drill["problems"] and drill["totals"] == dict(versions=3, photos=3, pending=1, grades=2, xp=[10, 10]), "Closed-browser recovery")
+    cold = results("drive-loss14")
+    report = cold["full"]
+    modules = {item[0] for item in json.loads((root / "departments.json").read_text(encoding="utf8"))}
+    require(cold["app"] == sha256(app.read_bytes()).hexdigest() and not cold["problems"], "Recovery build mismatch")
+    require(len(modules) == 14 and set(report["modules"]) == modules and
+            all(m["count"] > 0 and len(m["digest"]) == 64 for m in report["modules"].values()), "Missing modules")
+    require(report["work"] == dict(xp=20, photos=4, grades=3, reviews=3) and
+            "14 module scenarios verified on a new profile" in cold["states"], "Incomplete recovery")
 
 
 def package():

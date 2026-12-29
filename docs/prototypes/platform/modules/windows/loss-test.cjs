@@ -8,6 +8,9 @@ const hash=s=>crypto.createHash('sha256').update(s).digest('hex')
 const id=crypto.randomUUID(),d=path.join(parent,'drive-'+id),c='C:\\ProgramData\\DDPHYS-Modules-Drill-'+id
 const profile=path.join(d,'old'),out=path.join(d,'channel'),app=path.join(base,'index.html')
 const states=[],problems=[]
+const all=process.argv.includes('--all')
+const {batch}=require('./drill14/scenarios.cjs')
+const {assertCoverage}=require('./drill14/coverage.cjs')
 function setup(){
  assert.match(d,/^D:\\Codex-work\\DDPHYS-Platform\\docs\\prototypes\\platform\\modules\\tmp\\drive-[a-f0-9-]+$/i)
  assert.match(c,/^C:\\ProgramData\\DDPHYS-Modules-Drill-[a-f0-9-]+$/)
@@ -87,7 +90,7 @@ async function run(){
  await p.route('http://localhost:47011/**',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',path:app}))
  await p.goto('http://localhost:47011/modules/index.html')
  await p.waitForSelector('#role:enabled');await p.selectOption('#role','t1')
- let wanted,task,original,totals
+ let wanted,task,original,totals,saved,full
  try{
   await go(p,'config')
   await p.evaluate(async channel=>{
@@ -140,6 +143,25 @@ async function run(){
   assert.deepEqual(totals,{versions:3,photos:3,pending:1,grades:2,xp:[10,10]})
   wanted=hash(JSON.stringify(rows))
   states.push('photos, queue, correction, XP staged')
+  if(all){
+   await p.setViewportSize({width:1440,height:960})
+   saved=await batch(p,'seed')
+   original=await staged(p)
+   const changed=await records(p)
+   wanted=hash(JSON.stringify(changed))
+   full=assertCoverage(changed)
+   for(const key of Object.keys(full.modules)){
+    const data=arr=>arr.filter(r=>r.id.startsWith(key==='lab'?'_events/lab/':key+'/')).map(r=>[r.id,r.data])
+    assert.notDeepEqual(data(changed),data(rows),'No change in '+key)
+   }
+   assert.deepEqual(full.work,{xp:20,photos:4,grades:3,reviews:3})
+   for(const key of Object.keys(full.modules)){
+    const partial=changed.filter(r=>!r.id.startsWith(key==='lab'?'_events/lab/':key+'/'))
+    assert.throws(()=>assertCoverage(partial),/Missing modules/)
+   }
+   states.push('14 simulated single-module omissions detected')
+   states.push('14 distinct sets of changes saved by the UI')
+  }
   // The real profile is never involved. Remove ONLY the disposable main
   // IndexedDB, leaving its separate directory permission DB alive.
   await p.route('http://localhost:47011/empty',r=>r.fulfill({contentType:'text/html',body:'<html lang="ru"></html>'}))
@@ -185,12 +207,31 @@ async function run(){
  })
  assert.equal(r.status,0,r.stderr?.slice(0,300))
  assert.equal(r.stdout.trim(),wanted)
+ // Node's permission mode disables fsync. The read-only recovery proof above
+ // is restricted to C. Exercise the normal durable export separately.
  const e=spawnSync(path.join(c,'node.exe'),['-e',"const v=require('./store.cjs');console.log(v.exportCopy(process.cwd(),v.vault(process.cwd()).inspect().find(a=>a.ok).name))"],{
   cwd:c,encoding:'utf8',windowsHide:true,env:{SystemRoot:process.env.SystemRoot,USERPROFILE:path.join(c,'clean'),TEMP:c,TMP:c,PATH:path.join(process.env.SystemRoot,'System32')}
  })
  assert.equal(e.status,0,e.stderr?.slice(0,200))
  const exported=e.stdout.trim()
  assert.equal(path.dirname(exported),c)
+ const offline=JSON.parse(JSON.parse(fs.readFileSync(exported,'utf8')).data).rows
+ assert.equal(hash(JSON.stringify(offline)),wanted)
+ if(all){
+  assert.deepEqual(assertCoverage(offline),full)
+  const checked=v.audit()
+  assert.deepEqual([checked.good,checked.bad,checked.state,checked.covered],[1,1,'degraded',14])
+  assert.deepEqual(checked.counts,Object.fromEntries(Object.entries(full.modules).map(([key,m])=>[key,m.count])))
+  const cli=spawnSync(path.join(c,'node.exe'),['--permission','--allow-fs-read='+c,'store.cjs','--audit'],{
+    cwd:c,encoding:'utf8',windowsHide:true,env:{SystemRoot:process.env.SystemRoot,USERPROFILE:path.join(c,'clean'),TEMP:c,TMP:c,PATH:path.join(process.env.SystemRoot,'System32')}
+  })
+  assert.equal(cli.status,1)
+  assert.match(cli.stdout,/Модулей с записями · 14 из 14/)
+  assert.match(cli.stdout,/Повреждено · 1/)
+  assert.doesNotMatch(cli.stdout,/\.ddm|\.json|data:image|Р-14|home:s1/)
+  states.push('offline audit reports one damaged copy and one verified fallback with 14 modules')
+  states.push('all module digests and work counters verified before launching a new browser')
+ }
  states.push('D fixture and old profile removed, C-only recovery passed with corrupt newer generation')
  const q=await open(path.join(c,'newBrowser'),path.join(c,'modules/index.html'),'t1',1440)
  try{
@@ -202,15 +243,26 @@ async function run(){
   await role(q,'s1');await go(q,'work');await option(q,'task',task)
   await q.getByText(/Подтверждено/).first().waitFor()
   await q.getByText(/Верно.*10 XP/).first().waitFor()
-  await role(q,'t1');await q.locator('.lead-go').click()
+  await role(q,'t1')
+  if(all){await go(q,'work');await option(q,'task',task);await option(q,'student','s2')}
+  else await q.locator('.lead-go').click()
   assert.equal(await q.inputValue('[name=student]'),'s2')
   await q.waitForSelector('[name=score]')
+  if(all){
+   await batch(q,'verify',saved)
+   states.push('14 module scenarios verified on a new profile')
+  }
   assert.deepEqual(problems,[])
   states.push('new browser restored identical rows and resumed queue')
  }finally{await q.context().close()}
  removeOnlyFixture(c)
- const result={states,totals,problems}
- fs.writeFileSync(path.join(parent,'drive-loss.json'),JSON.stringify(result,null,2))
- console.log(result)
+ const result={states,totals,problems,full,app:hash(fs.readFileSync(app)),completed:new Date().toISOString()}
+ fs.writeFileSync(path.join(parent,all?'drive-loss14.json':'drive-loss.json'),JSON.stringify(result,null,2))
+ console.log(states,totals,full?.work,problems)
 }
-run().catch(e=>{console.error(states,problems,e.stack.slice(0,740),id);process.exitCode=1})
+run().catch(e=>{
+ console.error(states,problems,e.stack.slice(0,740),id);process.exitCode=1
+ for(const dir of [d,c]){
+  if(fs.existsSync(dir)&&fs.existsSync(path.join(dir,'.temporary')))removeOnlyFixture(dir)
+ }
+})

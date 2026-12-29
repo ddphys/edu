@@ -55,6 +55,16 @@ const db=databaseLayer(catalog,accounts,()=>{
  }
  addEventListener('popstate',openHistory)
  addEventListener('hashchange',openHistory)
+ // A desktop shortcut to the demo role selector. The real folder grant
+ // always needs a separate click and the native browser confirmation.
+ if(location.hash==='#windows-backup'){
+  user=accounts.find(a=>a.id==='t1')
+  sessionStorage.setItem('studio.user',user.id)
+  const options={backup:true,windows:true}
+  history.replaceState(historyPoint('config',options),'','#config')
+  render('config',options)
+  return
+ }
  const start=location.hash.slice(1)||'home'
  const old=history.state
  render(start,old?.role===user.id&&old.section===start&&allowed(start)?old.p||{}:{})

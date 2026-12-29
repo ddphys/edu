@@ -68,5 +68,6 @@ foreach($file in @('index.html','guide.html')){Install-Asset "$module\$file" "$c
 Install-Asset "$module\..\index.html" "$c\index.html"
 Install-Asset "$PSScriptRoot\recovery.md" "$c\Как вернуть модули.txt"
 @('@echo off','setlocal','chcp 65001 >nul','set "NODE_OPTIONS="','set "NODE_PATH="','cd /d "%~dp0" || exit /b 1','"%~dp0node.exe" "%~dp0store.cjs"','pause')|Set-Content -LiteralPath "$c\Восстановить модули.cmd" -Encoding Ascii
+@('@echo off','setlocal','chcp 65001 >nul','set "NODE_OPTIONS="','set "NODE_PATH="','cd /d "%~dp0" || exit /b 1','"%~dp0node.exe" "%~dp0store.cjs" --audit','set "rc=%errorlevel%"','pause','exit /b %rc%')|Set-Content -LiteralPath "$c\Проверить модули.cmd" -Encoding Ascii
 Write-Output 'Хранилище и второй комплект программы установлены. Ключ не зависит от профиля Windows.'
 } finally { $lock.Dispose() }

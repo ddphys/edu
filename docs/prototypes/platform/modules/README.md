@@ -34,7 +34,7 @@
 
 ## Engineering
 
-Run `node --test windows/store-test.cjs windows/integrity-test.cjs` and `node windows/loss-test.cjs` on the fixed DDPHYS Windows test layout. See [installation notes](windows/README.md). Run `python -B package-offline.py` after building and testing. It checks the reports, refuses expired results from before the latest application build, and verifies all archived files before replacing the local runtime ZIP.
+Run `node --test windows/store-test.cjs windows/integrity-test.cjs`, `node windows/loss-test.cjs` and `node windows/loss-test.cjs --all` on the fixed DDPHYS Windows test layout. See [installation notes](windows/README.md). Run `python -B package-offline.py` after building and testing. It checks the reports, refuses expired results from before the latest application build, and verifies all archived files before replacing the local runtime ZIP.
 
 Use `node recovery-test.cjs` for the integrated draft and restore flow, `node folder-test.cjs` for simulated directory permissions with real file I/O, and `node classroom-test.cjs` for live help and private draft switching.
 

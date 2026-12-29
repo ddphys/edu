@@ -121,3 +121,4 @@
 @media (forced-colors: active) {
   #desktopBox button:focus-visible { outline-color: Highlight; }
 }
+#desktopBox[data-setup="true"] #desktopConnect{background:var(--accent);color:var(--paper);font-weight:700;min-height:48px}

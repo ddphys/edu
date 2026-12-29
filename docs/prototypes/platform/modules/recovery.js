@@ -111,5 +111,10 @@ function controls(root){
  find('#restore').onclick=()=>{choose.value='';choose.click()}
  choose.onchange=()=>{if(choose.files[0])compare(false,choose.files[0])}
  if(recovery)find('#undoPreview').onclick=()=>compare(true)
- if(params?.backup){find('#storagePanel').focus();find('#storagePanel').scrollIntoView()}
+ if(params?.windows&&find('#desktopConnect')){
+  const panel=find('#desktopBox')
+  panel.setAttribute('data-setup','true')
+  find('#desktopConnect').focus({preventScroll:true})
+  panel.scrollIntoView({block:'center'})
+ }else if(params?.backup){find('#storagePanel').focus();find('#storagePanel').scrollIntoView()}
 }

@@ -4,6 +4,13 @@ const fs=require('node:fs'),p=require('node:path'),crypto=require('node:crypto')
 const cap=120000000, pattern=/^modules-(\d{13})-[a-f0-9]{24}\.ddm$/
 const ensure=(ok,reason='invalid')=>{if(!ok)throw Error(reason)}
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex')
+const titles=Object.freeze({
+ sheets:'Листы класса',steps:'Решение по строкам',space:'Физика в 3D',study:'Материалы и повторение',
+ exam:'Диагностика и пробник',skills:'Карта навыков',club:'Сезон и награды',family:'Кабинет семьи',
+ ledger:'Учёт занятий',office:'Ученики и расписание',inbox:'Помощь и сообщения',desk:'Дела и помощники',
+ lab:'Открытые тренажёры',work:'Задания и проверка'
+})
+const modules=new Set(Object.keys(titles))
 function safe(path,dir=false){
  const stat=fs.lstatSync(path)
  ensure(!stat.isSymbolicLink()&&(dir?stat.isDirectory():stat.isFile()&&stat.nlink===1),'unsafe')
@@ -31,7 +38,6 @@ function decode(raw){
  const doc=JSON.parse(box.data)
  ensure(doc.format===1&&Number.isFinite(Date.parse(doc.date))&&Array.isArray(doc.rows)&&doc.rows.length,'format')
  const keys=new Set()
- const modules=new Set('sheets steps space study exam skills club family ledger office inbox desk lab work'.split(' '))
  const person=/^(?:[sp][1-4]|a1|t1)$/
  function validate(value,depth=0){
   ensure(depth<=50,'depth')
@@ -68,6 +74,9 @@ function evidence(raw){
  const values=new Set()
  const mark=(...parts)=>values.add(sha(JSON.stringify(parts)))
  for(const {id,data:v} of JSON.parse(JSON.parse(raw).data).rows){
+  // A reinitialized profile can contain a valid but incomplete snapshot.
+  // Never age out the last copy of a module record that disappeared entirely.
+  if(!id.startsWith('_'))mark('record',id)
   if(/^work\/s[1-4]$/.test(id)){
    for(const [task,papers] of Object.entries(v.papers||{}))for(const paper of papers){
     mark(id,task,paper.id,paper.written,paper.photo)
@@ -111,6 +120,20 @@ function vault(dir){
    return {name,fingerprint,date,rows,ok:true}
   }catch{return {name,ok:false}}})
  }
+ function audit(){
+  // Reopen each archive with the local key. Report only counts, never row content.
+  const list=inspect(),latest=list.find(a=>a.ok),good=list.filter(a=>a.ok).length
+  const bad=list.length-good,counts=Object.fromEntries([...modules].map(k=>[k,0]))
+  if(latest){
+   const {raw}=restore(latest.name)
+   for(const {id} of JSON.parse(JSON.parse(raw).data).rows){
+    const [m,k]=id.split('/'),moduleId=m==='_events'?k:m
+    if(modules.has(moduleId))counts[moduleId]++
+   }
+  }
+  return {state:!list.length?'waiting':!good?'failed':bad?'degraded':'verified',
+   good,bad,date:latest?.date,counts,covered:Object.values(counts).filter(Boolean).length}
+ }
  function capture(source){
   safe(source,true)
   const channel=JSON.parse(read(p.join(source,'channel.json'),1024))
@@ -151,7 +174,7 @@ function vault(dir){
   }
   return {status:degraded?'degraded':'created',name,source:info.date}
  }
- return {restore,inspect,capture}
+ return {restore,inspect,capture,audit}
 }
 function exportCopy(dir,name){
  const item=vault(dir).restore(name)
@@ -161,6 +184,19 @@ function exportCopy(dir,name){
 }
 async function menu(){
  const dir=__dirname
+ if(process.argv[2]==='--audit'){
+  const summary=vault(dir).audit()
+  if(summary.state==='waiting'){console.log('Копий пока нет. Подключите папку на D и дождитесь первой проверки Windows.');process.exitCode=2;return}
+  console.log('Проверено копий · '+summary.good+'   Повреждено · '+summary.bad)
+  if(summary.bad){process.exitCode=1;console.log('Есть повреждённые копии. Сохраните предыдущие версии.')}
+  if(!summary.good){console.log('Читаемых копий нет.');return}
+  console.log('Данные последней читаемой копии на '+new Date(summary.date).toLocaleString('ru-RU'))
+  console.log('Модулей с записями · '+summary.covered+' из '+modules.size)
+  for(const [key,count] of Object.entries(summary.counts))console.log(titles[key]+' · '+count)
+  console.log('Считаются записи и результаты опытов. Ноль возможен, если модулем ещё не пользовались.')
+  console.log('Файл переноса не создавался. Проверьте дату и состав перед восстановлением.')
+  return
+ }
  const list=vault(dir).inspect()
  console.log('Копии модулей по убыванию времени создания')
  if(!list.length){console.log('Копий пока нет.');return}
