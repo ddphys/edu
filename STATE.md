@@ -1,5 +1,7 @@
 # Project status
 
+2026-12-29 · Tool guidance based on `6d77194a`. See [on-demand navigation](docs/NAV.md).
+
 Language and website access instructions checked against `b0d9aaef` on 2026-12-28. See [AGENTS.md](AGENTS.md).
 
 Current as of 2026-12-27, `main` at `4e985ea`.
