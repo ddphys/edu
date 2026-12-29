@@ -1,4 +1,4 @@
-"""On-demand local code navigation. Usage: python3 docs/agents/nav.py -h"""
+"""On-demand local code navigation. Usage: python3 docs/nav.py -h"""
 import argparse
 import hashlib
 import os
@@ -14,7 +14,7 @@ PACKAGES = {
     "graphify": ["graphifyy==0.9.137"],
     "uv": ["uv==0.9.18"],
 }
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache").resolve() / "repo-navigation"
 WIN = os.name == "nt"
 

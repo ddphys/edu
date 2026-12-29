@@ -80,4 +80,4 @@ Plans cover the [trainer](docs/trainer-friction.md), [implementation sequence](d
 
 ## Code navigation and chat handoff
 
-Use direct search for simple lookups. When worthwhile, [run on demand](docs/agents/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.
+Use direct search for simple lookups. When worthwhile, [run on demand](docs/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.

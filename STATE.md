@@ -1,6 +1,6 @@
 # Project status
 
-2026-12-29 — [Resume rules](AGENTS.md) checked against `6d77194a`. Workstream dates below are unchanged.
+2026-12-29 — Checked [resume rules](AGENTS.md) and [tool guidance](docs/NAV.md) against `37257112`. Workstream dates below are unchanged.
 
 Current as of 2026-12-27, `main` at `4e985ea`.
 
