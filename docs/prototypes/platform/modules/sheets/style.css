@@ -1,0 +1,97 @@
+[data-module="sheets"] .sh-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+[data-module="sheets"] .sh-wrap [hidden],
+[data-module="sheets"] .sh-wrap [data-banner]:empty,
+[data-module="sheets"] .sh-wrap [data-wait]:empty { display: none; }
+[data-module="sheets"] .sh-wrap :is(button,input):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+[data-module="sheets"] .sh-wrap [data-start] { font-family: var(--mono); }
+[data-module="sheets"] .sh-wrap [data-feedback] { line-height: 1.45; }
+[data-module="sheets"] .sh-wrap [data-feedback]:empty { display: none; }
+[data-module="sheets"] .sh-wrap [data-review] ol { padding-left: 22px; margin: 6px 0; line-height: 1.65; }
+[data-module="sheets"] .sh-wrap [data-review] p { white-space: pre-wrap; }
+[data-module="sheets"] .sh-wrap [data-retry] { border-color: var(--bad); color: var(--bad); }
+[data-module="sheets"] .sh-wrap [data-note]:has(+ [data-retry]:not([hidden])) { color: var(--bad); }
+[data-module="sheets"] .sh-waits { font-size: .875rem; margin-top: 8px; }
+[data-module="sheets"] .sh-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(215px, 26%);
+  gap: 24px;
+  align-items: start;
+}
+[data-module="sheets"] .sh-main > * { min-width: 0; }
+[data-module="sheets"] .sh-main aside {
+  padding: 12px 0 16px 20px;
+  border-left: 1px solid var(--line);
+}
+[data-module="sheets"] .sh-main input { box-sizing: border-box; width: 100%; min-width: 0; font: 1.25rem var(--mono); }
+[data-module="sheets"] .sh-main p { margin: 6px 0; line-height: 1.5; }
+[data-module="sheets"] .sh-prompt > b { font: 600 1.5rem var(--serif); }
+[data-module="sheets"] .sh-paper {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  outline: 1px solid #a9c0d0;
+  margin: 1px 0 10px;
+  user-select: none;
+}
+[data-module="sheets"] .sh-paper[data-draw] { cursor: crosshair; touch-action: none; }
+[data-module="sheets"] .sh-tools { margin: 15px 0 10px; gap: 6px; }
+[data-module="sheets"] .sh-wrap button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: currentColor;
+}
+[data-module="sheets"] .sh-wrap button[data-act="help"][aria-pressed="true"],
+[data-module="sheets"] .sh-wrap .sh-need { color: var(--warm); border-color: currentColor; }
+[data-module="sheets"] .sh-tools [data-act="pen"]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  margin: 0 7px 3px 0;
+  border-radius: 4px;
+  transform: rotate(-35deg);
+  background: var(--accent);
+}
+[data-module="sheets"] .sh-tools .sh-red::before { background: #d73141; }
+[data-module="sheets"] .sh-paper[data-draw].sh-eraser { cursor: cell; }
+[data-module="sheets"] .sh-tabs { display:flex; gap:4px; flex-wrap:wrap; }
+[data-module="sheets"] .sh-tabs button { padding: 7px 11px; font: 600 .875rem var(--mono); }
+[data-module="sheets"] .sh-main small,
+[data-module="sheets"] [data-status] { color:var(--muted); }
+[data-module="sheets"] [data-note] { margin-left: auto; }
+[data-module="sheets"] .sh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 222px), 1fr));
+  gap: 20px;
+}
+[data-module="sheets"] .sh-grid section { border-top: 2px solid var(--line); min-width: 0; }
+[data-module="sheets"] .sh-thumb {
+  cursor: pointer;
+  box-sizing: border-box;
+  text-align: left;
+  display: block;
+  width: 100%;
+  padding: 12px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+[data-module="sheets"] .sh-thumb:hover { color:var(--accent); background:var(--tint); }
+[data-module="sheets"] .sh-thumb b { font: 600 1.2rem var(--serif); }
+[data-module="sheets"] .sh-thumb small { display:block; margin: 4px 0 12px; color: var(--muted); }
+[data-module="sheets"] .sh-thumb span { font-size: .85rem; font-weight:400; }
+[data-module="sheets"] .sh-banner { padding: 10px 14px; background: var(--tint); border-left: 3px solid var(--accent); }
+@media (max-width: 760px) {
+  [data-module="sheets"] .sh-main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-module="sheets"] .sh-main aside { border-left: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+  [data-module="sheets"] .sh-tools button { padding: 8px; min-height: 40px; }
+  [data-module="sheets"] .sh-tabs button { min-height: 40px; }
+}

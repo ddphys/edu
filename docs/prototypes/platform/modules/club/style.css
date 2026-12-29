@@ -1,0 +1,70 @@
+[data-module="club"] { container: club / inline-size; }
+[data-module="club"] .cl-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: clamp(20px,4cqw,52px);
+  align-items: start;
+}
+[data-module="club"] .cl-grid > div {min-width:0; overflow-wrap:anywhere}
+[data-module="club"] .cl-toolbar {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line); padding-bottom:13px; margin-bottom:22px}
+[data-module="club"] .cl-tools {display:flex; flex-wrap:wrap; align-items:center; gap:4px}
+[data-module="club"] .cl-tools button {background:none; border-color:transparent; padding-inline:10px}
+[data-module="club"] .cl-toolbar select {max-width:min(100%,14rem)}
+[data-module="club"] [aria-pressed="true"], [data-module="club"] .cl-own {color:var(--accent); background:var(--tint); font-weight:700}
+[data-module="club"] .cl-tools button[aria-pressed=true] {background:var(--tint); color:var(--accent)}
+[data-module="club"] #cl-feedback:not(:empty) {padding:12px 16px; margin:0 0 20px; border-inline-start:3px solid var(--accent); background:var(--tint)}
+[data-module="club"] #cl-feedback[data-tone="error"] {border-color:var(--bad); color:var(--bad); background:var(--paper)}
+[data-module="club"] .cl-baseline, [data-module="club"] .cl-rank-title {display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 15px; margin-bottom:12px}
+[data-module="club"] .cl-total {font:normal clamp(4rem,10cqw,6.5rem)/1 var(--serif); letter-spacing:-.055em; color:var(--accent)}
+[data-module="club"] .cl-baseline span {font-size:1.15rem; font-weight:600}
+[data-module="club"] .cl-rank-title {justify-content:space-between; align-items:center}
+[data-module="club"] .cl-rank-title h2, [data-module="club"] .cl-grid h2 {margin-top:0}
+[data-module="club"] .cl-rank-title h2 {margin-bottom:0}
+[data-module="club"] .cl-rank-title button {padding:6px 9px; font-size:.875rem}
+[data-module="club"] .cl-rank-title button:first-child {border-radius:6px 0 0 6px}
+[data-module="club"] .cl-rank-title button:last-child {border-radius:0 6px 6px 0; margin-inline-start:-1px}
+[data-module="club"] table {width:100%; text-align:left; border-collapse:collapse; margin-bottom:1.5rem}
+[data-module="club"] :is(td,th) {padding:.7rem .5rem; border-bottom:1px solid var(--line)}
+[data-module="club"] thead th {font-weight:500; font-size:.88rem; color:var(--muted)}
+[data-module="club"] :is(td,th):last-child {text-align:right}
+[data-module="club"] td {width:4.4rem; font:1.05rem var(--mono)}
+[data-module="club"] tbody th {font-weight:inherit}
+[data-module="club"] .cl-scenery {margin-block:22px 14px}
+[data-module="club"] .cl-port, [data-module="club"] .cl-front, [data-module="club"] .cl-card {width:100%; height:auto; display:block}
+[data-module="club"] .cl-sites {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-bottom:1px solid var(--line); margin-bottom:24px}
+[data-module="club"] .cl-sites button {border:0; border-radius:0; padding:12px 2px; overflow-wrap:anywhere}
+[data-module="club"] .cl-sites button[aria-pressed=true] {box-shadow:inset 0 -3px var(--accent)}
+[data-module="club"] .cl-sites small {display:block; margin-top:5px; color:var(--muted); font-weight:500}
+[data-module="club"] .cl-steps {display:flex; gap:5px; margin-block:14px 10px; text-align:center; font:600 .9rem var(--mono)}
+[data-module="club"] .cl-steps span {background:var(--paper); color:var(--muted); border:1px solid var(--line); flex:1; padding:5px}
+[data-module="club"] .cl-steps .cl-hit {background:var(--good); color:var(--paper); border-color:var(--good)}
+[data-module="club"] .cl-problem {padding:clamp(16px,3cqw,32px) 0; border-block:2px solid var(--accent)}
+[data-module="club"] .cl-problem h3 {font:normal clamp(1.5rem,3cqw,2.2rem)/1.18 var(--serif)}
+[data-module="club"] .cl-problem form {align-items:end; margin-block:22px 14px}
+[data-module="club"] .cl-problem form label {display:grid; gap:4px; font-weight:600; font-size:.95rem}
+[data-module="club"] .cl-problem input {max-width:10rem; min-height:44px; font:1.1rem var(--mono)}
+[data-module="club"] .cl-problem form button {min-height:44px}
+[data-module="club"] .cl-problem .quiet {padding-left:0}
+[data-module="club"] details {margin-top:1rem}
+[data-module="club"] summary {cursor:pointer; padding:10px 0; font-weight:600}
+[data-module="club"] .cl-badges {margin:0; list-style:none; padding:0}
+[data-module="club"] .cl-badges li {display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:12px; padding-block:13px; border-bottom:1px solid var(--line)}
+[data-module="club"] .cl-badges svg {color:var(--muted)}
+[data-module="club"] .cl-badges .cl-earned svg {color:var(--good)}
+[data-module="club"] .cl-badges small {display:block; color:var(--muted); margin-top:3px}
+[data-module="club"] .cl-badges button {padding:8px 4px}
+[data-module="club"] .cl-card {margin-bottom:15px}
+[data-module="club"] .cl-print {position:fixed; left:-2000px; top:0; width:700px; height:960px; border:0}
+@container club (max-width:740px) {
+  [data-module="club"] .cl-grid {grid-template-columns:minmax(0,1fr); gap:25px}
+  [data-module="club"] .cl-toolbar {gap:10px; margin-bottom:16px}
+  [data-module="club"] .cl-tools button {font-size:.9rem; padding-inline:8px}
+  [data-module="club"] .cl-grid .cl-port, [data-module="club"] .cl-front {max-height:210px}
+}
+@container club (max-width:465px) {
+  [data-module="club"] .cl-sites {display:flex; flex-wrap:wrap}
+  [data-module="club"] .cl-sites button {flex:1 1 30%; font-size:.86rem}
+  [data-module="club"] .cl-badges li {grid-template-columns:32px 1fr; gap:5px 10px}
+  [data-module="club"] .cl-badges button {grid-column:2; text-align:left; padding:4px 0}
+  [data-module="club"] .cl-rank-title {margin-bottom:16px}
+}

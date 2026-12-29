@@ -1,0 +1,197 @@
+[data-module="desk"] {
+  --dk-gap: clamp(18px, 3vw, 42px);
+  font-variant-numeric: tabular-nums;
+}
+[data-module="desk"] .dk-tools {
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+[data-module="desk"] .dk-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: var(--dk-gap);
+  align-items: start;
+  margin-top: 20px;
+}
+[data-module="desk"] .dk-split > * { min-width: 0 }
+[data-module="desk"] .dk-split h2:first-child { margin-top: 0 }
+[data-module="desk"] .dk-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+[data-module="desk"] .dk-task { display: grid; gap: 15px; grid-template-columns: minmax(0, 1fr) }
+[data-module="desk"] .dk-task :is(h2,.eyebrow) { margin: 0 }
+[data-module="desk"] .dk-split section + section,
+[data-module="desk"] .dk-split > form {
+  border-left: 1px solid var(--line);
+  padding-left: var(--dk-gap);
+}
+[data-module="desk"] .dk-split > form h2,
+[data-module="desk"] .stack p,
+[data-module="desk"] .dk-task p { margin-bottom: 0 }
+[data-module="desk"] .dk-line .quiet { padding: 7px 4px; text-align: left }
+[data-module="desk"] time { color: var(--muted); font: .87rem/1.5 var(--mono) }
+[data-module="desk"] form label { font-weight: 600; font-size: .95rem }
+[data-module="desk"] textarea,
+[data-module="desk"] select,
+[data-module="desk"] input:not([type="checkbox"]) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+  margin-top: 6px;
+}
+[data-module="desk"] textarea { min-height: 82px }
+[data-module="desk"] textarea[name="draft"] { min-height: 138px }
+[data-module="desk"] .dk-late,
+[data-module="desk"] .dk-error { color: var(--bad) }
+[data-module="desk"] .dk-error:not(:empty),
+[data-module="desk"] [data-update]:not([hidden]) {
+  border-left: 3px solid currentColor;
+  padding: 8px 12px;
+  margin-top: 12px;
+}
+[data-module="desk"] [data-update] { color: var(--warm) }
+[data-module="desk"] button { overflow-wrap: anywhere }
+[data-module="desk"] form > .primary { justify-self: start }
+[data-module="desk"] .dk-task p,
+[data-module="desk"] .dk-audit p { white-space: pre-wrap }
+[data-module="desk"] .dk-good { color: var(--good) }
+[data-module="desk"] .dk-count {
+  color: var(--accent);
+  font: 1.18em/1 var(--serif);
+  margin-inline-start: .2em;
+}
+[data-module="desk"] small {
+  display: block;
+  color: var(--muted);
+  font-size: .86rem;
+  margin-bottom: 4px;
+}
+[data-module="desk"] .dk-agenda {
+  list-style: none;
+  padding: 0;
+  margin-block: 0 12px;
+}
+[data-module="desk"] .dk-agenda li {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+}
+[data-module="desk"] .dk-agenda li > div {
+  position: relative;
+  border-inline-start: 1px solid var(--accent);
+  padding: 0 0 12px 19px;
+}
+[data-module="desk"] .dk-agenda li > div::before {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  width: 9px;
+  height: 9px;
+  left: -5px;
+  top: 16px;
+  border-radius: 50%;
+}
+[data-module="desk"] .dk-agenda time {
+  padding-top: 10px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+[data-module="desk"] .dk-agenda button,
+[data-module="desk"] .dk-cue button {
+  padding-inline: 0;
+  text-align: left;
+}
+[data-module="desk"] .dk-flag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+[data-module="desk"] .dk-flag > button { max-width: 9rem }
+[data-module="desk"] .dk-day h2:not(:first-child) { margin-top: 26px }
+[data-module="desk"] .dk-prep {
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
+[data-module="desk"] .dk-cue {
+  display: grid;
+  grid-template-columns: 95px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+[data-module="desk"] .dk-cue span { color: var(--muted); font-size: .9rem }
+[data-module="desk"] .dk-choice {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-weight: 400;
+  border-top: 1px solid var(--line);
+  padding: 14px;
+  text-align: left;
+}
+[data-module="desk"] button:not(.dk-choice) + .dk-choice { margin-top: 18px }
+[data-module="desk"] .dk-choice[aria-current] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+[data-module="desk"] .dk-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(222px, 100%), 1fr));
+  gap: 12px;
+}
+[data-module="desk"] .dk-audit {
+  display: grid;
+  grid-template-columns: 174px minmax(0, 1fr);
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
+[data-module="desk"] .dk-audit p { margin-block: 4px }
+[data-module="desk"] details { margin-block: 20px }
+[data-module="desk"] summary { cursor: pointer; color: var(--accent) }
+[data-module="desk"] [aria-invalid] { border-color: var(--bad) }
+[data-module="desk"] [data-focus]:focus { outline: none }
+[data-module="desk"] .dk-late:empty { display: none }
+[data-module="desk"] .dk-error:empty { display: none }
+[data-module="desk"] .dk-draft:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  font-size: .9rem;
+}
+[data-module="desk"] .dk-draft span { flex: 1 1 13rem }
+[data-module="desk"] .dk-draft.row { justify-content: flex-start; margin-top: 14px }
+[data-module="desk"] .dk-draft.row button { text-align: left; max-width: min(100%, 25rem) }
+[data-module="desk"] .dk-draft.dk-late { border-left-color: var(--bad) }
+@media (max-width: 700px) {
+  [data-module="desk"] .dk-split { display: block }
+  [data-module="desk"] .dk-audit { grid-template-columns: minmax(0, 1fr); gap: 6px }
+  [data-module="desk"] .dk-audit small { display: inline; margin-inline-start: .8em }
+  [data-module="desk"] .dk-flag { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  [data-module="desk"] .dk-flag > button { justify-self: start }
+  [data-module="desk"] .dk-choice { padding-block: 10px }
+  [data-module="desk"] .dk-split section + section,
+  [data-module="desk"] .dk-split > form {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+    padding: 20px 0 0;
+  }
+  [data-module="desk"] .dk-tools { display: grid; grid-template-columns: 1fr 1fr }
+  [data-module="desk"] .dk-tools button { padding: 7px 5px }
+}
