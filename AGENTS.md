@@ -94,3 +94,7 @@ The platform uses React and Vite. The formula reference uses Vue and TypeScript.
 | Change answer keys and teacher solutions only with teacher consent. | All features and learning materials, including the [trainer key](docs/trainer-friction-tasks.md). | Teacher agreement. |
 
 Plans cover the [trainer](docs/trainer-friction.md), [implementation sequence](docs/trainer-friction-impl.md), [formula reference](docs/formuly/STATE.md), [mistake review](docs/work-on-errors.md), [formula answer builder](docs/formula-input.md) and [hiding XP](docs/hide-xp.md). See the [README index](README.md#documentation) for guides in `docs/guides/`. Completed specifications live in `docs/archive/`.
+
+## Code navigation and chat handoff
+
+Use direct search for simple lookups. When worthwhile, [run on demand](docs/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.
