@@ -1,0 +1,65 @@
+[data-module="family"] .fm-wrap {container-type:inline-size;overflow-wrap:anywhere}
+[data-module="family"] .fm-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(256px,30%);gap:clamp(20px,3.2vw,38px);align-items:start}
+[data-module="family"] .fm-tools {margin:18px 0}
+[data-module="family"] .fm-sheet {background:var(--paper);padding:clamp(18px,3.2cqw,35px);border-top:3px solid var(--accent)}
+[data-module="family"] .fm-sheet h2 {font:normal clamp(2rem,4.7cqw,3.2rem)/1.05 var(--serif);letter-spacing:-.035em;margin:8px 0}
+[data-module="family"] .fm-sheet header p {color:var(--muted);font-variant-numeric:tabular-nums}
+[data-module="family"] .fm-sheet section {margin-top:24px}
+[data-module="family"] .fm-sheet section p:last-child {margin-bottom:0}
+[data-module="family"] .fm-stats {display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:14px;border-block:1px solid var(--line);padding:17px 0}
+[data-module="family"] .fm-stats>div {display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+[data-module="family"] .fm-stats span {font-size:.9rem;color:var(--muted)}
+[data-module="family"] .fm-stats strong {color:var(--accent);font:normal clamp(1.35rem,2.8cqw,2rem)/1.12 var(--serif)}
+[data-module="family"] .fm-period {display:inline-flex;gap:2px;border:1px solid var(--line);padding:3px;border-radius:10px}
+[data-module="family"] .fm-period button {border:0}
+[data-module="family"] .fm-advice {border-inline-start:2px solid var(--accent);padding-inline-start:13px;margin-block:10px}
+[data-module="family"] .fm-advice b {display:block;font-weight:600}
+[data-module="family"] .fm-legend {font-size:.9rem;margin-top:20px}
+[data-module="family"] .fm-topic {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(54px,16%) minmax(0,32%);align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+[data-module="family"] .fm-track {background:var(--tint);height:7px}
+[data-module="family"] .fm-track i {display:block;height:100%;background:var(--accent)}
+[data-module="family"] .fm-change {text-align:end;color:var(--muted);font-size:.88rem}
+[data-module="family"] .fm-amount {font:normal 1.45rem var(--serif)}
+[data-module="family"] .fm-consent h3:focus {outline-offset:5px}
+[data-module="family"] details {margin:14px 0}
+[data-module="family"] summary {cursor:pointer;color:var(--accent)}
+[data-module="family"] details p {margin:12px 0}
+[data-module="family"] .fm-note {white-space:pre-wrap}
+[data-module="family"] .fm-revisit {display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+[data-module="family"] .fm-revisit span {color:var(--warm)}
+[data-module="family"] .fm-row-target:focus {outline:2px solid var(--accent);outline-offset:4px}
+[data-module="family"] .fm-line {display:grid;grid-template-columns:5ch minmax(0,1fr) minmax(min-content,auto);align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+[data-module="family"] .fm-line time {font:.92rem var(--mono);color:var(--muted)}
+[data-module="family"] .fm-line strong {font-size:.9rem;font-weight:600;text-align:end}
+[data-module="family"] aside section:not(:empty) {padding-top:18px;border-top:1px solid var(--line)}
+[data-module="family"] aside section:first-child {border-color:var(--ink)}
+[data-module="family"] aside {gap:25px}
+[data-module="family"] form label {display:grid;gap:6px;font-size:.95rem}
+[data-module="family"] form textarea {min-height:88px}
+[data-module="family"] .fm-consent {max-width:65ch}
+[data-module="family"] aside .fm-consent p {color:var(--muted);font-size:.92rem}
+[data-module="family"] [role=alert] {color:var(--bad)}
+[data-module="family"] [role=alert]:empty {display:none}
+@container (max-width: 780px) {
+  [data-module="family"] .fm-layout {grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@container (max-width: 510px) {
+  [data-module="family"] .fm-stats {grid-template-columns:minmax(0,1fr);gap:12px}
+  [data-module="family"] .fm-stats>div {align-items:baseline;flex-direction:row}
+  [data-module="family"] .fm-stats strong {white-space:nowrap}
+  [data-module="family"] .fm-topic {grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  [data-module="family"] .fm-track {grid-column:1/-1}
+  [data-module="family"] .fm-change {grid-column:1/-1;text-align:left}
+  [data-module="family"] .fm-line {grid-template-columns:5ch minmax(0,1fr);gap:4px 14px}
+  [data-module="family"] .fm-line strong {grid-column:2;text-align:left}
+}
+@media print {
+  [data-module="family"] .fm-wrap {container-type:normal}
+  [data-module="family"] .fm-parent:not(.fm-printing)>* {display:none!important}
+  [data-module="family"] .fm-parent:not(.fm-printing)::after {content:"Для печати отчёта используйте кнопку «Печать / PDF» в кабинете семьи."}
+  [data-module="family"] .fm-wrap>label, [data-module="family"] aside, [data-module="family"] .fm-tools, [data-module="family"] .fm-consent, [data-module="family"] [role=alert], [data-module="family"] .fm-revisit {display:none!important}
+  [data-module="family"] .fm-layout {display:block}
+  [data-module="family"] .fm-sheet {background:white;color:#121212;--line:#bbb;--muted:#444;--accent:#111;padding:12pt 0}
+  [data-module="family"] .fm-line, [data-module="family"] .fm-stats, [data-module="family"] .fm-topic {break-inside:avoid}
+  [data-module="family"] .fm-sheet h3 {break-after:avoid}
+}

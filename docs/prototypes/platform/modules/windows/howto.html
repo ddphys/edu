@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Как восстановить модули и локальный класс · DDPHYS</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fff;
+      --ink: #162536;
+      --muted: #536474;
+      --accent: #164fc5;
+      --rule: #c6d1dc;
+    }
+    @media screen and (prefers-color-scheme: dark) {
+      :root {
+        --paper: #10161d;
+        --ink: #e9f0f8;
+        --muted: #aabcca;
+        --accent: #9abaff;
+        --rule: #405065;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    main { max-width: 66rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1, h2, p, ol, dl, dd { margin: 0; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; margin: .28em 0 .42em; }
+    h2 { font-size: 1.35em; line-height: 1.2; margin-bottom: .35em; }
+    p + p, li + li { margin-top: .55em; }
+    .label, .hint { color: var(--muted); font-size: .94em; }
+    .label b, .path, li::marker { color: var(--accent); font-weight: 700; }
+    code, kbd { font: 600 .94em Consolas, monospace; }
+    .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5em; }
+    section, footer { border-top: 1px solid var(--rule); margin-top: 1.25em; padding-top: 1.1em; }
+    ol { padding-left: 1.45em; margin-top: .85em; }
+    li { padding-left: .2em; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .6em 1.5em; margin-top: .8em; }
+    dt { font-weight: 600; }
+    footer p { margin-top: .8em; }
+    @media screen and (max-width: 56rem) {
+      .paths, dl { display: block; }
+      dt { margin-top: .75em; }
+    }
+    @page { size: A4; margin: 13mm; }
+    @media print {
+      :root { color-scheme: light; --ink: #000; --muted: #333; --accent: #000; --rule: #888; }
+      body { font-size: 10pt; line-height: 1.3; }
+      main { max-width: none; padding: 0; }
+      h1 { font-size: 20pt; }
+      h2 { font-size: 13pt; }
+      .paths { gap: 7mm; }
+      section, footer { margin-top: 3.5mm; padding-top: 3.5mm; }
+      dl { gap: .5em 1em; }
+      h2, dt { break-after: avoid; }
+      li, dd, .path { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="label"><b>DDPHYS</b> · Памятка преподавателю</p>
+      <h1>Как вернуть работы и оценки</h1>
+      <p>У модулей и класса разные базы. Восстанавливайте каждую отдельно.</p>
+      <p><strong>Сначала скопируйте обе указанные ниже папки с C целиком</strong> на исправный носитель. Внутри лежат ключи к архивам. Не пересылайте папки, не переименовывайте файлы и не устанавливайте программу поверх них. Если после смены профиля Windows нет доступа, обратитесь к администратору.</p>
+      <p>Выберите последнюю проверенную копию до сбоя. Если она повреждена, возьмите более раннюю. Более поздних изменений в ней нет. Без проверенной копии остановитесь и сохраните все файлы.</p>
+    </header>
+
+    <div class="paths">
+      <section>
+        <h2>Модули в браузере</h2>
+        <p class="hint">Вы открывали файл <code>modules\index.html</code>.</p>
+        <p class="path"><code>C:\ProgramData\DDPHYS-Modules-Recovery</code></p>
+        <ol>
+          <li>Откройте <code>Восстановить модули.cmd</code> и введите номер копии. В папке появится незашифрованный файл JSON. Не пересылайте его.</li>
+          <li>В чистом профиле Chrome или Edge откройте <code>modules\index.html</code> из этой папки. Выберите «Преподаватель» → «Состав платформы» → «Резервные копии» → <strong>«Проверить файл копии»</strong>. Укажите полученный JSON.</li>
+          <li>Проверьте дату копии. В столбце «После замены» сверьте число версий решений, фото, оценок и сумму XP. Если данных не хватает, нажмите «Отмена».</li>
+          <li>Замена затронет <strong>все кабинеты</strong> этого профиля. Завершите ввод во всех вкладках. Если всё совпало, нажмите «Скачать текущую базу и заменить её».</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Локальный класс PostgreSQL</h2>
+        <p class="hint">Вы открывали <code>http://127.0.0.1:4317/</code>.</p>
+        <p class="path"><code>C:\ProgramData\DDPHYS-Recovery</code></p>
+        <ol>
+          <li>Запустите <code>Проверить копию.cmd</code>. Запишите дату проверенной копии.</li>
+          <li>Откройте <code>Восстановить класс.cmd</code>. Введите номер копии, сверьте дату и подтвердите выбор цифрой <kbd>1</kbd>. Для отмены введите <kbd>0</kbd>.</li>
+          <li>После запуска откройте <code>http://127.0.0.1:4318/</code>. Войдите с паролем на дату копии. Если в существующем классе предлагают создать преподавателя, <strong>остановите класс</strong>.</li>
+          <li>Прежние сеансы завершены, старые приглашения отключены. До допуска учеников проверьте состав групп, права и смены паролей после даты копии.</li>
+        </ol>
+        <p>Для остановки нажмите <kbd>Enter</kbd> в окне запуска. Повторный запуск откроет тот же класс на C. Не удаляйте папку <code>restored</code>.</p>
+      </section>
+    </div>
+
+    <footer>
+      <h2>Перед следующим занятием</h2>
+      <p>Войдите как преподаватель и как ученик. Проверьте очередь, фото, пометки, комментарии, оценки, XP и повторную сдачу. Сделайте отдельную копию. На новом компьютере заново настройте копирование на второй физический диск.</p>
+      <dl>
+        <dt>«Выбрать папку и включить»</dt>
+        <dd>Копии создаёт браузер. Закрытие или перезагрузка вкладки преподавателя и смена кабинета останавливают запись.</dd>
+        <dt>«Подключить папку на D»</dt>
+        <dd>Выберите <code>D:\DDPHYS-Modules</code>. Перед закрытием дождитесь «Записано на D». Это подтверждает только запись незашифрованного файла <code>current-&lt;идентификатор&gt;.json</code> на D.</dd>
+        <dt>«DDPHYS - резервные копии»</dt>
+        <dd>Задание Windows настраивается отдельно. Пока вы в системе, оно каждые 10 минут проверяет и при необходимости обновляет копии на C даже при закрытом браузере. В модулях сверьте время в строке «Последняя проверка на C». Если нет сообщения «Копия подтверждена», нажмите «Скачать копию» и проверьте расписание. Для класса запустите <code>Проверить копию.cmd</code>.</dd>
+      </dl>
+      <p class="hint">Если потерян только C, до любых изменений сохраните <code>D:\DDPHYS-Modules</code> и базу класса на D. При потере обоих дисков потребуется внешняя копия.</p>
+    </footer>
+  </main>
+</body>
+</html>

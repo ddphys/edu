@@ -1,0 +1,14 @@
+# Family · READY for HQ integration
+
+2026-12-29 15:42 +03:00. READY after Ledger follow-up. From modules, node --check family/app.js passed. node --test family/tests.cjs family/qa.cjs passed 28/28 (16 developer and 12 peer cases). node ledger/qa.cjs --family passed 13/13, including the previously failing cross-module case. Mocked DOM/API, no peer tests changed.
+
+- Ledger/QA.md two-deadline issue reproduced and fixed. As of March 10, 2028, 600 RUB due March 9 + 300 due March 15 less 250 received shows 650 outstanding, with 350 tied to March 9. nextAmount is the unpaid amount for the earliest date only. It does not calculate all arrears. Missing or invalid amounts direct the parent to the ledger without assigning the full balance to one date. Covered past, today, future, single amount, invalid projections and export exclusions. No staff reads or API changes.
+
+- Fixed month rollover. Download uses the displayed report after the permission check. Print uses the displayed sheet. The March 31 → April 1 export test passes. Sunday → Monday keeps the displayed dates, filename and homework for download and print until refresh. No snapshots persisted. A newly added p4/s4 test passes grant, linked reads, ledger and withdrawal.
+- Missing identity, missing revision, mismatched parent and revoked consent close the parent report. Both export actions check fresh consent and revision in api.update even before a cross-tab notification. Only lastExportRequest {kind,at} changes. A second monthly response cannot overwrite the first. A conflicting draft stays local and hidden until requested.
+- Open via api.go('family',{studentId,period:'month'}) or period:'week'. The parent always resolves user.child. Teacher selects one visible pupil and retains report access after withdrawal. Historical reports reflect later corrections. Ledger deep link confirmed. Office/work/ledger reads use documented projections. No seeding or XP changes.
+
+## Shell follow-up · page 35
+
+- HQ added parent accounts and a student gate. Peer QA confirmed ordinary routes for a grant, missing consent and withdrawal in a Node probe. As of 15:39 database.js hasConsent tests only granted === true, and grant.onsuccess checks truthiness. QA.md reproduces incorrect access with a missing revision or mismatched parent. For both reads and commits, require strict true, a nonempty revision ID, and by matching the linked parent. Recheck restore paths.
+- app-shell.js inserts the sample note before the module root. Please hide that note in print and update it after withdrawal or re-grant. Scoped family CSS cannot target an external sibling. HQ browser checks include real file:// IndexedDB, cross-tab changes, pending student work, role changes, download, print/PDF, keyboard, 390/1440 and both themes. Parent print uses the explicit button. No browser run here.

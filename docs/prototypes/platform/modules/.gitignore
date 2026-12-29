@@ -1,0 +1,9 @@
+tmp/
+DDPHYS-offline.zip
+*.ddm
+*.partial
+*.dpapi
+recovery.key
+current-*.json
+writer.txt
+channel.json

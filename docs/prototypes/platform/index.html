@@ -3947,7 +3947,7 @@ function platformPage(){
  return `${platformHeader()}<main class="wrap canvas" id="main">${body}</main>${foot()}`
 }
 function foot(){
- return `<footer class="wrap foot"><span>${standalone?'Сравнение вариантов без интернета · Примеры рейтинга и проверки работ по фото':'Демоверсия без интернета · Ученики, работы и расписание вымышлены'}${temporary?' · Временный сеанс':''}</span><button class="link" data-act="reset">Сбросить данные</button></footer>`
+ return `<footer class="wrap foot"><span>${standalone?'Сравнение вариантов без интернета · Примеры рейтинга и проверки работ по фото':'Демоверсия без интернета · Ученики, работы и расписание вымышлены'}${temporary?' · Временный сеанс':''}</span><a class="link" href="modules/index.html">Модули школы</a><button class="link" data-act="reset">Сбросить данные</button></footer>`
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')

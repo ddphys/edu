@@ -1,0 +1,123 @@
+/* Load after today.css. The badge is a sibling of the banner. */
+#desktopBadge {
+  padding: 6px clamp(16px, 3.2vw, 60px);
+  background: var(--tint);
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+#desktopBadge.copy-alert {
+  background: var(--paper);
+  color: var(--bad);
+  border-block-end: 3px double currentColor;
+}
+
+#desktopBox:not([hidden]):not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(16px, 2vw, 24px);
+  margin-block: 22px;
+  border-block: 1px solid var(--line);
+  border-block-start: 3px solid var(--accent);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+#desktopBox > h3 {
+  margin: 0;
+  font: normal clamp(1.6rem, 2.2vw, 1.875rem)/1.12 var(--serif);
+  letter-spacing: -.03em;
+}
+#desktopBox > p {
+  margin: 0;
+  font-size: .9375rem;
+  text-wrap: pretty;
+}
+#desktopBox code {
+  display: inline-block;
+  max-width: 100%;
+  padding-inline: .3em;
+  background: var(--tint);
+  color: var(--accent);
+  font: 600 .92em/1.45 var(--mono);
+}
+#desktopBox > .row { align-items: stretch; }
+#desktopBox button {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#desktopBox #desktopConnect {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+#desktopBox #desktopConnect:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+#desktopBox #desktopOff:hover:not(:disabled) {
+  color: var(--bad);
+  border-color: currentColor;
+}
+#desktopBox button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Only the writer exposes an error class. A check can also be stale. */
+#desktopBox #desktopState,
+#desktopBox #desktopCheck {
+  max-width: none;
+  font-variant-numeric: tabular-nums;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+}
+#desktopBox #desktopState {
+  align-self: start;
+  padding-block: 9px;
+  padding-inline-end: 12px;
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+#desktopBox #desktopState.copy-alert {
+  background: var(--bg);
+  color: var(--bad);
+  border-inline-start: 5px double currentColor;
+}
+#desktopBox #desktopCheck {
+  align-self: start;
+  color: var(--muted);
+}
+#desktopBox:empty,
+#desktopBox #desktopCheck:empty,
+#desktopBox[hidden],
+#desktopBox [hidden],
+#desktopBadge[hidden] { display: none; }
+
+@media (min-width: 80em) {
+  #desktopBox:not([hidden]):not(:empty) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+  #desktopBox > h3 { align-self: center; }
+  #desktopBox > h3, #desktopBox > p { grid-column: 1; }
+  #desktopBox > .row { grid-area: 1 / 2; }
+  #desktopBox #desktopState { grid-area: 2 / 2; }
+  #desktopBox #desktopCheck { grid-area: 3 / 2; }
+  #desktopBox button { flex: 1 1 auto; }
+}
+@media (max-width: 680px) {
+  #desktopBadge { text-align: start; }
+  #desktopBox button { width: 100%; }
+}
+@media (forced-colors: active) {
+  #desktopBox button:focus-visible { outline-color: Highlight; }
+}

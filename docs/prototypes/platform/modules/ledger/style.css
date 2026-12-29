@@ -1,0 +1,79 @@
+[data-module="ledger"] .lg-main {font-variant-numeric:tabular-nums;gap:20px}
+[data-module="ledger"] .lg-head,
+[data-module="ledger"] .lg-count {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+[data-module="ledger"] .lg-head input {margin-left:6px}
+[data-module="ledger"] .lg-metrics,
+[data-module="ledger"] .lg-month dl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
+[data-module="ledger"] .lg-metrics {padding:18px 0;border-block:1px solid var(--line)}
+[data-module="ledger"] dt {font-size:.89rem;color:var(--muted)}
+[data-module="ledger"] dd {margin:4px 0 0}
+[data-module="ledger"] .lg-metrics dd {font:normal clamp(1.6rem,2.7vw,2.5rem)/1.13 var(--serif);letter-spacing:-.03em}
+[data-module="ledger"] .lg-ok,
+[data-module="ledger"] .lg-metrics div:first-child dd {color:var(--good)}
+[data-module="ledger"] [role="alert"],
+[data-module="ledger"] .lg-bad {color:var(--bad)}
+[data-module="ledger"] .lg-layout {display:grid;grid-template-columns:minmax(215px,27%) minmax(0,1fr);gap:clamp(18px,3vw,42px);align-items:start}
+[data-module="ledger"] .lg-family {max-width:740px}
+[data-module="ledger"] .lg-roster {display:grid;grid-template-columns:minmax(0,1fr)}
+[data-module="ledger"] .lg-count span {font-size:.87rem}
+[data-module="ledger"] .lg-roster .lg-count {padding:8px 0 12px}
+[data-module="ledger"] .lg-roster .lg-count span {color:var(--muted)}
+[data-module="ledger"] .lg-roster button {border-radius:0;border:0;border-top:1px solid var(--line);display:grid;gap:4px;text-align:left;padding:14px;background:transparent;font-weight:500}
+[data-module="ledger"] .lg-roster button:last-child {border-bottom:1px solid var(--line)}
+[data-module="ledger"] .lg-roster [aria-pressed="true"] {background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+[data-module="ledger"] .lg-roster span {display:flex;justify-content:space-between;gap:6px;font-weight:650;align-items:baseline}
+[data-module="ledger"] .lg-roster small:not(.lg-bad),
+[data-module="ledger"] .lg-line small {font-weight:400;color:var(--muted)}
+[data-module="ledger"] .lg-roster b {font-weight:500;font-size:1rem}
+[data-module="ledger"] .lg-summary {padding-top:6px}
+[data-module="ledger"] .lg-summary h2 {font:normal clamp(2rem,3.3vw,3rem)/1.1 var(--serif);letter-spacing:-.04em;margin:0 0 10px}
+[data-module="ledger"] .lg-summary p {margin:4px 0}
+[data-module="ledger"] .lg-month {padding:14px 16px;background:var(--paper);border-block:1px solid var(--line)}
+[data-module="ledger"] .lg-month b:first-letter {text-transform:uppercase}
+[data-module="ledger"] .lg-month dl {padding:10px 0}
+[data-module="ledger"] .lg-month dd {font:600 1rem var(--mono)}
+[data-module="ledger"] .lg-history h3 {margin:0}
+[data-module="ledger"] .lg-history .lg-count {min-height:44px}
+[data-module="ledger"] .lg-line {display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+[data-module="ledger"] .lg-line time {font:14px var(--mono);color:var(--muted)}
+[data-module="ledger"] .lg-line small {display:block}
+[data-module="ledger"] .lg-family .lg-line {grid-template-columns:auto 1fr auto}
+[data-module="ledger"] .lg-audit {border-block:1px solid var(--line);font-size:.94rem}
+[data-module="ledger"] summary {cursor:pointer;color:var(--accent);padding:10px 0}
+[data-module="ledger"] .lg-audit div {border-top:1px solid var(--line);padding:10px 0}
+[data-module="ledger"] .lg-audit p {margin:3px 0}
+[data-module="ledger"] .lg-note {margin:0;font-size:.86rem;color:var(--muted)}
+[data-module="ledger"] form {border-left:3px solid var(--accent);background:var(--paper);padding:clamp(12px,2vw,20px)}
+[data-module="ledger"] form :is(h3,p) {margin:0}
+[data-module="ledger"] .lg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;border:0;padding:0;min-width:0}
+[data-module="ledger"] form label {display:grid;min-width:0;gap:5px;font-size:.93rem}
+[data-module="ledger"] form input {min-width:0}
+[data-module="ledger"] form .lg-void {display:flex;align-items:center;gap:8px}
+[data-module="ledger"] [data-delta] {padding:10px 14px;background:var(--tint)}
+[data-module="ledger"] [data-remote] {color:var(--warm)}
+[data-module="ledger"] output span {display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+[data-module="ledger"] output strong {display:block;color:var(--accent);margin-top:6px}
+[data-module="ledger"] :is([role="alert"],[role="status"],[data-form]):empty {display:none}
+@media(max-width:1040px) {
+  [data-module="ledger"] .lg-metrics,
+  [data-module="ledger"] .lg-month dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-module="ledger"] .lg-line {grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  [data-module="ledger"] .lg-line strong {grid-area:1/2;text-align:right}
+  [data-module="ledger"] .lg-family .lg-line {grid-template-columns:minmax(0,1fr) auto}
+}
+@media(max-width:760px) {
+  [data-module="ledger"] .lg-layout {grid-template-columns:minmax(0,1fr)}
+  [data-module="ledger"] .lg-roster button {grid-template-columns:1fr 1fr;column-gap:12px;padding:10px}
+  [data-module="ledger"] .lg-roster b {text-align:right;font-size:.92rem}
+  [data-module="ledger"] .lg-roster button>small {grid-column:1/-1}
+  [data-module="ledger"] .lg-actions {gap:6px}
+  [data-module="ledger"] .lg-actions button {padding:9px}
+}
+@media(max-width:540px) {
+  [data-module="ledger"] .lg-fields {grid-template-columns:minmax(0,1fr)}
+  [data-module="ledger"] .lg-line span {grid-column:1/-1}
+  [data-module="ledger"] .lg-line button {justify-self:start;padding-left:0}
+  [data-module="ledger"] .lg-head input {display:block;margin:5px 0}
+  [data-module="ledger"] .lg-head :is(label,input,button) {width:100%}
+  [data-module="ledger"] .lg-metrics {gap:10px}
+}

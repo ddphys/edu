@@ -1,0 +1,86 @@
+[
+ [
+  "sheets",
+  "Листы класса",
+  "5–8,13",
+  "Live physics graph-paper notebook. Pen, eraser, undo, clear, graph background, typed answers, help flag, autosave ink. Teacher grid of all sheets, open any, red overlay synced across tabs, show to class anonymously. Timings and attempts."
+ ],
+ [
+  "steps",
+  "Решение по строкам",
+  "9,19",
+  "Physics algebra steps notebook. Multiple lines, copy last line, robust equivalent transition checks within declared domain, first wrong step and targeted hint, numeric keyboard incl fractions/powers/roots, guided to independent, teacher can view work. No eval."
+ ],
+ [
+  "space",
+  "Физика в 3D",
+  "10–11",
+  "Interactive draggable rotatable 3D cube and prism. Learner constructs section from points, checks, receives hint. Physics application e.g. cross section and pressure. Teacher sees saved construction. Original SVG/canvas."
+ ],
+ [
+  "study",
+  "Материалы и повторение",
+  "18,24",
+  "Topic hub, short original physics notes and references, flashcards with confidence and real spaced due dates, error warm-up queue drawing on shared results, targeted retries. Teacher adds cards."
+ ],
+ [
+  "exam",
+  "Диагностика и пробник",
+  "19,20,26",
+  "Physics diagnostics, numbered training, exam timer persistent across reload, answer grid, autosave, finish, second part photo handoff or display and manual scoring, mistakes and personalised plan. Use original local physics examples, no false official alignment."
+ ],
+ [
+  "skills",
+  "Карта навыков",
+  "20–21,25,26",
+  "25-cell physics skill map (illustrative, not official numbering), group heatmap with accessible text, own results and group analysis from events, drilldown, teacher assigns targeted task, catch-up after absence, learner plan."
+ ],
+ [
+  "club",
+  "Сезон и награды",
+  "22–23,27,36",
+  "Season and leaderboard, badges, printable personal certificates, shareable local result card, physics weekly boss, five-lock interactive quest and unlockable city map. Separate example points only, never change XP."
+ ],
+ [
+  "family",
+  "Кабинет семьи",
+  "30,33,35",
+  "Parent/teacher weekly and monthly report incl attendance, progress, homework, downloadable/printable, parent consent with withdrawal and polls, link to payment status. Only linked child."
+ ],
+ [
+  "ledger",
+  "Учёт занятий",
+  "31,33,36",
+  "Local lesson fee ledger, charges, payments, debt, due dates, reconciliation, correction and owner-only spreadsheet export, limited parent view; preview recurring fees locally without payment or network."
+ ],
+ [
+  "office",
+  "Ученики и расписание",
+  "2–4,25–26,33",
+  "Teacher manages students/groups incl import/export basic CSV, invite codes local demo redemption, lessons schedule fortnight, reschedule or cancel, attendance, lesson recordings URL, missed lessons, book free consultation slots once."
+ ],
+ [
+  "inbox",
+  "Помощь и сообщения",
+  "3–4,17,32–34,36",
+  "Local inbox and FAQ, grade appeal/chat tied to task, reply as teacher/assigned assistant, handoff to teacher, announcements, due reminders, quiet hours, local templates like Telegram preview incl absence action. No real send."
+ ],
+ [
+  "desk",
+  "Дела и помощники",
+  "32–33,36",
+  "Tutor daily workbench, family contact stages and followups, post-trial plan notes and draft templates, assistant assignments, deadlines and checkoff with teacher verification, audit and overdue flags."
+ ],
+ [
+  "lab",
+  "Открытые тренажёры",
+  "28–29",
+  "Local physics lab library, meaningful interactive graphical parameter trainers with 43 distinct playable scenarios across topics, 10-question assessment, progress, local example score calculator, reference formulas, topic filters. No external links or claims of official grading."
+ ],
+ [
+  "work",
+  "Задания и проверка",
+  "15–17,24,33",
+  "Assign physics homework to a group with deadline, auto-answer checks, guided hint, worked solution, photo upload, pen/arrow/text marks, canned feedback, manual score, return and resubmit, grade history, links to appeal. Reuse existing demo tasks, answers and XP rules from D:/Codex-work/DDPHYS-Homework/docs/prototypes/homework-design/work/{physics/data.js,core.js}; inspect ../work/core.js too. No invented XP."
+ ]
+]
