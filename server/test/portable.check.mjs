@@ -105,6 +105,7 @@ try {
   await writeFile(join(folder,'copy.part'),'keep')
   for(let i=0;i<14;i++){
     await pool.query("UPDATE users SET name=$1 WHERE login='school_teacher'",['Teacher '+i])
+    await pool.query('UPDATE task_state SET updated_at=now()')
     await writeArchive(root,pool)
   }
   const list=await copies(root)
@@ -112,12 +113,63 @@ try {
   for(const file of list)await verifyArchive(root,file)
   assert((await readdir(folder)).includes('manual.txt'))
   assert((await readdir(folder)).includes('copy.part'))
-  const damaged=join(folder,list[0])
+  console.log('Concurrent snapshot stable, 12 authenticated copies kept, manual and partial files untouched')
+
+  // A clock rollback sorts this new, otherwise redundant file behind all 12.
+  const now=Date.now
+  try{
+    Date.now=()=>Number(list.at(-1).split('-')[1])-1
+    const published=await writeArchive(root,pool,{force:true})
+    assert.equal(JSON.parse(await readFile(join(root,'last.json'),'utf8')).name,published.name)
+    assert.equal((await copies(root)).at(-1),published.name)
+    await verifyArchive(root,published.name)
+  }finally{Date.now=now}
+  console.log('Clock rollback kept the just-published archive available through last.json')
+
+  // Keep row counts, photo sizes, total grades, mark counts and total XP unchanged.
+  // Each generation loses exactly one kind of evidence from its predecessor.
+  const before=digest(await snapshot(pool))
+  const {work}=expected
+  const protectedCopies=[list[0]]
+  async function replace(sql,params,rows=1){
+    assert.equal((await pool.query(sql,params)).rowCount,rows)
+    protectedCopies.unshift((await writeArchive(root,pool,{retain:false})).name)
+  }
+  await replace('UPDATE homework_submissions SET id=DEFAULT WHERE id=$1',[work[2].id])
+  assert.equal(work[0].bytes.length,work[2].bytes.length)
+  await replace('UPDATE attachments SET data=$1 WHERE id=$2',[work[2].bytes,work[0].attachmentId])
+  await replace('UPDATE homework_reviews SET score=max_score-score WHERE submission_id IN ($1,$2)',
+    [work[1].id,work[4].id],2)
+  await replace("UPDATE homework_reviews SET marks=jsonb_set(marks,'{0,x}','0.5') WHERE submission_id=$1",
+    [work[0].id])
+  const swap=await pool.query(`UPDATE task_state SET state=jsonb_set(state,'{xp}',to_jsonb(31-xp))
+    WHERE course_id='demo' AND task_id='tower' AND user_id IN ($1,$2) RETURNING xp`,
+    [work[0].studentId,work[2].studentId])
+  assert.deepEqual(swap.rows.map(r=>r.xp).sort(),[11,20])
+  // Alternate two incomparable distributions. Both have 31 XP, neither restores
+  // the original [11,20]. Only the first two A/B duplicates age past the 12.
+  for(let i=0;i<14;i++){
+    if(i>0)await pool.query(`UPDATE task_state SET state=jsonb_set(state,'{xp}',to_jsonb(
+      CASE WHEN user_id=$1 THEN $3::int ELSE $4::int END))
+      WHERE course_id='demo' AND task_id='tower' AND user_id IN ($1,$2)`,
+      [work[0].studentId,work[2].studentId,...(i%2?[19,12]:[20,11])])
+    await writeArchive(root,pool,{retain:i===13})
+  }
+  const retained=await copies(root)
+  assert.deepEqual(retained.slice(12),protectedCopies)
+  assert.equal((await writeArchive(root,pool)).name,retained[0])
+  restore=createDb(await create())
+  await readArchive(root,protectedCopies.at(-1),restore)
+  assert.equal(digest(await snapshot(restore)),before)
+  await restore.end()
+  restore=null
+  console.log('Restored same-count submission, photo, score, mark and XP history without extra alternating XP copies')
+  const damaged=join(folder,retained[0])
   await writeFile(damaged,'truncated')
   await writeArchive(root,pool,{force:true})
-  assert.equal((await copies(root)).length,13)
-  await verifyArchive(root,list.at(-1))
-  console.log('Concurrent snapshot stable, 12 authenticated copies kept, retention paused on damage, manual and partial files untouched')
+  assert.equal((await copies(root)).length,retained.length+1)
+  await verifyArchive(root,retained.at(-1))
+  console.log('Retention paused on damage')
   await server.close()
   server=await startClassroom({databaseUrl:dest,port:fixturePort(),afterRestore:true})
   await verifySchool(server,expected)

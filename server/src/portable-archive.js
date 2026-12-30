@@ -80,16 +80,16 @@ async function withArchive(root,name,fn) {
   await safe(file)
   const fd=await open(file,'r')
   try {
-    await authenticate(fd,key,name)
-    return await fn(fd,key)
+    const fingerprint=await authenticate(fd,key,name)
+    return await fn(fd,key,fingerprint)
   } finally {await fd.close()}
 }
 
 async function verifyArchive(root,name) {
   return withArchive(root,name,async()=>({name,created:timeOf(name)}))
 }
-async function readArchive(root,name,pool) {
-  return withArchive(root,name,async(fd,key)=>{
+async function readPayload(root,name,consume) {
+  return withArchive(root,name,async(fd,key,fingerprint)=>{
     // No row goes to PostgreSQL until the complete file has authenticated.
     // Authenticate again while reading the same descriptor before committing.
     let report
@@ -98,20 +98,87 @@ async function readArchive(root,name,pool) {
         let line=''
         const decoder=new StringDecoder('utf8')
         for await(const block of source){
-          line+=decoder.write(block)
-          let pos
-          while((pos=line.indexOf('\n'))>=0){
-            yield line.slice(0,pos)
-            line=line.slice(pos+1)
+          // Scan each chunk once, including for multi-megabyte photo rows.
+          const chunk=decoder.write(block)
+          let start=0,pos
+          while((pos=chunk.indexOf('\n',start))>=0){
+            yield line+chunk.slice(start,pos)
+            line=''
+            start=pos+1
           }
+          line+=chunk.slice(start)
           requireOk(line.length<=32*1024*1024)
         }
         requireOk(!line && !decoder.end())
       }
-      report=await restoreRows(pool,lines())
+      report=await consume(lines(),fingerprint)
     })
     return report
   })
+}
+function readArchive(root,name,pool) {
+  return readPayload(root,name,lines=>restoreRows(pool,lines))
+}
+
+// Keep the v1 envelope unchanged. Only row digests and earned XP survive the scan.
+const protectedRows=['attachments','homework_submissions','homework_reviews']
+// Cache only digests, keyed by authenticated content, never by a filename.
+const signatures=new Map()
+function evidenceSignature(records,credits) {
+  const hash=sha()
+  for(const record of [...records].sort())hash.update(record)
+  hash.update('\n')
+  for(const key of [...credits.keys()].sort()){
+    hash.update(key).update(':').update(String(credits.get(key))).update('\n')
+  }
+  return hash.digest('hex')
+}
+async function evidence(lines,fingerprint) {
+  const hash=sha(), records=new Set(), credits=new Map()
+  async function read(){
+    const {value,done}=await lines.next()
+    requireOk(!done)
+    hash.update(value).update('\n')
+    return value
+  }
+  const {version,tables}=JSON.parse(await read())
+  requireOk(version===1 && Array.isArray(tables) && new Set(tables).size===tables.length &&
+    [...protectedRows,'task_state'].every(table=>tables.includes(table)))
+  for(const table of tables){
+    let count=0
+    while(true){
+      const line=await read()
+      if(!line.startsWith('{"row":{')){
+        requireOk(line===JSON.stringify({table,count}))
+        break
+      }
+      requireOk(line.endsWith('}}'))
+      count++
+      if(protectedRows.includes(table)){
+        // PostgreSQL's exact row binds the identities, photo bytes, grades and marks.
+        records.add(sha().update(table).update(line).digest('base64'))
+      }else if(table==='task_state'){
+        // PostgreSQL bigint IDs can exceed Number.MAX_SAFE_INTEGER.
+        const {row}=JSON.parse(line,(key,value,context)=>key==='user_id'?context.source:value)
+        const {user_id,course_id,task_id,xp}=row
+        requireOk(typeof user_id==='string' && typeof course_id==='string' &&
+          typeof task_id==='string' && (xp===null || Number.isInteger(xp)))
+        if(xp>0)credits.set(JSON.stringify([user_id,course_id,task_id]),xp)
+      }
+    }
+  }
+  requireOk((await lines.next()).value===JSON.stringify({sha256:hash.digest('hex')}) &&
+    (await lines.next()).done)
+  const signature=evidenceSignature(records,credits)
+  signatures.set(fingerprint,signature)
+  if(signatures.size>64)signatures.delete(signatures.keys().next().value)
+  return {records,credits,signature}
+}
+
+function covers(newer,older) {
+  for(const digest of older.records)if(!newer.records.has(digest))return false
+  for(const [task,xp] of older.credits)if((newer.credits.get(task)??0)<xp)return false
+  return true
 }
 
 async function persist(file,data) {
@@ -119,27 +186,57 @@ async function persist(file,data) {
   await writeFile(tmp,JSON.stringify(data)+'\n',{flag:'wx',mode:0o600})
   await rename(tmp,file)
 }
-async function prune(root,retain) {
+async function prune(root,retain,published) {
   if(retain===false)return
   // Only generated, authenticated snapshots are eligible. Leave foreign files alone.
   const list=await copies(root)
   if(list.length<=12)return
-  // A broken recent generation must never displace a recoverable older copy.
-  try {
-    for (const name of list) await verifyArchive(root,name)
-  } catch { return }
   const days=new Set()
-  for(let i=0;i<list.length;i++){
-    const name=list[i],day=timeOf(name).slice(0,10)
+  const keep=list.map((name,i)=>{
+    const day=timeOf(name).slice(0,10)
     const first=!days.has(day)
     days.add(day)
-    if(i<12 || first && days.size<=7)continue
+    // The clock can roll back. last.json must still point at a retained file.
+    return name===published || i<12 || first && days.size<=7
+  })
+  // One newer retained snapshot must cover the entire candidate. Never combine
+  // fragments from separate backups. Finish all checks before the first unlink.
+  const remove=[], known=new Set(), deferred=new Map()
+  async function duplicate(signature){
+    // Only expand other retained versions on a mismatch. This also bounds
+    // repeated A/B reversions when neither version covers the other.
+    for(const [fingerprint,name] of deferred){
+      if(known.has(signature))break
+      known.add(signatures.get(fingerprint)??(await readPayload(root,name,evidence)).signature)
+      deferred.delete(fingerprint)
+    }
+    return known.has(signature)
+  }
+  try {
+    let newer
+    for(const [i,name] of list.entries()){
+      // Expand the retained version immediately before each run of candidates.
+      if(keep[i] && keep[i+1]!==false){
+        const fingerprint=await withArchive(root,name,(_fd,_key,hash)=>hash)
+        deferred.set(fingerprint,name)
+        continue
+      }
+      const current=await readPayload(root,name,evidence)
+      if(!keep[i] && (covers(newer,current) || await duplicate(current.signature))){
+        remove.push(name)
+      }else{
+        newer=current
+        known.add(current.signature)
+      }
+    }
+  } catch { return }
+  for(const name of remove){
     const file=join(root,'archives',name)
     try {
       await verifyArchive(root,name)
       await safe(file)
       await unlink(file)
-    } catch { /* Preserve unreadable evidence. */ }
+    } catch { return }
   }
 }
 async function writeArchive(root,pool,{retain=true,force=false}={}) {
@@ -201,7 +298,7 @@ async function writeArchive(root,pool,{retain=true,force=false}={}) {
     await rename(temp,file)
     const result={name,created:timeOf(name),verified:new Date().toISOString(),fingerprint}
     await persist(last,result)
-    await prune(root,retain)
+    await prune(root,retain,name)
     return result
   }finally{
     if(owned) await lock.query('SELECT pg_advisory_unlock(727299)').catch(()=>{})

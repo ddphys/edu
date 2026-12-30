@@ -1,5 +1,11 @@
 # Local recovery on Windows x64
 
+## Windows status page
+
+Use the matching `proto/platform` installer. Its refresh action installs the collector and both `health.cjs` and `health.css` alongside the scheduled worker. After each run open `Состояние копий.html` in the private standby directory. The file is self-contained and contains only a summary. Refresh reads the latest page without starting a backup. Each status expires after 25 minutes, even when the page stays open. The 5 GiB alert is an early warning. The two stores keep independent write reserves.
+
+The normal retention window is a minimum. Before removing an older PostgreSQL archive, at least one retained later generation must still contain its submissions, attachments and reviews and at least as much positive XP per learner, course and task. Equivalent repeated histories can rotate out. A clock rollback cannot remove the just-published generation. This guard does not preserve every historical change in other tables. Keep an independent copy off this PC.
+
 These scripts target the pilot's fixed directory layout. Install the scripts outside the checkout. Keep classroom data, logs, passwords and backups out of version control. Use a trusted Windows account and fictional work.
 
 | Directory | Contents |

@@ -1,5 +1,11 @@
 # Local classroom verification
 
+## 2026-12-29 · preservation and monitoring
+
+On a disposable PostgreSQL cluster, `npm run classroom:portable --prefix server` restored the original database after substitutions of submissions, image data, grades, annotations and per-task XP with unchanged totals. The fixture also exercises clock rollback, repeated alternating XP allocations, corrupted archives and a complete digest comparison. The reader remains compatible with v1. Retention can exceed the ordinary 12 recent versions and seven daily slots.
+
+The installed task rechecked both stores after the owner allowed the browser to stage work. The Windows HTML report is generated locally after each run. Run `node --test server/test/health.check.cjs` for state and timestamp checks and `node server/test/health-browser.check.cjs` for six synthetic reports at two widths in both themes. Switch the latter test to the installed Playwright and Chrome on Windows. It never reads a real archive. A fresh report confirms the archived data was readable. It cannot detect edits still confined to a browser profile.
+
 ## 2026-12-29 · independent Windows checkpoints
 
 The installed limited-user task completed a manual trigger and automatic timer runs with the website off. The worker produced a new encrypted C generation from the stopped D classroom, verified it and left the database stopped. A later idle pass rechecked existing copies. The separate modules source correctly reported waiting before its first browser grant. Actual reboot and account recreation remain untested.

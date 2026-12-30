@@ -19,7 +19,7 @@ function Assert-FixedFolder([string]$Path) {
 }
 function Publish-Report([string]$Path,$Body) {
     $tmp=$Path+'.'+[Guid]::NewGuid().ToString('N')+'.partial'
-    [IO.File]::WriteAllText($tmp,($Body|ConvertTo-Json -Compress),[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText($tmp,($Body|ConvertTo-Json -Depth 5 -Compress),[Text.UTF8Encoding]::new($false))
     [IO.File]::Move($tmp,$Path,$true)
 }
 function Save-Database {
@@ -67,12 +67,20 @@ function Invoke-Standby {
             Assert-FixedFolder $kit
             $json=& $node "$PSScriptRoot\collect.cjs"
             if ($LASTEXITCODE) { throw 'Проверьте копии модулей' }
-            $status.modules=$json|ConvertFrom-Json
+            $status.modules=$json|ConvertFrom-Json -AsHashtable -Depth 5
+            if ($status.modules.state -cnotin 'waiting','created','verified','degraded','failed' -or !$status.modules.checked) {
+                throw 'Нет результата проверки модулей'
+            }
         } catch { $status.modules=@{state='failed'} }
         try { $status.postgres=Save-Database } catch { $status.postgres=@{state='failed'} }
     } finally {
+        try { $status.freeBytes=[IO.DriveInfo]::new('C').AvailableFreeSpace } catch {}
         $status.finished=[DateTime]::UtcNow.ToString('o')
         Publish-Report "$PSScriptRoot\status.json" $status
+        # Publish the offline page after both independent jobs. A display failure
+        # cannot prevent the backups or replace a failed result with a success.
+        & $node "$PSScriptRoot\health.cjs"
+        if ($LASTEXITCODE) { throw 'Не обновлена страница состояния копий.' }
     }
     if ($status.postgres.state -eq 'failed' -or $status.modules.state -in 'failed','degraded') { throw 'Посмотрите отчёт фонового копирования.' }
 }
