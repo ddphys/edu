@@ -1,0 +1,96 @@
+.rm-case {
+  --cs-desk:#244943; --cs-leaf:#fffaf0; --cs-manila:#d5aa68; --cs-yellow:#ffe394; --cs-blue:#c9e1e6;
+  --cs-text:#202a2b; --cs-red:#a5261d; --cs-shadow:0 3px 3px #0b161939, 2px 12px 18px #061e2055;
+  min-height:calc(100dvh - 48px); color:#fff9ea; padding:clamp(18px,3vw,48px) 5% 70px;
+  background:radial-gradient(ellipse at 27% 10%,#f4f5ad12,transparent 72%),radial-gradient(#0003 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(112deg,transparent 40%,#0003),var(--cs-desk)
+}
+html[data-theme=dark] .rm-case {
+  --cs-desk:#102222; --cs-leaf:#262d30; --cs-manila:#745b41; --cs-yellow:#514528;
+  --cs-blue:#25444e; --cs-text:#fff6df; --cs-red:#ffa592
+}
+.rm-case .cs-desk {max-width:1210px;margin:auto}
+.rm-case .cs-shortcut {display:none}
+.rm-case .cs-work .primary:focus-visible {outline-color:var(--blue)}
+.rm-case .cs-heading,.rm-case .cs-meta,.rm-case .cs-id,.rm-case .cs-tabs,.rm-case .cs-clue,.rm-case .cs-open {display:flex;align-items:center;gap:16px}
+.rm-case .cs-heading,.rm-case .cs-id,.rm-case .cs-open {justify-content:space-between}
+.rm-case .cs-heading {margin-bottom:26px}
+.rm-case .cs-heading h1 {font:normal clamp(31px,3.6vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin-top:7px;text-wrap:balance}
+.rm-case .cs-tag,.rm-case .cs-id,.rm-case .cs-field span,.rm-case .cs-tabs,.rm-case dt {font:700 13px/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:.09em}
+.rm-case .cs-heading .cs-tag,.rm-case .cs-back {color:#ffe29e}
+.rm-case .cs-meta {flex:none;flex-direction:column;align-items:end;gap:6px;font-size:14px}
+.rm-case :is(.cs-meta button,.cs-edit,.cs-back) {text-decoration:underline;text-underline-offset:5px;min-height:36px;font-weight:600}
+.rm-case .cs-tabs {gap:5px;flex-wrap:wrap;margin-bottom:24px}
+.rm-case .cs-tabs span {margin-right:10px}
+.rm-case .cs-tabs button {min-width:49px;min-height:42px;padding:6px 11px;background:#122f2ddb;border:1px solid #fef1ca59;border-radius:5px 5px 0 0;box-shadow:0 3px 0 #0b2424}
+.rm-case .cs-tabs button[aria-current] {background:#ffe0a0;color:#292c2a;box-shadow:0 3px 0 #cc9955}
+.rm-case button:hover {text-decoration:underline;text-underline-offset:4px}
+.rm-case :is(button,input,textarea):focus-visible {outline:3px solid currentColor;outline-offset:3px}
+.rm-case .cs-board,.rm-case .cs-spread {position:relative;display:grid;grid-template-columns:minmax(0,1.58fr) clamp(68px,9vw,132px) minmax(310px,1fr);align-items:start;color:var(--cs-text)}
+.rm-case .cs-folder,.rm-case .cs-spread {background:linear-gradient(94deg,#0001,transparent 13%),var(--cs-manila);padding:20px 22px 27px 28px;border-radius:4px 12px 12px 4px;box-shadow:var(--cs-shadow);position:relative}
+.rm-case .cs-folder:before {content:"";position:absolute;inset:0 auto 0 10px;width:4px;border-inline:1px solid #40250542}
+.rm-case .cs-sheet,.rm-case .cs-work {padding:clamp(22px,2.5vw,42px);min-width:0;background:var(--cs-leaf);box-shadow:1px 2px 5px #37210754,4px 5px var(--cs-leaf),5px 7px 3px #4530154a}
+.rm-case .cs-sheet {min-height:445px;display:flex;flex-direction:column}
+.rm-case .cs-id {padding-bottom:17px;margin-bottom:24px;border-bottom:3px double currentColor;flex-wrap:wrap;gap:8px}
+.rm-case .cs-stamp {display:inline-block;color:var(--cs-red);border:2px solid;padding:4px 9px;transform:rotate(-4deg);font:700 13px/1.3 monospace;text-transform:uppercase;letter-spacing:.08em}
+.rm-case .cs-sheet h2,.rm-case .problemhead h2,.rm-case .cs-annotation h2 {font:700 clamp(26px,2.6vw,42px)/1.15 Georgia,serif;letter-spacing:-.035em}
+.rm-case .cs-sheet .prompt {margin:18px 0 36px}
+.rm-case .rich {max-width:100%;overflow-x:auto}
+.rm-case .cs-clue {margin-top:auto;border-top:1px dashed currentColor;padding-top:17px}
+.rm-case .cs-print {width:74px;transform:rotate(-12deg);opacity:.72}
+.rm-case .cs-field {display:block;flex:1;min-width:0}
+.rm-case .cs-field input[type=text],.rm-case .cs-blue textarea {display:block;background:transparent;border:0;border-radius:0;border-bottom:1px solid currentColor;width:100%;padding:6px 0;font:italic 19px/1.5 Georgia,serif;color:inherit}
+.rm-case .cs-field input::placeholder,.rm-case .cs-blue textarea::placeholder {color:inherit;opacity:.7}
+.rm-case .cs-notes {grid-column:3;display:grid;gap:28px;padding-top:44px}
+.rm-case .cs-yellow,.rm-case .cs-blue,.rm-case .cs-annotation {position:relative;padding:30px;background:var(--cs-yellow);box-shadow:var(--cs-shadow)}
+.rm-case .cs-yellow {transform:rotate(1.6deg);padding-left:40px}
+.rm-case .cs-question {position:absolute;right:18px;top:-28px;font:italic 700 84px/1 Georgia,serif;color:var(--cs-red);transform:rotate(11deg)}
+.rm-case [data-case-link] {min-height:44px;color:var(--cs-red);font-weight:700;margin-top:14px;display:flex;align-items:center;gap:10px;text-align:left}
+.rm-case [data-case-link]:before {content:"";border:3px solid;border-radius:50%;width:16px;height:16px;flex:none;box-shadow:inset 0 0 0 3px var(--cs-yellow)}
+.rm-case .is-linked [data-case-link]:before {background:currentColor}
+.rm-case .cs-blue {background:var(--cs-blue);transform:rotate(-1.5deg)}
+.rm-case .cs-blue:before,.rm-case .cs-annotation:before {content:"";position:absolute;top:-10px;left:35%;width:30%;height:24px;background:#efdfb7ad;transform:rotate(4deg);box-shadow:0 1px 1px #0001}
+.rm-case .cs-blue textarea {resize:vertical;line-height:30px;background:repeating-linear-gradient(transparent 0 29px,#68869573 29px 30px);border:none;margin-top:9px;padding:0}
+.rm-case .cs-open {background:#ae2b20;color:white;padding:14px 24px;min-height:60px;font-weight:650;font-size:18px;box-shadow:0 4px #6a1915,var(--cs-shadow);border-radius:4px}
+.rm-case .cs-open span {font:28px/1 Georgia,serif}
+.rm-case .cs-bridge {height:4px;margin-inline:-15px;top:108px;transform:rotate(13deg);position:relative;z-index:1;pointer-events:none}
+.rm-case .cs-bridge:before,.rm-case .cs-bridge:after {content:"";width:18px;height:18px;position:absolute;top:-8px;border-radius:50%;background:radial-gradient(circle at 34% 29%,#ffd3ad,#de3023 30%,#7e0c05 72%);box-shadow:1px 2px 2px #361504a1,4px 6px 4px #0004}
+.rm-case .cs-bridge:after {right:0}
+.rm-case .cs-bridge i {position:absolute;inset:0 8px;border-top:2px dashed #ff9183}
+.rm-case .is-linked .cs-bridge i {border:none;background:#ff3c30;box-shadow:0 1px #741312,1px 4px 3px #0006}
+.rm-case .cs-spread {grid-template-columns:minmax(0,2.5fr) minmax(270px,1fr);gap:32px}
+.rm-case .cs-work {color:var(--ink);background:var(--paper)}
+.rm-case .cs-work :is(.help,.gethint,.problemhead,.verdict){flex-wrap:wrap}
+.rm-case .cs-work .problemhead>span {white-space:normal}
+.rm-case .cs-work .submit {background:#a4261d}
+.rm-case .cs-annotation {margin-top:14px;transform:rotate(.8deg);min-width:0}
+.rm-case .cs-annotation h2 {margin-top:20px;font-size:26px}
+.rm-case dd {margin:4px 0 17px;font:italic 19px/1.5 Georgia,serif;white-space:pre-wrap}
+.rm-case .cs-mark {color:var(--cs-red);font-size:14px;margin-bottom:12px}
+.rm-case .cs-check {border:0;margin:12px 0;padding:0;min-width:0}
+.rm-case .cs-check legend {font-weight:700}
+.rm-case .cs-check label {display:block;padding:8px 0;cursor:pointer}
+@media(max-width:850px) {
+ .rm-case {padding:20px 16px 50px}
+ .rm-case .cs-board,.rm-case .cs-spread {display:block}
+ .rm-case .cs-heading {display:block;margin-bottom:15px}
+ .rm-case .cs-meta {flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
+ .rm-case .cs-tabs {margin-bottom:10px}
+ .rm-case .cs-shortcut {display:block;min-height:44px;margin:0 0 8px auto;color:#ffe29e;text-decoration:underline;text-underline-offset:4px}
+ .rm-case .cs-tabs button {min-width:42px;padding:5px 8px}
+ .rm-case .cs-sheet {min-height:0}
+ .rm-case .cs-folder,.rm-case .cs-spread {padding:10px 12px 16px 14px}
+ .rm-case .cs-folder:before {left:5px;width:2px}
+ .rm-case .cs-sheet,.rm-case .cs-work {padding:20px 15px}
+ .rm-case .cs-id {font-size:12px;margin-bottom:16px}
+ .rm-case .cs-print {width:44px}
+ .rm-case .cs-clue {gap:10px}
+ .rm-case .cs-field input[type=text] {font-size:17px}
+ .rm-case .cs-sheet .prompt {margin:12px 0 22px}
+ .rm-case .cs-bridge {position:absolute;top:auto;left:22%;width:82px;margin:18px 0 0 -41px;transform:rotate(77deg)}
+ .rm-case .cs-notes {padding:40px 4px 0;gap:24px}
+ .rm-case .cs-yellow,.rm-case .cs-blue,.rm-case .cs-annotation {padding:24px 22px 16px}
+ .rm-case .cs-annotation {margin-top:28px}
+ .rm-case .cs-open {padding-inline:17px}
+ .rm-case .cs-work .response>* {min-width:0;max-width:100%}
+ .rm-case .cs-work .help {gap:4px 10px}
+}

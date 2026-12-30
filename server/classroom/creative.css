@@ -1,0 +1,49 @@
+.style-dial{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.style-dial button{min-height:36px;padding:6px 12px;border-radius:30px;font-weight:550}
+.style-dial [aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.studio-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 17px}
+.studio-strip .links{display:flex;gap:16px;flex-wrap:wrap}
+.expo{margin-block:0 28px}
+.expo-top{display:flex;justify-content:space-between;gap:22px;border-bottom:2px solid var(--ink);padding:4px 0 14px;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+.expo h1{font:800 clamp(44px,7vw,96px)/1 var(--cap);letter-spacing:-.06em;margin:26px 0 20px}
+.expo p{font-size:18px;max-width:56ch}
+.expo-grid{display:grid;grid-template-columns:1.6fr 1fr;margin:32px 0 0}
+.expo-grid button{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;padding:24px;gap:8px 12px;text-align:left;isolation:isolate;overflow:hidden}
+.expo-grid button strong{font:650 clamp(22px,3vw,38px)/1.2 var(--cap);letter-spacing:-.045em;grid-column:1/-1}
+.expo-grid button svg{grid-row:2;grid-column:1/-1;width:100%;height:230px;margin:6px 0;transition:transform 400ms}
+.expo-grid button:hover svg{transform:scale(1.075)}
+.expo-grid button span{font-weight:500;font-size:14px}
+.expo-lens{background:#102f3a;color:#70f5df}
+.expo-atlas{background:#f0c94f;color:#1c1a1a}
+.expo-grid button:focus-visible{outline-offset:-4px}
+.map-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.map-head h2{font:700 clamp(28px,4vw,48px)/1.1 var(--cap);letter-spacing:-.055em}
+.map-head span{color:var(--muted)}
+.map-plane{position:relative;aspect-ratio:1000/380;color:#f5f8ff;background:#19358b;margin:20px 0 10px}
+.map-plane svg{width:100%;height:100%;position:absolute;inset:0}
+.map-point{position:absolute;transform:translate(-50%,-50%);height:50px;width:50px;display:grid;place-items:center;color:#102042}
+.map-point span{border-radius:50%;background:#fff;display:grid;place-items:center;width:43px;height:43px;font-weight:650}
+.map-point.finished span{background:#8ff7cf}
+.map-point:hover span,.map-point:focus-visible span{background:#ffda64}
+.map-index{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.map-index button{border-bottom:1px solid var(--line);padding:14px 0;text-align:left;display:flex;gap:16px;font-weight:550;align-items:baseline}
+.map-index span{color:var(--blue);font-size:14px}
+.map-index .finished span{color:var(--good)}
+.map-index button:hover{color:var(--blue)}
+.t-map{margin-block:18px 28px}
+@keyframes drawcurve{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.map-path{animation:drawcurve .9s ease-out}}
+@media(max-width:740px){
+.expo-grid{grid-template-columns:1fr;margin-top:20px}
+.expo-grid button{padding:18px}
+.expo-grid button svg{height:140px;margin:0}
+.expo-grid button span,.map-head span{font-size:13px}
+.expo h1{font-size:clamp(25px,7.3vw,50px);line-height:1.1}
+.expo p{font-size:16px}.expo-top{font-size:10px}
+.style-dial{gap:1px;font-size:12px}.style-dial button{padding:6px 10px}
+.studio-strip{gap:4px 10px;margin-bottom:12px}
+.studio-strip .link{font-size:13px;min-height:36px}
+.map-index{grid-template-columns:1fr}
+.map-plane{aspect-ratio:1.7}.map-point{width:41px;height:41px}.map-point span{width:33px;height:33px;font-size:13px}
+.map-head{gap:6px}
+}

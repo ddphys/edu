@@ -6,6 +6,7 @@ import { LOGGED } from '../../../src/api/local.js'
 import { normalizeSettings } from '../../../src/api/settings.js'
 import { calcXp, fmtNumber } from '../../../src/lib.js'
 import { typeOf } from '../../../src/types/index.js'
+import { studentAssignment, queueSubmission } from '../assigned.js'
 import { isStaff } from '../auth.js'
 import { tx } from '../db.js'
 import { fail, int, isObject, str } from '../http.js'
@@ -91,17 +92,24 @@ export default async function studentRoutes(app) {
 
   // A change runs in one transaction with the user's row locked: two tabs, two devices or a
   // repeated request cannot award XP twice.
-  async function change(req, reply, fn) {
+  async function change(req, reply, fn, prepare) {
     const user = await app.ensureUser(req, reply)
     return tx(pool, async (db) => {
-      await db.query('SELECT 1 FROM users WHERE id = $1 FOR NO KEY UPDATE', [user.id])
+      const { rows: [account] } = await db.query('SELECT login, role, group_name FROM users WHERE id = $1 FOR NO KEY UPDATE', [user.id])
+      // Recheck access before replay. A student may have moved to another group.
+      const prepared = await prepare?.(db, account)
       const requestId = req.body?.requestId === undefined ? null : str(req.body.requestId, { max: 80, name: 'requestId' })
       if (requestId) {
         const { rows } = await db.query('SELECT response FROM requests WHERE user_id = $1 AND request_id = $2', [user.id, requestId])
-        if (rows.length) return { ...rows[0].response, now: Date.now() }
+        if (rows.length) {
+          const { _assignment, ...response } = rows[0].response
+          if (_assignment !== prepared?.key) fail(409, 'This request ID belongs to another action')
+          return { ...response, now: Date.now() }
+        }
       }
-      const response = await fn(db, user)
-      if (requestId) await db.query('INSERT INTO requests (user_id, request_id, response) VALUES ($1, $2, $3)', [user.id, requestId, JSON.stringify(response)])
+      const response = await fn(db, user, prepared)
+      if (requestId) await db.query('INSERT INTO requests (user_id, request_id, response) VALUES ($1, $2, $3)',
+        [user.id, requestId, JSON.stringify({ ...response, _assignment: prepared?.key })])
       return { ...response, now: Date.now() }
     })
   }
@@ -136,8 +144,14 @@ export default async function studentRoutes(app) {
 
   // Hints already taken; after completion also the solution and the answer
   app.post('/revealed', async (req) => {
-    const course = await content.course(str(req.body?.course, { name: 'course' }))
-    const ids = Array.isArray(req.body?.tasks) ? req.body.tasks.slice(0, 500) : []
+    const { assignmentId, course: courseId, tasks } = req.body ?? {}
+    const scoped = assignmentId !== undefined
+    const course = scoped
+      ? await studentAssignment(pool, req.user, assignmentId, courseId, true)
+      : await content.course(str(courseId, { name: 'course' }))
+    if (scoped && (!Array.isArray(tasks) || tasks.length > 500)) fail(400, 'Invalid task list')
+    const ids = Array.isArray(tasks) ? tasks.slice(0, 500) : []
+    if (scoped && !ids.every((id) => course.tasks.has(id))) fail(404, 'Assigned task not found')
     const out = {}
     if (!course) return out
     const { rows } = userId(req)
@@ -151,17 +165,39 @@ export default async function studentRoutes(app) {
   app.post('/task/:action', async (req, reply) => {
     const rule = Object.hasOwn(RULES, req.params.action) ? RULES[req.params.action] : fail(404, 'Не найдено')
     const input = cleanInput(req.body?.input)
-    return change(req, reply, async (db, user) => {
-      const { course, task } = await findTask(db, req.body?.course, req.body?.task)
+    const { assignmentId, course: requestedCourse, task: taskId } = req.body ?? {}
+    if (assignmentId !== undefined && !req.user?.login) fail(401, 'Sign in required')
+    const prepareAssignment = async (db, account) => {
+      const course = await studentAssignment(db, account, assignmentId, requestedCourse, true)
+      const task = course.tasks.get(taskId)
+      if (!task) fail(404, 'Assigned task not found')
+      const key = [course.id, task.id, req.params.action, input]
+      const expected = req.body.expected
+      if (expected !== undefined) {
+        if (!isObject(expected)) fail(400, 'Неверное состояние задачи')
+        key.push(int(expected.hintsUsed, { name: 'подсказки' }), int(expected.errors, { name: 'ошибки' }))
+      }
+      return { course, task, expected, key: JSON.stringify(key) }
+    }
+    return change(req, reply, async (db, user, prepared) => {
+      const { course, task } = prepared ?? await findTask(db, requestedCourse, taskId)
       const courseId = course.full.id
-      const result = rule(course.full, task, await stateOf(db, user.id, courseId, task.id), input)
+      const current = await stateOf(db, user.id, courseId, task.id)
+      // Independent tabs and manual retries generate different request IDs.
+      // Compare the displayed counters while holding the same lock as grading.
+      const seen = prepared?.expected
+      if (seen && (seen.hintsUsed !== current.hintsUsed || seen.errors !== current.errors)) {
+        return { kind: 'noop', outdated: true, state: current, revealed: revealedFor(task, current),
+          message: 'Задача уже изменилась. Показан сохранённый результат. Новое действие не применено.' }
+      }
+      const result = rule(course.full, task, current, input)
       if (!['noop', 'locked', 'invalid'].includes(result.kind)) await saveState(db, user.id, courseId, task.id, result.state)
       if (LOGGED[result.kind])
         await addJournal(db, user.id,
           { at: Date.now(), course: courseId, task: task.id, kind: LOGGED[result.kind], input, ms: req.body?.ms, hints: result.state.hintsUsed, errors: result.state.errors },
           { revision: course.revision })
       return { ...result, revealed: revealedFor(task, result.state), stored: true }
-    })
+    }, assignmentId === undefined ? undefined : prepareAssignment)
   })
 
   async function findQuestion(db, body) {
@@ -311,39 +347,91 @@ export default async function studentRoutes(app) {
 
   app.addContentTypeParser(['image/jpeg', 'image/png', 'image/webp'], { parseAs: 'buffer', bodyLimit: MAX_PHOTO_BYTES }, (req, body, done) => done(null, body))
 
+  // An assigned lesson can outlive its publication. Only its students may use the pinned revision.
+  async function checkAssignedPhoto(db, account, assignmentId, courseId, taskId) {
+    const { tasks } = await studentAssignment(db, account, assignmentId, courseId)
+    const task = tasks.get(taskId)
+    if (!task) fail(404, 'Assignment or task not found')
+    if (task.attach !== true) fail(403, 'This task does not accept photos')
+  }
+
   // Photos need an account: the teacher must know whose they are, and strangers must not fill the disk
   app.post('/attachments', { bodyLimit: MAX_PHOTO_BYTES }, async (req) => {
     const user = req.user?.login ? req.user : fail(401, 'Чтобы приложить фото, войдите по приглашению преподавателя')
     const [courseId, taskId] = where(req)
-    const { task } = await findTask(pool, courseId, taskId)
-    if (!task.attach) fail(403, 'К этой задаче фото не прикладываются')
+    const { assignmentId, submit, requestId } = req.query
+    const sending = submit === '1'
+    if ((submit !== undefined && !sending) || (!sending && requestId !== undefined)) fail(400, 'Invalid submission mode')
+    if (sending && (!assignmentId || typeof requestId !== 'string' ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestId))) fail(400, 'Provide an assignment and a request UUID')
+    if (assignmentId === undefined) {
+      const { task } = await findTask(pool, courseId, taskId)
+      if (!task.attach) fail(403, 'К этой задаче фото не прикладываются')
+    }
     const data = req.body
     const magic = Buffer.isBuffer(data) ? data.subarray(0, 12).toString('hex') : ''
     const mime = magic.startsWith('ffd8ff') ? 'image/jpeg' : magic.startsWith('89504e47') ? 'image/png' : magic.startsWith('52494646') && magic.slice(16) === '57454250' ? 'image/webp' : null
     if (!mime) fail(400, 'Приложить можно только фотографию или картинку.')
-    await tx(pool, async (db) => {
-      await db.query('SELECT 1 FROM users WHERE id = $1 FOR NO KEY UPDATE', [user.id])
-      const { rows } = await db.query('SELECT count(*) AS n FROM attachments WHERE user_id = $1 AND course_id = $2 AND task_id = $3', [user.id, courseId, taskId])
-      if (rows[0].n >= MAX_ATTACHMENTS) fail(409, `К задаче можно приложить не больше ${MAX_ATTACHMENTS} фото.`)
-      await db.query('INSERT INTO attachments (user_id, course_id, task_id, name, mime, data) VALUES ($1, $2, $3, $4, $5, $6)',
+    const receipt = await tx(pool, async (db) => {
+      const { rows: [account] } = await db.query('SELECT login, role, group_name FROM users WHERE id = $1 FOR NO KEY UPDATE', [user.id])
+      if (!account?.login) fail(401, 'Sign in required')
+      if (assignmentId !== undefined) await checkAssignedPhoto(db, account, assignmentId, courseId, taskId)
+      if (sending) {
+        // Check access first, even on replay. The lock serializes this student's uploads.
+        const { rows: [prior] } = await db.query(
+          `SELECT s.id, (s.assignment_id = $3 AND p.course_id = $4 AND p.task_id = $5 AND p.data = $6) AS same
+           FROM homework_submissions s JOIN attachments p ON p.id = s.attachment_id
+           WHERE s.student_id = $1 AND s.request_id = $2`,
+          [user.id, requestId, assignmentId, courseId, taskId, data],
+        )
+        if (prior) {
+          if (!prior.same) fail(409, 'Submission request changed')
+          return { id: prior.id }
+        }
+      }
+      // Count drafts and pending photos. Reviewed submissions stay in history and free a slot.
+      const { rows } = await db.query(
+        `SELECT count(*) AS n FROM attachments p
+         LEFT JOIN homework_submissions s ON s.attachment_id = p.id
+         LEFT JOIN homework_reviews r ON r.submission_id = s.id
+         WHERE p.user_id = $1 AND p.course_id = $2 AND p.task_id = $3 AND r.submission_id IS NULL`,
+        [user.id, courseId, taskId],
+      )
+      if (rows[0].n >= MAX_ATTACHMENTS) fail(409, `Each task allows up to ${MAX_ATTACHMENTS} photos awaiting review or submission.`)
+      const { rows: [photo] } = await db.query(
+        'INSERT INTO attachments (user_id, course_id, task_id, name, mime, data) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
         [user.id, courseId, taskId, String(req.query.name ?? 'фото').slice(0, 200), mime, data])
+      if (sending) return queueSubmission(db, assignmentId, user.id, photo.id, requestId)
     })
-    return listPhotos(user.id, courseId, taskId)
+    return sending ? receipt : listPhotos(user.id, courseId, taskId)
   })
 
   const photoId = (req) => (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(req.params.id) ? req.params.id : fail(404, 'Не найдено'))
 
   app.get('/attachments/:id', async (req, reply) => {
-    const { rows } = await pool.query('SELECT user_id, mime, data FROM attachments WHERE id = $1', [photoId(req)])
+    // The local classroom keeps unpublished drafts private even from staff.
+    const { rows } = await pool.query(
+      `SELECT p.mime, p.data FROM attachments p
+       LEFT JOIN homework_submissions s ON s.attachment_id = p.id
+       LEFT JOIN homework_assignments a ON a.id = s.assignment_id
+       WHERE p.id = $1 AND (p.user_id = $2 OR ($3 AND ((s.id IS NULL AND $4) OR a.teacher_id = $2)))`,
+      [photoId(req), userId(req), isStaff(req.user), !app.config.localClassroom],
+    )
     const photo = rows[0]
-    if (!photo || (photo.user_id !== userId(req) && !isStaff(req.user))) fail(404, 'Не найдено')
-    reply.header('content-type', photo.mime).header('cache-control', 'private, max-age=86400')
+    if (!photo) fail(404, 'Photo not found')
+    reply.type(photo.mime)
     return photo.data
   })
 
   app.delete('/attachments/:id', async (req) => {
-    const { rows } = await pool.query('DELETE FROM attachments WHERE id = $1 AND user_id = $2 RETURNING course_id, task_id', [photoId(req), userId(req)])
-    if (!rows.length) fail(404, 'Не найдено')
-    return listPhotos(userId(req), rows[0].course_id, rows[0].task_id)
+    // The submission foreign key also protects against a concurrent delete.
+    try {
+      const { rows } = await pool.query('DELETE FROM attachments WHERE id = $1 AND user_id = $2 RETURNING course_id, task_id', [photoId(req), userId(req)])
+      if (!rows.length) fail(404, 'Photo not found')
+      return listPhotos(userId(req), rows[0].course_id, rows[0].task_id)
+    } catch (error) {
+      if (error.code === '23503') fail(409, 'A submitted photo cannot be deleted')
+      throw error
+    }
   })
 }

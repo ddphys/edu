@@ -5,6 +5,7 @@ import { COOKIE, createSession, rateLimit, sha256 } from './auth.js'
 import { createContentStore } from './content.js'
 import { fail } from './http.js'
 import accountRoutes from './routes/account.js'
+import homeworkRoutes from './routes/homework.js'
 import studentRoutes from './routes/student.js'
 import teacherRoutes from './routes/teacher.js'
 import staticRoutes from './static.js'
@@ -73,9 +74,16 @@ export async function buildApp({ pool, config, logger = false }) {
     return { ok: true }
   })
 
+  if(config.localClassroom && config.afterWrite) {
+    app.addHook('onResponse', async (req,reply)=>{
+      if(req.url.startsWith('/api/') && !['GET','HEAD','OPTIONS'].includes(req.method) && reply.statusCode<400)
+        config.afterWrite()
+    })
+  }
   await app.register(accountRoutes, { prefix: '/api' })
   await app.register(studentRoutes, { prefix: '/api' })
   await app.register(teacherRoutes, { prefix: '/api' })
+  await app.register(homeworkRoutes, { prefix: '/api' })
   app.all('/api/*', async () => fail(404, 'Не найдено'))
   await app.register(staticRoutes)
   return app

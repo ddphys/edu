@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>ddphys · Восстановление класса</title>
+<style>
+:root{color-scheme:light dark;--ink:#102741;--paper:#f8fafc;--link:#0458bc;--rule:#c5d5e4}
+@media(prefers-color-scheme:dark){:root{--ink:#e6eff8;--paper:#091523;--link:#96c4ff;--rule:#2f455a}}
+body{font:17px/1.58 system-ui,sans-serif;background:var(--paper);color:var(--ink);margin:0}
+main{max-width:740px;padding:clamp(22px,5vw,56px) 6vw;margin:auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:20px;color:var(--link)}
+header b{font-size:24px;letter-spacing:-.05em}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.08;letter-spacing:-.04em;margin:1em 0 .6em}
+h2{font-size:21px;line-height:1.3;margin:0 0 12px}
+p{margin:.4em 0 .8em}
+section{border-top:1px solid var(--rule);padding:22px 0 12px}
+small{font-size:15px}
+a,code{color:var(--link);overflow-wrap:anywhere}
+code{font:600 .92em system-ui,sans-serif}
+</style>
+<main>
+<header><b>ddphys</b><small>Локальный класс · Диск C</small></header>
+<h1>Как вернуть работы<br>и оценки</h1>
+<p>Сохраните папку <code>C:\ProgramData\DDPHYS-Recovery</code> целиком. В ней есть программа, копии и ключ. Не отправляйте её ученикам.</p>
+<section><h2>1. Проверьте копию</h2>
+<p>В этой же папке дважды нажмите <code>Проверить копию.cmd</code>. Запишите время последнего сохранения. Работы, сданные позже, могут отсутствовать.</p>
+<p>Если Windows не даёт открыть папку после смены профиля, администратор должен предоставить новой учётной записи доступ к ней и вложенным файлам. Запускайте класс под обычной учётной записью.</p></section>
+<section><h2>2. Откройте сохранённый класс</h2>
+<p>При потере базы откройте <code>Восстановить класс.cmd</code>. Выберите номер копии. Первая в списке — самая свежая. Проверьте дату и подтвердите выбор цифрой 1. Для отмены введите 0. Если последняя копия повреждена, выберите более раннюю.</p>
+<p>Дождитесь сообщения о запуске и откройте <a href="http://127.0.0.1:4318/">восстановленный класс</a>. Рабочая папка на диске D остаётся без изменений. Повторный запуск открывает уже восстановленные данные.</p></section>
+<section><h2>3. Сверьте результаты</h2>
+<p>Войдите как преподаватель с паролем на момент копии. Завершены прежние сеансы, неиспользованные приглашения отключены. Проверьте группы и изменения доступа после даты копии. Если вместо входа предлагается создать преподавателя, а в классе уже были ученики, остановитесь.</p>
+<p>Сверьте очередь, фотографии, комментарии, оценки, ответы и XP. В окне запуска нажмите Enter для штатной остановки. Не закрывайте его крестиком.</p></section>
+<section><h2>Если проверка не прошла</h2>
+<p>Сохраните все файлы. Не удаляйте папку <code>restored</code> и не создавайте новый ключ. Для восстановления нужны исходный ключ и целая копия. Если папка находится на единственном оставшемся диске, до следующего занятия организуйте независимую копию.</p></section>
+</main>
+</html>

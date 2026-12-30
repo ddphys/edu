@@ -1,0 +1,54 @@
+.scope-art{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;color:#ecf4e6;--signal:#d6ff64}
+.heroart .scope-art{display:none}
+html[data-look=scope] .heroart .scope-art{display:flex}
+.scope-art canvas{display:block;max-height:345px;width:100%;height:auto;object-fit:contain}
+.scope-top,.scope-desk{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.scope-top{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b5bcb8}
+.scope-desk{border-top:1px solid #48504b;padding-top:9px;font:550 14px/1.2 var(--body)}
+.scope-desk label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.scope-desk output{width:36px;text-align:right}
+.scope-desk input{flex:1;min-width:0;max-width:100%;accent-color:var(--signal);margin:0;cursor:ew-resize;height:39px;width:100%}
+.scope-rate,.scope-play{font-weight:650;min-height:40px;color:var(--signal);white-space:nowrap}
+.scope-rate{border:1px solid #686d62;width:64px;border-radius:22px}
+.scope-play{min-width:40px;color:#131615;background:var(--signal);border-radius:50%}
+.scope-play:focus-visible{outline-color:#d6ff64}
+html[data-look=scope] .studenthome .posterhero,.gate .gate-poster{background:#141714;color:#f4f2e9;position:relative;border-radius:2px;overflow:hidden}
+html[data-look=scope] .studenthome .posterhero{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1fr);align-items:center;gap:32px;padding:34px 36px 26px}
+html[data-look=scope] .studenthome .heroart{position:static;width:auto}
+html[data-look=scope] .heroart .flight,.gate .flight{display:none}
+html[data-look=scope] .herotext h1{font:800 clamp(38px,4.2vw,61px)/1 var(--display);letter-spacing:-.04em;max-width:none;word-spacing:.075em;text-wrap:balance}
+html[data-look=scope] .herotext .eyebrow,.gate .gate-poster h1 span,.gate .gate-poster .eyebrow{color:#d6ff64}
+html[data-look=scope] .herotext .cut{background:#d6ff64}
+html[data-look=scope] .herotext .metarow{color:#c9cabc}
+html[data-look=scope] .heroactions .primary,html[data-look=scope] .hwpage .primary{color:#161913;background:#d6ff64;border-radius:3px}
+html[data-look=scope] .heroactions{flex-wrap:wrap}
+html[data-look=scope] .hwpage .primary{background:#253321;color:#eeffd1}
+html[data-look=scope][data-theme=dark] .hwpage .primary{background:#d6ff64;color:#151812}
+html[data-look=scope] .hwpage .blueprint{background:#141714;color:#d6ff64;border-radius:2px}
+html[data-look=scope] .hwpage .blueprint h1{color:white}
+html[data-look=scope] .hwpage .blueprint .primary{color:#161913;background:#d6ff64}
+html[data-look=scope] .studenthome .homecount,html[data-look=scope] .hwpage .pickno{font-family:ui-monospace,monospace}
+.gate .gate-poster{padding:32px 38px}
+.gate .gate-poster h1{font-size:clamp(36px,3.5vw,50px);margin:15px 0 22px}
+.gate .gate-legend{display:none}
+.gate .scope-top{border-top:1px solid #555d51;padding-top:15px}
+@media(max-width:900px){
+html[data-look=scope] .studenthome .posterhero{gap:20px;padding:24px 22px}
+html[data-look=scope] .herotext h1{font-size:34px}
+.scope-desk,.scope-desk label{gap:6px;font-size:13px}
+.gate .gate-poster{padding:20px}
+}
+@media(max-width:760px){
+html[data-look=scope] .studenthome .posterhero{display:flex;flex-direction:column;align-items:stretch;padding:22px 18px 14px}
+html[data-look=scope] .herotext h1{font-size:clamp(32px,8vw,42px);margin:15px 0}
+.scope-art canvas{max-height:205px}
+.gate .gate-poster{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:13px 15px;min-height:120px}
+.gate .gate-poster .eyebrow{grid-column:1;align-self:end;font-size:9px}
+.gate .gate-poster h1{grid-column:1;align-self:start;font-size:clamp(20px,5.8vw,29px);margin:10px 0}
+.gate .scope-art{grid-column:2;grid-row:1/3}
+.gate .scope-top,.gate .scope-desk{display:none}
+.gate .scope-art canvas{max-height:124px}
+.studio-strip .style-dial{width:100%;display:flex;justify-content:space-between}
+.studio-strip .style-dial button{padding:5px 7px;white-space:nowrap}
+}
+@media(max-width:375px){.studio-strip .style-dial button{padding:4px;font-size:12px}}

@@ -1,0 +1,92 @@
+:root{--cap:"Unbounded Variable",sans-serif;--body:"Manrope",system-ui,sans-serif;--display:"Manrope",sans-serif}
+body{font-weight:500}
+.gate-head,.identity,.gate-legend{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gate-head{min-height:80px}
+.gate{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(50px,7vw,120px);min-height:calc(100dvh - 120px);padding:12px 0 46px}
+.gate-poster{position:relative;isolation:isolate;overflow:hidden;border-radius:4px;color:#fff;background:#204add;padding:clamp(25px,3vw,50px);min-height:530px}
+.gate-poster h1{font:700 clamp(36px,4.7vw,68px)/1.08 var(--cap);letter-spacing:-.055em;margin:39px 0 12px}
+.gate-poster h1 span{color:#ffcf68}
+.gate-poster .flight{max-height:315px;color:#e5ecff}
+.gate-legend{border-top:1px solid #f1f5fc80;padding-top:12px;margin-top:14px;font-weight:650;font-size:13px}
+.login{max-width:390px}
+.login h2{font-size:clamp(30px,3vw,43px);margin:15px 0}
+.login .eyebrow{color:var(--blue)}
+.login p{color:var(--muted)}
+.login .disclaimer{font-size:13px;margin-top:24px}
+#access{display:grid;gap:14px;margin-top:23px}
+#access label{display:grid;gap:5px;font-weight:650;font-size:14px}
+#access input{width:100%;font-size:16px;font-weight:500}
+#access [role=alert]:empty{display:none}
+#access [role=alert]{color:var(--bad)}
+#access .primary{margin-top:8px}
+.mastinner .wordmark{text-align:left}
+.identity{font-size:14px;color:var(--muted);margin-bottom:14px;border-bottom:1px solid var(--line)}
+.identity button{font-size:14px;flex:none}
+.identity bdi{font-weight:650;color:var(--ink)}
+.canvas{padding-top:10px}
+.globalnav{gap:22px}.globalnav button{white-space:nowrap}
+.progress-view h1{margin:8px 0}.progress-view h2{margin:28px 0 14px}
+.progress-view .muted{margin-top:22px}
+.empty-note{margin:14px 0;color:var(--muted)}
+.progress-view>.pair{width:100%;padding:12px 0;text-align:left}
+.materials{max-width:70ch;margin-top:36px}.materials p,.student-review p{margin:10px 0;white-space:pre-line}
+.class-row{border-bottom:1px solid var(--line);padding-bottom:24px}
+.class-row .materials{margin-top:24px}
+.hwpage .backrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hwpage .backrow button:last-child{font-size:14px;gap:8px;width:auto}
+.hwpage .backrow span{min-width:100px;text-align:right}
+.hwpage .stepbar .steps{overflow-x:auto}
+.hwpage .response .fields{min-width:0}
+.hwpage .response .fields .numfield input{width:100%}
+.hwpage .response .numfield{min-width:0}
+.hwpage .response .primary{flex-shrink:0}
+.hwpage .worked summary{cursor:pointer;font-size:17px;font-weight:700}
+.hwpage .worked .rich{padding-top:18px}
+.hwpage .feedback.good{color:var(--good);background:var(--soft)}
+.hwpage .rich .katex-display{overflow:auto hidden;padding-block:3px}
+#photo{margin:24px 0;border-block:1px solid var(--line);padding:22px 0}
+#photo h3{margin-bottom:10px}
+#photo .upload{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.upload small{font-size:13px;color:var(--muted)}
+.upload label{position:relative;cursor:pointer}
+.upload input[type=file]{position:absolute;opacity:0;width:100%;inset:0;cursor:pointer}
+.upload label:focus-within{outline:2px solid var(--blue)}
+.draft-photo{display:block;max-height:340px;margin-top:16px}
+.student-review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:18px 0 26px;align-items:start}
+.student-review h3{font-size:19px;margin-top:10px}
+.student-review .eyebrow{color:var(--muted);font-size:11px}
+.mark-photo{position:relative}
+.mark-photo img{display:block;width:100%;height:auto}
+.student-pin{position:absolute;transform:translate(-50%,-50%);height:27px;width:27px;display:grid;place-items:center;border:2px solid white;background:#a52d1d;color:#fff;border-radius:50%;font-size:14px;font-weight:800}
+@media(max-width:1000px){
+.gate{gap:40px;grid-template-columns:1fr 1fr}.gate-poster{min-height:0}
+}
+@media(max-width:760px){
+.gate{display:block;padding-top:4px}.gate-head{min-height:56px}
+.gate-poster{padding:20px 16px;min-height:140px}
+.gate-poster .eyebrow{font-size:10px}
+.gate-poster h1{font-size:clamp(22px,6vw,35px);margin:16px 0 0}
+.gate-poster .flight{position:absolute;right:6px;top:25px;width:43%}
+.gate-legend{display:none}
+.login{margin:24px auto}.login h2{font-size:29px;margin:9px 0}
+.login p{font-size:15px}
+#access{margin-top:18px}
+.mastinner .globalnav button{font-size:clamp(11px,3.27vw,14px)}
+.mastinner .globalnav{gap:4px}
+.account .link,.identity,.identity button{font-size:13px}
+.identity{margin-bottom:12px}
+.greeting h2{font-size:18px}
+.canvas{padding-top:3px}
+.student-review{display:flex;flex-direction:column;gap:14px}
+.hwpage .stepbar{margin-bottom:12px}
+.hwpage .backrow .link{font-size:13px;text-align:left}
+.hwpage .response .numfield input{font-size:16px}
+.heroactions{flex-wrap:wrap}
+.herotext h1,.blueprint h1{font-size:clamp(22px,5.65vw,34px);max-width:64%;text-wrap:balance}
+}
+@media(max-width:375px){
+.mastinner .globalnav{flex-wrap:wrap;height:auto}
+.mastinner .globalnav button{min-height:39px}
+}
+
+.foot>span:last-child{white-space:nowrap;flex:none}.hwpage .rich .figure{text-align:center}.hwpage .rich .figure img{margin-inline:auto}.hwpage .rich .figure figcaption{font-size:14px;color:var(--muted);margin:6px 0 14px}

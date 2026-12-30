@@ -10,7 +10,14 @@
   "scripts": {
     "start": "node src/index.js",
     "cli": "node src/cli.js",
-    "test": "node --test --test-concurrency=1 test/api.check.mjs"
+    "test": "node --test --test-concurrency=1 test/api.check.mjs test/homework.check.mjs test/assigned.check.mjs test/concurrent.check.mjs test/resilience.check.mjs test/health.check.cjs test/vault-inspection.check.mjs",
+    "classroom:build": "vite build classroom",
+    "classroom": "node classroom-start.mjs",
+    "classroom:test": "node test/classroom.check.mjs",
+    "classroom:recovery": "node test/recovery.check.mjs",
+    "classroom:loss": "node test/loss.check.mjs",
+    "classroom:portable": "node test/portable.check.mjs",
+    "classroom:access": "node --test --test-concurrency=1 test/access.check.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

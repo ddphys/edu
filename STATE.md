@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `fda805b`.
+Local classroom checked 2026-12-30 against `main` at `3cc97d0`. This draft remains based on #55 at `a9ae860`. Other workstream dates are unchanged.
 
 ## Workstreams
 
@@ -14,11 +14,14 @@ Current as of 2026-12-27, `main` at `fda805b`.
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
 | Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
-| Server and database | awaiting decision | Owner reviews and merges PR #55, then rents a server. | [Guide](server/README.md) |
+| Server and database | awaiting decision | Concurrent grading and backup recovery verified locally. Decide off-device recovery, retention and how to integrate the separate student stores. No deployment or merges. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
 
 ## Open Git work
 
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
+- [PR #56](https://github.com/ddphys/edu/pull/56), `proto/homework-design` — offline homework comparison.
+- [PR #64](https://github.com/ddphys/edu/pull/64), `proto/platform` — offline modules, laboratory and Windows staging.
+- [PR #61](https://github.com/ddphys/edu/pull/61), `proto/platform-db` — classroom, scheduled second-disk backups and recovery kit on #55.
 - [PR #55](https://github.com/ddphys/edu/pull/55), `claude/project-thread-1rncub` — PostgreSQL server for the current site, for owner review.
 - `claude/bold-edison-x641p9`, `claude/brave-ramanujan-ld2prl` — old sign-in and VPS drafts, replaced by the server branch.
 

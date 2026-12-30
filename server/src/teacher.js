@@ -1,7 +1,7 @@
 // The teacher's questions to the database. Used by the API and by the command line.
 import { hashPassword, randomToken, sha256 } from './auth.js'
 
-export async function listStudents(db, { guests = false } = {}) {
+export async function listStudents(db, { guests = false, teacherId } = {}) {
   const { rows } = await db.query(
     `SELECT u.id, u.login, u.name, u.group_name AS "group", u.created_at AS "createdAt", u.last_seen_at AS "lastSeenAt",
        coalesce((u.settings->>'hideXp')::boolean, false) AS "hideXp",
@@ -11,16 +11,19 @@ export async function listStudents(db, { guests = false } = {}) {
                   count(*) FILTER (WHERE status = 'skipped') AS skipped, sum(xp) AS xp
                 FROM task_state GROUP BY user_id) t ON t.user_id = u.id
      WHERE u.role = 'student' AND ($1 OR u.login IS NOT NULL)
+       ${teacherId === undefined ? '' : 'AND u.group_name IN (SELECT group_name FROM classroom_groups WHERE teacher_id = $2)'}
      ORDER BY u.group_name, u.name, u.id`,
-    [guests],
+    teacherId === undefined ? [guests] : [guests, teacherId],
   )
   return rows.map((r) => ({ ...r, xp: Number(r.xp) }))
 }
 
 // Per problem: how many tried, solved, gave up, and the most frequent wrong answers
-export async function problemReport(db, courseId, { guests = false } = {}) {
+export async function problemReport(db, courseId, { guests = false, teacherId } = {}) {
+  const params = teacherId === undefined ? [courseId, guests] : [courseId, guests, teacherId]
   const from = `FROM events e JOIN users u ON u.id = e.user_id
-    WHERE e.course_id = $1 AND e.task_id IS NOT NULL AND u.role = 'student' AND ($2 OR u.login IS NOT NULL)`
+    WHERE e.course_id = $1 AND e.task_id IS NOT NULL AND u.role = 'student' AND ($2 OR u.login IS NOT NULL)
+      ${teacherId === undefined ? '' : 'AND u.group_name IN (SELECT group_name FROM classroom_groups WHERE teacher_id = $3)'}`
   const totals = await db.query(
     `SELECT e.task_id AS task, count(DISTINCT e.user_id) AS students,
        count(DISTINCT e.user_id) FILTER (WHERE e.kind = 'correct') AS solved,
@@ -29,7 +32,7 @@ export async function problemReport(db, courseId, { guests = false } = {}) {
        count(*) FILTER (WHERE e.kind = 'invalid') AS invalid,
        count(*) FILTER (WHERE e.kind = 'hint') AS hints
      ${from} GROUP BY e.task_id ORDER BY wrong DESC, task`,
-    [courseId, guests],
+    params,
   )
   const wrong = await db.query(
     `SELECT task, input, times, students FROM (
@@ -37,7 +40,7 @@ export async function problemReport(db, courseId, { guests = false } = {}) {
          row_number() OVER (PARTITION BY e.task_id ORDER BY count(*) DESC) AS place
        ${from} AND e.kind = 'wrong' GROUP BY e.task_id, e.input) w
      WHERE place <= 3 ORDER BY task, times DESC`,
-    [courseId, guests],
+    params,
   )
   return totals.rows.map((t) => ({ ...t, frequentWrong: wrong.rows.filter((w) => w.task === t.task).map(({ task, ...w }) => w) }))
 }

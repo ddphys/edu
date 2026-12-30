@@ -17,6 +17,15 @@ export function checkPassword(password) {
 
 export const publicUser = (u) => (u ? { id: u.id, login: u.login, name: u.name, role: u.role, group: u.group_name, guest: !u.login } : null)
 
+// Another tab may have claimed this guest since the session was read. Hold the
+// row through registration or transfer, before touching any of its history.
+async function claimGuest(db, req) {
+  if (!req.user || req.user.login || req.body?.keep === false) return null
+  const { rows: [guest] } = await db.query('SELECT id FROM users WHERE id = $1 AND login IS NULL FOR UPDATE', [req.user.id])
+  if (!guest) fail(409, 'Гостевая сессия изменилась. Обновите страницу.')
+  return guest.id
+}
+
 // Everything a guest solved goes to the account, where the account has nothing of its own
 async function mergeGuest(db, guestId, userId) {
   const move = (table, columns) =>
@@ -45,7 +54,8 @@ export default async function accountRoutes(app) {
     const ok = await verifyPassword(String(req.body?.password ?? '').slice(0, 200), user?.password_hash ?? dummy)
     if (!user || !ok) fail(401, 'Неверный логин или пароль')
     await tx(pool, async (db) => {
-      if (req.user && !req.user.login && req.body?.keep !== false) await mergeGuest(db, req.user.id, user.id)
+      const guest = await claimGuest(db, req)
+      if (guest) await mergeGuest(db, guest, user.id)
       if (req.cookies[COOKIE]) await db.query('DELETE FROM sessions WHERE token_hash = $1', [sha256(req.cookies[COOKIE])])
       await createSession(db, reply, req, user.id, config.sessionDays)
     })
@@ -68,7 +78,7 @@ export default async function accountRoutes(app) {
       if (!invite) fail(400, 'Приглашение недействительно или уже использовано')
       if ((await db.query('SELECT 1 FROM users WHERE lower(login) = lower($1)', [login])).rowCount) fail(409, 'Этот логин уже занят')
       // A guest becomes the account and keeps everything solved
-      const guest = req.user && !req.user.login && req.body?.keep !== false && invite.role === 'student' ? req.user.id : null
+      const guest = invite.role === 'student' ? await claimGuest(db, req) : null
       const values = [login, name, hash, invite.role, invite.group_name]
       const row = guest
         ? (await db.query('UPDATE users SET login = $1, name = $2, password_hash = $3, role = $4, group_name = $5 WHERE id = $6 RETURNING *', [...values, guest])).rows[0]

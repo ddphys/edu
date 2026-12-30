@@ -1,0 +1,33 @@
+.pay-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 15px;
+}
+.pay-demo .pay-notice {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--shade);
+  color: var(--tip);
+  padding: 10px 14px;
+  border-radius: 9px;
+  text-align: center;
+}
+.pay-demo .pair { border: 0; padding: 0; }
+.pay-demo label:not([hidden]) { display: grid; gap: 6px; font-weight: 550; }
+.pay-demo :is(input, select) { width: 100%; font-size: 16px; font-weight: 400; }
+.pay-demo [role=alert] { color: var(--bad); }
+.pay-demo [readonly] { color: var(--blue); }
+.pay-family {
+  width: min(520px, 100% - 32px);
+  margin: 6vh auto;
+  padding: clamp(16px, 5vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.pay-family h1 { font-size: clamp(26px, 6vw, 36px); }
+.pay-family .eyebrow { color: var(--muted); }
+.pay-total { background: var(--tint); padding: 18px; border-radius: 12px; }
+.pay-total strong { display: block; color: var(--blue); font: 800 clamp(24px, 6vw, 34px)/1.4 var(--display); }
