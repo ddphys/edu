@@ -1,6 +1,6 @@
 # Project status
 
-Current as of 2026-12-27, `main` at `4e985ea`.
+Platform and recovery checked 2026-12-30 against `main` at `3cc97d0`. Other workstream dates are unchanged.
 
 ## Workstreams
 
@@ -13,12 +13,15 @@ Current as of 2026-12-27, `main` at `4e985ea`.
 | Formula answer builder | deferred | Pilot ready in draft PR #32. Resume on owner decision. | [Stopping point](docs/formula-input.md#stopping-point) |
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
-| Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
-| Backend and VPS deployment | deferred | Resume on owner decision. | Branches below. |
+| Platform modules | awaiting decision | All 14 modules passed local recovery after collector changes. Keep the separate stores and product drafts until the owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
+| Backend and VPS deployment | awaiting decision | A PostgreSQL classroom runs locally. No rented server, production deployment or merge. | [Draft #61](https://github.com/ddphys/edu/pull/61) |
 
 ## Open Git work
 
 - [PR #32](https://github.com/ddphys/edu/pull/32), `claude/nifty-cerf-mxhxrn` — deferred draft formula builder pilot. Includes all of closed PR #30.
+- [PR #64](https://github.com/ddphys/edu/pull/64), `proto/platform` — [modules and synthetic recovery](docs/prototypes/platform/modules/windows/README.md).
+- [PR #61](https://github.com/ddphys/edu/pull/61), `proto/platform-db` — local classroom on [PR #55](https://github.com/ddphys/edu/pull/55).
+- [PR #56](https://github.com/ddphys/edu/pull/56), `proto/homework-design` — homework options.
 - `claude/bold-edison-x641p9` — deferred sign-in, roles and invitations.
 - `claude/brave-ramanujan-ld2prl` — deferred automatic VPS deployment.
 

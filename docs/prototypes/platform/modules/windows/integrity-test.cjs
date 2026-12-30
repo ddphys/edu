@@ -1,9 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict')
 const {initialize,decode,vault}=require('./store.cjs')
 const {createHash,randomUUID}=require('node:crypto'),fs=require('node:fs'),path=require('node:path')
-const snapshot=(rows,day=1)=>{
- const data=JSON.stringify({date:new Date(Date.now()-86400000*day).toISOString(),format:1,rows})
+const envelope=data=>{
  return Buffer.from(JSON.stringify({data,sha256:createHash('sha256').update(data).digest('hex')}))
+}
+const snapshot=(rows,day=1)=>envelope(JSON.stringify({date:new Date(Date.now()-86400000*day).toISOString(),format:1,rows}))
+function importer(){
+ // Load the actual browser parser, with the app's account list but without starting IndexedDB or the UI.
+ const text=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8')
+ const accounts=text('app-shell.js').split('const main=')[0]
+ return require('node:vm').runInNewContext(text('database.js')+'\n'+accounts+'\ndatabaseLayer(catalog,accounts).parse',
+  {catalog:JSON.parse(text('departments.json')),crypto:globalThis.crypto,TextEncoder})
 }
 const row=(id,data)=>({id,actor:'t1',at:123,data})
 const base=[row('office/public',{lessons:[]}),row('work/public',{tasks:[{id:'x'}]})]
@@ -24,6 +31,32 @@ test('reject unsupported records even when checksum is valid',()=>{
  ].map(r=>[...base,r])]
  for(const rows of cases)assert.throws(()=>decode(snapshot(rows)))
  assert.equal(decode(snapshot(full)).rows,4)
+})
+test('a checksum-valid actor array cannot age out the last importable generation',async t=>{
+ const {source,v}=create(t),file=path.join(source,'current.json'),parse=importer()
+ let now=Date.UTC(2026,0,2,12)
+ t.mock.method(Date,'now',()=>++now)
+ const good=snapshot(full)
+ fs.writeFileSync(file,good)
+ const saved=v.capture(source)
+ for(let i=0;i<13;i++){
+  const bad=snapshot([{...full[0],actor:['t1'],rev:i},...full.slice(1)])
+  await assert.rejects(parse(bad.toString()))
+  fs.writeFileSync(file,bad)
+  assert.throws(()=>v.capture(source),/invalid/)
+ }
+ assert.deepEqual(v.inspect().map(a=>a.name),[saved.name])
+ const restored=v.restore(saved.name).raw
+ assert.deepEqual(restored,good)
+ assert.equal((await parse(restored.toString())).rows.length,full.length)
+})
+test('non-finite JSON numbers in nested data fail both vault verification and import',async()=>{
+ const parse=importer(),data=JSON.parse(snapshot(full)).data
+ for(const number of ['1e350','-1e350']){
+  const raw=envelope(data.replace('"xp":10','"xp":'+number))
+  await assert.rejects(parse(raw.toString()))
+  assert.throws(()=>decode(raw),/invalid/)
+ }
 })
 test('12+ later partial but well-formed versions cannot prune the last complete work',t=>{
  const {v,source}=create(t)

@@ -144,6 +144,36 @@ test('a truncated newest archive leaves a usable fallback and suspends pruning',
   assert.deepEqual(names(), [fresh.name, ...before])
 })
 
+for (const failure of ['source changed', 'new archive truncated']) {
+  test('rotation preserves earlier copies when ' + failure + ' during verification', t => {
+    const {save, store, source, current, archives, names} = fixture(t)
+    for (let i = 0; i < 12; i++) save(snapshot(rows(i)), start + i)
+    const prior = names()
+    fs.writeFileSync(current, snapshot(rows(12)))
+    const rename = fs.renameSync
+    const publish = t.mock.method(fs, 'renameSync', (from, to) => {
+      rename(from, to)
+      if (path.dirname(to) !== archives) return
+      if (failure === 'source changed') fs.writeFileSync(current, snapshot(rows(13)))
+      else {
+        const read = fs.readFileSync
+        const once = t.mock.method(fs, 'readFileSync', (file, ...args) => {
+          const raw = read(file, ...args)
+          if (file === to) {
+            once.mock.restore()
+            fs.truncateSync(to, 16)
+          }
+          return raw
+        })
+      }
+    })
+    assert.throws(() => store.capture(source, {report: true}), failure === 'source changed' ? /changed-writer/ : /verify/)
+    publish.mock.restore()
+    assert.deepEqual(names().filter(n => prior.includes(n)), prior)
+    assert.deepEqual(store.restore(prior.at(-1)).raw, snapshot(rows(0)))
+  })
+}
+
 test('retention keeps 12 recent versions plus the latest on each of six prior days', t => {
   const {save, names, store} = fixture(t)
   const expected = []

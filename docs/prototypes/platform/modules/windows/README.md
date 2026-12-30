@@ -8,6 +8,14 @@ This is a local pilot with fictional data. The existing PostgreSQL classroom and
 
 **Operator instructions in Russian:** [recovery and transfer](howto.html). Print before a failure. Keep another protected copy of the complete kits off-machine.
 
+## Recovery validation · 2026-12-30
+
+The Windows reader now rejects non-string actors and non-finite numbers before accepting a
+generation. Regression tests exercise the real browser parser. Before deleting any old
+generation the collector checks that the selected writer, source bytes and newly sealed file
+still match. Corruption pauses rotation. These checks cannot prevent changes to the underlying
+device after verification. Do not treat browser-only changes as archived.
+
 ## Fixed layout
 
 - The platform checkout is D:\Codex-work\DDPHYS-Platform on [draft 64](https://github.com/ddphys/edu/pull/64). The separate classroom checkout on [draft 61](https://github.com/ddphys/edu/pull/61) must already be provisioned according to its server/windows/README.md. The pilot requires PowerShell 7, two separate local NTFS disks, an initialized classroom, its runtime, its portable.enabled marker and the existing C:\ProgramData\DDPHYS-Recovery kit.

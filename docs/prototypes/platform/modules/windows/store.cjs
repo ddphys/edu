@@ -41,6 +41,9 @@ function decode(raw){
  const person=/^(?:[sp][1-4]|a1|t1)$/
  function validate(value,depth=0){
   ensure(depth<=50,'depth')
+  // JSON.parse can turn a syntactically valid exponent into Infinity.
+  // The app rejects it and JSON.stringify would silently turn it into null.
+  if(typeof value==='number')ensure(Number.isFinite(value))
   if(value===null||typeof value!=='object')return
   for(const key of Object.keys(value)){
    ensure(!['__proto__','prototype','constructor'].includes(key),'property')
@@ -49,7 +52,7 @@ function decode(raw){
  }
  for(const r of doc.rows){
   validate(r)
-  ensure(r&&typeof r.id==='string'&&!keys.has(r.id)&&person.test(r.actor)&&Number.isFinite(r.at)&&r.data&&typeof r.data==='object'&&JSON.stringify(r.data).length<=30000000)
+  ensure(r&&typeof r.id==='string'&&!keys.has(r.id)&&typeof r.actor==='string'&&person.test(r.actor)&&Number.isFinite(r.at)&&r.data&&typeof r.data==='object'&&JSON.stringify(r.data).length<=30000000)
   keys.add(r.id)
   const [m,k,s]=r.id.split('/'),v=r.data
   if(m==='_events'){
@@ -151,12 +154,13 @@ function vault(dir){
   const now=Date.now(),day=ms=>new Date(Number(ms)).toISOString().slice(0,10)
   const dateOf=n=>day(n.split('-')[1])
   const first=list[0],damaged=list.filter(v=>!v.ok).length,degraded=damaged>0
+  const verifySource=()=>ensure(getWriter()===writer&&read(path,cap).equals(raw),'changed-writer')
   function result(status,name,archiveDate){
    const value={status:degraded?'degraded':status,name,source:info.date}
    if(report){
     // Reuse the authenticated capture. Never report another profile or a new
     // revision that arrived during compression or archive rotation as saved.
-    ensure(getWriter()===writer&&read(path,cap).equals(raw),'changed-writer')
+    verifySource()
     const total=names().length
     Object.assign(value,{counts:countRows(raw),good:total-damaged,bad:damaged,archiveDate})
    }
@@ -175,13 +179,20 @@ function vault(dir){
   ensure(restore(name).raw.equals(raw),'verify')
   if(!degraded){
    // Never prune on corruption. Keep 12 recent generations plus one per day across seven days.
-   const days=new Set(),protectedRows=evidence(raw)
+   const days=new Set(),protectedRows=evidence(raw),obsolete=[]
    for(const [i,n] of names().entries()){
     const d=dateOf(n),firstDay=!days.has(d);days.add(d)
     if(i<12||(firstDay&&days.size<=7)||n===name)continue
     const old=p.join(archives,n)
     if([...evidence(restore(n).raw)].some(k=>!protectedRows.has(k)))continue
-    safe(old);fs.unlinkSync(old)
+    obsolete.push(old)
+   }
+   if(obsolete.length){
+    // Evaluating protected records can take time. Do not discard any fallback
+    // if the source or the verified replacement changed during this pass.
+    verifySource()
+    ensure(read(p.join(archives,name),cap+1000000).equals(sealed),'verify')
+    for(const old of obsolete){safe(old);fs.unlinkSync(old)}
    }
   }
   return result('created',name,info.date)
