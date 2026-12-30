@@ -120,21 +120,22 @@ function vault(dir){
    return {name,fingerprint,date,rows,ok:true}
   }catch{return {name,ok:false}}})
  }
+ function countRows(raw){
+  const counts=Object.fromEntries([...modules].map(k=>[k,0]))
+  if(raw)for(const {id} of JSON.parse(JSON.parse(raw).data).rows){
+   const [m,k]=id.split('/'),moduleId=m==='_events'?k:m
+   if(modules.has(moduleId))counts[moduleId]++
+  }
+  return counts
+ }
  function audit(){
   // Reopen each archive with the local key. Report only counts, never row content.
   const list=inspect(),latest=list.find(a=>a.ok),good=list.filter(a=>a.ok).length
-  const bad=list.length-good,counts=Object.fromEntries([...modules].map(k=>[k,0]))
-  if(latest){
-   const {raw}=restore(latest.name)
-   for(const {id} of JSON.parse(JSON.parse(raw).data).rows){
-    const [m,k]=id.split('/'),moduleId=m==='_events'?k:m
-    if(modules.has(moduleId))counts[moduleId]++
-   }
-  }
+  const bad=list.length-good,counts=countRows(latest&&restore(latest.name).raw)
   return {state:!list.length?'waiting':!good?'failed':bad?'degraded':'verified',
    good,bad,date:latest?.date,counts,covered:Object.values(counts).filter(Boolean).length}
  }
- function capture(source){
+ function capture(source,{report=false}={}){
   safe(source,true)
   const channel=JSON.parse(read(p.join(source,'channel.json'),1024))
   ensure(channel.format==='DDPHYS-Windows-1'&&channel.channel===meta.channel,'channel')
@@ -144,14 +145,25 @@ function vault(dir){
   ensure(writer===null||/^[a-f0-9-]{36}$/.test(writer),'writer')
   if(!writer)ensure(!fs.readdirSync(source).some(n=>/^current-.+\.json$/.test(n)),'missing-writer')
   const path=p.join(source,writer?'current-'+writer+'.json':'current.json')
-  if(!fs.existsSync(path)){ensure(!names().length,'missing');return {status:'waiting'}}
+  if(!fs.existsSync(path)){ensure(!writer&&!names().length,'missing');return {status:'waiting'}}
   const raw=read(path,cap),info=decode(raw),list=inspect()
   ensure(getWriter()===writer,'changed-writer')
   const now=Date.now(),day=ms=>new Date(Number(ms)).toISOString().slice(0,10)
   const dateOf=n=>day(n.split('-')[1])
-  const first=list[0],degraded=list.some(v=>!v.ok)
+  const first=list[0],damaged=list.filter(v=>!v.ok).length,degraded=damaged>0
+  function result(status,name,archiveDate){
+   const value={status:degraded?'degraded':status,name,source:info.date}
+   if(report){
+    // Reuse the authenticated capture. Never report another profile or a new
+    // revision that arrived during compression or archive rotation as saved.
+    ensure(getWriter()===writer&&read(path,cap).equals(raw),'changed-writer')
+    const total=names().length
+    Object.assign(value,{counts:countRows(raw),good:total-damaged,bad:damaged,archiveDate})
+   }
+   return value
+  }
   if(first?.ok&&first.fingerprint===info.fingerprint&&dateOf(first.name)===day(now))
-    return {status:degraded?'degraded':'verified',name:first.name,source:info.date}
+    return result('verified',first.name,first.date)
   const free=fs.statfsSync(dir)
   ensure(free.bavail*free.bsize>3*1024**3+raw.length,'space')
   const name='modules-'+now+'-'+crypto.randomBytes(12).toString('hex')+'.ddm'
@@ -172,7 +184,7 @@ function vault(dir){
     safe(old);fs.unlinkSync(old)
    }
   }
-  return {status:degraded?'degraded':'created',name,source:info.date}
+  return result('created',name,info.date)
  }
  return {restore,inspect,capture,audit}
 }

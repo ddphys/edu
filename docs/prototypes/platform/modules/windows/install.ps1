@@ -55,11 +55,13 @@ if (-not (Test-Path -LiteralPath "$work\powershell-7")) {
 }
 if (-not (Test-Path -LiteralPath "$work\powershell-7\pwsh.exe")) { throw 'PowerShell не установлен.' }
 Install-Asset "$backend\classroom\classroom.ps1" "$runtime\classroom\checkpoint.ps1"
-Install-Asset "$backend\standby.ps1" "$work\standby.ps1"
+Install-Asset "$backend\health.cjs" "$work\health.cjs"
+Install-Asset "$backend\health.css" "$work\health.css"
 Install-Asset "$backend\disk-number.ps1" "$work\disk-number.ps1"
 Install-Asset "$PSScriptRoot\collect.cjs" "$work\collect.cjs"
 Install-Asset "$PSScriptRoot\store.cjs" "$work\store.cjs"
 Install-Asset "$PSScriptRoot\store.cjs" "$c\store.cjs"
+Install-Asset "$backend\standby.ps1" "$work\standby.ps1"
 if(-not (Test-Path -LiteralPath "$c\node.exe") -or (Get-FileHash -LiteralPath "$c\node.exe").Hash -ne (Get-FileHash -LiteralPath $node).Hash){Install-Asset $node "$c\node.exe"}
 Install-Asset "$PSScriptRoot\status.ps1" "$work\status.ps1"
 Install-Asset "$PSScriptRoot\howto.html" "$c\Памятка преподавателю.html"

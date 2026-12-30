@@ -1,5 +1,9 @@
 # Windows staging for the optional module suite
 
+Run `node --test windows/store-test.cjs windows/integrity-test.cjs windows/collect-test.cjs windows/space-test.cjs` and `pwsh -NoProfile -File windows/status-test.ps1`. These use synthetic data. For the offline lab run `node windows/bench-test.cjs` with Playwright and Chrome available.
+
+Install the matching backend draft with `health.cjs` and `health.css` in its Windows folder. The worker refreshes `Состояние копий.html` beside the status command after each run. The collector reports authenticated per-module row counts, the source date, actual archived version date, and verification time. A new timestamp on the same rows can reuse an existing generation. A missing active writer file or a change during capture fails the check. Status publication failure is fatal for that pass.
+
 This is a local pilot with fictional data. The existing PostgreSQL classroom and the file-based modules have different schemas. Never import a module JSON into PostgreSQL. The root course prototype, browser preferences and draft cost selections are separate.
 
 **Operator instructions in Russian:** [recovery and transfer](howto.html). Print before a failure. Keep another protected copy of the complete kits off-machine.

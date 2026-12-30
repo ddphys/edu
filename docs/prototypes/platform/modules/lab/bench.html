@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Две ветви · Лаборатория DDPHYS</title>
+<style>
+:root{color-scheme:light;--bg:#fafaf7;--surface:#ebede8;--ink:#162436;--muted:#526171;--rule:#cdd2d0;--blue:#1648c4;--orange:#a44410;--paper:#fff;--track:#c4ccd7;--axis:#cbd3d0}
+:root[data-mode=dark]{color-scheme:dark;--bg:#101722;--ink:#f1f3fa;--muted:#b3c0d1;--surface:#1d2a3a;--paper:#162130;--rule:#354459;--blue:#95b5ff;--orange:#ffa16d;--track:#344760;--axis:#304155}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.46 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1280px,93%);margin:auto;padding:0 0 40px}h1,h2,p{margin:0}header,.line,.toolbar,.heading,.foot,.readings{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{min-height:75px;border-bottom:2px solid var(--ink)}.brand{font:bold 24px/1 Arial;letter-spacing:-1px;display:flex;align-items:center;gap:8px}.brand svg{color:var(--blue)}
+.brow,small{color:var(--muted)}.brow{font:600 12px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em}.blue{color:var(--blue)}.orange{color:var(--orange)}
+button{line-height:1.25;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;border:0;color:var(--ink);min-height:43px;padding:9px 14px;background:transparent;border-radius:5px}
+button:hover{background:var(--track)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.heading{margin:34px 0 26px;align-items:flex-end}.heading p{max-width:425px;padding-bottom:.2em;font-size:18px;line-height:1.4}
+h1{font:normal clamp(50px,5.4vw,78px)/1.03 Georgia,serif;letter-spacing:-.045em;margin-top:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(320px,1fr);gap:clamp(25px,4vw,72px)}
+figure{margin:0;background:var(--surface);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-width:0}
+.toolbar,figcaption{padding:15px 22px}.toolbar{align-items:center;flex-wrap:wrap;gap:4px}.toolbar button{background:var(--paper);color:var(--blue)}
+.toolbar button:hover{outline:1px solid var(--blue)}figcaption{font-size:14px;color:var(--muted);min-height:58px}
+#board{display:block;width:100%;height:auto;overflow:visible;max-height:490px}
+#board text{font:600 24px "Segoe UI",Arial,sans-serif;fill:currentColor}#board .tiny{font-size:17px}#board .digit{font:600 28px Consolas,monospace}#board .inner{fill:#202a36}
+.wires,.symbol{fill:none;stroke:currentColor;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.diagram .wires{stroke-width:4}
+.hardware,.schematic{transition:opacity .18s}.schematic,.diagram .hardware{opacity:0;pointer-events:none}.diagram .schematic{opacity:1}
+#arm,#needle{transition:transform .32s ease-out}#lever{cursor:pointer}.arm-open{transform:rotate(-31deg)}#arm{transform-origin:613px 340px}
+#trace2,#trace1{transition:opacity .2s}.idle{opacity:.37}
+aside{border-top:1px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.readings{gap:5px;padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+.readings>div{display:grid;gap:2px}.readings output{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.045em;white-space:nowrap;font-weight:650}
+.fields{padding-top:3px}.row{margin:16px 0 18px}.line label{font-weight:600}.line output{font-weight:600}
+input[type=range]{display:block;cursor:pointer;margin:5px 0 0;width:100%;height:24px;accent-color:var(--blue)}
+#r2{accent-color:var(--orange)}.main{display:block;width:100%;min-height:51px;color:var(--paper);background:var(--blue);font-size:16px}
+.main:hover{background:var(--blue);filter:brightness(1.1)}.r{padding:16px 0 0}.r output{font:normal 31px/1.05 Georgia,serif}#reset{padding-inline:6px;color:var(--blue)}
+.foot{padding:22px 0 16px;align-items:baseline;border-bottom:1px solid var(--rule);margin:8px 0 16px}
+.formula{font:normal clamp(24px,2vw,33px)/1.25 Georgia,serif;white-space:nowrap}.foot p{max-width:600px}
+.note{font-size:14px;color:var(--muted)}.hint{color:var(--blue);font-weight:600}
+@media(max-width:880px){.grid{grid-template-columns:1fr;gap:23px}.heading{display:block;margin:22px 0}.heading p{margin-top:12px;font-size:16px}.readings{justify-content:space-around}.readings output{font-size:26px}.foot{display:grid}.row{margin:10px 0}.toolbar,figcaption{padding:10px 16px}.toolbar button{min-height:40px}.heading .brow{font-size:11px}header{min-height:60px}}
+@media(max-width:520px){main{width:calc(100% - 32px)}.brand{font-size:20px}.toolbar{padding:9px 12px}.toolbar button,.toolbar .brow{letter-spacing:0}.toolbar button{font-size:14px;padding:6px 10px}.readings{justify-content:space-between;padding:10px 0 14px}.readings output{font-size:21px}.readings small{font-size:13px}.line{gap:6px}h1{font-size:50px}.heading{margin:16px 0}.heading p{margin-top:8px}.grid{gap:14px}.r output{font-size:26px}figcaption{padding:6px 13px 12px;min-height:50px;font-size:13px}#board text{font-size:28px}#board .tiny{font-size:20px}}
+@media(max-width:355px){.readings output{font-size:19px}.toolbar .brow{font-size:10px}.r output{font-size:22px}.formula{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="37" height="36" viewBox="0 0 37 36" aria-hidden="true"><ellipse cx="18" cy="18" rx="19" ry="7.3" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-45 18 18)"/><circle cx="30" cy="5" r="3.4" fill="#ff6b37"/></svg>DDPHYS</div>
+<button id="night">Тёмная тема</button>
+</header>
+<div class="heading"><div><div class="brow blue">Лаборатория &nbsp; / &nbsp; Электричество</div><h1>Две ветви</h1></div>
+<p>Что покажет амперметр, если разомкнуть вторую ветвь? Сначала предположите, затем проверьте.</p></div>
+<div class="grid">
+<figure>
+<div class="toolbar"><span id="view-name" class="brow">Приборы</span><button id="view-switch">Показать схему</button></div>
+<svg id="board" viewBox="0 0 760 470" role="img" aria-label="Идеальный источник питает два параллельных резистора. Амперметр установлен до разветвления.">
+<defs>
+<pattern id="dots" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.3" fill="var(--axis)"/></pattern>
+<g id="lug"><circle r="12" fill="#27303c"/><circle r="8" fill="#a0a7ac"/><circle r="5" fill="#202731"/></g>
+<g id="resistor"><rect x="-21" y="-59" width="42" height="118" rx="10" fill="#bca77a"/><rect x="-17" y="-59" width="30" height="118" rx="8" fill="#efd9a5"/>
+<path stroke="#475561" stroke-width="12" d="M-22-51H22M-22 51H22"/><path stroke="#997337" stroke-width="2" d="M-12-30H13M-12-20H13M-12-10H13M-12 0H13M-12 10H13M-12 20H13M-12 30H13"/></g>
+</defs>
+<rect width="760" height="470" fill="url(#dots)"/>
+<path class="wires" d="M100 201V103H482M100 294V409H482"/>
+<path class="wires" style="color:var(--blue)" d="M482 103V409" id="trace1"/>
+<g id="trace2" style="color:var(--orange)">
+<path class="wires" d="M482 103H647V301H613V340M681 340V409H482"/>
+</g><circle cx="482" cy="103" r="8" fill="currentColor"/><circle cx="482" cy="409" r="8" fill="currentColor"/>
+<g class="hardware">
+<rect x="33" y="179" width="134" height="139" rx="11" fill="#303e4a"/><rect x="33" y="174" width="134" height="137" rx="10" fill="#626e77"/>
+<rect x="44" y="214" width="112" height="53" rx="4" fill="#1e2c36"/>
+<use href="#lug" x="100" y="192"/><use href="#lug" x="100" y="291"/>
+<text x="64" y="201" style="fill:#fff">+</text><text x="63" y="300" style="fill:#fff">−</text>
+<text x="100" y="250" text-anchor="middle" class="digit" style="fill:#b7ffd0" id="source">12 В</text>
+<rect x="174" y="22" width="231" height="184" rx="17" fill="#303946"/><rect x="174" y="14" width="231" height="182" rx="16" fill="#455160"/>
+<path d="M191 123V36Q191 29 200 29H380Q388 29 388 36V123H337L303 145H276L240 123Z" fill="#faf7e7"/>
+<g id="scale" transform="translate(289 133)" class="inner"></g>
+<text text-anchor="middle" class="tiny inner" x="289" y="104">А</text>
+<g transform="translate(289 133)"><g id="needle"><path stroke="#be3e16" stroke-width="3.4" d="M0 6V-82"/></g><circle r="7.5" fill="#132034"/></g>
+<use href="#lug" x="183" y="103"/><use href="#lug" x="396" y="103"/>
+<text id="dial" x="289" y="180" text-anchor="middle" style="fill:#fff" class="digit"></text>
+<use href="#resistor" x="482" y="226"/><use href="#resistor" x="647" y="226"/>
+</g>
+<g class="schematic">
+<rect x="77" y="189" width="46" height="118" fill="var(--surface)"/>
+<path d="M100 155V221M100 261V315M46 221H154M73 261H127" class="symbol"/>
+<text x="42" y="202">+</text><text x="45" y="286">−</text>
+<text x="100" y="355" text-anchor="middle" id="source2"></text>
+<circle cx="289" cy="103" r="50" fill="var(--surface)" stroke="currentColor" stroke-width="5"/>
+<text x="289" y="115" text-anchor="middle" style="font-size:36px">A</text>
+<rect x="459" y="167" width="46" height="118" fill="var(--surface)" stroke="var(--blue)" stroke-width="5"/>
+<rect x="624" y="167" width="46" height="118" fill="var(--surface)" stroke="var(--orange)" stroke-width="5"/>
+<text id="dial2" x="289" y="195" text-anchor="middle"></text></g>
+<g style="color:var(--blue)"><text id="label1" x="482" y="65" text-anchor="middle"></text><text id="read1" x="482" y="452" text-anchor="middle"></text></g>
+<g style="color:var(--orange)"><text id="label2" x="647" y="65" text-anchor="middle"></text><text id="read2" x="647" y="452" text-anchor="middle"></text></g>
+<g id="lever" style="color:var(--orange)">
+<rect x="565" y="292" width="167" height="104" fill="transparent"/>
+<rect class="hardware" x="586" y="312" width="122" height="56" rx="8" fill="#97a0a8"/>
+<circle cx="613" cy="340" r="9" fill="var(--paper)" stroke="currentColor" stroke-width="5"/>
+<circle cx="681" cy="340" r="9" fill="var(--paper)" stroke="currentColor" stroke-width="5"/>
+<g id="arm"><path d="M613 340H681" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><rect class="hardware" x="635" y="330" width="31" height="20" rx="4" fill="#283642"/></g>
+</g>
+<text x="100" y="452" text-anchor="middle" class="tiny" style="fill:var(--muted)">Источник</text>
+</svg>
+<figcaption id="explain"></figcaption>
+</figure>
+<aside>
+<div class="readings" aria-live="polite"><div><small>Общий ток</small><output id="itotal"></output></div>
+<div class="blue"><small>Ветвь 1</small><output id="i1"></output></div>
+<div class="orange"><small>Ветвь 2</small><output id="i2"></output></div></div>
+<div class="fields">
+<div class="row"><div class="line"><label for="voltage">Напряжение</label><output id="val-u" for="voltage"></output></div><input type="range" id="voltage" min="1" max="24" value="12"></div>
+<div class="row"><div class="line"><label for="r1">Резистор R₁</label><output id="val-1" for="r1"></output></div><input type="range" id="r1" min="1" max="20" value="6"></div>
+<div class="row"><div class="line"><label for="r2">Резистор R₂</label><output id="val-2" for="r2"></output></div><input type="range" id="r2" min="1" max="20" value="3"></div>
+</div>
+<div><button id="branch2" class="main" aria-pressed="true">Разомкнуть вторую ветвь</button>
+<div class="line r"><div><small>Общее сопротивление</small><br><output id="resistance"></output></div><button id="reset">Сбросить</button></div></div>
+</aside>
+</div>
+<div class="foot"><div class="formula" id="equation"></div><p id="conclusion"></p></div>
+<p class="note">Идеальная цепь. Показания округлены до сотых. Значения выбраны для расчётов в модели. Опыт не влияет на оценки и XP.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})
+let closed=true,diagram=false
+function theme(dark){
+ document.documentElement.dataset.mode=dark?'dark':'light'
+ $('night').textContent=dark?'Светлая тема':'Тёмная тема'
+}
+theme(matchMedia('(prefers-color-scheme:dark)').matches)
+$('night').onclick=()=>theme(document.documentElement.dataset.mode!=='dark')
+const set=(id,n,unit)=>{
+ const el=$(id)
+ el.dataset.value=String(n)
+ el.textContent=fmt(n)+' '+unit
+}
+function gauge(n){
+ const max=[1,2,5,10,20,50].find(k=>n<=k)
+ let marks=''
+ for(let k=0;k<=20;k++){
+  const deg=-55+k*5.5, rad=deg*Math.PI/180
+  marks+='<path transform="rotate('+deg+')" stroke="#2a3944" stroke-width="1.8" d="M0 -78V-'+(k%5===0?65:71)+'"/>'
+  if(k===0||k===20)marks+='<text class="tiny inner" text-anchor="middle" x="'+Math.sin(rad)*56+'" y="'+(-Math.cos(rad)*56+6)+'">'+(k?max:0)+'</text>'
+ }
+ $('scale').innerHTML=marks
+ $('needle').style.transform='rotate('+(-55+n/max*110)+'deg)'
+}
+function draw(){
+ const u=+$('voltage').value,a=+$('r1').value,b=+$('r2').value
+ const i1=u/a,i2=closed?u/b:0,i=i1+i2,r=closed?a*b/(a+b):a
+ set('itotal',i,'А');set('i1',i1,'А');set('i2',i2,'А');set('resistance',r,'Ом')
+ set('val-u',u,'В');set('val-1',a,'Ом');set('val-2',b,'Ом')
+ $('label1').textContent='R₁ · '+a+' Ом';$('label2').textContent='R₂ · '+b+' Ом'
+ $('read1').textContent=fmt(i1)+' А';$('read2').textContent=fmt(i2)+' А'
+ $('dial').textContent=$('dial2').textContent=fmt(i)+' А'
+ $('source').textContent=$('source2').textContent=u+' В'
+ $('arm').classList.toggle('arm-open',!closed)
+ $('trace2').classList.toggle('idle',!closed)
+ $('branch2').setAttribute('aria-pressed',String(closed))
+ $('branch2').textContent=closed?'Разомкнуть вторую ветвь':'Замкнуть вторую ветвь'
+ $('board').classList.toggle('diagram',diagram)
+ $('view-switch').setAttribute('aria-pressed',String(diagram))
+ $('view-name').textContent=diagram?'Схема':'Приборы'
+ $('view-switch').textContent=diagram?'Показать приборы':'Показать схему'
+ $('equation').textContent=closed?'R = R₁R₂ / (R₁ + R₂)':'R = R₁'
+ $('explain').textContent=closed?'Ключ замкнут. Общий ток делится между двумя ветвями.':'Ключ разомкнут. Во второй ветви ток равен нулю.'
+ $('conclusion').textContent=closed?'На обеих ветвях одинаковое напряжение. Общее сопротивление меньше каждого из двух сопротивлений.':'В первой ветви по-прежнему '+fmt(i1)+' А. Попробуйте менять R₂ при разомкнутом ключе. Показания амперметра останутся прежними.'
+ gauge(i)
+}
+$('view-switch').onclick=()=>{diagram=!diagram;draw()}
+$('branch2').onclick=$('lever').onclick=()=>{closed=!closed;draw()}
+$('reset').onclick=()=>{
+ $('voltage').value=12;$('r1').value=6;$('r2').value=3
+ diagram=false;closed=true;draw()
+}
+for(const id of ['voltage','r1','r2'])$(id).oninput=draw
+draw()
+</script></body></html>
