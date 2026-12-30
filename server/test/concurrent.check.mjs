@@ -73,6 +73,36 @@ test('a shared invitation admits exactly its capacity and creates no rejected ac
   assert.deepEqual((await server.pool.query('SELECT login FROM users ORDER BY login')).rows.map(r => r.login), winners)
 })
 
+test('independent clicks based on the same task view cannot double-charge hints or errors', async (t) => {
+  const server = await fixture(t)
+  const teacher = client(server), a = client(server), b = client(server)
+  const staff = await createInvite(server.pool, { role: 'teacher', group })
+  const invite = await createInvite(server.pool, { group })
+  await ok(register(teacher, staff.code, 'qa_staff'))
+  const { user } = await ok(register(a, invite.code, 'qa_learner'))
+  await ok(b.post('api/login', { login: user.login, password }))
+  const { id: assignmentId } = await ok(teacher.post('api/teacher/assignments', {
+    courseId: course, lessonId: 'practice', groupName: group, title: 'Practice', taskIds: [task],
+  }))
+  const old = { assignmentId, course, task, expected: { hintsUsed: 0, errors: 0 } }
+  const race = (action, body) => Promise.all([a,b].map((device,i) =>
+    ok(device.post('api/task/' + action, { ...body, requestId: action + i }))))
+  const hints = await race('hint', old)
+  assert.deepEqual(hints.map(r => r.state.hintsUsed), [1,1])
+  assert.equal(hints.filter(r => r.outdated).length, 1)
+  for (const h of hints) assert.deepEqual(h.revealed.hints, ['Count up'])
+  const once = { ...old, expected: { hintsUsed: 1, errors: 0 } }
+  const wrong = await race('submit', { ...once, input: ['4'] })
+  assert.deepEqual(wrong.map(r => r.state.errors), [1,1])
+  assert.equal(wrong.filter(r => r.outdated).length, 1)
+  assert.equal((await ok(b.post('api/task/skip', once))).outdated, true)
+  assert.equal((await a.post('api/task/hint', { ...old, expected: {hintsUsed: -1} })).status, 400)
+  assert.equal((await a.post('api/task/hint', { ...once, requestId: 'hint0' })).status, 409)
+  const next = await ok(a.post('api/task/hint', { ...old, expected: { hintsUsed: 1, errors: 1 } }))
+  assert.equal(next.state.hintsUsed, 2)
+  assert.equal((await ok(a.get('api/attempts'))).events.length, 3)
+})
+
 test('two sessions share one hint and award, with durable pending work and review history', async (t) => {
   const server = await fixture(t)
   const teacher = client(server)

@@ -268,19 +268,31 @@ async function mutate(ui,a,t,action) {
   if(ui.sending)return
   const input=inputOf(t)
   const body={assignmentId:a.id,course:a.courseId,task:t.id,requestId:crypto.randomUUID(),...(action==='submit'?{input}:{})}
+  const practice=ui.practice
+  if(!practice){
+    const {hintsUsed,errors}=state(ui,a,t)
+    body.expected={hintsUsed,errors}
+  }
   ui.sending=true
   let response
   try {
-    response=await api(ui.practice?'classroom/practice':'task/'+action,body)
+    response=await api(practice?'classroom/practice':'task/'+action,body)
+  }catch(error){
+    if(error.status || !(error instanceof SyntaxError || error instanceof TypeError))throw error
+    toast('Ответ сервера не получен. Повторите действие или обновите страницу для сверки.')
+    return
   }finally{ui.sending=false}
-  if(!ui.practice){
+  if(!practice){
     const c=ui.progress.courses[a.courseId]??={tasks:{}}
     c.tasks[t.id]=response.state
     for(const v of ui.assignments)if(v.courseId===a.courseId && v.revisionId===a.revisionId)v.reveals[t.id]=response.revealed
     ui.offset=response.now-Date.now()
-    if(response.kind==='correct')ui.rank=await api('classroom/rank')
+    if(response.state.status==='correct'){
+      try { ui.rank=await api('classroom/rank') }
+      catch { toast('Ответ сохранён. Обновите страницу, чтобы увидеть место в группе.') }
+    }
   }
-  if (ui.task!==t.id || current(ui)!==a) return
+  if (ui.task!==t.id || current(ui)!==a || ui.practice!==practice) return
   ui.confirm=false
   ui.success=ui.practice && response.kind==='correct'
   ui.feedback=ui.success?'Верно. Баллы за первую попытку сохранены.':response.message||response.note||''

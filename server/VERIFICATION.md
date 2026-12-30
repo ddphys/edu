@@ -1,5 +1,30 @@
 # Local classroom verification
 
+## 2026-12-30 · concurrent actions and verified recovery
+
+On Windows with Node 22.24.0 and disposable PostgreSQL 17.12 the combined API and classroom
+access run passed all 67 checks. Independently generated request IDs used to consume both hints
+when two devices showed the same first hint for one account. The regression now
+asserts one hint and one wrong attempt across two sessions, a rejected stale skip and a deliberate
+second hint after refresh. Guest upgrade tests cover concurrent registration and sign-in with
+the previous session state. The original user, invitation count, attempts and XP were checked.
+
+The desktop Chrome classroom run passed both themes at widths 1440 and 390. The light desktop
+run truncated a committed hint response and retried in the UI. Only one hint was charged.
+The two review cycles, reload, server restart and subsequent lesson passed. The separate
+server-backed site passed 21 checks. The standard site passed 324 tests and 772 browser checks.
+Health and vault inspection passed 26 tests, now included in the standard server test command.
+
+The portable archive test removed a new generation and redirected its receipt to an older
+readable file. A replacement captured the latest XP. Restoring it matched the database digest,
+and unchanged content was reused. Logical recovery and simulated source loss also passed.
+The first two-disk run read the directory before publication of the receipt. The test now awaits
+a matching archive and receipt. A fresh drill restored the class using C after removing only the
+disposable D source and simulated profile. It included 5 photo submissions, 3 grades, 2 pending
+reviews, 6 marks and 106 XP. A newer truncated generation was rejected. The restored service
+accepted three additional submissions after restart. Node allowed the child process needed for
+PostgreSQL. No physical disk or Windows account was erased.
+
 ## 2026-12-29 · preservation and monitoring
 
 On a disposable PostgreSQL cluster, `npm run classroom:portable --prefix server` restored the original database after substitutions of submissions, image data, grades, annotations and per-task XP with unchanged totals. The fixture also exercises clock rollback, repeated alternating XP allocations, corrupted archives and a complete digest comparison. The reader remains compatible with v1. Retention can exceed the ordinary 12 recent versions and seven daily slots.

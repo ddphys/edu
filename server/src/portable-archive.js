@@ -88,6 +88,19 @@ async function withArchive(root,name,fn) {
 async function verifyArchive(root,name) {
   return withArchive(root,name,async()=>({name,created:timeOf(name)}))
 }
+async function matchesSnapshot(root,name,compressed,fingerprint) {
+  return withArchive(root,name,async(fd,key,actual)=>{
+    // last.json is only a hint. Compare authenticated content, ignoring the
+    // nonce, filename and verification time. A different gzip encoder can
+    // still have captured exactly the same rows and sequence values.
+    if(actual===compressed)return true
+    const raw=sha()
+    await pipeline(content(fd,key,name),createGunzip(),async function(source){
+      for await(const block of source)raw.update(block)
+    })
+    return raw.digest('hex')===fingerprint
+  })
+}
 async function readPayload(root,name,consume) {
   return withArchive(root,name,async(fd,key,fingerprint)=>{
     // No row goes to PostgreSQL until the complete file has authenticated.
@@ -255,7 +268,7 @@ async function writeArchive(root,pool,{retain=true,force=false}={}) {
     cipher.setAAD(Buffer.from(name))
     const raw=sha(),compressed=sha()
     const fd=await open(temp,'wx+',0o600)
-    let complete=false
+    let complete=false,packed
     try {
       let size=36
       await fd.writeFile(Buffer.concat([magic,iv]))
@@ -275,7 +288,8 @@ async function writeArchive(root,pool,{retain=true,force=false}={}) {
       })
       await fd.writeFile(Buffer.concat([cipher.final(),cipher.getAuthTag()]))
       await fd.sync()
-      requireOk(await authenticate(fd,key,name)===compressed.digest('hex'))
+      packed=compressed.digest('hex')
+      requireOk(await authenticate(fd,key,name)===packed)
       complete=true
     } finally {
       await fd.close()
@@ -287,10 +301,9 @@ async function writeArchive(root,pool,{retain=true,force=false}={}) {
     try{await safe(last);previous=JSON.parse(await readFile(last,'utf8'))}catch{}
     if(!force && previous?.fingerprint===fingerprint && archivePattern.test(previous.name) &&
         timeOf(previous.name).slice(0,10)===timeOf(name).slice(0,10)){
-      const valid=await verifyArchive(root,previous.name).catch(()=>null)
-      if(valid){
+      if(await matchesSnapshot(root,previous.name,packed,fingerprint).catch(()=>false)){
         await unlink(temp)
-        const result={...valid,fingerprint,verified:new Date().toISOString()}
+        const result={name:previous.name,created:timeOf(previous.name),fingerprint,verified:new Date().toISOString()}
         await persist(last,result)
         return result
       }

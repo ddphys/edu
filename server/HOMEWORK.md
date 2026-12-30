@@ -109,6 +109,12 @@ writes. Use camelCase JSON, string or numeric IDs, attachment UUIDs and non-2xx 
   Send `assignmentId` to `/api/revealed` and `/api/task/:action` to enforce the selected tasks
   and grade against the pinned revision. The existing progress identity is student, course and
   task. Reusing an ID shares progress even if a course revision changed.
+- **Concurrent grading.** The connected client sends `expected: {hintsUsed, errors}` with
+  each assigned task action. The server compares those counters inside the grading transaction.
+  On a mismatch it returns the current task state and revealed material with `kind: "noop"`
+  and `outdated: true`. Nothing is charged or logged for that click. Read the updated view
+  before choosing another action. The counters are optional for older clients, which still need
+  to reuse the same request ID for a retry. A request ID with changed counters is a conflict.
 - **Publish.** Include an optional `requestId` of up to 80 characters for safe retries.
   Identical retries by one teacher return the same ID. Reusing it for different input returns 409.
 - **Send from the classroom.** Generate one request UUID per chosen file. Retry the same

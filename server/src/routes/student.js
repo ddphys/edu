@@ -171,12 +171,26 @@ export default async function studentRoutes(app) {
       const course = await studentAssignment(db, account, assignmentId, requestedCourse, true)
       const task = course.tasks.get(taskId)
       if (!task) fail(404, 'Assigned task not found')
-      return { course, task, key: JSON.stringify([course.id, task.id, req.params.action, input]) }
+      const key = [course.id, task.id, req.params.action, input]
+      const expected = req.body.expected
+      if (expected !== undefined) {
+        if (!isObject(expected)) fail(400, 'Неверное состояние задачи')
+        key.push(int(expected.hintsUsed, { name: 'подсказки' }), int(expected.errors, { name: 'ошибки' }))
+      }
+      return { course, task, expected, key: JSON.stringify(key) }
     }
     return change(req, reply, async (db, user, prepared) => {
       const { course, task } = prepared ?? await findTask(db, requestedCourse, taskId)
       const courseId = course.full.id
-      const result = rule(course.full, task, await stateOf(db, user.id, courseId, task.id), input)
+      const current = await stateOf(db, user.id, courseId, task.id)
+      // Independent tabs and manual retries generate different request IDs.
+      // Compare the displayed counters while holding the same lock as grading.
+      const seen = prepared?.expected
+      if (seen && (seen.hintsUsed !== current.hintsUsed || seen.errors !== current.errors)) {
+        return { kind: 'noop', outdated: true, state: current, revealed: revealedFor(task, current),
+          message: 'Задача уже изменилась. Показан сохранённый результат. Новое действие не применено.' }
+      }
+      const result = rule(course.full, task, current, input)
       if (!['noop', 'locked', 'invalid'].includes(result.kind)) await saveState(db, user.id, courseId, task.id, result.state)
       if (LOGGED[result.kind])
         await addJournal(db, user.id,

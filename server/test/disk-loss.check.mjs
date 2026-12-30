@@ -51,8 +51,15 @@ try{
   oldPassword=digest(new URL(db.url).password)
   const server=await startClassroom({databaseUrl:db.url,port:48134,backup:{root,delayMs:900,intervalMs:60_000}})
   try{
-    await until(async()=>(await copies(root)).length===1)
-    const first=await last()
+    // The archive is published before its receipt. A directory entry alone
+    // does not establish that last.json is available to the next reader.
+    let first
+    await until(async()=>{
+      try { first=await last() }
+      catch (error) { if(error.code==='ENOENT')return false; throw error }
+      const ready=await copies(root)
+      return ready.length===1 && ready[0]===first.name
+    })
     assert.equal((await client(server).get('api/classroom/backup')).status,403)
     expected=await seedSchool(server)
     await verifySchool(server,expected)

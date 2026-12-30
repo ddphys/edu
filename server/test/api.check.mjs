@@ -242,6 +242,50 @@ describe('accounts', () => {
     assert.equal((await client(server).post('api/register', { invite: code, login: 'second', name: 'B', password: 'password-123' })).status, 400)
   })
 
+  // Return a real session snapshot only after a second tab has completed
+  // registration. The transaction under test must recheck the guest row.
+  async function raceGuestRegistration(t, login, competingRequest) {
+    const guest = client(server)
+    await guest.post('api/task/submit', { course, task, input: right })
+    const original = (await guest.get('api/me')).body.user
+    const before = (await guest.get('api/export')).body
+    assert.ok(before.progress.courses[course].tasks[task].xp > 0)
+    const { code, id } = await createInvite(server.pool, { group: '11B', uses: 2 })
+    const body = { invite: code, login, name: login, password: 'password-123' }
+    const query = server.pool.query.bind(server.pool)
+    let winner
+    t.mock.method(server.pool, 'query', async (...args) => {
+      const snapshot = await query(...args)
+      assert.equal(snapshot.rows[0].id, original.id)
+      assert.equal(snapshot.rows[0].login, null)
+      winner = await guest.post('api/register', body)
+      return snapshot
+    }, { times: 1 })
+    const stale = await competingRequest(guest, body)
+    assert.equal(winner?.status, 200)
+    assert.equal(stale.status, 409)
+    assert.equal((await server.pool.query('SELECT uses FROM invites WHERE id = $1', [id])).rows[0].uses, 1)
+    const { user } = (await guest.get('api/me')).body
+    assert.deepEqual([user.id, user.login], [original.id, login])
+    const after = (await guest.get('api/export')).body
+    assert.deepEqual(after.progress, before.progress)
+    assert.deepEqual(after.attempts, before.attempts)
+  }
+
+  it('keeps the first guest registration and rolls back a competing invite use', async (t) => {
+    await raceGuestRegistration(t, 'guest_race_first', (guest, body) =>
+      guest.post('api/register', { ...body, login: 'guest_race_second' }))
+  })
+
+  it('does not transfer progress or attempts after another tab claimed the guest', async (t) => {
+    const target = await student('guest_merge_target')
+    await raceGuestRegistration(t, 'guest_merge_first', (guest) =>
+      guest.post('api/login', { login: 'guest_merge_target', password: 'password-123' }))
+    const record = (await target.get('api/export')).body
+    assert.deepEqual(record.progress.courses, {})
+    assert.deepEqual(record.attempts.events, [])
+  })
+
   it('lets only one of two people take a single-use invite', async () => {
     const { code } = await createInvite(server.pool, {})
     const results = await Promise.all(['racer_a', 'racer_b'].map((login) => client(server).post('api/register', { invite: code, login, name: 'R', password: 'password-123' })))

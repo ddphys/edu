@@ -1,6 +1,6 @@
 # Project status
 
-Local classroom checked 2026-12-29 against `main` at `3cc97d0`. This draft remains based on #55 at `a9ae860`. Other workstream dates are unchanged.
+Local classroom checked 2026-12-30 against `main` at `3cc97d0`. This draft remains based on #55 at `a9ae860`. Other workstream dates are unchanged.
 
 ## Workstreams
 
@@ -14,7 +14,7 @@ Local classroom checked 2026-12-29 against `main` at `3cc97d0`. This draft remai
 | Hide XP | awaiting external input | Stage 1 checkbox merged. Teacher indicator and ranking filter need the server. | [Plan](docs/hide-xp.md) |
 | Launch preparation | awaiting decision | Migrate a real course from another platform. The site still has placeholders. | [Student fixes](https://github.com/ddphys/edu/pull/36) |
 | Platform modules | awaiting decision | Prototypes run through ChatGPT (`proto/<id>` draft PRs, keep open). Owner selects. | [Plan](https://claude.ai/artifact/42F6yEyz7LkQwCtqarWbdL) |
-| Server and database | awaiting decision | Both local stores verified after the folder grant. Check the offline Windows report. Decide off-device recovery and retention. No deployment or merges. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
+| Server and database | awaiting decision | Concurrent grading and backup recovery verified locally. Decide off-device recovery, retention and how to integrate the separate student stores. No deployment or merges. | [Classroom](server/HOMEWORK.md) · [Checks](server/VERIFICATION.md) |
 
 ## Open Git work
 

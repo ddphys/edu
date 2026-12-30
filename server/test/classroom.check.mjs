@@ -262,8 +262,26 @@ async function runMode(browser, viewport, theme) {
     await student.locator('.globalnav [data-go=home]').click()
     await student.locator('[data-scenario=air]').click()
     await student.locator('.air-send').click()
-    const hint = await postResult(student, '/api/task/hint', () => student.locator('[data-hint]').first().click())
-    assert.equal(hint.kind, 'hint')
+    // A response can be lost after the transaction is committed. Simulate an
+    // incomplete JSON body, then repeat the same click with a fresh UUID.
+    const dropped = viewport.width === 1440 && theme === 'light'
+    const openHint = () => student.locator('[data-hint]').first().click()
+    if (dropped) {
+      let saved
+      await student.route('**/api/task/hint', async route => {
+        const original = await route.fetch()
+        saved = await original.json()
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{' })
+      }, { times: 1 })
+      await openHint()
+      await visibleText(student.locator('#toast'), 'Ответ сервера не получен')
+      assert.equal(saved.kind, 'hint')
+      assert.equal(saved.state.hintsUsed, 1)
+    }
+    const hint = await postResult(student, '/api/task/hint', openHint)
+    assert.equal(hint.kind, dropped ? 'noop' : 'hint')
+    assert.equal(Boolean(hint.outdated), dropped)
+    assert.equal(hint.state.hintsUsed, 1)
     assert.equal(hint.revealed.hints.length, 1)
     await student.locator('.hintitem').waitFor()
     await number.fill('2.3')
